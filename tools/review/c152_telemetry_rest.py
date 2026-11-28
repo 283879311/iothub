@@ -144,7 +144,7 @@ async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
             result.update(verdict="STOP",
                           reason="write_deadline_exhausted_before_send")
             return result
-        t_write = deps.mono()
+        t_write_fallback = deps.mono()
         try:
             effective = min(deps.write_timeout, remaining)
             tc = await asyncio.wait_for(
@@ -160,6 +160,11 @@ async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
             result.update(verdict="STOP", reason="write_outcome_unknown",
                           detail=type(exc).__name__)
             return result
+        # Session.Response.tx_time is the actual GATT-write start (after the
+        # tx lock and rate limiter). Fall back to the pre-call time for fakes.
+        t_write = getattr(tc, "tx_time", None)
+        if not isinstance(t_write, (int, float)):
+            t_write = t_write_fallback
 
         obj = tc.obj or {}
         op_id = (obj.get("data") or {}).get("operation_id")

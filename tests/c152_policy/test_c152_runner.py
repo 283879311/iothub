@@ -42,8 +42,9 @@ class Clock:
 
 
 class FakeResp:
-    def __init__(self, obj):
+    def __init__(self, obj, tx_time=None):
         self.obj = obj
+        self.tx_time = tx_time
 
 
 class FakeSess:
@@ -71,7 +72,10 @@ class FakeSess:
         result = self.handler(req, self.clock, self.shared)
         if inspect.isawaitable(result):
             result = await result
-        return FakeResp(result)
+        tx_time = None
+        if req["cmd"] == "network.tryconnect":
+            tx_time = self.clock.mono + self.shared.get("send_delay", 0.0)
+        return FakeResp(result, tx_time)
 
 
 def make_handler(identity=IDENT, identity_after=None, tryconnect=None,

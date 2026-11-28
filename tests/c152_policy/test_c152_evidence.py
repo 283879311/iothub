@@ -17,9 +17,10 @@ class FreshnessTests(unittest.TestCase):
     VALUES = {"net_mode": "sta", "uart_baudrate": "115200",
               "sta_has_ip": "true"}
 
-    def _run(self, baseline_factory, post_factory, pre_write_factory=None):
+    def _run(self, baseline_factory, post_factory, pre_write_factory=None,
+             send_delay=0.0):
         clock = Clock()
-        shared = {}
+        shared = {"send_delay": send_delay}
         sess = FakeSess(clock, shared, make_handler())
         obs = FakeObserver(clock, shared, baseline=baseline_factory,
                            post=post_factory)
@@ -107,6 +108,22 @@ class FreshnessTests(unittest.TestCase):
 
         result, _ = self._run(baseline, post, pre_write)
         self.assertEqual((result["verdict"], result["reason"]), ("PASS", "ok"))
+
+    def test_actual_tx_time_used_when_later_than_call_start(self):
+        def baseline(clock, shared):
+            shared["base_ts"] = int((clock.wall - 10.0) * 1000)
+            return self._series(shared["base_ts"])
+
+        def post(clock, shared):
+            # published 1 s after baseline; real GATT write happens at +2 s
+            return self._series(shared["base_ts"] + 1_000)
+
+        result, sess = self._run(baseline, post, send_delay=2.0)
+        self.assertEqual((result["verdict"], result["reason"]),
+                         ("NOT_COVERED",
+                          "telemetry_no_fresh_sample_net_mode"))
+        self.assertEqual(sess.writes, 1)
+        self.assertGreaterEqual(result["write_elapsed_s"], 2.0)
 
 
 class RestIdentityTests(unittest.TestCase):
