@@ -92,6 +92,108 @@ async def _observer_preflight(deps: Deps, result: dict,
     return None, series
 
 
+async def run_preflight(deps: Deps, expected: dict | None = None,
+                        rest_expected: dict | None = None) -> dict:
+    """Read-only preflight: identity, binding, readiness, baseline, reads.
+
+    Structurally zero-write: this function never sends `network.tryconnect`
+    and reports `mode=preflight_only`, `write_count=0`. PASS here means the
+    preflight passed, not that C15-2 passed.
+    """
+    expected = expected or EXPECTED
+    rest_expected = rest_expected or {"uuid": "dev-uuid",
+                                      "name": EXPECTED["device_id"]}
+    result: dict = {"verdict": "STOP", "reason": "unfinished",
+                    "mode": "preflight_only", "write_count": 0,
+                    "observer": {"state": "unknown", "error": None},
+                    "device": {"errors": []}}
+    try:
+        dev, errs = await identity_gate(deps, expected, deps.mono() + 45.0)
+        result["device"]["identity"] = dev
+        if errs:
+            result.update(verdict="STOP", reason="identity", identity_errors=errs)
+            return result
+
+        if not await wait_ready(deps, policy.READY_STABLE_S):
+            result.update(verdict="STOP", reason="readiness")
+            return result
+
+        obs_error, pre_series = await _observer_preflight(
+            deps, result, rest_expected)
+        if obs_error == "identity_mismatch":
+            result.update(verdict="STOP", reason="observer_identity_mismatch")
+            return result
+        if obs_error is not None:
+            result.update(verdict="STOP", reason="observer_" + obs_error)
+            return result
+
+        op_start = deps.wall()
+        baseline, baseline_reason = policy.baseline_check(pre_series, op_start)
+        result["observer"]["baseline"] = baseline
+        result["observer"]["baseline_reason"] = baseline_reason
+        if baseline_reason is not None:
+            result.update(verdict="NOT_COVERED", reason=baseline_reason)
+            return result
+
+        status = await read_data(deps, "network.status", {}, "pf_status", 30,
+                                 deps.mono() + 45.0)
+        attrs_raw = await deps.observer.fetch_attributes(policy.ATTRIBUTE_KEYS)
+        attrs, attr_protocol = policy.parse_attributes(attrs_raw)
+        if attr_protocol:
+            raise rest.ObserverError("protocol", attr_protocol[0])
+
+        status_errs = policy.status_errors(status)
+        attr_errs = policy.attributes_errors(attrs, status)
+        cadence = {}
+        now = deps.wall()
+        for key in policy.TELEMETRY_KEYS:
+            points = pre_series.get(key, [])
+            ts_list = [s["ts"] for s in points]
+            gaps = [round(b - a, 3)
+                    for a, b in zip(ts_list, ts_list[1:])]
+            cadence[key] = {
+                "n": len(ts_list),
+                "last_ts": ts_list[-1] if ts_list else None,
+                "age_s": round(now - ts_list[-1], 3) if ts_list else None,
+                "max_gap_s": max(gaps) if gaps else None,
+            }
+        status_view = {key: status.get(key) for key in
+                       ("net_mode", "sta_connected", "sta_has_ip",
+                        "sta_ip", "sta_ssid", "connected_ssid")}
+        result.update(
+            verdict=("FAIL" if (status_errs or attr_errs) else "PASS"),
+            reason=("status_inconsistent" if status_errs
+                    else "attributes_inconsistent" if attr_errs
+                    else "preflight_ok"),
+            status=status_view, status_errors=status_errs, attrs=attrs,
+            attr_errors=attr_errs,
+            attrs_staleness=policy.attributes_staleness(attrs, now),
+            preflight={"cadence": cadence,
+                       "baseline_age_s": {k: round(op_start - s["ts"], 3)
+                                          for k, s in baseline.items()}})
+        return result
+    except ReadTimeout as exc:
+        result.update(verdict="STOP", reason="device_observation_read_timeout",
+                      detail=str(exc))
+        result["device"]["errors"].append(str(exc))
+        return result
+    except DeviceObservationError as exc:
+        result.update(verdict="STOP", reason="device_observation_" + exc.code,
+                      detail=exc.detail)
+        result["device"]["errors"].append(str(exc))
+        return result
+    except rest.ObserverError as exc:
+        result["observer"].update(state="error",
+                                  error={"code": exc.code,
+                                         "detail": exc.detail})
+        result.update(verdict="STOP", reason="observer_" + exc.code)
+        return result
+    except Exception as exc:  # noqa: BLE001
+        result.update(verdict="STOP", reason="exception",
+                      detail="%s: %s" % (type(exc).__name__, exc))
+        return result
+
+
 async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
                    rest_expected: dict | None = None) -> dict:
     """Run C15-2; returns the full result dict with verdict/reason.
@@ -104,6 +206,7 @@ async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
     rest_expected = rest_expected or {"uuid": "dev-uuid",
                                       "name": EXPECTED["device_id"]}
     result: dict = {"verdict": "STOP", "reason": "unfinished",
+                    "mode": "full", "write_count": 0,
                     "observer": {"state": "unknown", "error": None},
                     "device": {"errors": []},
                     "operation": {}}
@@ -145,6 +248,7 @@ async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
                           reason="write_deadline_exhausted_before_send")
             return result
         t_write_fallback = deps.mono()
+        result["write_count"] = 1  # the single authorized write attempt
         try:
             effective = min(deps.write_timeout, remaining)
             tc = await asyncio.wait_for(
@@ -327,6 +431,8 @@ async def main() -> int:
     parser.add_argument("--tb-device-name",
                         default=os.environ.get("IOTHUB_TB_DEVICE_NAME"))
     parser.add_argument("--allow-alias-binding", action="store_true")
+    parser.add_argument("--preflight-only", action="store_true",
+                        help="read-only checks; never send network.tryconnect")
     parser.add_argument("--out", default="/tmp/c152_telemetry_rest.json")
     args = parser.parse_args()
 
@@ -343,8 +449,9 @@ async def main() -> int:
               "(IOTHUB_TB_USER/IOTHUB_TB_PASSWORD/REST_BASE/DEVICE_ID/"
               "DEVICE_NAME)")
         return 3
-    if not args.ssid:
-        print("REFUSE: --ssid or IOTHUB_TEST_SSID missing")
+    if not args.preflight_only and not args.ssid:
+        print("REFUSE: --ssid or IOTHUB_TEST_SSID missing (required only for "
+              "the full write run)")
         return 3
     binding_type = policy.binding_kind(args.tb_device_name, args.device,
                                        args.allow_alias_binding)
@@ -380,7 +487,10 @@ async def main() -> int:
                     "build_sha": args.expect_sha}
         rest_expected = {"uuid": args.device_id,
                          "name": args.tb_device_name}
-        result = await run_case(deps, args.ssid, expected, rest_expected)
+        if args.preflight_only:
+            result = await run_preflight(deps, expected, rest_expected)
+        else:
+            result = await run_case(deps, args.ssid, expected, rest_expected)
         result["binding"] = {"tb_name": args.tb_device_name,
                              "ble_device_id": args.device,
                              "kind": binding_type}
