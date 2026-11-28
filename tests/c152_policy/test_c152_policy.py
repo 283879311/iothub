@@ -116,18 +116,30 @@ class FreshnessTests(unittest.TestCase):
         s, _ = p.parse_series(series(
             net_mode=[point(T0, "sta"), point(T0 + 1, "sta"),
                       point(T0 + 100, "sta")]))
-        fresh = p.fresh_window_samples(s, self.baseline(T0), elapsed=50)
+        fresh = p.fresh_window_samples(s, self.baseline(T0),
+                                       write_elapsed=0, terminal_elapsed=50)
         self.assertEqual([x["ts"] for x in fresh["net_mode"]], [T0 + 1])
 
     def test_baseline_sample_excluded(self):
         s, _ = p.parse_series(series(net_mode=[point(T0, "sta")]))
-        fresh = p.fresh_window_samples(s, self.baseline(T0), elapsed=50)
+        fresh = p.fresh_window_samples(s, self.baseline(T0),
+                                       write_elapsed=0, terminal_elapsed=50)
         self.assertEqual(fresh["net_mode"], [])
 
-    def test_upper_bound_from_elapsed_and_delay(self):
+    def test_samples_before_write_are_excluded(self):
+        s, _ = p.parse_series(series(
+            net_mode=[point(T0 + 5, "sta"), point(T0 + 8, "sta"),
+                      point(T0 + 8.001, "sta"), point(T0 + 9, "sta")]))
+        fresh = p.fresh_window_samples(s, self.baseline(T0),
+                                       write_elapsed=8, terminal_elapsed=10)
+        self.assertEqual([x["ts"] for x in fresh["net_mode"]],
+                         [T0 + 8.001, T0 + 9])
+
+    def test_upper_bound_from_terminal_elapsed_and_delay(self):
         s, _ = p.parse_series(series(net_mode=[point(T0 + 10, "sta"),
                                                point(T0 + 10.001, "sta")]))
-        fresh = p.fresh_window_samples(s, self.baseline(T0), elapsed=0,
+        fresh = p.fresh_window_samples(s, self.baseline(T0),
+                                       write_elapsed=0, terminal_elapsed=0,
                                        max_delay=10, skew=0)
         self.assertEqual([x["ts"] for x in fresh["net_mode"]], [T0 + 10])
 

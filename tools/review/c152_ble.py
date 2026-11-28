@@ -48,7 +48,7 @@ class Deps:
 
     def __init__(self, sess, observer, wall=time.time,
                  mono=time.monotonic, sleep=asyncio.sleep, rids=None,
-                 write_timeout=20.0):
+                 write_timeout=20.0, pre_write=None):
         self.sess = sess
         self.observer = observer
         self.wall = wall
@@ -56,6 +56,9 @@ class Deps:
         self.sleep = sleep
         self.rids = rids or RequestIds()
         self.write_timeout = write_timeout
+        # Test seam: awaited immediately before t_write is captured. Production
+        # passes None; Host tests use it to model clock advance before the send.
+        self.pre_write = pre_write
 
 
 def select_target(recs, addr: str):

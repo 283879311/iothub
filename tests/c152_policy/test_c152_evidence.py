@@ -17,13 +17,15 @@ class FreshnessTests(unittest.TestCase):
     VALUES = {"net_mode": "sta", "uart_baudrate": "115200",
               "sta_has_ip": "true"}
 
-    def _run(self, baseline_factory, post_factory):
+    def _run(self, baseline_factory, post_factory, pre_write_factory=None):
         clock = Clock()
         shared = {}
         sess = FakeSess(clock, shared, make_handler())
         obs = FakeObserver(clock, shared, baseline=baseline_factory,
                            post=post_factory)
-        deps = r.Deps(sess, obs, clock.time, clock.now, clock.sleep)
+        hook = pre_write_factory(clock) if pre_write_factory else None
+        deps = r.Deps(sess, obs, clock.time, clock.now, clock.sleep,
+                      pre_write=hook)
         return run(r.run_case(deps, "ssid")), sess
 
     @staticmethod
@@ -67,6 +69,43 @@ class FreshnessTests(unittest.TestCase):
             return self._series(shared["base_ts"] + 12_000)
 
         result, _ = self._run(baseline, post)
+        self.assertEqual((result["verdict"], result["reason"]), ("PASS", "ok"))
+
+    def test_sample_between_baseline_and_write_is_not_fresh(self):
+        def baseline(clock, shared):
+            shared["base_ts"] = int((clock.wall - 10.0) * 1000)
+            return self._series(shared["base_ts"])
+
+        def post(clock, shared):
+            # published 2 s after the baseline, 3 s before the write
+            return self._series(shared["base_ts"] + 2_000)
+
+        def pre_write(clock):
+            async def hook():
+                clock.advance(5.0)
+            return hook
+
+        result, sess = self._run(baseline, post, pre_write)
+        self.assertEqual((result["verdict"], result["reason"]),
+                         ("NOT_COVERED",
+                          "telemetry_no_fresh_sample_net_mode"))
+        self.assertEqual(sess.writes, 1)
+        self.assertGreaterEqual(result["write_elapsed_s"], 5.0)
+
+    def test_sample_after_write_is_fresh(self):
+        def baseline(clock, shared):
+            shared["base_ts"] = int((clock.wall - 10.0) * 1000)
+            return self._series(shared["base_ts"])
+
+        def post(clock, shared):
+            return self._series(shared["base_ts"] + 6_000)
+
+        def pre_write(clock):
+            async def hook():
+                clock.advance(5.0)
+            return hook
+
+        result, _ = self._run(baseline, post, pre_write)
         self.assertEqual((result["verdict"], result["reason"]), ("PASS", "ok"))
 
 

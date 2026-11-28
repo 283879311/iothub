@@ -136,12 +136,15 @@ async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
             result.update(verdict="NOT_COVERED", reason=baseline_reason)
             return result
 
+        if deps.pre_write is not None:
+            await deps.pre_write()
         write_deadline = deps.mono() + deps.write_timeout
         remaining = write_deadline - deps.mono()
         if remaining <= 0:
             result.update(verdict="STOP",
                           reason="write_deadline_exhausted_before_send")
             return result
+        t_write = deps.mono()
         try:
             effective = min(deps.write_timeout, remaining)
             tc = await asyncio.wait_for(
@@ -175,7 +178,8 @@ async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
         term = await wait_terminal(deps, op_id, policy.TERMINAL_TIMEOUT_S)
         op_end = deps.wall()
         op_end_mono = deps.mono()
-        elapsed = op_end_mono - baseline_mono
+        write_elapsed = t_write - baseline_mono
+        terminal_elapsed = op_end_mono - baseline_mono
         result["operation"]["terminal"] = {"state": term.get("state"),
                                            "error": term.get("error")}
         restored = await wait_sta(deps, policy.RECOVERY_TIMEOUT_S)
@@ -204,10 +208,11 @@ async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
             if errors:
                 raise rest.ObserverError("protocol", errors[0])
             series, dropped = policy.drop_future(series, now)
-            # Freshness is TB-server-time based (ts > per-key baseline ts) and
-            # the upper bound uses measured monotonic elapsed time, so a
-            # constant host/TB clock offset cannot hide or promote samples.
-            fresh = policy.fresh_window_samples(series, baseline, elapsed)
+            # Freshness is TB-server-time based and uses relative monotonic
+            # deltas: lower bound excludes samples published between the
+            # baseline snapshot and the actual write send.
+            fresh = policy.fresh_window_samples(
+                series, baseline, write_elapsed, terminal_elapsed)
             missing, stale = policy.classify_freshness(series, fresh)
         except rest.ObserverError as exc:
             observer_error = exc.code
@@ -261,12 +266,15 @@ async def run_case(deps: Deps, ssid: str, expected: dict | None = None,
             status_errors_list=status_errs, attr_errors=attr_errs)
         result.update(
             verdict=verdict, reason=reason, w0=op_start, op_end=op_end,
-            w1=deps.wall(), elapsed_s=elapsed,
+            w1=deps.wall(), write_elapsed_s=write_elapsed,
+            terminal_elapsed_s=terminal_elapsed,
             window={"samples": _samples_view(fresh),
                     "n": {k: len(v) for k, v in fresh.items()},
                     "missing": missing, "stale": stale,
                     "baseline_ts": {k: s["ts"] for k, s in baseline.items()},
-                    "window_end": {k: s["ts"] + elapsed
+                    "window_start": {k: s["ts"] + write_elapsed
+                                     for k, s in baseline.items()},
+                    "window_end": {k: s["ts"] + terminal_elapsed
                                    + policy.MAX_DATA_DELAY_S
                                    + policy.CLOCK_SKEW_S
                                    for k, s in baseline.items()},

@@ -187,18 +187,21 @@ def window_samples(series: dict, w0: float, w1: float) -> dict:
     return out
 
 
-def fresh_window_samples(series: dict, baseline: dict | None, elapsed: float,
+def fresh_window_samples(series: dict, baseline: dict | None,
+                         write_elapsed: float, terminal_elapsed: float,
                          max_delay: float = MAX_DATA_DELAY_S,
                          skew: float = CLOCK_SKEW_S) -> dict:
-    """Samples strictly newer than the per-key baseline.
+    """Samples produced after the write command, relative to each baseline.
 
-    The upper bound is derived from the *measured* monotonic elapsed time
-    between the baseline snapshot and the operation end, not from host wall
-    time: `baseline_ts + elapsed + max_delay + skew`. This keeps freshness
-    independent of any constant host/TB clock offset.
+    Both bounds are expressed in TB server time but derived from *relative*
+    monotonic deltas, so any constant host/TB clock offset cancels:
 
-    Freshness itself is `ts > baseline[key].ts`; the baseline sample can never
-    be reused as an in-window sample.
+      ts >  baseline_ts + (t_write    - t_baseline)      # strict lower bound
+      ts <= baseline_ts + (t_terminal - t_baseline) + max_delay + skew
+
+    The strict lower bound excludes samples published after the baseline
+    snapshot but before `network.tryconnect` was actually sent. A sample at
+    exactly the lower bound is ambiguous and is conservatively excluded.
     """
     out: dict[str, list[dict]] = {}
     for key in TELEMETRY_KEYS:
@@ -206,9 +209,10 @@ def fresh_window_samples(series: dict, baseline: dict | None, elapsed: float,
         if base is None:
             out[key] = []
             continue
-        w_end = base["ts"] + elapsed + max_delay + skew
+        w_start = base["ts"] + write_elapsed
+        w_end = base["ts"] + terminal_elapsed + max_delay + skew
         out[key] = [s for s in series.get(key, [])
-                    if s["ts"] > base["ts"] and s["ts"] <= w_end]
+                    if s["ts"] > w_start and s["ts"] <= w_end]
     return out
 
 
