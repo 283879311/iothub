@@ -40,7 +40,7 @@
 - [C15-2 network.status Contract/固件字段不一致记录（2026-11-28）](reviews/CMD/C15-2_network_status字段不一致记录_2026-11-28.md)：正式字段 `net_mode`；固件 `mode` 为实现偏差；Contract/Host 不修改，B0 保持 FAIL，阶段 B STOP。
 - [C15-2 network.status 字段修复评估（2026-11-28）](reviews/CMD/C15-2_network_status字段修复评估_2026-11-28.md)：Contract 自身对同一 builder 声明不一致；T4 文档/工具用 `mode`、C15-2 用 `net_mode`；列出 A–D 修复选项与协议决策前置。
 - [C15-2 小程序 network.status 消费者核查（2026-11-28）](reviews/CMD/C15-2_小程序network_status消费者核查_2026-11-28.md)：只读核查 `aa4a9cf`/`bba65b5`/`5ffe17b`；仅 `acceptance.js:917` 读 `mode`；无 `network.status.net_mode` 消费者；版本分布 UNKNOWN。
-- [C15-2 network.status 字段迁移设计（C 方案，2026-11-29）](design/CMD/C15-2_network_status字段迁移设计_2026-11-29.md)：`net_mode` 正式、`mode` 兼容弃用；双字段同源、Contract/固件/Host/客户端同步与移除门槛；DRAFT/PENDING。
+- [C15-2 network.status 字段统一设计（单字段 `net_mode`，2026-11-29）](design/CMD/C15-2_network_status字段迁移设计_2026-11-29.md)：C 双字段方案已撤回；`net_mode` 正式、`mode` 为错误字段并统一修正；Contract/固件/Host/客户端同步；DRAFT/PENDING。
 - [C15-2 MQTT 路径判据与 harness 设计（2026-11-28，HISTORICAL）](design/CMD/C15-2_MQTT路径判据与harness设计_2026-11-28.md)：被上一份设计取代；保留 attributes 字段来源冲突与第二 MQTT 会话副作用记录。
 - [C15-2 hook/defer 诊断实现与 Host 验证（2026-11-27）](reviews/CMD/C15-2_hook_defer诊断实现与Host验证_2026-11-27.md)：实施基线、H1–H27 结果、构建/符号隔离与 NOT_COVERED 清单。
 - [C15-2 hook 路径设备验证（2026-11-28）](reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)：A0 连接参数预检 + A1 真 300 s TTL 的 hook 路径结果；C15-2 原始 NOT_COVERED 与 CMD-15 `TEST_PENDING` 不变。

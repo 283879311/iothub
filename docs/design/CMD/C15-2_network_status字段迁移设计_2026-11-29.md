@@ -1,8 +1,9 @@
-# C15-2 network.status 字段迁移设计（C 方案，2026-11-29）
+# C15-2 network.status 字段统一设计（单字段 `net_mode`，2026-11-29）
 
 > 文档状态：DRAFT / PENDING（设计提案，未评审通过，不构成实施授权）。
+> 本版取代 2026-11-29 早先的 C 双字段方案（`3900872`）：新开发项目、无存量设备，取消双字段、弃用周期和 adoption 窗口。
 > 依据：字段不一致记录（`fddc639`）、修复评估（`5af5e7a`）、客户端消费者核查（`0dfe6ce`）。
-> 范围：`network.status` / `device.status.network` 的 `net_mode`/`mode` 双字段迁移设计；不改源码、Contract、测试或设备。
+> 范围：`network.status` / `device.status.network` 的字段统一；不改源码、Contract、测试或设备。
 
 ## 1. 背景与证据
 
@@ -15,112 +16,93 @@
 | 小程序代码 | 仅 `acceptance.js:917` 读 `mode`（诊断） | — | `net_mode` 多处 |
 | 小程序 Contract | `net_mode` + `bluetooth`（落后） | — | — |
 
-结论：字段语义在 Contract、固件、客户端代码/文档之间分裂；`network.status` 与 `device.status.network` 共用同一 builder，却存在两种 Contract 声明。
+`app_cmd_build_network_status()` 同时服务两个命令，Contract 却分别声明 `net_mode`/`mode`；客户端代码与 T4 文档使用 `mode`，客户端 Contract 与服务端 Contract 的 `network.status` 使用 `net_mode`。
 
-## 2. 方案目标
+## 2. 决策
 
-- `net_mode` 作为正式字段；
-- `mode` 作为兼容字段，明确弃用；
-- 两字段同源派生、值必须一致；
-- 兼容现有 `mode` 消费者；C15-2 harness 可按 `net_mode` 工作；
-- 设定明确的版本与移除门槛，避免永久双字段。
-
-## 3. 字段定义
-
-| 字段 | 状态 | 类型/取值 | 语义 |
-|---|---|---|---|
-| `net_mode` | **正式** | string；当前运行时 `sta`；`ap`/`apsta` 仅为历史兼容值 | 网络模式快照；当前固件强制 STA |
-| `mode` | **兼容/弃用** | string；与 `net_mode` 同值 | 同一快照的旧字段；不得独立派生 |
-| `device.status.network.net_mode` | 正式（新增） | 同 `net_mode` | 与 `network.status` 对齐 |
-| `device.status.network.mode` | 兼容/弃用 | 同 `mode` | 保留给旧消费者 |
-
-规则：
-
-- 兼容阶段两字段必须同时存在且相等；任一缺失或冲突都不能静默择一。
-- `mode` 不得用于新的业务判据；新代码使用 `net_mode`。
-- `config.get.network.net_mode` 保持不变（该命令已是 `net_mode`）。
-
-## 4. Contract 变更范围
-
-| Contract 条目 | 变更 |
+| 项 | 决策 |
 |---|---|
-| `commands.network.status.data` | 保留 `net_mode`；新增 `mode`（deprecated，注明与 `net_mode` 同值） |
-| `commands.device.status.data.network` | 保留 `mode`；新增 `net_mode`（正式，注明与 `mode` 同值） |
-| `commands.config.get.data.network` | 不变（`net_mode`） |
-| `errors/states/timing` | 不变 |
+| 正式字段 | **`net_mode`** |
+| `mode` | 当前固件实现中的**错误字段**；统一修正为 `net_mode`，不作为长期兼容字段 |
+| 双字段 | **不采用** |
+| 弃用周期 / adoption 窗口 | **不需要**（无存量设备/固件群体） |
+| `network.status` / `device.status.network` | 共用 builder，统一输出并声明 `net_mode` |
+| Host | 严格按 `net_mode` 验收，不接受 `mode` 回退 |
+| 客户端 | 同步改读 `net_mode`，删除 `mode` 依赖；客户端仓库单独授权 |
 
-Contract 当前为 `1.1-draft`；是否按 minor 升级、是否先冻结 draft，按项目版本规则另行评审，不能为了双字段机械升级。
+## 3. 修改范围
 
-## 5. 固件变更
+| 范围 | 目标 |
+|---|---|
+| Contract `commands.network.status.data` | 保持 `net_mode`；不再声明 `mode` |
+| Contract `commands.device.status.data.network` | `mode` → `net_mode` |
+| Contract `commands.config.get.data.network` | 保持 `net_mode`，不变 |
+| 固件 `app_cmd_build_network_status()` | 只输出 `net_mode`；删除 `mode` |
+| C15-2 Host `status_errors/status_view` | 只认 `net_mode`；不接受 `mode` 回退 |
+| `tools/ble_p0/config_schema_check.py` | `network_status.get("mode")` → `net_mode` |
+| T4 小程序协议文档 | `network.status.mode` → `net_mode` |
+| 客户端 `utils/acceptance.js:917` | 读 `net_mode`；删除 `mode` |
+| 客户端 `contract/v1/commands.json` | `network.status` 同步 `net_mode`；另行核对 `bluetooth` 等漂移 |
 
-- 只改共享 builder `app_cmd_build_network_status()`，同一快照输出 `mode` 与 `net_mode`；
-- 两字段值必须由同一 `snap.net_mode` 派生，禁止分别读取或分别转换；
-- 不改变其他字段、不改变 `device.status.network` 语义、不新增命令；
-- 构建与静态检查通过后，才进入 Host/设备验证。
+**不在本次范围**：
 
-## 6. Host / C15-2 harness
+- `config.set` 输入中的 `net_mode` 别名/相关字段；
+- `network.scan`、`bluetooth` 域或其他命令的 `mode` 字段；
+- `config.get.network.net_mode`（保持不变）。
 
-- `status_errors` 继续以 `net_mode` 为正式判据；
-- `status_view` 同时记录 `mode`，用于兼容性证据；
-- 两字段冲突、任一缺失：fail-closed（不静默取一个）；
+这些必须按各自 Contract 和消费者单独核对，不能仅凭名称相似一并修改。
+
+## 4. 固件实现要点
+
+- 只改共享 builder，同一快照派生 `net_mode`，不新增第二字段；
+- 删除 `mode` 输出，不保留隐式兼容；
+- 不改变其他字段、不新增命令、不改变 operation 状态机；
+- 构建、静态检查和 Host 测试通过后才进入设备验证。
+
+## 5. Host / C15-2 判据
+
+- `status_errors` 只认 `net_mode`；
+- `status_view` 不再读取/记录 `mode`；
 - fixture 覆盖：
-  1. 两字段同时存在且相等；
-  2. 仅 `mode`；
-  3. 仅 `net_mode`；
-  4. 两字段冲突；
-  5. 两字段都缺失；
+  1. `net_mode="sta"` 正常；
+  2. `net_mode` 缺失 → fail；
+  3. `net_mode` 异常值 → fail；
+  4. 仅有 `mode`（旧 wire）→ fail（不兼容回退）；
+  5. `net_mode` 与 `mode` 同时存在时，`mode` 必须被忽略或视为异常（按最终判据，不允许静默择一）；
 - B0/B1–B4 在修复后重新授权并从 B0 重跑，旧 FAIL 不追溯改判。
 
-## 7. 客户端同步（另一仓库，需单独授权）
+## 6. 客户端同步（另一仓库，需单独授权）
 
-| 文件 | 变更 |
-|---|---|
-| `utils/acceptance.js:917` | 优先读 `mode`，缺失时回退 `net_mode`（迁移期）；新版本改用 `net_mode` |
-| 客户端 `contract/v1/commands.json` | `network.status` 增加/修正字段定义，移除 `bluetooth` 等陈旧声明（另行核对） |
-| 新版本客户端 | 读取 `net_mode`；可保留 `mode` 回退 |
+- `utils/acceptance.js:917`：改为读取 `net_mode`，删除 `mode`；
+- 客户端 Contract：`network.status` 同步 `net_mode`；`bluetooth` 等陈旧声明另行核对；
+- 客户端规则/文档跟随硬件规则；
+- 客户端仓库当前基线：`aa4a9cf`（本机）、`5ffe17b`（`github/main`）；`bba65b5` 为其祖先；
+- 客户端版本分布 `UNKNOWN`，但本项目无存量设备依赖，按开发期同步处理。
 
-客户端仓库当前基线：`aa4a9cf`（本机）、`5ffe17b`（`github/main`，`bba65b5` 的祖先）；版本分布 `UNKNOWN`。
+## 7. 协议版本
 
-## 8. 迁移阶段
+- Contract 当前 `1.1-draft`；
+- 本次是 draft 基线内的字段修正还是需要 minor 升级，按项目版本兼容规则评审，不能机械升级；
+- 不保留双字段，不需要为兼容旧字段单独升版本；
+- 修复后 Contract 两处字段必须一致，避免再次出现同一 builder 两种声明。
 
-| 阶段 | 固件 | Contract | 客户端 |
-|---|---|---|---|
-| 当前 | 仅 `mode` | `network.status.net_mode` / `device.status.network.mode` 冲突 | 诊断读 `mode`；Contract 仍 `net_mode` |
-| 兼容修复 | 双字段同值 | 两命令均明确正式/兼容 | 可继续读 `mode`；Contract 同步 |
-| 迁移 | 双字段；`mode` deprecated | 标注 deprecated 与移除版本 | 新版本读 `net_mode`；旧版本读 `mode` |
-| 移除 | 仅 `net_mode` | 移除 `mode` 声明 | 确认 adoption 窗口结束后移除旧读取 |
+## 8. 验证顺序
 
-## 9. 弃用与移除门槛
+1. 主仓 Contract 两处字段统一；
+2. 固件共享 builder 修改；
+3. Host fixture/判据修改 + 全量 Host + 干净 worktree；
+4. 重新授权设备验证，B0 从零重跑；B1–B4 不沿用旧结果；
+5. 客户端仓库单独修改/验证；
+6. 客户端 Contract、T4 文档、工具同步完成后再评估整体一致性。
 
-移除 `mode` 前必须同时满足：
+## 9. 风险
 
-1. 客户端 Contract 已修正并发布；
-2. `acceptance.js` 已具备 `net_mode` 读取/回退；
-3. 有发布/adoption 证据表明旧版本低于可接受阈值（版本分布当前 `UNKNOWN`，不能假定）；
-4. Contract 版本按规则升级并记录 breaking 影响；
-5. 用户明确批准移除窗口；
-6. 移除后 B0/B1–B4 重新验证。
+- `device.status.network.mode` 的消费者可能未知；需在修改前做只读 inventory；
+- `config_schema_check.py`、T4 文档、客户端诊断均依赖 `mode`，必须同步修改，否则工具/文档漂移；
+- 若客户端未同步升级，T4 诊断显示 `-`，不影响 PASS/FAIL，但文档/规则会不一致；
+- 不修改非共享 builder 的其他 `mode` 字段，避免扩大范围。
 
-不满足任一项，保持双字段，不删除旧字段。
-
-## 10. 测试与验证
-
-- Host：上述 5 类 fixture；全量 C15-2 Host + 干净 worktree；
-- Contract：schema/字段一致性检查；
-- 固件：构建、静态检查、设备身份/OTA 约束；
-- 设备：修复后重新授权，B0 从零重跑；B1–B4 不沿用旧结果；
-- 客户端：另一仓库构建/回归，单独授权；
-- 版本/客户端 adoption：另行评审。
-
-## 11. 风险与未决
-
-- 已部署客户端版本分布 `UNKNOWN`；不能假定所有客户端安全；
-- 客户端 Contract 仍有 `bluetooth` 等陈旧声明，属独立漂移；
-- `device.status.network` 是否也需要双字段，需与 `network.status` 同步决定；
-- Contract `1.1-draft` 的版本规则未冻结；
-- 双字段若不同源派生，会产生冲突；必须 fail-closed。
-
-## 12. 非目标与状态
+## 10. 非目标与状态
 
 - 本设计不修改源码、Contract、测试、客户端或设备；
 - B0 保持原始 `FAIL`；阶段 B `STOP`；B5/B6 未批准；
