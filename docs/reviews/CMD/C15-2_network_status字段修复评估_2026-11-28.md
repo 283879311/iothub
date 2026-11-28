@@ -25,6 +25,8 @@
 | T4 小程序协议文档 | `mode`（`network.status`） |
 | `config.get.network` 消费者 | `net_mode`（另一命令，不受影响） |
 
+客户端只读核查（2026-11-28，见 [小程序 network.status 消费者核查](C15-2_小程序network_status消费者核查_2026-11-28.md)）：`utils/acceptance.js:917` 仅读 `mode` 用于诊断显示；未发现 `network.status.net_mode` 消费者；客户端 Contract 在 `aa4a9cf`/`bba65b5`/`5ffe17b` 仍声明 `net_mode`；版本分布 `UNKNOWN`。
+
 ## 2. 定性
 
 - 不是设备网络异常：wire `mode="sta"` 与 STA 语义一致。
@@ -67,7 +69,7 @@
 
 ## 6. 未决问题
 
-- 外部小程序实际读取 `network.status.mode` 还是 `net_mode`？（仓库内仅 T4 文档，客户端源码不在本仓）
+- 客户端代码已核查：仅 `utils/acceptance.js:917` 读 `network.status.mode`（诊断显示）；未发现 `network.status.net_mode` 消费者；但部署版本分布 `UNKNOWN`（仅 `aa4a9cf`/`bba65b5`/`5ffe17b` 可核对）。
 - Contract `1.1-draft` 的字段修正是否按 minor 版本处理？
 - 是否接受一个版本的显式双字段（C），还是要求单字段切换（B）？
 - `device.status.network.mode` 是否也要随 B 一起改？（当前 Contract 与 wire 都是 `mode`）
