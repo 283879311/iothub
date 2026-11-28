@@ -115,7 +115,7 @@ async def run_precheck(observer, expected_uuid: str, expected_name: str,
         "offset_basis": "latest telemetry sample; includes sampling delay; "
                         "not a clock-drift calibration",
     }
-    now = now_fn()
+    started_at = now_fn()
     try:
         await observer.start()
         user = await observer.fetch_auth_user()
@@ -146,17 +146,32 @@ async def run_precheck(observer, expected_uuid: str, expected_name: str,
                           reason="observer_identity_mismatch")
             return result
 
+        # P12: query_wall is captured immediately before the timeseries call;
+        # the same value defines startTs/endTs, head/tail, coverage and offset.
+        query_wall = now_fn()
+        window_start = query_wall - window_s
+        window_end = query_wall + policy.CLOCK_SKEW_S
+        result["timing"] = {
+            "precheck_started": started_at,
+            "query_wall": query_wall,
+            "pre_query_elapsed_s": round(query_wall - started_at, 3),
+            "window_start": window_start,
+            "window_end": window_end,
+        }
         raw = await observer.fetch_series(
             policy.TELEMETRY_KEYS,
-            int((now - window_s) * 1000),
-            int((now + policy.CLOCK_SKEW_S) * 1000))
+            int(window_start * 1000),
+            int(window_end * 1000))
         series, protocol_errors = policy.parse_series(raw)
         if protocol_errors:
             raise rest.ObserverError("protocol", protocol_errors[0])
-        series, _dropped = policy.drop_future(series, now)
+        series, _dropped = policy.drop_future(series, query_wall)
+        # Client-side window filter: out-of-window samples must not affect
+        # coverage/head/tail metrics.
+        series = policy.filter_window(series, window_start, window_end)
 
-        checks = analyze_series(series, now, window_s, max_gap_s, max_age_s,
-                                min_samples)
+        checks = analyze_series(series, query_wall, window_s, max_gap_s,
+                                max_age_s, min_samples)
         result["series"] = checks
         if any(not item["enough"] for item in checks.values()):
             result.update(verdict="FAIL",

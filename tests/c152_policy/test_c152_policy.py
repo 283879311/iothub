@@ -199,6 +199,13 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(p.missing_window_keys(win),
                          ["net_mode", "uart_baudrate", "sta_has_ip"])
 
+    def test_filter_window(self):
+        s, _ = p.parse_series(series(net_mode=[point(T0 - 10, "sta"),
+                                               point(T0, "sta"),
+                                               point(T0 + 10, "sta")]))
+        out = p.filter_window(s, T0, T0 + 5)
+        self.assertEqual([x["ts"] for x in out["net_mode"]], [T0])
+
     def test_drop_future(self):
         s, _ = p.parse_series(series(net_mode=[point(T0, "sta"),
                                                point(T0 + 100, "sta")]))

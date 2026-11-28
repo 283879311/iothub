@@ -116,6 +116,36 @@ class PassTests(unittest.TestCase):
                          ("STOP", "observer_server"))
         self.assertEqual(obs.series_calls, 1)
 
+    def test_query_wall_is_captured_after_identity_checks(self):
+        calls = {"n": 0}
+
+        def now_fn():
+            calls["n"] += 1
+            return NOW + 100.0 * calls["n"]
+
+        # series is aligned to the second now_fn() call (query_wall=NOW+200)
+        result = run_precheck(
+            FakeObserver(series=dense_series(NOW + 200)), now_fn=now_fn)
+        self.assertEqual((result["verdict"], result["reason"]),
+                         ("PASS", "precheck_ok"))
+        self.assertEqual(result["timing"]["query_wall"], NOW + 200.0)
+        self.assertEqual(result["timing"]["pre_query_elapsed_s"], 100.0)
+        self.assertAlmostEqual(result["series"]["net_mode"]["offset_s"], 5.0,
+                               places=3)
+
+    def test_out_of_window_samples_filtered(self):
+        series = dense_series(NOW)
+        for key in series:
+            series[key].append({"ts": int((NOW - 2000.0) * 1000),
+                                "value": VALUES[key]})
+            series[key].append({"ts": int((NOW + 100.0) * 1000),
+                                "value": VALUES[key]})
+        result = run_precheck(FakeObserver(series=series))
+        self.assertEqual((result["verdict"], result["reason"]),
+                         ("PASS", "precheck_ok"))
+        for key in VALUES:
+            self.assertEqual(result["series"][key]["n"], 90)
+
 
 class TelemetryTests(unittest.TestCase):
     def test_insufficient_samples(self):

@@ -193,6 +193,14 @@ def window_samples(series: dict, w0: float, w1: float) -> dict:
     return out
 
 
+def filter_window(series: dict, w0: float, w1: float) -> dict:
+    """Client-side window filter; drops samples outside [w0, w1]."""
+    out: dict[str, list[dict]] = {}
+    for key, samples in series.items():
+        out[key] = [s for s in samples if w0 <= s["ts"] <= w1]
+    return out
+
+
 def fresh_window_samples(series: dict, baseline: dict | None,
                          write_elapsed: float, terminal_elapsed: float,
                          max_delay: float = MAX_DATA_DELAY_S,
