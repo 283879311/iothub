@@ -311,6 +311,13 @@
   约束并在返回后复查 deadline；写命令只发一次，异常/超时 → `STOP`。
 - 凭据/JWT 仅在内存中使用，不写入日志、结果文件或测试；客户账号查询成功不等于
   已验证其全部权限只读。
+- 零写预检：`--preflight-only` 只做身份、REST 绑定、就绪、基线、状态/属性读取，
+  结构上不发送 `network.tryconnect`；结果 `mode=preflight_only`、`write_count=0`。
+  cadence 门禁（`n≥6`、`max_gap≤30 s`、最新样本 `age≤30 s`）不满足 → `FAIL/preflight_cadence`；
+  这些是本 harness 的验收阈值，不是固件/TB 保证。
+- `c152_rest_precheck.py`：独立只读 15 min REST 检查（无 BLE/MQTT）；`POST /api/auth/login`
+  后仅 GET auth/user、tenant/devices（期望 403）、device、timeseries；逐 key 输出样本数、
+  首尾缺口、最大间隔、覆盖率与 `offset_s`；不自动重试、不保存凭据/JWT。
 - 纯判定在 `c152_policy.py`；REST 映射在 `c152_rest_observer.py`；Host 测试：
   `make -C tests/c152_policy run`（fake REST transport / fake BLE session / fake clock，
   覆盖缺失/陈旧/边界/时钟偏差/401/403/404/429/5xx/超时/冲突/身份/终态/退出码/无 MQTT 依赖）。
