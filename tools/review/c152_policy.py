@@ -39,6 +39,12 @@ MAX_DATA_DELAY_S = 15.0
 ATTR_STALE_WARN_S = 600.0
 SERIES_LIMIT = 500
 
+# Preflight cadence thresholds: acceptance thresholds for this harness, not
+# firmware or ThingsBoard guarantees.
+PREFLIGHT_MIN_SAMPLES = 6
+PREFLIGHT_MAX_GAP_S = 30.0
+PREFLIGHT_MAX_AGE_S = 30.0
+
 IDENTITY_FIELDS = ("device_id", "firmware", "build_sha")
 EXIT_CODES = {"PASS": 0, "FAIL": 1, "NOT_COVERED": 2, "STOP": 3}
 
@@ -237,6 +243,22 @@ def classify_freshness(series: dict, fresh: dict) -> tuple[list[str], list[str]]
 
 def missing_window_keys(samples: dict) -> list[str]:
     return [key for key in TELEMETRY_KEYS if not samples.get(key)]
+
+
+def preflight_cadence_errors(cadence: dict) -> list[str]:
+    """Preflight-only cadence gate; thresholds are harness acceptance values."""
+    errors: list[str] = []
+    for key in TELEMETRY_KEYS:
+        item = cadence.get(key) or {}
+        if item.get("n", 0) < PREFLIGHT_MIN_SAMPLES:
+            errors.append(key + ":insufficient_samples")
+        max_gap = item.get("max_gap_s")
+        if max_gap is not None and max_gap > PREFLIGHT_MAX_GAP_S:
+            errors.append(key + ":gap_exceeded")
+        age = item.get("age_s")
+        if age is None or age > PREFLIGHT_MAX_AGE_S:
+            errors.append(key + ":age_exceeded")
+    return errors
 
 
 def telemetry_violations(samples: dict) -> list[dict]:

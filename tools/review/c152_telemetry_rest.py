@@ -153,22 +153,30 @@ async def run_preflight(deps: Deps, expected: dict | None = None,
                     for a, b in zip(ts_list, ts_list[1:])]
             cadence[key] = {
                 "n": len(ts_list),
+                "first_ts": ts_list[0] if ts_list else None,
                 "last_ts": ts_list[-1] if ts_list else None,
                 "age_s": round(now - ts_list[-1], 3) if ts_list else None,
                 "max_gap_s": max(gaps) if gaps else None,
             }
+        cadence_errors = policy.preflight_cadence_errors(cadence)
         status_view = {key: status.get(key) for key in
                        ("net_mode", "sta_connected", "sta_has_ip",
                         "sta_ip", "sta_ssid", "connected_ssid")}
+        if cadence_errors:
+            verdict, reason = "FAIL", "preflight_cadence"
+        elif status_errs:
+            verdict, reason = "FAIL", "status_inconsistent"
+        elif attr_errs:
+            verdict, reason = "FAIL", "attributes_inconsistent"
+        else:
+            verdict, reason = "PASS", "preflight_ok"
         result.update(
-            verdict=("FAIL" if (status_errs or attr_errs) else "PASS"),
-            reason=("status_inconsistent" if status_errs
-                    else "attributes_inconsistent" if attr_errs
-                    else "preflight_ok"),
+            verdict=verdict, reason=reason,
             status=status_view, status_errors=status_errs, attrs=attrs,
             attr_errors=attr_errs,
             attrs_staleness=policy.attributes_staleness(attrs, now),
             preflight={"cadence": cadence,
+                       "cadence_errors": cadence_errors,
                        "baseline_age_s": {k: round(op_start - s["ts"], 3)
                                           for k, s in baseline.items()}})
         return result

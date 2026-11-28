@@ -388,6 +388,31 @@ class DecisionTests(unittest.TestCase):
             ("STOP", "write_outcome_unknown"))
 
 
+class PreflightCadenceTests(unittest.TestCase):
+    def cadence(self, **over):
+        base = {k: {"n": 12, "max_gap_s": 10.0, "age_s": 10.0}
+                for k in p.TELEMETRY_KEYS}
+        base.update(over)
+        return base
+
+    def test_ok(self):
+        self.assertEqual(p.preflight_cadence_errors(self.cadence()), [])
+
+    def test_errors(self):
+        errors = p.preflight_cadence_errors(self.cadence(
+            net_mode={"n": 5, "max_gap_s": 40.0, "age_s": 31.0}))
+        self.assertIn("net_mode:insufficient_samples", errors)
+        self.assertIn("net_mode:gap_exceeded", errors)
+        self.assertIn("net_mode:age_exceeded", errors)
+
+    def test_missing_key_has_errors(self):
+        cadence = self.cadence()
+        cadence["sta_has_ip"] = {"n": 0, "max_gap_s": None, "age_s": None}
+        errors = p.preflight_cadence_errors(cadence)
+        self.assertIn("sta_has_ip:insufficient_samples", errors)
+        self.assertIn("sta_has_ip:age_exceeded", errors)
+
+
 class MiscTests(unittest.TestCase):
     def test_retry_boundaries(self):
         self.assertTrue(p.should_retry_read(1))

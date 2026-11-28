@@ -85,10 +85,50 @@ class ObserverMappingTests(unittest.TestCase):
             run(obs.fetch_series(("net_mode",), 0, 1))
         self.assertEqual(ctx.exception.code, "protocol")
 
+    def test_fetch_auth_user_and_tenant_probe(self):
+        class T:
+            def __init__(self):
+                self.calls = []
+
+            async def request(self, method, path, token=None, body=None):
+                self.calls.append((method, path))
+                if path.endswith("/login"):
+                    return 200, {"token": "jwt"}
+                if path == "/api/auth/user":
+                    return 200, {"authority": "CUSTOMER_USER",
+                                 "customerId": {"id": "c1"}}
+                if path.startswith("/api/tenant/devices"):
+                    return 403, None
+                return 200, {}
+
+        transport = T()
+        obs = rest.TbRestObserver(transport, "dev", "u", "p")
+        run(obs.start())
+        user = run(obs.fetch_auth_user())
+        self.assertEqual(user["authority"], "CUSTOMER_USER")
+        self.assertEqual(run(obs.probe_tenant_devices()), 403)
+        self.assertIn(("GET", "/api/auth/user"), transport.calls)
+        self.assertTrue(any(path.startswith("/api/tenant/devices")
+                            for _method, path in transport.calls))
+
+    def test_tenant_probe_429_raises(self):
+        class T:
+            async def request(self, method, path, token=None, body=None):
+                if path.endswith("/login"):
+                    return 200, {"token": "jwt"}
+                return 429, None
+
+        obs = rest.TbRestObserver(T(), "dev", "u", "p")
+        run(obs.start())
+        with self.assertRaises(rest.ObserverError) as ctx:
+            run(obs.probe_tenant_devices())
+        self.assertEqual(ctx.exception.code, "rate_limited")
+
 
 class SourceIsolationTests(unittest.TestCase):
     def test_no_mqtt_or_device_token_logic(self):
-        for name in ("c152_telemetry_rest.py", "c152_rest_observer.py"):
+        for name in ("c152_telemetry_rest.py", "c152_rest_observer.py",
+                     "c152_rest_precheck.py"):
             text = (ROOT / "tools" / "review" / name).read_text(encoding="utf-8")
             low = text.lower()
             self.assertNotIn("paho", low, name)

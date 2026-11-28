@@ -13,11 +13,23 @@ from test_c152_runner import (Clock, FakeObserver, FakeSess,  # noqa: E402
                               READY, make_handler, run)
 
 
-def make_preflight(handler=None, observer=None):
+VALUES = {"net_mode": "sta", "uart_baudrate": "115200",
+          "sta_has_ip": "true"}
+
+
+def dense_baseline(clock, shared, count=12, gap_s=10.0, last_age_s=10.0):
+    last = clock.wall - last_age_s
+    return {key: [{"ts": int((last - i * gap_s) * 1000), "value": value}
+                  for i in range(count)]
+            for key, value in VALUES.items()}
+
+
+def make_preflight(handler=None, observer=None, baseline=None):
     clock = Clock()
     shared = {}
     sess = FakeSess(clock, shared, handler or make_handler())
-    obs = observer or FakeObserver(clock, shared)
+    obs = observer or FakeObserver(clock, shared,
+                                   baseline=baseline or dense_baseline)
     deps = r.Deps(sess, obs, clock.time, clock.now, clock.sleep)
     return deps, sess, obs
 
@@ -124,11 +136,40 @@ class PreflightFailureTests(unittest.TestCase):
         clock = Clock()
         shared = {}
         sess = FakeSess(clock, shared, make_handler())
-        obs = FakeObserver(clock, shared, attrs=lambda c, s: [])
+        obs = FakeObserver(clock, shared, baseline=dense_baseline,
+                           attrs=lambda c, s: [])
         deps = r.Deps(sess, obs, clock.time, clock.now, clock.sleep)
         result = run(r.run_preflight(deps))
         self.assertEqual((result["verdict"], result["reason"]),
                          ("FAIL", "attributes_inconsistent"))
+        self.assertEqual(sess.writes, 0)
+
+    def test_cadence_gap_exceeded(self):
+        def gappy(clock, shared):
+            last = clock.wall - 10.0
+            offsets = [0, 10, 20, 60, 70, 80, 90, 100, 110, 120, 130, 140]
+            return {key: [{"ts": int((last - off) * 1000), "value": value}
+                          for off in offsets]
+                    for key, value in VALUES.items()}
+
+        deps, sess, _ = make_preflight(baseline=gappy)
+        result = run(r.run_preflight(deps))
+        self.assertEqual((result["verdict"], result["reason"]),
+                         ("FAIL", "preflight_cadence"))
+        self.assertIn("net_mode:gap_exceeded",
+                      result["preflight"]["cadence_errors"])
+        self.assertEqual(sess.writes, 0)
+
+    def test_cadence_insufficient_samples(self):
+        def sparse(clock, shared):
+            return dense_baseline(clock, shared, count=3)
+
+        deps, sess, _ = make_preflight(baseline=sparse)
+        result = run(r.run_preflight(deps))
+        self.assertEqual((result["verdict"], result["reason"]),
+                         ("FAIL", "preflight_cadence"))
+        self.assertIn("net_mode:insufficient_samples",
+                      result["preflight"]["cadence_errors"])
         self.assertEqual(sess.writes, 0)
 
     def test_no_tryconnect_ever_sent(self):

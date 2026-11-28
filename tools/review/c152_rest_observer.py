@@ -120,6 +120,29 @@ class TbRestObserver:
             raise ObserverError("protocol", "device_not_object")
         return body
 
+    async def fetch_auth_user(self) -> dict:
+        """GET /api/auth/user; caller keeps only authority/customerId."""
+        status, body = await self.transport.request(
+            "GET", "/api/auth/user", token=self._require_token())
+        _classify_status(status)
+        if not isinstance(body, dict):
+            raise ObserverError("protocol", "auth_user_not_object")
+        return body
+
+    async def probe_tenant_devices(self) -> int:
+        """One tenant-level GET; 403 is an expected observation, not an error.
+
+        401/429/5xx/timeout still raise ObserverError. No response body is
+        returned or stored.
+        """
+        status, _body = await self.transport.request(
+            "GET", "/api/tenant/devices?pageSize=1&page=0",
+            token=self._require_token())
+        if status in (200, 403):
+            return status
+        _classify_status(status)
+        raise ObserverError("http_%d" % status)
+
     async def fetch_series(self, keys, start_ms: int, end_ms: int) -> dict:
         query = urllib.parse.urlencode({
             "keys": ",".join(keys),
