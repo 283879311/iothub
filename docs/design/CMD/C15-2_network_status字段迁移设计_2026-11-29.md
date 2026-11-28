@@ -56,7 +56,9 @@
 | `tools/ble_p0/config_schema_check.py` | `network_status.get("mode")` → `net_mode`；这是主仓实施的强制同步项 |
 | T4 小程序协议文档 | `network.status.mode` → `net_mode` |
 | 客户端 `utils/acceptance.js:917` | 诊断读取改为 `net_mode`；删除本路径的 `mode` 读取 |
-| 客户端 `contract/v1/data.js` | `network.status` 保持/同步为 `net_mode`；`device.status.network` 声明同步为 `net_mode`；其他陈旧声明另行核对，不并入本次 |
+| 客户端 `contract/v1/commands.json`（契约事实源） | `device.status.network.mode` → `net_mode`；`network.status` 保持 `net_mode`；其他陈旧声明另行核对，不并入本次 |
+| 客户端 `tools/gen_contract_data.js`（生成工具） | 按既定流程运行，不因本次字段修正修改生成逻辑 |
+| 客户端 `contract/v1/data.js`（确定性生成物） | 由生成工具重新生成，不手工编辑；生成差异按 §6 门禁核验 |
 
 **不在本次范围**：
 
@@ -107,7 +109,15 @@ B0/B1–B4 在修复后重新授权并从 B0 重跑；旧 FAIL 不追溯改判�
 本次已识别的客户端同步项：
 
 - `utils/acceptance.js:917`：当前唯一读取 `network.status.mode` 的代码消费者，仅用于诊断快照/文本，不参与 PASS/FAIL；改为读取 `net_mode`；
-- 客户端 `contract/v1/data.js`：`network.status` 声明 `net_mode`；`device.status.network.mode` 是声明项，没有代码消费者，本设计范围内应与主仓声明统一为 `net_mode`；
+- 生成链：`contract/v1/commands.json`（契约事实源）→ `tools/gen_contract_data.js`（生成工具）→ `contract/v1/data.js`（运行时生成物，禁止手改）；
+- `contract/v1/commands.json`：`network.status` 保持 `net_mode`；将 `device.status.network.mode` 改为 `net_mode`；
+- `contract/v1/data.js:631`：仅作为当前声明不一致在生成物中的证据位置，不是契约事实源；不得直接编辑，必须由生成工具重新生成；
+- 生成差异门禁：
+  1. 修改源文件前记录客户端仓基线（`aa4a9cf`）及相关文件哈希；
+  2. 运行 `tools/gen_contract_data.js`，检查 `data.js` 的完整 diff；
+  3. 仅接受本次字段修正相关变化；
+  4. 若生成结果同时包含其他历史差异，不得混入本次字段修复，也不得手工修改生成物来掩盖差异；
+  5. 出现第 4 条时暂停客户端实施，先查明生成物与源文件的历史漂移，再决定是否将无关生成物刷新拆为独立变更；
 - `utils/bmirror.js`、`pages/netcfg/netcfg.js`、`utils/netdiag.js` 已读取 `net_mode` / `config.network.net_mode`，无需因本次变更改动；
 - 全部 `deviceStatus()` 调用点只读取 `.ble` / `.heap` / `.stack` / `.partition`，未发现 `.network.mode` 代码读取；
 - 客户端 Contract 的 `bluetooth` 等其他陈旧声明另行核对，不纳入本次。
@@ -158,15 +168,16 @@ B0/B1–B4 在修复后重新授权并从 B0 重跑；旧 FAIL 不追溯改判�
 |---|---|---|
 | `utils/acceptance.js:917` | `st.mode`，用于诊断快照与文本 | 唯一代码消费者；不影响 PASS/FAIL，改读 `net_mode` |
 | `utils/bmirror.js`、`pages/netcfg/netcfg.js`、`utils/netdiag.js` | 读取 `net_mode` / `config.network.net_mode` | 无需改 |
-| `contract/v1/data.js:631` | 声明 `device.status.network.mode` | 声明类不一致；同步为 `net_mode`，客户端仓单独授权 |
-| `contract/v1/data.js:701` | 声明 `network.status.net_mode` | 无需改 |
+| `contract/v1/commands.json`（契约事实源） | 声明 `device.status.network.mode`；`network.status` 为 `net_mode` | 源文件需改；`device.status.network.mode` → `net_mode` |
+| `contract/v1/data.js:631`（生成物） | 由 `commands.json` 生成的 `device.status.network.mode` | 仅证据位置，不手改；随生成工具刷新 |
+| `contract/v1/data.js:701`（生成物） | `network.status.net_mode` | 无需改；重新生成后应保持 |
 | 全部 `deviceStatus()` 调用点 | 只读取 `.ble` / `.heap` / `.stack` / `.partition` | 无 `.network` 读取，无需改 |
 
 ### 文档与汇总
 
 - T4 §6.3 写 `network.status.mode`，需同步为 `net_mode`。
 - `BLE命令协议规范.md` 仅提供 `network.status` 摘要、不列字段，无需因本次变更修改。
-- 本次 inventory 识别到错误字段的代码消费者共 2 处：主仓 `config_schema_check.py`（门禁）和客户端 `acceptance.js`（仅诊断）；声明类不一致 2 处（两仓 `device.status.network.mode`）；协议文档 1 处（T4）。
+- 本次 inventory 识别到错误字段的代码消费者共 2 处：主仓 `config_schema_check.py`（门禁）和客户端 `acceptance.js`（仅诊断）；声明类不一致：主仓 Contract 1 处，客户端契约源 `commands.json` 1 处（`data.js` 为其生成物，不重复计为独立事实源）；协议文档 1 处（T4）。
 - `device.status.network.mode` 在主仓和客户端均未发现代码消费者；仍须按 §4/§8 检查共享 builder 两条 wire 路径，不能把“无直接消费者”解释为可不验证。
 - 客户端部署版本分布为 `UNKNOWN`，如上所述不构成本项目的旧版本兼容要求。
 
