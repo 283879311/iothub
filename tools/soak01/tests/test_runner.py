@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import soak01_runner as r  # noqa: E402
+import soak01_cli as cli  # noqa: E402
 
 
 class FakeClock:
@@ -25,13 +26,27 @@ class FakeClock:
     def advance(self, seconds):
         self.sleep(seconds)
 
+    def jump_wall(self, seconds):
+        self.w += seconds
+
 
 class FakeProc:
     def __init__(self, exit_code=None):
         self.exit_code = exit_code
+        self.terminated = False
 
     def poll(self):
         return self.exit_code
+
+    def terminate(self):
+        self.terminated = True
+        self.exit_code = 0
+
+    def wait(self, timeout=None):
+        return 0
+
+    def kill(self):
+        self.exit_code = -9
 
 
 def sample(now, uptime=None, free=40000, largest=34000, mqtt=True,
@@ -183,7 +198,8 @@ class RunnerTests(unittest.TestCase):
 
     def test_total_failed_sessions_boundary(self):
         def sess(now):
-            if now in (120, 240, 360):
+            if (120 <= now < 126 or 240 <= now < 250
+                    or 360 <= now < 380):
                 raise r.SessionError("connect", "refused")
             return sample(now)
         summary, _ = self.run_with(
@@ -197,19 +213,21 @@ class RunnerTests(unittest.TestCase):
             if now >= 120:
                 raise r.SessionError("read", "timeout")
             return sample(now)
-        summary, _ = self.run_with(sess, params=cfg(baseline_s=60))
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, max_consecutive_failures=1))
         self.assertEqual(summary["verdict"], "FAIL")
         self.assertEqual(summary["reason"], "session_failure_limit")
 
     def test_ble_recovery_timeout(self):
         def sess(now):
-            if now == 120:
+            if 120 <= now < 160:
                 raise r.SessionError("login", "bad credentials")
             return sample(now)
-        summary, _ = self.run_with(sess, params=cfg(baseline_s=60,
-                                                    soak_s=600))
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=600, serial_stall_s=600))
         self.assertEqual(summary["verdict"], "FAIL")
         self.assertEqual(summary["reason"], "ble_recovery_timeout")
+        self.assertEqual(summary["ble_last_failure_stage"], "login")
 
     def test_ble_failure_stage_recorded(self):
         def sess(now):
@@ -219,6 +237,85 @@ class RunnerTests(unittest.TestCase):
         summary, _ = self.run_with(
             sess, params=cfg(baseline_s=60, soak_s=600, ble_recovery_s=90))
         self.assertEqual(summary["ble_failure_stages"], ["login"])
+
+    def test_ble_recovery_success_records_actual_time(self):
+        def sess(now):
+            if 120 <= now < 121:
+                raise r.SessionError("login", "bad", {"connect": 10, "login": 20})
+            return sample(now)
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=600, serial_stall_s=1200))
+        self.assertEqual(summary["verdict"], "PASS")
+        self.assertAlmostEqual(summary["ble_recovery_max_s"], 3.0)
+        self.assertEqual(summary["failed_sessions"], 1)
+        self.assertEqual(summary["ble_failure_stages"], ["login"])
+        self.assertEqual(summary["ble_last_failure_stage"], "login")
+        self.assertEqual(summary["ble_failure_stage_ms"][0]["login"], 20)
+        self.assertGreaterEqual(summary["window_failed_samples"], 1)
+
+    def test_wall_clock_jump_uses_actual_end(self):
+        clock = FakeClock()
+
+        def sess(now):
+            if now == 180:
+                clock.jump_wall(100)
+            return sample(now)
+        clock_ref = clock
+
+        def telemetry(ws, we):
+            self.assertEqual(we, clock_ref.wall())
+            return telemetry_pass()
+
+        summary, _ = self.run_with(
+            sess, telemetry=telemetry, clock=clock_ref,
+            params=cfg(baseline_s=60, soak_s=120))
+        self.assertEqual(summary["window_end_wall"], 1_700_000_280.0)
+
+    def test_mqtt_interval_recorded(self):
+        def sess(now):
+            return sample(now, mqtt=(now != 120))
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=240))
+        self.assertEqual(summary["verdict"], "PASS")
+        self.assertEqual(len(summary["mqtt_intervals"]), 1)
+        interval = summary["mqtt_intervals"][0]
+        self.assertTrue(interval["recovered"])
+        self.assertEqual(interval["duration_s"], 60)
+
+    def test_serial_mqtt_disconnect_count(self):
+        state = {"path": None}
+
+        def sess(now):
+            if now in (120, 240):
+                with open(state["path"], "a", encoding="utf-8") as f:
+                    f.write("MQTT_EVENT_DISCONNECTED\n")
+                    f.write("MQTT_EVENT_CONNECTED\n")
+            return sample(now)
+        clock = FakeClock()
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        state["path"] = str(path)
+        runner = r.Runner(cfg(baseline_s=60, soak_s=240), sess,
+                          r.SerialTail(path), clock, tmp.name, telemetry_pass)
+        summary = runner.run()
+        tmp.cleanup()
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertEqual(summary["reason"], "mqtt_disconnect_count")
+        self.assertEqual(summary["serial_mqtt_disconnects"], 2)
+
+    def test_telemetry_summary_exception(self):
+        def telemetry(ws, we):
+            raise RuntimeError("tb file unreadable")
+        summary, _ = self.run_with(lambda now: sample(now), telemetry=telemetry)
+        self.assertEqual(summary["verdict"], "PASS_WITH_GAPS")
+        self.assertEqual(summary["telemetry"]["status"], "NOT_MEASURABLE")
+        self.assertIn("tb file unreadable", summary["telemetry"]["error"])
+
+    def test_stop_capture_terminates(self):
+        proc = FakeProc(exit_code=None)
+        cli._stop_capture(proc)
+        self.assertTrue(proc.terminated)
 
     def test_resource_stop(self):
         def sess(now):

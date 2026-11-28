@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SOAK-01 runner (outside repository), Rev.2.
+"""SOAK-01 runner (outside repository), Rev.3.
 
 - monotonic clock only for local durations; Unix wall time for evidence windows
 - serial capture started once; runner tails the log and never opens the port
@@ -8,22 +8,11 @@
   BLE failure threshold, MQTT recovery timeout, or evidence gap
 """
 from __future__ import annotations
-import argparse
 import json
-import signal
-import subprocess
-import sys
-import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from soak01_io import (
-    P0BleBackend,
-    RealClock,
-    SerialTail,
-    SessionError,
-    StopTest,
-)
+from soak01_io import SerialTail, SessionError, StopTest
 
 @dataclass
 class Config:
@@ -40,6 +29,7 @@ class Config:
     max_failed_sessions: int = 3
     max_consecutive_failures: int = 3
     ble_recovery_s: float = 30
+    ble_retry_interval_s: float = 3
     mqtt_max_disconnects: int = 1
     mqtt_recovery_s: float = 60
     telemetry_e2e_max_loss_pct: float = 1.0
@@ -93,14 +83,19 @@ class Runner:
         last_sample_mono = None
         failed_total = failed_consec = 0
         failure_stages = []
-        last_failure_mono = last_failure_stage = None
+        failure_stage_ms = []
+        ble_last_failure_stage = None
+        last_free_heap = last_largest = None
         ble_recovery_max = 0.0
         mqtt_down_mono = None
+        mqtt_down_start_wall = None
+        mqtt_intervals = []
         mqtt_last_error = ""
         mqtt_confirmed = mqtt_suspected = mqtt_unknown = 0
         serial_disconnects = serial_connects = 0
         resource_warnings = 0
         warning_active = False
+        window_failed_samples = 0
         serial_size = self.serial_tail.size()
         serial_last_change = start_mono
         verdict = reason = None
@@ -144,16 +139,31 @@ class Runner:
                         serial_disconnects += 1
                         if mqtt_down_mono is None:
                             mqtt_down_mono = now
+                            mqtt_down_start_wall = self.clock.wall()
                             mqtt_confirmed += 1
                             events.append({"ts_mono": now,
-                                           "ts_wall": self.clock.wall(),
+                                           "ts_wall": mqtt_down_start_wall,
                                            "kind": "mqtt_confirmed_down"})
+                            if mqtt_confirmed > cfg.mqtt_max_disconnects:
+                                raise StopTest(
+                                    "BLOCKED" if phase == "BASELINE" else "FAIL",
+                                    "mqtt_disconnect_count")
                     elif ev["kind"] == "mqtt_connect":
                         serial_connects += 1
                         if mqtt_down_mono is not None:
                             duration = now - mqtt_down_mono
+                            end_wall = self.clock.wall()
+                            interval = {
+                                "start_mono": mqtt_down_mono,
+                                "start_wall": mqtt_down_start_wall,
+                                "end_mono": now,
+                                "end_wall": end_wall,
+                                "duration_s": duration,
+                                "recovered": True,
+                            }
+                            mqtt_intervals.append(interval)
                             events.append({"ts_mono": now,
-                                           "ts_wall": self.clock.wall(),
+                                           "ts_wall": end_wall,
                                            "kind": "mqtt_recovered",
                                            "duration_s": duration})
                             if duration > cfg.mqtt_recovery_s:
@@ -161,6 +171,7 @@ class Runner:
                                     "BLOCKED" if phase == "BASELINE" else "FAIL",
                                     "mqtt_recovery_timeout")
                             mqtt_down_mono = None
+                            mqtt_down_start_wall = None
                     elif ev["kind"] == "mqtt_restart":
                         mqtt_suspected += 1
                         events.append({"ts_mono": now,
@@ -170,42 +181,107 @@ class Runner:
                 try:
                     sample = dict(self.session_fn(now))
                     failed_consec = 0
-                    if last_failure_mono is not None:
-                        recovery = now - last_failure_mono
-                        ble_recovery_max = max(ble_recovery_max, recovery)
-                        events.append({"ts_mono": now,
-                                       "ts_wall": self.clock.wall(),
-                                       "kind": "ble_recovered",
-                                       "stage": last_failure_stage,
-                                       "duration_s": recovery})
-                        if recovery > cfg.ble_recovery_s:
-                            raise StopTest(
-                                "BLOCKED" if phase == "BASELINE" else "FAIL",
-                                "ble_recovery_timeout")
-                        last_failure_mono = last_failure_stage = None
                 except StopTest:
                     raise
                 except SessionError as exc:
                     failed_total += 1
                     failed_consec += 1
                     failure_stages.append(exc.stage)
-                    last_failure_mono = now
-                    last_failure_stage = exc.stage
+                    failure_stage_ms.append(exc.stage_ms)
+                    ble_last_failure_stage = exc.stage
                     samples.append({"ts_mono": now, "ts_wall": self.clock.wall(),
-                                    "error": str(exc), "stage": exc.stage})
+                                    "error": str(exc), "stage": exc.stage,
+                                    "stage_ms": exc.stage_ms})
                     last_sample_mono = now
                     events.append({"ts_mono": now, "ts_wall": self.clock.wall(),
                                    "kind": "session_failure",
-                                   "stage": exc.stage, "error": str(exc)})
+                                   "stage": exc.stage, "error": str(exc),
+                                   "stage_ms": exc.stage_ms})
                     if (failed_total >= cfg.max_failed_sessions
                             or failed_consec >= cfg.max_consecutive_failures):
                         raise StopTest(
                             "BLOCKED" if phase == "BASELINE" else "FAIL",
                             "session_failure_limit")
-                    self.clock.sleep(cfg.interval_s)
-                    continue
+
+                    deadline = now + cfg.ble_recovery_s
+                    attempts = 0
+                    recovered = None
+                    while self.clock.mono() < deadline:
+                        if (self.capture_proc is not None
+                                and self.capture_proc.poll() is not None):
+                            raise StopTest("INCOMPLETE", "capture_exited")
+                        if (phase == "SOAK"
+                                and self.clock.mono() - serial_last_change
+                                > cfg.serial_stall_s):
+                            raise StopTest("INCOMPLETE", "serial_stall")
+                        if (phase == "SOAK" and last_free_heap is not None
+                                and last_largest is not None
+                                and (last_free_heap < cfg.free_stop_kb * 1024
+                                     or last_largest < cfg.largest_stop_kb * 1024)):
+                            raise StopTest("FAIL", "resource_stop")
+                        self.clock.sleep(cfg.ble_retry_interval_s)
+                        if self.clock.mono() > deadline:
+                            break
+                        attempts += 1
+                        retry_start = self.clock.mono()
+                        try:
+                            retry_sample = dict(self.session_fn(retry_start))
+                            retry_end = self.clock.mono()
+                            recovery = retry_end - now
+                            if recovery > cfg.ble_recovery_s:
+                                raise StopTest(
+                                    "BLOCKED" if phase == "BASELINE" else "FAIL",
+                                    "ble_recovery_timeout")
+                            recovered = (retry_sample, recovery, attempts)
+                            events.append({"ts_mono": retry_start,
+                                           "ts_wall": self.clock.wall(),
+                                           "kind": "ble_retry_ok",
+                                           "attempt": attempts,
+                                           "start_mono": retry_start,
+                                           "end_mono": retry_end,
+                                           "duration_s": recovery,
+                                           "stage_ms": retry_sample.get("stage_ms")})
+                            break
+                        except StopTest:
+                            raise
+                        except SessionError as rexc:
+                            retry_end = self.clock.mono()
+                            ble_last_failure_stage = rexc.stage
+                            events.append({"ts_mono": retry_start,
+                                           "ts_wall": self.clock.wall(),
+                                           "kind": "ble_retry_failed",
+                                           "attempt": attempts,
+                                           "start_mono": retry_start,
+                                           "end_mono": retry_end,
+                                           "duration_s": retry_end - retry_start,
+                                           "stage": rexc.stage,
+                                           "stage_ms": rexc.stage_ms,
+                                           "error": str(rexc)})
+                        except Exception as exc:  # noqa: BLE001
+                            raise StopTest(
+                                "INCOMPLETE",
+                                f"session_exception:{type(exc).__name__}")
+                    if recovered is None:
+                        raise StopTest(
+                            "BLOCKED" if phase == "BASELINE" else "FAIL",
+                            "ble_recovery_timeout")
+                    sample, recovery, attempts = recovered
+                    ble_recovery_max = max(ble_recovery_max, recovery)
+                    failed_consec = 0
+                    now = self.clock.mono()
+                    sample["recovery_s"] = recovery
+                    sample["retry_attempts"] = attempts
+                    events.append({"ts_mono": now, "ts_wall": self.clock.wall(),
+                                   "kind": "ble_recovered",
+                                   "stage": exc.stage,
+                                   "duration_s": recovery,
+                                   "attempts": attempts})
+                except StopTest:
+                    raise
                 except Exception as exc:  # noqa: BLE001
-                    raise StopTest("INCOMPLETE", f"session_exception:{type(exc).__name__}")
+                    raise StopTest(
+                        "INCOMPLETE",
+                        f"session_exception:{type(exc).__name__}")
 
                 sample["ts_mono"] = now
                 sample["ts_wall"] = self.clock.wall()
@@ -256,6 +332,8 @@ class Runner:
 
                 free_heap = sample.get("free_heap")
                 largest = sample.get("largest")
+                last_free_heap = free_heap
+                last_largest = largest
                 mqtt_ok = sample.get("mqtt_connected") is True
                 err = sample.get("mqtt_last_error") or ""
                 if err and not mqtt_last_error:
@@ -300,19 +378,30 @@ class Runner:
                     if mqtt_ok:
                         if mqtt_down_mono is not None:
                             duration = now - mqtt_down_mono
+                            end_wall = self.clock.wall()
+                            mqtt_intervals.append({
+                                "start_mono": mqtt_down_mono,
+                                "start_wall": mqtt_down_start_wall,
+                                "end_mono": now,
+                                "end_wall": end_wall,
+                                "duration_s": duration,
+                                "recovered": True,
+                            })
                             events.append({"ts_mono": now,
-                                           "ts_wall": self.clock.wall(),
+                                           "ts_wall": end_wall,
                                            "kind": "mqtt_recovered",
                                            "duration_s": duration})
                             if duration > cfg.mqtt_recovery_s:
                                 raise StopTest("FAIL", "mqtt_recovery_timeout")
                             mqtt_down_mono = None
+                            mqtt_down_start_wall = None
                     else:
                         if mqtt_down_mono is None:
                             mqtt_down_mono = now
+                            mqtt_down_start_wall = self.clock.wall()
                             mqtt_confirmed += 1
                             events.append({"ts_mono": now,
-                                           "ts_wall": self.clock.wall(),
+                                           "ts_wall": mqtt_down_start_wall,
                                            "kind": "mqtt_confirmed_down"})
                             if mqtt_confirmed > cfg.mqtt_max_disconnects:
                                 raise StopTest("FAIL", "mqtt_disconnect_count")
@@ -322,6 +411,7 @@ class Runner:
                     if now >= window_end_mono:
                         if mqtt_down_mono is not None:
                             raise StopTest("FAIL", "mqtt_down_at_end")
+                        window_end_wall = self.clock.wall()
                         break
                 self.clock.sleep(cfg.interval_s)
             else:
@@ -331,16 +421,37 @@ class Runner:
         except KeyboardInterrupt:
             verdict, reason = "INCOMPLETE", "interrupted"
 
+        if mqtt_down_mono is not None:
+            mqtt_intervals.append({
+                "start_mono": mqtt_down_mono,
+                "start_wall": mqtt_down_start_wall,
+                "end_mono": None,
+                "end_wall": None,
+                "duration_s": None,
+                "recovered": False,
+            })
         if window_start_mono is not None and last_sample_mono is not None:
             window_samples = [s for s in samples
                               if s.get("ts_mono") is not None
                               and s["ts_mono"] >= window_start_mono]
+            valid_samples = [s for s in window_samples if "error" not in s]
             expected_intervals = int((self.clock.mono() - window_start_mono)
                                      // cfg.interval_s)
-            mqtt_unknown = max(0, expected_intervals - len(window_samples))
+            mqtt_unknown = max(0, expected_intervals - len(valid_samples))
+            window_failed_samples = len(window_samples) - len(valid_samples)
         telemetry = {"status": "NOT_MEASURABLE"}
         if window_start_wall is not None and self.telemetry_fn is not None:
-            telemetry = self.telemetry_fn(window_start_wall, window_end_wall)
+            try:
+                telemetry = self.telemetry_fn(window_start_wall, window_end_wall)
+            except Exception as exc:  # noqa: BLE001
+                telemetry = {
+                    "status": "NOT_MEASURABLE",
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+                events.append({"ts_mono": self.clock.mono(),
+                               "ts_wall": self.clock.wall(),
+                               "kind": "telemetry_summary_error",
+                               "error": telemetry["error"]})
         if verdict is None:
             tstat = telemetry.get("status")
             if tstat == "FAIL":
@@ -367,12 +478,16 @@ class Runner:
             "samples": len(samples),
             "failed_sessions": failed_total,
             "ble_failure_stages": failure_stages,
+            "ble_failure_stage_ms": failure_stage_ms,
+            "ble_last_failure_stage": ble_last_failure_stage,
             "ble_recovery_max_s": ble_recovery_max,
             "baseline_restarts": sum(1 for e in events
                                      if e.get("kind") == "baseline_restart"),
             "mqtt_confirmed_disconnects": mqtt_confirmed,
+            "mqtt_intervals": mqtt_intervals,
             "mqtt_suspected": mqtt_suspected,
             "mqtt_unknown_intervals": mqtt_unknown,
+            "window_failed_samples": window_failed_samples,
             "serial_mqtt_disconnects": serial_disconnects,
             "serial_mqtt_connects": serial_connects,
             "resource_warnings": resource_warnings,
@@ -398,70 +513,3 @@ class Runner:
         (self.out_dir / "summary.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8")
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--params", default=str(Path(__file__).with_name("params.json")))
-    ap.add_argument("--out-dir", required=True)
-    ap.add_argument("--serial-log")
-    ap.add_argument("--serial-port")
-    ap.add_argument("--tb-jsonl")
-    ap.add_argument("--tb-coverage")
-    ap.add_argument("--repo-root", default="/home/tc/esp/workspace/iothub")
-    ap.add_argument("--addr", default="10:97:BD:D3:65:DA")
-    ns = ap.parse_args()
-
-    cfg = load_config(ns.params)
-    out = Path(ns.out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    capture = None
-    if ns.serial_log:
-        serial_log = Path(ns.serial_log)
-    elif ns.serial_port:
-        serial_log = out / "serial_soak.log"
-        capture = subprocess.Popen([
-            sys.executable, str(Path(ns.repo_root) / "tools" / "capture_serial.py"),
-            ns.serial_port, str(serial_log)])
-        for _ in range(40):
-            if serial_log.exists():
-                break
-            if capture.poll() is not None:
-                raise SystemExit("serial capture exited before opening the port")
-            time.sleep(0.25)
-        else:
-            raise SystemExit("serial capture did not create its log in 10s")
-    else:
-        raise SystemExit("--serial-log or --serial-port required")
-
-    telemetry_fn = None
-    if ns.tb_jsonl:
-        sys.path.insert(0, str(Path(__file__).parent))
-        import tb_observer
-
-        def telemetry_fn(ws, we):
-            return tb_observer.summarize_jsonl(
-                ns.tb_jsonl, cfg.telemetry_period_s, ws, we,
-                cfg.telemetry_keys or [],
-                cfg.telemetry_e2e_max_loss_pct,
-                cfg.telemetry_max_gap_periods,
-                coverage_path=ns.tb_coverage)
-
-    backend = P0BleBackend(ns.repo_root, ns.addr)
-    runner = Runner(cfg, backend, SerialTail(serial_log), RealClock(), out,
-                    telemetry_fn, capture)
-    signal.signal(signal.SIGTERM, lambda *_: runner.request_stop("sigterm"))
-    try:
-        summary = runner.run()
-    finally:
-        if capture is not None:
-            capture.terminate()
-            try:
-                capture.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                capture.kill()
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
-
-
-if __name__ == "__main__":
-    main()

@@ -27,6 +27,26 @@ class SummarizeTests(unittest.TestCase):
         self.assertEqual(out["status"], "FAIL")
         self.assertEqual(out["e2e_gap"], "NOT_MEASURABLE")
 
+    def test_head_gap_fails(self):
+        out = t.summarize(points(range(360, 601, 60)), 60, 0, 600,
+                          ["net_mode"])
+        self.assertGreaterEqual(out["per_key"]["net_mode"]["max_gap_s"], 360)
+        self.assertEqual(out["status"], "FAIL")
+
+    def test_tail_gap_fails(self):
+        out = t.summarize(points(range(0, 241, 60)), 60, 0, 600,
+                          ["net_mode"])
+        self.assertGreaterEqual(out["per_key"]["net_mode"]["max_gap_s"], 360)
+        self.assertEqual(out["status"], "FAIL")
+
+    def test_zero_points_with_full_coverage_fails(self):
+        out = t.summarize([], 60, 0, 600, ["net_mode"],
+                          coverage={"start": 0, "end": 600,
+                                    "truncated": False, "polls": 10,
+                                    "errors": 0})
+        self.assertEqual(out["per_key"]["net_mode"]["server_status"], "FAIL")
+        self.assertEqual(out["status"], "FAIL")
+
     def test_gap_fails(self):
         out = t.summarize(points([0, 180, 240, 300, 360, 420, 480, 540]),
                           60, 0, 600, ["net_mode"])

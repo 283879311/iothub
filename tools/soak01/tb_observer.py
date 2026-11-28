@@ -73,11 +73,15 @@ def summarize(points, period_s, window_start, window_end, keys,
     for key, ts_set in by_key.items():
         ts_list = sorted(ts_set)
         gaps = [b - a for a, b in zip(ts_list, ts_list[1:])]
-        max_gap = max(gaps) if gaps else None
+        boundary = []
+        if ts_list:
+            boundary.append(ts_list[0] - window_start)
+            boundary.append(window_end - ts_list[-1])
+        max_gap = max(gaps + boundary) if (gaps or boundary) else None
         received = len(ts_list)
         loss = max(0.0, (expected - received) / expected * 100.0)
         if received == 0:
-            server_status = "NOT_MEASURABLE"
+            server_status = "FAIL" if out["coverage_ok"] else "NOT_MEASURABLE"
         elif loss > max_loss_pct or (max_gap is not None
                                      and max_gap > max_gap_periods * period_s):
             server_status = "FAIL"

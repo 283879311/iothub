@@ -12,6 +12,7 @@
   "max_failed_sessions": 3,
   "max_consecutive_failures": 3,
   "ble_recovery_s": 30,
+  "ble_retry_interval_s": 3,
   "mqtt_max_disconnects": 1,
   "mqtt_recovery_s": 60,
   "telemetry_e2e_max_loss_pct": 1.0,

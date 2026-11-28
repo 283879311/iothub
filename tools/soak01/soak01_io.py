@@ -28,9 +28,10 @@ class StopTest(Exception):
 
 
 class SessionError(Exception):
-    def __init__(self, stage, detail):
+    def __init__(self, stage, detail, stage_ms=None):
         super().__init__(f"{stage}: {detail}")
         self.stage = stage
+        self.stage_ms = stage_ms or {}
 
 
 class SerialTail:
@@ -99,7 +100,8 @@ class P0BleBackend:
         cli = None
         stage = "connect"
         t0 = time.monotonic()
-        t_connect = t_login = t_read = t0
+        t_connect = t_login = None
+        t_read = t0
         try:
             cli = BleakClient(self.address, timeout=25)
             await cli.connect()
@@ -119,7 +121,14 @@ class P0BleBackend:
             ns = await sess.v1("network.status", {}, timeout=15)
             t_read = time.monotonic()
         except Exception as exc:  # noqa: BLE001
-            raise SessionError(stage, str(exc)) from exc
+            now = time.monotonic()
+            stage_ms = {
+                "connect": round((t_connect - t0) * 1000, 1) if t_connect else None,
+                "login": (round((t_login - t_connect) * 1000, 1)
+                          if t_login and t_connect else None),
+                "read": round((now - t_login) * 1000, 1) if t_login else None,
+            }
+            raise SessionError(stage, str(exc), stage_ms) from exc
         finally:
             if cli is not None:
                 try:
