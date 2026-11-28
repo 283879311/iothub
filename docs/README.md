@@ -43,6 +43,7 @@
 - [C15-2 network.status 字段统一设计（单字段 `net_mode`，2026-11-29）](design/CMD/C15-2_network_status字段迁移设计_2026-11-29.md)：C 双字段方案已撤回；`net_mode` 正式、`mode` 为错误字段并统一修正；Contract/固件/Host/客户端同步；DRAFT/PENDING。
 - [C15-2 network.status 字段统一设计评审（2026-11-29）](reviews/CMD/C15-2_network_status字段统一设计评审_2026-11-29.md)：R1–R6 全部 PASS，正式设计评审 **PASS（仅设计，不含实施授权）**；O1–O3 遗留项；主仓/客户端/设备授权均未授予。
 - [C15-2 net_mode 主仓实施构建环境阻断记录（2026-11-29）](reviews/CMD/C15-2_net_mode实施构建环境阻断记录_2026-11-29.md)：方案 A 后生产 build-only **PASS**（`1.3-8ccef54`，镜像 1,182,480 B）；wire 仍 **NOT_COVERED**；早期两次环境门禁失败保留为历史。
+- [固件长期运行与异常韧性测试计划（2026-11-29）](design/固件长期运行与异常韧性测试计划_2026-11-29.md)：SOAK-01～06 门禁、停止条件与状态定义；**DRAFT / NOT_AUTHORIZED**；全部 `BLOCKED`，未授权执行；新固件 `build_sha` 待设备核验。
 - [C15-2 MQTT 路径判据与 harness 设计（2026-11-28，HISTORICAL）](design/CMD/C15-2_MQTT路径判据与harness设计_2026-11-28.md)：被上一份设计取代；保留 attributes 字段来源冲突与第二 MQTT 会话副作用记录。
 - [C15-2 hook/defer 诊断实现与 Host 验证（2026-11-27）](reviews/CMD/C15-2_hook_defer诊断实现与Host验证_2026-11-27.md)：实施基线、H1–H27 结果、构建/符号隔离与 NOT_COVERED 清单。
 - [C15-2 hook 路径设备验证（2026-11-28）](reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)：A0 连接参数预检 + A1 真 300 s TTL 的 hook 路径结果；C15-2 原始 NOT_COVERED 与 CMD-15 `TEST_PENDING` 不变。
