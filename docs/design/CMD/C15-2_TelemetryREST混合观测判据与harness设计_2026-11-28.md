@@ -55,7 +55,7 @@ TB REST 依据（2026-11-28 只读实测）：
 
 说明：
 
-- 三个单调时间点：`t_baseline`（基线校验完成）、`t_write`（实际发送 `network.tryconnect` 前）、`t_terminal`（终态确认）。下界与上界都用相对差值，主机/TB 的固定绝对偏差在差值中抵消。
+- 三个单调时间点：`t_baseline`（基线校验完成）、`t_write`（`Session.Response.tx_time`：拿到 tx lock、过完限速后、第一次 GATT 写入前；fake 无此字段时退回调用前时间）、`t_terminal`（终态确认）。下界与上界都用相对差值，主机/TB 的固定绝对偏差在差值中抵消。
 - 下界严格大于 `baseline_ts + (t_write-t_baseline)`：**基线之后、写命令之前**发布的样本被排除；恰好落在下界的样本视为不可判定，保守排除。
 - 上界 `baseline_ts + (t_terminal-t_baseline) + 20 s`（`MAX_DATA_DELAY_S=15` + `CLOCK_SKEW_S=5`），包含端点。
 - 时间参数：`CLOCK_SKEW_S=5`（上界余量）、`MAX_DATA_DELAY_S=15`、`BASELINE_MAX_AGE_S=30`。

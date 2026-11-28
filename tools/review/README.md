@@ -295,8 +295,9 @@
   `device`/`values/timeseries`/`values/attributes`，不调用任何设备配置或数据写入接口。
   `net_mode`/`uart_baudrate`/`sta_has_ip` 约 10 s 一拍；BLE `network.status`
   提供 `net_mode`/`sta_ssid`/`sta_has_ip`/`sta_ip` 交叉核对。
-- 样本-操作关联：写前取得每键 30 s 内基线并记录 `baseline_ts`/`t_baseline`，发送前记录
-  `t_write`，终态确认记录 `t_terminal`；新鲜样本严格满足
+- 样本-操作关联：写前取得每键 30 s 内基线并记录 `baseline_ts`/`t_baseline`；`t_write` 取
+  `Session.Response.tx_time`（实际 GATT 写入前，过锁/限速之后），`t_terminal` 为终态确认；
+  新鲜样本严格满足
   `baseline_ts + (t_write-t_baseline) < ts ≤ baseline_ts + (t_terminal-t_baseline) + 20 s`。
   下界排除“基线后、写命令前”的样本；只有旧/写前样本 →
   `NOT_COVERED/telemetry_no_fresh_sample_*`，无样本 → `NOT_COVERED/telemetry_no_sample_*`。
