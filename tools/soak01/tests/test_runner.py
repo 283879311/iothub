@@ -1,4 +1,3 @@
-import json
 import sys
 import tempfile
 import unittest
@@ -9,71 +8,108 @@ import soak01_runner as r  # noqa: E402
 
 
 class FakeClock:
-    def __init__(self):
-        self.t = 0.0
+    def __init__(self, mono0=0.0, wall0=1_700_000_000.0):
+        self.m = mono0
+        self.w = wall0
 
-    def now(self):
-        return self.t
+    def mono(self):
+        return self.m
+
+    def wall(self):
+        return self.w
 
     def sleep(self, seconds):
-        self.t += seconds
+        self.m += seconds
+        self.w += seconds
+
+    def advance(self, seconds):
+        self.sleep(seconds)
+
+
+class FakeProc:
+    def __init__(self, exit_code=None):
+        self.exit_code = exit_code
+
+    def poll(self):
+        return self.exit_code
 
 
 def sample(now, uptime=None, free=40000, largest=34000, mqtt=True,
-           firmware="1.3-8ccef54", build_sha="c467c449e",
-           device_id="IotHub-65D8", partition="ota_0"):
+           mqtt_last_error="", firmware="1.3-8ccef54",
+           build_sha="c467c449e", device_id="IotHub-65D8",
+           partition="ota_0", ota_state="valid",
+           reset_reason="poweron", stage_ms=None):
     return {
         "device_id": device_id,
         "firmware": firmware,
         "build_sha": build_sha,
         "uptime_ms": int(now * 1000 + 100000) if uptime is None else uptime,
-        "reset_reason": "poweron",
+        "reset_reason": reset_reason,
         "partition_label": partition,
-        "ota_state": "valid",
+        "ota_state": ota_state,
         "free_heap": free,
         "largest": largest,
         "mqtt_connected": mqtt,
-        "mqtt_last_error": "",
+        "mqtt_last_error": mqtt_last_error,
         "net_mode": "sta",
         "mode_present": False,
+        "session_duration_s": 1.0,
+        "stage_ms": stage_ms or {"connect": 10, "login": 20, "read": 30},
     }
 
 
 def cfg(**over):
     base = dict(baseline_s=120, baseline_max_s=600, soak_s=120,
-                interval_s=60, max_sample_gap_s=120,
+                interval_s=60, max_sample_gap_s=120, serial_stall_s=300,
                 free_normal_kb=30, largest_normal_kb=24,
                 free_stop_kb=8, largest_stop_kb=6,
-                mqtt_max_disconnects=1, mqtt_recovery_s=60)
+                max_failed_sessions=3, max_consecutive_failures=3,
+                ble_recovery_s=30, mqtt_max_disconnects=1,
+                mqtt_recovery_s=60)
     base.update(over)
     return r.Config(**base)
 
 
+def telemetry_pass(ws=None, we=None):
+    return {"status": "PASS", "device_side_gap": 0, "e2e_gap": 0}
+
+
 class RunnerTests(unittest.TestCase):
-    def run_with(self, session_fn, telemetry=None, params=None, serial=None):
-        clock = FakeClock()
+    def run_with(self, session_fn, telemetry=None, params=None,
+                 serial_lines=None, capture=None, clock=None):
+        clock = clock or FakeClock()
         tmp = tempfile.TemporaryDirectory()
-        serial_path = Path(tmp.name) / "serial.log"
-        serial_path.write_text("", encoding="utf-8")
-        if serial:
-            serial_path.write_text(serial, encoding="utf-8")
-        tail = r.SerialTail(serial_path)
-        telemetry_fn = telemetry or (lambda ws, we: {"status": "PASS"})
-        runner = r.Runner(params or cfg(), session_fn, tail, clock, tmp.name,
-                          telemetry_fn)
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("".join(serial_lines or []), encoding="utf-8")
+        runner = r.Runner(params or cfg(), session_fn, r.SerialTail(path),
+                          clock, tmp.name, telemetry or telemetry_pass,
+                          capture)
         summary = runner.run()
         tmp.cleanup()
-        return summary, clock, None, None
+        return summary, clock
 
     def test_steady_pass(self):
-        def sess(now):
-            return sample(now)
-        summary, clock, _, _ = self.run_with(sess)
+        summary, clock = self.run_with(lambda now: sample(now))
         self.assertEqual(summary["verdict"], "PASS")
-        self.assertEqual(summary["window_start"], 120.0)
-        self.assertEqual(summary["window_end"], 240.0)
+        self.assertEqual(summary["window_start_mono"], 120.0)
+        self.assertEqual(summary["window_start_wall"], 1_700_000_120.0)
+        self.assertEqual(summary["failed_sessions"], 0)
 
-    def test_baseline_reset_restarts(self):
+    def test_dual_clock_window_uses_wall_time(self):
+        clock = FakeClock(mono0=5_000_000.0, wall0=1_600_000_000.0)
+        seen = {}
+
+        def telemetry(ws, we):
+            seen["ws"], seen["we"] = ws, we
+            return telemetry_pass()
+
+        summary, _ = self.run_with(lambda now: sample(now),
+                                   telemetry=telemetry, clock=clock)
+        self.assertEqual(seen["ws"], 1_600_000_120.0)
+        self.assertEqual(seen["we"], 1_600_000_240.0)
+        self.assertEqual(summary["window_start_mono"], 5_000_120.0)
+
+    def test_baseline_uptime_reset_restarts(self):
         state = {"reset": False}
 
         def sess(now):
@@ -81,131 +117,256 @@ class RunnerTests(unittest.TestCase):
                 state["reset"] = True
                 return sample(now, uptime=500)
             return sample(now)
-        summary, _, _, _ = self.run_with(sess)
+        summary, _ = self.run_with(sess)
         self.assertGreaterEqual(summary["baseline_restarts"], 1)
         self.assertEqual(summary["verdict"], "PASS")
 
-    def test_window_uptime_decrease_fails(self):
+    def test_serial_reset_baseline_restarts(self):
+        tmp_path = {}
+
+        def sess(now):
+            if now == 60 and "done" not in tmp_path:
+                tmp_path["done"] = True
+                with open(tmp_path["path"], "a", encoding="utf-8") as f:
+                    f.write("rst:0x1 (POWERON_RESET)\n")
+            return sample(now)
+        clock = FakeClock()
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        tmp_path["path"] = str(path)
+        runner = r.Runner(cfg(), sess, r.SerialTail(path), clock, tmp.name,
+                          telemetry_pass)
+        summary = runner.run()
+        tmp.cleanup()
+        self.assertGreaterEqual(summary["baseline_restarts"], 1)
+        self.assertEqual(summary["verdict"], "PASS")
+
+    def test_window_uptime_drop_fails(self):
         def sess(now):
             if now == 120:
                 return sample(now, uptime=500)
             return sample(now)
-        summary, _, _, _ = self.run_with(sess, params=cfg(baseline_s=60))
+        summary, _ = self.run_with(sess, params=cfg(baseline_s=60))
         self.assertEqual(summary["verdict"], "FAIL")
-        self.assertEqual(summary["reason"], "uptime_decrease")
+        self.assertEqual(summary["reason"], "reset_in_window")
 
-    def test_three_consecutive_failures(self):
+    def test_reset_reason_change_fails(self):
+        def sess(now):
+            if now == 120:
+                return sample(now, reset_reason="sw")
+            return sample(now)
+        summary, _ = self.run_with(sess, params=cfg(baseline_s=60))
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertEqual(summary["reason"], "reset_in_window")
+
+    def test_serial_reset_window_fails(self):
+        state = {"done": False}
+
+        def sess(now):
+            if now == 120 and not state["done"]:
+                state["done"] = True
+                with open(state["path"], "a", encoding="utf-8") as f:
+                    f.write("rst:0x3 (SW_RESET)\n")
+            return sample(now)
+        clock = FakeClock()
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        state["path"] = str(path)
+        runner = r.Runner(cfg(baseline_s=60), sess, r.SerialTail(path), clock,
+                          tmp.name, telemetry_pass)
+        summary = runner.run()
+        tmp.cleanup()
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertEqual(summary["reason"], "reset_in_window")
+
+    def test_total_failed_sessions_boundary(self):
+        def sess(now):
+            if now in (120, 240, 360):
+                raise r.SessionError("connect", "refused")
+            return sample(now)
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=600, ble_recovery_s=90, serial_stall_s=600))
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertEqual(summary["reason"], "session_failure_limit")
+        self.assertEqual(summary["failed_sessions"], 3)
+
+    def test_consecutive_failures(self):
         def sess(now):
             if now >= 120:
-                raise RuntimeError("ble down")
+                raise r.SessionError("read", "timeout")
             return sample(now)
-        summary, _, _, _ = self.run_with(sess, params=cfg(baseline_s=60))
+        summary, _ = self.run_with(sess, params=cfg(baseline_s=60))
         self.assertEqual(summary["verdict"], "FAIL")
-        self.assertEqual(summary["reason"], "consecutive_session_failures")
+        self.assertEqual(summary["reason"], "session_failure_limit")
+
+    def test_ble_recovery_timeout(self):
+        def sess(now):
+            if now == 120:
+                raise r.SessionError("login", "bad credentials")
+            return sample(now)
+        summary, _ = self.run_with(sess, params=cfg(baseline_s=60,
+                                                    soak_s=600))
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertEqual(summary["reason"], "ble_recovery_timeout")
+
+    def test_ble_failure_stage_recorded(self):
+        def sess(now):
+            if now == 120:
+                raise r.SessionError("login", "bad credentials")
+            return sample(now)
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=600, ble_recovery_s=90))
+        self.assertEqual(summary["ble_failure_stages"], ["login"])
 
     def test_resource_stop(self):
         def sess(now):
             if now == 120:
                 return sample(now, free=4000)
             return sample(now)
-        summary, _, _, _ = self.run_with(sess, params=cfg(baseline_s=60))
+        summary, _ = self.run_with(sess, params=cfg(baseline_s=60))
         self.assertEqual(summary["verdict"], "FAIL")
         self.assertEqual(summary["reason"], "resource_stop")
 
-    def test_baseline_resource_blocked(self):
+    def test_resource_warning_recorded(self):
         def sess(now):
-            return sample(now, free=20000)
-        summary, _, _, _ = self.run_with(sess)
+            if now == 120:
+                return sample(now, free=25000, largest=25000)
+            return sample(now)
+        summary, _ = self.run_with(sess, params=cfg(baseline_s=60))
+        self.assertEqual(summary["verdict"], "PASS")
+        self.assertEqual(summary["resource_warnings"], 1)
+
+    def test_baseline_resource_blocked(self):
+        summary, _ = self.run_with(lambda now: sample(now, free=20000))
         self.assertEqual(summary["verdict"], "BLOCKED")
         self.assertEqual(summary["reason"], "baseline_resource_below_normal")
 
-    def test_identity_mismatch(self):
-        def sess(now):
-            return sample(now, firmware="1.3-956afcd")
-        summary, _, _, _ = self.run_with(sess)
+    def test_ota_state_identity(self):
+        summary, _ = self.run_with(lambda now: sample(now, ota_state="aborted"))
         self.assertEqual(summary["verdict"], "BLOCKED")
+        self.assertIn("identity", summary["reason"])
 
     def test_telemetry_not_measurable(self):
-        def sess(now):
-            return sample(now)
-        summary, _, _, _ = self.run_with(
-            sess, telemetry=lambda ws, we: {"status": "NOT_MEASURABLE"})
+        summary, _ = self.run_with(
+            lambda now: sample(now),
+            telemetry=lambda ws, we: {"status": "NOT_MEASURABLE"})
         self.assertEqual(summary["verdict"], "PASS_WITH_GAPS")
         self.assertEqual(summary["reason"], "telemetry_not_measurable")
 
+    def test_telemetry_pass_but_gaps_not_measurable(self):
+        summary, _ = self.run_with(
+            lambda now: sample(now),
+            telemetry=lambda ws, we: {
+                "status": "PASS", "device_side_gap": "NOT_MEASURABLE",
+                "e2e_gap": "NOT_MEASURABLE"})
+        self.assertEqual(summary["verdict"], "PASS_WITH_GAPS")
+
     def test_telemetry_fail(self):
-        def sess(now):
-            return sample(now)
-        summary, _, _, _ = self.run_with(
-            sess, telemetry=lambda ws, we: {"status": "FAIL"})
+        summary, _ = self.run_with(
+            lambda now: sample(now),
+            telemetry=lambda ws, we: {"status": "FAIL"})
         self.assertEqual(summary["verdict"], "FAIL")
         self.assertEqual(summary["reason"], "telemetry_fail")
 
     def test_mqtt_disconnect_count(self):
         def sess(now):
-            mqtt = not (now in (120, 240))
-            return sample(now, mqtt=mqtt)
-        summary, _, _, _ = self.run_with(
+            return sample(now, mqtt=not (now in (120, 240)))
+        summary, _ = self.run_with(
             sess, params=cfg(baseline_s=60, soak_s=240))
         self.assertEqual(summary["verdict"], "FAIL")
         self.assertEqual(summary["reason"], "mqtt_disconnect_count")
 
-    def test_serial_reset_in_baseline_restarts(self):
-        clock = FakeClock()
-        tmp = tempfile.TemporaryDirectory()
-        path = Path(tmp.name) / "serial.log"
-        path.write_text("", encoding="utf-8")
-        state = {"done": False}
-
+    def test_mqtt_last_error_suspected(self):
         def sess(now):
-            if now == 60 and not state["done"]:
-                with path.open("a", encoding="utf-8") as f:
-                    f.write("rst:0x1 (POWERON_RESET)\n")
-                state["done"] = True
-            return sample(now)
-        runner = r.Runner(cfg(), sess, r.SerialTail(path), clock, tmp.name,
-                          lambda ws, we: {"status": "PASS"})
-        summary = runner.run()
-        tmp.cleanup()
-        self.assertGreaterEqual(summary["baseline_restarts"], 1)
+            err = "transport" if now == 120 else ""
+            return sample(now, mqtt_last_error=err)
+        summary, _ = self.run_with(sess, params=cfg(baseline_s=60))
         self.assertEqual(summary["verdict"], "PASS")
+        self.assertGreaterEqual(summary["mqtt_suspected"], 1)
+        self.assertEqual(summary["mqtt_confirmed_disconnects"], 0)
 
-    def test_serial_reset_in_window_fails(self):
-        clock = FakeClock()
-        tmp = tempfile.TemporaryDirectory()
-        path = Path(tmp.name) / "serial.log"
-        path.write_text("", encoding="utf-8")
+    def test_serial_mqtt_events_used(self):
         state = {"done": False}
 
         def sess(now):
             if now == 120 and not state["done"]:
-                with path.open("a", encoding="utf-8") as f:
-                    f.write("rst:0x3 (SW_RESET)\n")
                 state["done"] = True
+                with open(state["path"], "a", encoding="utf-8") as f:
+                    f.write("MQTT_EVENT_DISCONNECTED\n")
+                    f.write("MQTT_EVENT_CONNECTED\n")
             return sample(now)
+        clock = FakeClock()
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        state["path"] = str(path)
         runner = r.Runner(cfg(baseline_s=60), sess, r.SerialTail(path), clock,
-                          tmp.name, lambda ws, we: {"status": "PASS"})
+                          tmp.name, telemetry_pass)
         summary = runner.run()
         tmp.cleanup()
-        self.assertEqual(summary["verdict"], "FAIL")
-        self.assertEqual(summary["reason"], "reset_in_window")
+        self.assertEqual(summary["serial_mqtt_disconnects"], 1)
+        self.assertEqual(summary["serial_mqtt_connects"], 1)
+
+    def test_capture_exited(self):
+        summary, _ = self.run_with(lambda now: sample(now),
+                                   capture=FakeProc(exit_code=1))
+        self.assertEqual(summary["verdict"], "INCOMPLETE")
+        self.assertEqual(summary["reason"], "capture_exited")
+
+    def test_serial_stall(self):
+        summary, _ = self.run_with(
+            lambda now: sample(now),
+            params=cfg(baseline_s=60, soak_s=180, serial_stall_s=60))
+        self.assertEqual(summary["verdict"], "INCOMPLETE")
+        self.assertEqual(summary["reason"], "serial_stall")
 
     def test_sample_gap(self):
         clock = FakeClock()
 
         def sess(now):
             if now == 60:
-                clock.t += 500
+                clock.advance(500)
             return sample(now)
         tmp = tempfile.TemporaryDirectory()
         path = Path(tmp.name) / "serial.log"
         path.write_text("", encoding="utf-8")
         runner = r.Runner(cfg(baseline_s=600), sess, r.SerialTail(path), clock,
-                          tmp.name, lambda ws, we: {"status": "PASS"})
+                          tmp.name, telemetry_pass)
         summary = runner.run()
         tmp.cleanup()
         self.assertEqual(summary["verdict"], "INCOMPLETE")
         self.assertEqual(summary["reason"], "sample_gap")
+
+    def test_request_stop(self):
+        clock = FakeClock()
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        runner = r.Runner(cfg(), lambda now: sample(now), r.SerialTail(path),
+                          clock, tmp.name, telemetry_pass)
+        runner.request_stop("sigterm")
+        summary = runner.run()
+        tmp.cleanup()
+        self.assertEqual(summary["verdict"], "INCOMPLETE")
+        self.assertEqual(summary["reason"], "sigterm")
+
+    def test_evidence_write_failure(self):
+        clock = FakeClock()
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        runner = r.Runner(cfg(), lambda now: sample(now), r.SerialTail(path),
+                          clock, tmp.name, telemetry_pass)
+
+        def fail(*_args):
+            raise OSError("disk full")
+        runner._write_evidence = fail
+        summary = runner.run()
+        tmp.cleanup()
+        self.assertEqual(summary["verdict"], "INCOMPLETE")
+        self.assertEqual(summary["reason"], "evidence_write_failed")
 
 
 if __name__ == "__main__":

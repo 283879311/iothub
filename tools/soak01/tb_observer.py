@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Read-only ThingsBoard telemetry observer for SOAK-01.
+"""Read-only ThingsBoard telemetry observer for SOAK-01 (Rev.2).
 
 REST only; never opens an MQTT session and never writes attributes/telemetry.
-Credentials come from TB_USER / TB_PASSWORD environment variables and are not
-written to output files.
+All cross-process evidence times are Unix seconds. Credentials come from
+TB_USER / TB_PASSWORD and are not written to output files.
 """
 from __future__ import annotations
 
@@ -16,13 +16,24 @@ import urllib.request
 from pathlib import Path
 
 
-def summarize(points, period_s, window_start, window_end, keys,
-              max_loss_pct=1.0, max_gap_periods=2.0):
-    """Summarize telemetry points in [window_start, window_end].
+def _require_https(base_url, allow_http=False):
+    if base_url.startswith("https://"):
+        return
+    if allow_http and base_url.startswith("http://"):
+        return
+    raise ValueError("HTTPS is required; use --allow-http only for local tests")
 
-    points: iterable of {"ts": float, "key": str, "value": any}
-    Returns per-key received/loss/gap plus server/end-to-end gaps.
-    Device-side publish gap is NOT_MEASURABLE without a trusted counter.
+
+def summarize(points, period_s, window_start, window_end, keys,
+              max_loss_pct=1.0, max_gap_periods=2.0,
+              coverage=None, device_publish_count=None):
+    """Summarize telemetry points in a Unix-second window.
+
+    Three gaps are kept distinct:
+    - device_side_gap: expected - device successful publishes (needs a counter)
+    - server_gap:      expected - TB received points
+    - e2e_gap:         measurable only when the device publish count exists;
+                       otherwise it must stay NOT_MEASURABLE.
     """
     out = {
         "status": "NOT_MEASURABLE",
@@ -31,19 +42,34 @@ def summarize(points, period_s, window_start, window_end, keys,
         "per_key": {},
         "device_side_gap": "NOT_MEASURABLE",
         "server_gap": None,
-        "e2e_gap": None,
+        "e2e_gap": "NOT_MEASURABLE",
+        "coverage_ok": coverage is None,
+        "coverage": coverage,
     }
+    if coverage is not None:
+        try:
+            out["coverage_ok"] = (
+                float(coverage["start"]) <= float(window_start)
+                and float(coverage["end"]) >= float(window_end)
+                and not coverage.get("truncated", False)
+                and coverage.get("errors", 0) == 0
+                and coverage.get("polls", 0) > 0
+            )
+        except (KeyError, TypeError, ValueError):
+            out["coverage_ok"] = False
     if not period_s or period_s <= 0 or window_end <= window_start:
         return out
     expected = int((window_end - window_start) / period_s)
     if expected <= 0 or not keys:
         return out
+
     by_key = {k: set() for k in keys}
     for p in points:
         key = p.get("key")
         ts = p.get("ts")
         if key in by_key and ts is not None and window_start <= float(ts) <= window_end:
             by_key[key].add(float(ts))
+
     for key, ts_set in by_key.items():
         ts_list = sorted(ts_set)
         gaps = [b - a for a, b in zip(ts_list, ts_list[1:])]
@@ -51,27 +77,39 @@ def summarize(points, period_s, window_start, window_end, keys,
         received = len(ts_list)
         loss = max(0.0, (expected - received) / expected * 100.0)
         if received == 0:
-            status = "NOT_MEASURABLE"
+            server_status = "NOT_MEASURABLE"
         elif loss > max_loss_pct or (max_gap is not None
                                      and max_gap > max_gap_periods * period_s):
-            status = "FAIL"
+            server_status = "FAIL"
         else:
-            status = "PASS"
+            server_status = "PASS"
         out["per_key"][key] = {
             "received": received,
             "loss_pct": round(loss, 3),
             "max_gap_s": max_gap,
-            "status": status,
+            "server_status": server_status,
         }
+
     primary = keys[0]
     pk = out["per_key"][primary]
     out["expected"] = expected
     out["server_gap"] = max(0, expected - pk["received"])
-    out["e2e_gap"] = out["server_gap"]
-    statuses = [v["status"] for v in out["per_key"].values()]
+    if device_publish_count is None:
+        out["device_side_gap"] = "NOT_MEASURABLE"
+        out["e2e_gap"] = "NOT_MEASURABLE"
+    else:
+        out["device_side_gap"] = expected - int(device_publish_count)
+        out["e2e_gap"] = expected - pk["received"]
+
+    if not out["coverage_ok"]:
+        out["status"] = "NOT_MEASURABLE"
+        return out
+    statuses = [v["server_status"] for v in out["per_key"].values()]
     if "FAIL" in statuses:
         out["status"] = "FAIL"
     elif "NOT_MEASURABLE" in statuses:
+        out["status"] = "NOT_MEASURABLE"
+    elif device_publish_count is None:
         out["status"] = "NOT_MEASURABLE"
     else:
         out["status"] = "PASS"
@@ -79,23 +117,35 @@ def summarize(points, period_s, window_start, window_end, keys,
 
 
 def summarize_jsonl(path, period_s, window_start, window_end, keys,
-                    max_loss_pct=1.0, max_gap_periods=2.0):
+                    max_loss_pct=1.0, max_gap_periods=2.0,
+                    coverage_path=None, device_publish_count=None):
     points = []
     p = Path(path)
-    if not p.exists():
-        return summarize([], period_s, window_start, window_end, keys,
-                         max_loss_pct, max_gap_periods)
-    with p.open(encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
+    if p.exists():
+        with p.open(encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    points.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+    coverage = None
+    if coverage_path:
+        cp = Path(coverage_path)
+        if cp.exists():
             try:
-                points.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue
+                coverage = json.loads(cp.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                coverage = {}
+        else:
+            coverage = {}
+    else:
+        coverage = {}
     return summarize(points, period_s, window_start, window_end, keys,
-                     max_loss_pct, max_gap_periods)
+                     max_loss_pct, max_gap_periods, coverage,
+                     device_publish_count)
 
 
 def _post_json(url, payload, token=None):
@@ -108,7 +158,8 @@ def _post_json(url, payload, token=None):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def login(base_url, username, password):
+def login(base_url, username, password, allow_http=False):
+    _require_https(base_url, allow_http)
     obj = _post_json(base_url.rstrip("/") + "/api/auth/login",
                      {"username": username, "password": password})
     token = obj.get("token")
@@ -117,12 +168,14 @@ def login(base_url, username, password):
     return token
 
 
-def fetch_timeseries(base_url, token, device_id, keys, start_ts, end_ts):
+def fetch_timeseries(base_url, token, device_id, keys, start_ts, end_ts,
+                     limit=100000, allow_http=False):
+    _require_https(base_url, allow_http)
     query = urllib.parse.urlencode({
         "keys": ",".join(keys),
         "startTs": int(start_ts * 1000),
         "endTs": int(end_ts * 1000),
-        "limit": 100000,
+        "limit": limit,
     })
     url = (base_url.rstrip("/")
            + "/api/plugins/telemetry/DEVICE/" + device_id
@@ -150,8 +203,10 @@ def main():
     ap.add_argument("--device-id", required=True)
     ap.add_argument("--keys", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--coverage-out", required=True)
     ap.add_argument("--interval", type=float, default=10.0)
     ap.add_argument("--duration", type=float, default=21600.0)
+    ap.add_argument("--allow-http", action="store_true")
     ns = ap.parse_args()
     user = os.environ.get("TB_USER")
     password = os.environ.get("TB_PASSWORD")
@@ -159,15 +214,38 @@ def main():
         raise SystemExit("TB_USER/TB_PASSWORD required")
     keys = [k.strip() for k in ns.keys.split(",") if k.strip()]
     Path(ns.out).parent.mkdir(parents=True, exist_ok=True)
-    token = login(ns.base_url, user, password)
+    token = login(ns.base_url, user, password, ns.allow_http)
     start = time.time()
     end = start + ns.duration
-    while time.time() < end:
-        now = time.time()
-        payload = fetch_timeseries(ns.base_url, token, ns.device_id,
-                                   keys, max(start, now - 300), now)
-        append_points(ns.out, payload)
-        time.sleep(ns.interval)
+    polls = errors = 0
+    truncated = False
+    try:
+        while time.time() < end:
+            now = time.time()
+            try:
+                payload = fetch_timeseries(
+                    ns.base_url, token, ns.device_id, keys,
+                    max(start, now - 300), now, allow_http=ns.allow_http)
+                append_points(ns.out, payload)
+                polls += 1
+                for samples in payload.values():
+                    if len(samples) >= 100000:
+                        truncated = True
+            except Exception:
+                errors += 1
+            time.sleep(ns.interval)
+    finally:
+        coverage = {
+            "start": start,
+            "end": time.time(),
+            "keys": keys,
+            "polls": polls,
+            "errors": errors,
+            "truncated": truncated,
+        }
+        Path(ns.coverage_out).write_text(
+            json.dumps(coverage, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
 
 
 if __name__ == "__main__":
