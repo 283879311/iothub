@@ -107,7 +107,7 @@ B0/B1–B4 在修复后重新授权并从 B0 重跑；旧 FAIL 不追溯改判�
 本次已识别的客户端同步项：
 
 - `utils/acceptance.js:917`：当前唯一读取 `network.status.mode` 的代码消费者，仅用于诊断快照/文本，不参与 PASS/FAIL；改为读取 `net_mode`；
-- 客户端 `contract/v1/commands.json`：`network.status` 声明 `net_mode`；`device.status.network.mode` 是声明项，没有代码消费者，本设计范围内应与主仓声明统一为 `net_mode`；
+- 客户端 `contract/v1/data.js`：`network.status` 声明 `net_mode`；`device.status.network.mode` 是声明项，没有代码消费者，本设计范围内应与主仓声明统一为 `net_mode`；
 - `utils/bmirror.js`、`pages/netcfg/netcfg.js`、`utils/netdiag.js` 已读取 `net_mode` / `config.network.net_mode`，无需因本次变更改动；
 - 全部 `deviceStatus()` 调用点只读取 `.ble` / `.heap` / `.stack` / `.partition`，未发现 `.network.mode` 代码读取；
 - 客户端 Contract 的 `bluetooth` 等其他陈旧声明另行核对，不纳入本次。
