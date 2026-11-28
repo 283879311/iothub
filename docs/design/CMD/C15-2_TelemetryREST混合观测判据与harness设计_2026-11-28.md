@@ -47,17 +47,19 @@ TB REST 依据（2026-11-28 只读实测）：
 | C15-2-b | 错误口令 `network.tryconnect` 被受理并返回 `operation_id` | 命令回包 |
 | C15-2-c | 终态 `failed`，错误码 `wrong_password` 或 `ap_not_found` | `operation.get` ≤40 s |
 | C15-2-d | STA 在 60 s 内恢复，写后身份仍匹配 | `device.status` |
-| C15-2-e | telemetry 基线：操作前每键存在样本，`op_start - ts ≤ 30 s`；记录每键 `baseline_ts` | REST timeseries |
-| C15-2-f | telemetry 新鲜样本：每键至少 1 条且 `ts > baseline_ts`；上界 `baseline_ts + 实测 elapsed + 15 s + 5 s` | REST timeseries |
+| C15-2-e | telemetry 基线：操作前每键存在样本，`op_start - ts ≤ 30 s`；记录每键 `baseline_ts` 与 `t_baseline` | REST timeseries |
+| C15-2-f | telemetry 新鲜样本：每键至少 1 条且严格满足 `baseline_ts + (t_write-t_baseline) < ts ≤ baseline_ts + (t_terminal-t_baseline) + 20 s` | REST timeseries |
 | C15-2-g | 新鲜样本自洽：`net_mode=sta`、`uart_baudrate>0`、`sta_has_ip=true` | REST timeseries |
 | C15-2-h | BLE 状态：`net_mode=sta`、`sta_connected=true`、`sta_has_ip=true`、`sta_ip` 非空 | `network.status` |
 | C15-2-i | attributes：`sta_ssid` 非空且等于 BLE `network.status.sta_ssid`；`sta_ip` 仅记录 | REST attributes + BLE |
 
 说明：
 
-- 样本新鲜度以 **TB 服务器时间** 判定：`ts > baseline_ts`；基线样本永远不能复用为窗口样本。上界用本机 `time.monotonic()` 实测的“基线→终态”耗时，不依赖主机/TB 绝对时间，因此固定时钟偏差不会把操作前样本算入，也不会隐藏有效样本。
+- 三个单调时间点：`t_baseline`（基线校验完成）、`t_write`（实际发送 `network.tryconnect` 前）、`t_terminal`（终态确认）。下界与上界都用相对差值，主机/TB 的固定绝对偏差在差值中抵消。
+- 下界严格大于 `baseline_ts + (t_write-t_baseline)`：**基线之后、写命令之前**发布的样本被排除；恰好落在下界的样本视为不可判定，保守排除。
+- 上界 `baseline_ts + (t_terminal-t_baseline) + 20 s`（`MAX_DATA_DELAY_S=15` + `CLOCK_SKEW_S=5`），包含端点。
 - 时间参数：`CLOCK_SKEW_S=5`（上界余量）、`MAX_DATA_DELAY_S=15`、`BASELINE_MAX_AGE_S=30`。
-- 无基线 → `NOT_COVERED/baseline_missing`；基线超龄 → `NOT_COVERED/baseline_stale`；某键无任何样本 → `NOT_COVERED/telemetry_no_sample_<key>`；样本存在但均 `≤ baseline_ts` 或超出上界 → `NOT_COVERED/telemetry_no_fresh_sample_<key>`。
+- 无基线 → `NOT_COVERED/baseline_missing`；基线超龄 → `NOT_COVERED/baseline_stale`；某键无任何样本 → `NOT_COVERED/telemetry_no_sample_<key>`；样本存在但均不满足上式（写过早、仅基线、或超上界）→ `NOT_COVERED/telemetry_no_fresh_sample_<key>`。
 - REST 身份不匹配 → `STOP/observer_identity_mismatch`，且发生在写命令之前（写 0 次）。
 - attributes 陈旧（`lastUpdateTs` 早于读取超过 `ATTR_STALE_WARN_S=600`）只记录 `attrs_stale=true`，不单独判失败；`sta_ssid` 以 BLE 当前配置交叉核对。
 - `sta_ip` 不以 attributes 与当前 IP 强制相等：attributes 可能停留在旧 IP；运行态以 BLE `network.status.sta_ip` 为准。
@@ -157,6 +159,8 @@ TB REST 依据（2026-11-28 只读实测）：
 | T36 | 样本恰在上界 / 上界 +1 ms | 计入 / 排除 |
 | T37 | REST UUID 或名称与声明不符 | `STOP/observer_identity_mismatch`，0 次写 |
 | T38 | TB 名称 ≠ BLE `device_id` 且未显式 alias | 启动前 REFUSE（不连接设备） |
+| T39 | 基线后、写命令前发布的样本 | 严格下界排除 → `NOT_COVERED/telemetry_no_fresh_sample_*` |
+| T40 | 样本恰在写命令下界 / 下界 +1 ms | 排除 / 计入 |
 
 ## 8. 未授权与不改变项
 
