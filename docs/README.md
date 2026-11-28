@@ -35,6 +35,7 @@
 - [C15-2 preflight-only 零写路径 Host 验收（2026-11-28）](reviews/CMD/C15-2_PreflightOnly_Host验收_2026-11-28.md)：rev4 118 项 Host PASS；`--preflight-only` 结构上零写、UUID 404/名称错配分支、0 写断言；阶段 B 仍未授权。
 - [C15-2 REST precheck 与 cadence 门禁 Host 验收（2026-11-28）](reviews/CMD/C15-2_RESTPrecheck_Host验收_2026-11-28.md)：rev5 142 项 Host PASS；15 min 只读连续性/offset、authority+tenant 403、cadence 门禁、P7a/P7b 映射；设备阶段未启动。
 - [C15-2 P12 query_wall 修正 Host 验收（2026-11-28）](reviews/CMD/C15-2_P12QueryWall_Host验收_2026-11-28.md)：rev6 145 项 Host PASS；`query_wall` 紧贴 timeseries 调用、同值计算窗口/offset、客户端边界过滤；设备阶段未启动。
+- [C15-2 G0 测试版短时预检（2026-11-28）](reviews/CMD/C15-2_G0短时预检_2026-11-28.md)：§9.1 放行后 24 s G0_PASS；BLE/REST 只读、身份与 120 s 连续性；非正式版/P11/P12 授权。
 - [C15-2 MQTT 路径判据与 harness 设计（2026-11-28，HISTORICAL）](design/CMD/C15-2_MQTT路径判据与harness设计_2026-11-28.md)：被上一份设计取代；保留 attributes 字段来源冲突与第二 MQTT 会话副作用记录。
 - [C15-2 hook/defer 诊断实现与 Host 验证（2026-11-27）](reviews/CMD/C15-2_hook_defer诊断实现与Host验证_2026-11-27.md)：实施基线、H1–H27 结果、构建/符号隔离与 NOT_COVERED 清单。
 - [C15-2 hook 路径设备验证（2026-11-28）](reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)：A0 连接参数预检 + A1 真 300 s TTL 的 hook 路径结果；C15-2 原始 NOT_COVERED 与 CMD-15 `TEST_PENDING` 不变。
