@@ -56,7 +56,7 @@
 | `tools/ble_p0/config_schema_check.py` | `network_status.get("mode")` → `net_mode`；这是主仓实施的强制同步项 |
 | T4 小程序协议文档 | `network.status.mode` → `net_mode` |
 | 客户端 `utils/acceptance.js:917` | 诊断读取改为 `net_mode`；删除本路径的 `mode` 读取 |
-| 客户端 `contract/v1/commands.json` | `network.status` 保持/同步为 `net_mode`；其他陈旧声明另行核对，不并入本次 |
+| 客户端 `contract/v1/data.js` | `network.status` 保持/同步为 `net_mode`；`device.status.network` 声明同步为 `net_mode`；其他陈旧声明另行核对，不并入本次 |
 
 **不在本次范围**：
 
