@@ -1,9 +1,9 @@
 # C15-2 Telemetry REST 混合观测 Host 验收（2026-11-28）
 
-> 文档状态：CURRENT（Host 级验收记录，rev2）。
+> 文档状态：CURRENT（Host 级验收记录，rev3）。
 > 结果等级：`HOST_VERIFIED`，仅限观测/判据/harness 的 Host 测试；**不含**真实 REST、BLE 或设备运行。
 > 基线：`feat/c152-mqtt-criterion-20261128 @ 8d7c430`（保留不覆盖）。
-> 实现分支：`feat/c152-telemetry-rest-observer-20261128 @ 11727a3`（rev2；rev1 为 `caeb92e`）。
+> 实现分支：`feat/c152-telemetry-rest-observer-20261128 @ 621db09`（rev3；rev2 为 `11727a3`，rev1 为 `caeb92e`）。
 
 ## 1. 范围
 
@@ -35,45 +35,45 @@ Contract 核对结论：
 
 | 文件 | 职责 | SHA256 |
 |---|---|---|
-| `tools/review/c152_policy.py` | 纯判定（431 行） | `a5189fd59acb6796c813c52dc8db5712f3ce14d89f2a58e93ffc38d67a371675` |
+| `tools/review/c152_policy.py` | 纯判定（435 行） | `b78d79ba6608108280e6cd3555de622dee0923b2e4c94f4b8e1da6d3fc78898a` |
 | `tools/review/c152_rest_observer.py` | REST 只读适配层（148 行） | `6654db7967e68d29b1bdd617237c2cb104c40848e7670dc23d8010e8a04d8940` |
-| `tools/review/c152_ble.py` | BLE 只读命令封装（201 行） | `e60c0be6588e703a8af9e1dca6e87bd8c9de0e72ac88416a5cabdb9ccfb8b3db` |
-| `tools/review/c152_telemetry_rest.py` | 执行器（396 行） | `a9de0721676b4cac47624297437c2856c70346d144740c77d71d45dbad15c37a` |
-| `tests/c152_policy/test_c152_policy.py` | 纯判定测试（401 行） | `a2a7c38591a34f515f44fe5cffb05c9eefceef4f21db557bf1b9859301cb3544` |
+| `tools/review/c152_ble.py` | BLE 只读命令封装（204 行） | `ba690726beaf48443c028b49947f510fa322e359679559b632a303093622a68a` |
+| `tools/review/c152_telemetry_rest.py` | 执行器（404 行） | `9f6728ba95b9b368cad2ba8bac5c01e13c59ccab802f463f89be39282d813e67` |
+| `tests/c152_policy/test_c152_policy.py` | 纯判定测试（413 行） | `f3372041b2d1f3f116a5b3c65c9ccd0bbb558c648ce2dce58c9af6e99a1cf16c` |
 | `tests/c152_policy/test_c152_ble.py` | BLE 读测试（164 行） | `0858e5d303bcb093659cc053422c709536f44847ed66c2af1d016d09673da8c1` |
 | `tests/c152_policy/test_c152_runner.py` | 执行器测试（533 行） | `ea8ec0f9d0fe2e976710e8f8aab68e91327ed5eca65a5d8ce9b4532ffcad0fc9` |
-| `tests/c152_policy/test_c152_evidence.py` | 新鲜度/身份测试（110 行） | `28dcd381d13eabea2c2a03a576e84555116d7d230231556f140a7811a434b88f` |
+| `tests/c152_policy/test_c152_evidence.py` | 新鲜度/身份测试（149 行） | `79a0e44f98d14e7d3997b851b16fe8432834ef8908381de2ed79dce33c7aa347` |
 | `tests/c152_policy/test_c152_rest.py` | REST 映射/隔离测试（106 行） | `dddf190014358e7f0aa86799fdfae6e9fa2d95f2b0d37715fdcbccd90384bb29` |
-| 设计文档 | 判据/字段/矩阵（约 160 行） | `58d8f68f0a93224aaffb2a59ffeb08bf83058d40756ed28290ebee7832390ce4` |
+| 设计文档 | 判据/字段/矩阵（约 165 行） | `2b42772047933945a1c16f782f5869ce2d6d4d95d0cb203f1ccf419f402d0b34` |
 
 - 删除 `c152_mqtt_attrs.py`（设备 Access Token + 第二 MQTT 会话路径）。
 - 新模块不引用 paho/MQTT、不订阅 `v1/devices/me/*`、不读取设备 token。
 - REST 认证用 `POST /api/auth/login`；业务观测仅 GET（device/timeseries/attributes），不调用配置或数据写入接口。
 - 凭据/JWT 只在内存使用，不写入日志、结果或测试；客户账号查询成功不等于已验证其全部权限只读。
 
-## 4. 阶段 A 独立复验（rev2）
+## 4. 阶段 A 独立复验（rev3）
 
-在从 `11727a3` 检出的干净 detached worktree 执行：
+在从 `621db09` 检出的干净 detached worktree 执行：
 
 | 命令 | 结果 |
 |---|---|
-| `git rev-parse HEAD` | `11727a30afb732a2c3e46b4dc5b4718fa11dddee` |
+| `git rev-parse HEAD` | `621db0969b2849e63f06ab010cd1ee251772aeba` |
 | `git status --short` | 空（clean tree） |
-| `make -C tests/c152_policy run` | **Ran 104 tests, OK** |
+| `make -C tests/c152_policy run` | **Ran 107 tests, OK** |
 | `python3 -m py_compile tools/review/*.py tests/c152_policy/*.py` | 通过 |
-| `git diff --name-only 8d7c430 11727a3 -- main contract CMakeLists.txt` | 空（无生产/契约变更） |
+| `git diff --name-only 8d7c430 621db09 -- main contract CMakeLists.txt` | 空（无生产/契约变更） |
 | 源码扫描 `paho|v1/devices/me|IOTHUB_MQTT_TOKEN` | 新执行器/适配层无命中（policy 文档字符串保留主题名说明） |
 
 变更范围（相对 `8d7c430`）：`docs/`、`tests/c152_policy/*`、`tools/review/{README.md,c152_*.py}`；无 `main/`、`contract/`、构建配置变更。
 
-证据：`/tmp/c152_stage_a_rev2.log`，SHA256 `0d6169c74a2ea5d265409be2d8bc08a4de761573451fcb10b7906d9415e36777`。
+证据：`/tmp/c152_stage_a_rev3.log`，SHA256 `ff5a6767e5fc7b4e0aef411fb2b4dd1a4e5d8e436ffc32a61860c4a49f2bb011`。
 
-## 5. Host 覆盖（104 项）
+## 5. Host 覆盖（107 项）
 
 | 组 | 覆盖 |
 |---|---|
 | 解析/基线 | ms/s 时间戳、乱序、端点包含、未来样本剔除、每键缺失、基线缺失/超龄 |
-| **样本新鲜度** | 基线样本不得复用；`ts > baseline_ts`；基线后 1 ms；服务器时钟落后主机 8 s；上界含端点/超 1 ms 排除；只有写前样本 → `telemetry_no_fresh_sample_*` |
+| **样本新鲜度** | 基线样本不得复用；写命令前下界 `baseline_ts + (t_write-t_baseline)` 严格排除；下界 +1 ms 计入；基线与写之间样本 → `NOT_COVERED`；服务器时钟落后主机 8 s；上界含端点/超 1 ms 排除 |
 | telemetry 自洽 | `net_mode` ap/非法、`uart_baudrate` 0/文本/bool、`sta_has_ip` false/非法 |
 | BLE 状态 | `net_mode` 非 sta、未连接、`sta_has_ip` false、IP/SSID 空 |
 | attributes | 缺失/空/SSID 不一致、陈旧仅记录、`sta_ip` 差异不判失败 |
@@ -89,7 +89,7 @@ Contract 核对结论：
 
 - 未执行真实 TB REST 查询；测试只证明映射与判定逻辑。
 - TB 对未变化 attributes 保留旧 `lastUpdateTs` 仍是**推断**（UNCONFIRMED）；判据不依赖 attributes 时间戳。
-- 新鲜度：窗口内样本以 `ts > baseline_ts` 判定，上界用 `monotonic` 实测 elapsed；**基线本身的新鲜度**仍用主机时间 `op_start - ts ≤ 30 s`。若主机/TB 偏差超过 30 s，会保守地 `NOT_COVERED`（不会误 PASS）；Stage B 必须记录时间偏差。
+- 新鲜度：窗口下界为 `baseline_ts + (t_write-t_baseline)`（严格 `>`），上界为 `baseline_ts + (t_terminal-t_baseline) + 20 s`；绝对时钟偏差在差值中抵消。**基线本身的新鲜度**仍用主机时间 `op_start - ts ≤ 30 s`；若主机/TB 偏差超过 30 s，会保守地 `NOT_COVERED`（不会误 PASS）；Stage B 必须记录时间偏差。
 - TB 名称与 BLE `device_id` 的绑定是**操作者声明**：同名自动通过，异名必须 `--allow-alias-binding`；结果记录 `binding.kind=same_name|operator_alias`。C1/65D8 属 alias，不能据此宣称二者身份已被密码学证明。
 - REST 不做自动重试：单次 5xx/429 即 `STOP/observer_*`；是否加有界重试留待评审。
 - `operation.get` 40 s 未终态判 `FAIL/terminal_state`；BLE 读重试仍超时判 `STOP/device_observation_read_timeout`。
@@ -100,7 +100,7 @@ Contract 核对结论：
 | 项 | 状态 |
 |---|---|
 | 原基线 `8d7c430` | 保留，未覆盖 |
-| 新观测 harness | rev2 完成，Host 104/104 |
+| 新观测 harness | rev3 完成，Host 107/107 |
 | `main/` / `contract/` | 无变更 |
 | 客户凭据 | 未进入代码/日志/测试报告 |
 | 设备操作 | 未执行 |
@@ -115,6 +115,7 @@ Contract 核对结论：
 | 版本 | 提交 | 结果 | 说明 |
 |---|---|---|---|
 | rev1 | `caeb92e` | 87/87 Host PASS | 首轮实现；review 发现样本新鲜度与 REST/BLE 身份绑定缺口 |
-| rev2 | `11727a3` | **104/104 Host PASS** | 修复：每键 `baseline_ts` 严格新鲜过滤、`telemetry_no_fresh_sample_*`、`elapsed` 上界、REST `device` 身份前置核验、alias 绑定声明、认证表述修订 |
+| rev2 | `11727a3` | 104/104 Host PASS | 每键 `baseline_ts` 严格新鲜过滤、`telemetry_no_fresh_sample_*`、`elapsed` 上界、REST `device` 身份前置核验、alias 绑定声明、认证表述修订 |
+| rev3 | `621db09` | **107/107 Host PASS** | 增加 `t_write`：下界改为 `baseline_ts + (t_write-t_baseline)`，排除基线后、写命令前的样本；新增写前样本/下界边界测试 |
 
-rev1 的 87/87 与 rev2 的 104/104 不是同一代码状态；rev2 的测试全部在 rev1 基础上新增/改写，必须整体运行，不能用 87 项结果替代。
+rev1 的 87/87、rev2 的 104/104 与 rev3 的 107/107 不是同一代码状态；每轮都整体运行全套测试，不能用旧轮次结果替代。rev3 的回归测试在旧实现上会失败（写前样本会被误判为新鲜），因此该缺口不是“测试数字”能自动覆盖的。
