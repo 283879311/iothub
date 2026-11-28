@@ -43,6 +43,11 @@ class Config:
     expected_ota_state: str = "valid"
 
 
+def count_unknown(window_start_mono, end_mono, interval_s, valid_count):
+    expected = int((end_mono - window_start_mono) // interval_s)
+    return max(0, expected - valid_count)
+
+
 def load_config(path, overrides=None):
     data = {}
     if path:
@@ -78,7 +83,11 @@ class Runner:
         start_wall = self.clock.wall()
         baseline_start_mono = start_mono
         window_start_mono = window_end_mono = None
-        window_start_wall = window_end_wall = None
+        window_start_wall = None
+        window_end_wall_planned = None
+        window_end_wall_actual = None
+        window_end_mono_actual = None
+        window_complete = False
         last_uptime = last_reset_reason = None
         last_sample_mono = None
         failed_total = failed_consec = 0
@@ -179,11 +188,12 @@ class Runner:
                                        "kind": "mqtt_restart_suspected"})
 
                 try:
-                    sample = dict(self.session_fn(now))
+                    sample = dict(self.session_fn(now, None))
                     failed_consec = 0
                 except StopTest:
                     raise
                 except SessionError as exc:
+                    failure_detected = self.clock.mono()
                     failed_total += 1
                     failed_consec += 1
                     failure_stages.append(exc.stage)
@@ -203,7 +213,7 @@ class Runner:
                             "BLOCKED" if phase == "BASELINE" else "FAIL",
                             "session_failure_limit")
 
-                    deadline = now + cfg.ble_recovery_s
+                    deadline = failure_detected + cfg.ble_recovery_s
                     attempts = 0
                     recovered = None
                     while self.clock.mono() < deadline:
@@ -225,9 +235,10 @@ class Runner:
                         attempts += 1
                         retry_start = self.clock.mono()
                         try:
-                            retry_sample = dict(self.session_fn(retry_start))
+                            retry_sample = dict(self.session_fn(retry_start,
+                                                                deadline))
                             retry_end = self.clock.mono()
-                            recovery = retry_end - now
+                            recovery = retry_end - failure_detected
                             if recovery > cfg.ble_recovery_s:
                                 raise StopTest(
                                     "BLOCKED" if phase == "BASELINE" else "FAIL",
@@ -236,6 +247,7 @@ class Runner:
                             events.append({"ts_mono": retry_start,
                                            "ts_wall": self.clock.wall(),
                                            "kind": "ble_retry_ok",
+                                           "stage": "read",
                                            "attempt": attempts,
                                            "start_mono": retry_start,
                                            "end_mono": retry_end,
@@ -354,7 +366,8 @@ class Runner:
                         window_start_mono = now
                         window_start_wall = sample["ts_wall"]
                         window_end_mono = window_start_mono + cfg.soak_s
-                        window_end_wall = window_start_wall + cfg.soak_s
+                        window_end_wall_planned = (window_start_wall
+                                                   + cfg.soak_s)
                         events.append({"ts_mono": now, "ts_wall": sample["ts_wall"],
                                        "kind": "window_start",
                                        "window_start_wall": window_start_wall})
@@ -411,7 +424,9 @@ class Runner:
                     if now >= window_end_mono:
                         if mqtt_down_mono is not None:
                             raise StopTest("FAIL", "mqtt_down_at_end")
-                        window_end_wall = self.clock.wall()
+                        window_end_wall_actual = self.clock.wall()
+                        window_end_mono_actual = self.clock.mono()
+                        window_complete = True
                         break
                 self.clock.sleep(cfg.interval_s)
             else:
@@ -422,12 +437,14 @@ class Runner:
             verdict, reason = "INCOMPLETE", "interrupted"
 
         if mqtt_down_mono is not None:
+            end_mono = self.clock.mono()
+            end_wall = self.clock.wall()
             mqtt_intervals.append({
                 "start_mono": mqtt_down_mono,
                 "start_wall": mqtt_down_start_wall,
-                "end_mono": None,
-                "end_wall": None,
-                "duration_s": None,
+                "end_mono": end_mono,
+                "end_wall": end_wall,
+                "duration_s": end_mono - mqtt_down_mono,
                 "recovered": False,
             })
         if window_start_mono is not None and last_sample_mono is not None:
@@ -435,14 +452,19 @@ class Runner:
                               if s.get("ts_mono") is not None
                               and s["ts_mono"] >= window_start_mono]
             valid_samples = [s for s in window_samples if "error" not in s]
-            expected_intervals = int((self.clock.mono() - window_start_mono)
-                                     // cfg.interval_s)
-            mqtt_unknown = max(0, expected_intervals - len(valid_samples))
+            mqtt_unknown = count_unknown(
+                window_start_mono, self.clock.mono(), cfg.interval_s,
+                len(valid_samples))
             window_failed_samples = len(window_samples) - len(valid_samples)
+        if window_start_wall is not None and window_end_wall_actual is None:
+            window_end_wall_actual = self.clock.wall()
+            window_end_mono_actual = self.clock.mono()
         telemetry = {"status": "NOT_MEASURABLE"}
-        if window_start_wall is not None and self.telemetry_fn is not None:
+        if (window_start_wall is not None and window_complete
+                and self.telemetry_fn is not None):
             try:
-                telemetry = self.telemetry_fn(window_start_wall, window_end_wall)
+                telemetry = self.telemetry_fn(window_start_wall,
+                                              window_end_wall_actual)
             except Exception as exc:  # noqa: BLE001
                 telemetry = {
                     "status": "NOT_MEASURABLE",
@@ -474,7 +496,11 @@ class Runner:
             "window_start_mono": window_start_mono,
             "window_end_mono": window_end_mono,
             "window_start_wall": window_start_wall,
-            "window_end_wall": window_end_wall,
+            "window_end_wall": window_end_wall_actual,
+            "window_end_wall_planned": window_end_wall_planned,
+            "window_end_wall_actual": window_end_wall_actual,
+            "window_end_mono_actual": window_end_mono_actual,
+            "window_complete": window_complete,
             "samples": len(samples),
             "failed_sessions": failed_total,
             "ble_failure_stages": failure_stages,

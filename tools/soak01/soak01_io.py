@@ -76,6 +76,25 @@ class SerialTail:
         return events
 
 
+def stage_timings(t0, t_connect, t_login, now, stage):
+    """Return connect/login/read milliseconds, including the failing stage."""
+    out = {"connect": None, "login": None, "read": None}
+    if stage == "connect":
+        out["connect"] = round((now - t0) * 1000, 1)
+        return out
+    if t_connect is not None:
+        out["connect"] = round((t_connect - t0) * 1000, 1)
+    if stage == "login":
+        if t_connect is not None:
+            out["login"] = round((now - t_connect) * 1000, 1)
+        return out
+    if t_login is not None:
+        out["login"] = round((t_login - t_connect) * 1000, 1)
+        if stage == "read":
+            out["read"] = round((now - t_login) * 1000, 1)
+    return out
+
+
 class P0BleBackend:
     """Production BLE backend; lazy import so host tests need no bleak."""
 
@@ -83,10 +102,17 @@ class P0BleBackend:
         self.repo_root = Path(repo_root)
         self.address = address
 
-    def __call__(self, _now_mono):
-        return asyncio.run(self._sample())
+    def __call__(self, _now_mono, deadline_mono=None):
+        remaining = None
+        if deadline_mono is not None:
+            remaining = max(0.1, deadline_mono - time.monotonic())
+        try:
+            return asyncio.run(asyncio.wait_for(self._sample(remaining),
+                                                timeout=remaining))
+        except asyncio.TimeoutError as exc:
+            raise SessionError("deadline", "recovery retry deadline") from exc
 
-    async def _sample(self):
+    async def _sample(self, timeout_s=None):
         sys.path.insert(0, str(self.repo_root / "tools" / "ble_p0"))
         import p0_acceptance as p0  # noqa: E402
         from bleak import BleakClient  # noqa: E402
@@ -102,11 +128,16 @@ class P0BleBackend:
         t0 = time.monotonic()
         t_connect = t_login = None
         t_read = t0
+        stage_start = t0
         try:
-            cli = BleakClient(self.address, timeout=25)
+            connect_timeout = 25.0
+            if timeout_s is not None:
+                connect_timeout = max(0.1, min(25.0, timeout_s))
+            cli = BleakClient(self.address, timeout=connect_timeout)
             await cli.connect()
             sess.cli = cli
             t_connect = time.monotonic()
+            stage_start = t_connect
             stage = "login"
             cmd_tx = getattr(p0, "CMD_TX", None)
             if cmd_tx is None:
@@ -115,20 +146,21 @@ class P0BleBackend:
             await asyncio.sleep(0.2)
             await sess.login(sess.username, sess.password, retries=1)
             t_login = time.monotonic()
+            stage_start = t_login
             stage = "read"
-            info = await sess.v1("device.info", {}, timeout=15, token=False)
-            st = await sess.v1("device.status", {}, timeout=20)
-            ns = await sess.v1("network.status", {}, timeout=15)
+            read_timeout = 15.0
+            if timeout_s is not None:
+                read_timeout = max(0.1, min(15.0, timeout_s))
+            info = await sess.v1("device.info", {}, timeout=read_timeout,
+                                 token=False)
+            st = await sess.v1("device.status", {}, timeout=read_timeout)
+            ns = await sess.v1("network.status", {}, timeout=read_timeout)
             t_read = time.monotonic()
         except Exception as exc:  # noqa: BLE001
             now = time.monotonic()
-            stage_ms = {
-                "connect": round((t_connect - t0) * 1000, 1) if t_connect else None,
-                "login": (round((t_login - t_connect) * 1000, 1)
-                          if t_login and t_connect else None),
-                "read": round((now - t_login) * 1000, 1) if t_login else None,
-            }
-            raise SessionError(stage, str(exc), stage_ms) from exc
+            raise SessionError(
+                stage, str(exc),
+                stage_timings(t0, t_connect, t_login, now, stage)) from exc
         finally:
             if cli is not None:
                 try:
@@ -158,11 +190,7 @@ class P0BleBackend:
             "net_mode": nst.get("net_mode"),
             "mode_present": "mode" in nst,
             "session_duration_s": round(t_read - t0, 3),
-            "stage_ms": {
-                "connect": round((t_connect - t0) * 1000, 1),
-                "login": round((t_login - t_connect) * 1000, 1),
-                "read": round((t_read - t_login) * 1000, 1),
-            },
+            "stage_ms": stage_timings(t0, t_connect, t_login, t_read, "read"),
         }
 
 

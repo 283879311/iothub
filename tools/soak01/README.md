@@ -1,4 +1,4 @@
-# SOAK-01 tools (outside repository), Rev.3
+# SOAK-01 tools (outside repository), Rev.4
 
 Status: tool development and mock Host tests only. This directory does not
 authorize device, serial, BLE, ThingsBoard, flashing, or long-run execution.
@@ -22,8 +22,10 @@ device or server in this environment.
   duration, and recovery measurement.
 - Unix wall time is used for sample timestamps, window boundaries passed to the
   telemetry summarizer, and cross-process evidence.
-- `window_start_wall` is recorded at the first window sample; `window_end_wall`
-  is the actual wall time observed when the window ends, not a computed value.
+- `window_start_wall` is recorded at the first window sample.
+- `window_end_wall_planned` is the planned boundary; `window_end_wall_actual`
+  is the real observed end. `window_complete` is true only on normal window
+  completion. Early stops never pass the planned end to telemetry.
 
 ## State machine
 
@@ -45,12 +47,15 @@ device or server in this environment.
 
 - Every 60 s: connect → login → read → disconnect. Planned disconnects are not
   failures.
-- On the first session failure, the runner retries every
-  `ble_retry_interval_s` (default 3 s) for up to `ble_recovery_s` (default
-  30 s). Retry attempts are part of one fault event, not additional failed
-  sessions.
-- Recovery time is measured from the first failure to the successful retry.
-  More than 30 s → `FAIL / ble_recovery_timeout`.
+- The recovery budget starts when the first `SessionError` is detected, not
+  when the failed session started.
+- The runner retries every `ble_retry_interval_s` (default 3 s) for up to
+  `ble_recovery_s` (default 30 s). Retry attempts are part of one fault event,
+  not additional failed sessions.
+- Each retry receives the recovery deadline; the BLE backend bounds its
+  connect/read timeouts to the remaining budget.
+- Recovery time is measured from failure detection to the successful retry.
+  Exactly 30 s is allowed; more than 30 s → `FAIL / ble_recovery_timeout`.
 - Connection, login, and read failures record stage and stage timing; the
   successful recovery records attempts and total duration.
 - Total failures `>= max_failed_sessions` or consecutive failures
@@ -73,7 +78,8 @@ port lock; no second reader is allowed.
   count; the threshold is enforced on either source. One outage is counted
   once.
 - Disconnect/recovery intervals record start/end monotonic and wall times and
-  duration. 60 s sampling can miss short outages; the summary reports
+  duration. If the window ends while still disconnected, the interval is
+  closed at the actual observation end with `recovered=false`. 60 s sampling can miss short outages; the summary reports
   confirmed, suspected, and unknown intervals rather than treating "not
   sampled" as "no disconnect". `outbox` is not used as disconnect proof.
 
@@ -94,7 +100,8 @@ is not `NOT_MEASURABLE`. Missing/invalid coverage, query errors, or truncation
 remain `NOT_MEASURABLE`.
 
 Without a device publish counter, a real run can at best be
-`PASS_WITH_GAPS`; it cannot be a full telemetry PASS. REST requires HTTPS by
+`PASS_WITH_GAPS`; it cannot be a full telemetry PASS. If the window is not
+complete, telemetry is `NOT_MEASURABLE` and the planned end is not used. REST requires HTTPS by
 default; `--allow-http` is only for local tests.
 
 ## Host tests
@@ -103,7 +110,7 @@ default; `--allow-http` is only for local tests.
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: 49 tests, all passing. They use fake clocks, fake BLE callbacks,
+Expected: 61 tests, all passing. They use fake clocks, fake BLE callbacks,
 temporary serial logs, a fake capture process, and mock telemetry summaries.
 
 ## Production invocation (requires separate authorization; do not run now)
@@ -153,5 +160,7 @@ authorization.
   truncated result is `NOT_MEASURABLE`.
 - The BLE backend and REST observer have not been exercised against real
   hardware/services in this environment.
+- Capture lifecycle tests cover start timeout, early exit, and kill/wait
+  cleanup with fake process objects; they do not spawn a real capture process.
 - Serial stall detection uses a 300 s default; quiet device logs can require a
   larger value in the execution authorization.

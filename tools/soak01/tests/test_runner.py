@@ -104,7 +104,7 @@ class RunnerTests(unittest.TestCase):
         return summary, clock
 
     def test_steady_pass(self):
-        summary, clock = self.run_with(lambda now: sample(now))
+        summary, clock = self.run_with(lambda now, deadline=None: sample(now))
         self.assertEqual(summary["verdict"], "PASS")
         self.assertEqual(summary["window_start_mono"], 120.0)
         self.assertEqual(summary["window_start_wall"], 1_700_000_120.0)
@@ -118,7 +118,7 @@ class RunnerTests(unittest.TestCase):
             seen["ws"], seen["we"] = ws, we
             return telemetry_pass()
 
-        summary, _ = self.run_with(lambda now: sample(now),
+        summary, _ = self.run_with(lambda now, deadline=None: sample(now),
                                    telemetry=telemetry, clock=clock)
         self.assertEqual(seen["ws"], 1_600_000_120.0)
         self.assertEqual(seen["we"], 1_600_000_240.0)
@@ -127,7 +127,7 @@ class RunnerTests(unittest.TestCase):
     def test_baseline_uptime_reset_restarts(self):
         state = {"reset": False}
 
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 60 and not state["reset"]:
                 state["reset"] = True
                 return sample(now, uptime=500)
@@ -139,7 +139,7 @@ class RunnerTests(unittest.TestCase):
     def test_serial_reset_baseline_restarts(self):
         tmp_path = {}
 
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 60 and "done" not in tmp_path:
                 tmp_path["done"] = True
                 with open(tmp_path["path"], "a", encoding="utf-8") as f:
@@ -158,7 +158,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["verdict"], "PASS")
 
     def test_window_uptime_drop_fails(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 120:
                 return sample(now, uptime=500)
             return sample(now)
@@ -167,7 +167,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["reason"], "reset_in_window")
 
     def test_reset_reason_change_fails(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 120:
                 return sample(now, reset_reason="sw")
             return sample(now)
@@ -178,7 +178,7 @@ class RunnerTests(unittest.TestCase):
     def test_serial_reset_window_fails(self):
         state = {"done": False}
 
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 120 and not state["done"]:
                 state["done"] = True
                 with open(state["path"], "a", encoding="utf-8") as f:
@@ -197,7 +197,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["reason"], "reset_in_window")
 
     def test_total_failed_sessions_boundary(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if (120 <= now < 126 or 240 <= now < 250
                     or 360 <= now < 380):
                 raise r.SessionError("connect", "refused")
@@ -209,7 +209,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["failed_sessions"], 3)
 
     def test_consecutive_failures(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if now >= 120:
                 raise r.SessionError("read", "timeout")
             return sample(now)
@@ -219,7 +219,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["reason"], "session_failure_limit")
 
     def test_ble_recovery_timeout(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if 120 <= now < 160:
                 raise r.SessionError("login", "bad credentials")
             return sample(now)
@@ -230,7 +230,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["ble_last_failure_stage"], "login")
 
     def test_ble_failure_stage_recorded(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 120:
                 raise r.SessionError("login", "bad credentials")
             return sample(now)
@@ -239,7 +239,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["ble_failure_stages"], ["login"])
 
     def test_ble_recovery_success_records_actual_time(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if 120 <= now < 121:
                 raise r.SessionError("login", "bad", {"connect": 10, "login": 20})
             return sample(now)
@@ -256,7 +256,7 @@ class RunnerTests(unittest.TestCase):
     def test_wall_clock_jump_uses_actual_end(self):
         clock = FakeClock()
 
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 180:
                 clock.jump_wall(100)
             return sample(now)
@@ -272,7 +272,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["window_end_wall"], 1_700_000_280.0)
 
     def test_mqtt_interval_recorded(self):
-        def sess(now):
+        def sess(now, deadline=None):
             return sample(now, mqtt=(now != 120))
         summary, _ = self.run_with(
             sess, params=cfg(baseline_s=60, soak_s=240))
@@ -285,7 +285,7 @@ class RunnerTests(unittest.TestCase):
     def test_serial_mqtt_disconnect_count(self):
         state = {"path": None}
 
-        def sess(now):
+        def sess(now, deadline=None):
             if now in (120, 240):
                 with open(state["path"], "a", encoding="utf-8") as f:
                     f.write("MQTT_EVENT_DISCONNECTED\n")
@@ -307,7 +307,7 @@ class RunnerTests(unittest.TestCase):
     def test_telemetry_summary_exception(self):
         def telemetry(ws, we):
             raise RuntimeError("tb file unreadable")
-        summary, _ = self.run_with(lambda now: sample(now), telemetry=telemetry)
+        summary, _ = self.run_with(lambda now, deadline=None: sample(now), telemetry=telemetry)
         self.assertEqual(summary["verdict"], "PASS_WITH_GAPS")
         self.assertEqual(summary["telemetry"]["status"], "NOT_MEASURABLE")
         self.assertIn("tb file unreadable", summary["telemetry"]["error"])
@@ -317,8 +317,100 @@ class RunnerTests(unittest.TestCase):
         cli._stop_capture(proc)
         self.assertTrue(proc.terminated)
 
+    def test_recovery_budget_starts_at_failure_detection(self):
+        clock = FakeClock()
+
+        def sess(now, deadline=None):
+            if now == 120:
+                clock.advance(25)
+                raise r.SessionError("connect", "slow failure")
+            return sample(now)
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        runner = r.Runner(cfg(baseline_s=60, soak_s=600, serial_stall_s=1200),
+                          sess, r.SerialTail(path), clock, tmp.name,
+                          telemetry_pass)
+        summary = runner.run()
+        tmp.cleanup()
+        self.assertEqual(summary["verdict"], "PASS")
+        self.assertAlmostEqual(summary["ble_recovery_max_s"], 3.0)
+        self.assertEqual(summary["failed_sessions"], 1)
+
+    def test_recovery_exactly_30s_allowed(self):
+        def sess(now, deadline=None):
+            if 120 <= now < 150:
+                raise r.SessionError("read", "not yet")
+            return sample(now)
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=600, serial_stall_s=1200))
+        self.assertEqual(summary["verdict"], "PASS")
+        self.assertAlmostEqual(summary["ble_recovery_max_s"], 30.0)
+
+    def test_early_stop_records_actual_window_end(self):
+        def sess(now, deadline=None):
+            if now == 120:
+                return sample(now, free=4000)
+            return sample(now)
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=120))
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertFalse(summary["window_complete"])
+        self.assertEqual(summary["window_end_wall_planned"], 1_700_000_180.0)
+        self.assertEqual(summary["window_end_wall_actual"], 1_700_000_120.0)
+        self.assertEqual(summary["telemetry"]["status"], "NOT_MEASURABLE")
+
+    def test_mqtt_timeout_window_incomplete(self):
+        def sess(now, deadline=None):
+            return sample(now, mqtt=(now < 120))
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=600, serial_stall_s=1200))
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertEqual(summary["reason"], "mqtt_recovery_timeout")
+        self.assertFalse(summary["window_complete"])
+        self.assertEqual(summary["telemetry"]["status"], "NOT_MEASURABLE")
+
+    def test_ble_timeout_window_incomplete(self):
+        def sess(now, deadline=None):
+            if now >= 120:
+                raise r.SessionError("login", "down")
+            return sample(now)
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=600, serial_stall_s=1200))
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertFalse(summary["window_complete"])
+        self.assertEqual(summary["telemetry"]["status"], "NOT_MEASURABLE")
+
+    def test_unknown_interval_count(self):
+        self.assertEqual(r.count_unknown(60, 300, 60, 3), 1)
+        self.assertEqual(r.count_unknown(60, 300, 60, 4), 0)
+        self.assertEqual(r.count_unknown(60, 300, 60, 0), 4)
+
+    def test_mqtt_unrecovered_interval_closed(self):
+        def sess(now, deadline=None):
+            return sample(now, mqtt=(now < 120))
+        summary, _ = self.run_with(
+            sess, params=cfg(baseline_s=60, soak_s=120))
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertEqual(summary["reason"], "mqtt_down_at_end")
+        interval = summary["mqtt_intervals"][0]
+        self.assertFalse(interval["recovered"])
+        self.assertIsNotNone(interval["end_mono"])
+        self.assertEqual(interval["duration_s"], 60)
+
+    def test_stage_timings_failure_stages(self):
+        import soak01_io as io
+        connect = io.stage_timings(10.0, None, None, 10.5, "connect")
+        self.assertEqual(connect["connect"], 500.0)
+        self.assertIsNone(connect["login"])
+        login = io.stage_timings(10.0, 10.2, None, 10.7, "login")
+        self.assertAlmostEqual(login["login"], 500.0)
+        self.assertIsNone(login["read"])
+        read = io.stage_timings(10.0, 10.2, 10.4, 11.0, "read")
+        self.assertAlmostEqual(read["read"], 600.0)
+
     def test_resource_stop(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 120:
                 return sample(now, free=4000)
             return sample(now)
@@ -327,7 +419,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["reason"], "resource_stop")
 
     def test_resource_warning_recorded(self):
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 120:
                 return sample(now, free=25000, largest=25000)
             return sample(now)
@@ -336,31 +428,31 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["resource_warnings"], 1)
 
     def test_baseline_resource_blocked(self):
-        summary, _ = self.run_with(lambda now: sample(now, free=20000))
+        summary, _ = self.run_with(lambda now, deadline=None: sample(now, free=20000))
         self.assertEqual(summary["verdict"], "BLOCKED")
         self.assertEqual(summary["reason"], "baseline_resource_below_normal")
 
     def test_identity_mismatch(self):
         summary, _ = self.run_with(
-            lambda now: sample(now, firmware="1.3-956afcd"))
+            lambda now, deadline=None: sample(now, firmware="1.3-956afcd"))
         self.assertEqual(summary["verdict"], "BLOCKED")
         self.assertIn("identity", summary["reason"])
 
     def test_ota_state_identity(self):
-        summary, _ = self.run_with(lambda now: sample(now, ota_state="aborted"))
+        summary, _ = self.run_with(lambda now, deadline=None: sample(now, ota_state="aborted"))
         self.assertEqual(summary["verdict"], "BLOCKED")
         self.assertIn("identity", summary["reason"])
 
     def test_telemetry_not_measurable(self):
         summary, _ = self.run_with(
-            lambda now: sample(now),
+            lambda now, deadline=None: sample(now),
             telemetry=lambda ws, we: {"status": "NOT_MEASURABLE"})
         self.assertEqual(summary["verdict"], "PASS_WITH_GAPS")
         self.assertEqual(summary["reason"], "telemetry_not_measurable")
 
     def test_telemetry_pass_but_gaps_not_measurable(self):
         summary, _ = self.run_with(
-            lambda now: sample(now),
+            lambda now, deadline=None: sample(now),
             telemetry=lambda ws, we: {
                 "status": "PASS", "device_side_gap": "NOT_MEASURABLE",
                 "e2e_gap": "NOT_MEASURABLE"})
@@ -368,13 +460,13 @@ class RunnerTests(unittest.TestCase):
 
     def test_telemetry_fail(self):
         summary, _ = self.run_with(
-            lambda now: sample(now),
+            lambda now, deadline=None: sample(now),
             telemetry=lambda ws, we: {"status": "FAIL"})
         self.assertEqual(summary["verdict"], "FAIL")
         self.assertEqual(summary["reason"], "telemetry_fail")
 
     def test_mqtt_disconnect_count(self):
-        def sess(now):
+        def sess(now, deadline=None):
             return sample(now, mqtt=not (now in (120, 240)))
         summary, _ = self.run_with(
             sess, params=cfg(baseline_s=60, soak_s=240))
@@ -382,7 +474,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["reason"], "mqtt_disconnect_count")
 
     def test_mqtt_last_error_suspected(self):
-        def sess(now):
+        def sess(now, deadline=None):
             err = "transport" if now == 120 else ""
             return sample(now, mqtt_last_error=err)
         summary, _ = self.run_with(sess, params=cfg(baseline_s=60))
@@ -393,7 +485,7 @@ class RunnerTests(unittest.TestCase):
     def test_serial_mqtt_events_used(self):
         state = {"done": False}
 
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 120 and not state["done"]:
                 state["done"] = True
                 with open(state["path"], "a", encoding="utf-8") as f:
@@ -413,14 +505,14 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["serial_mqtt_connects"], 1)
 
     def test_capture_exited(self):
-        summary, _ = self.run_with(lambda now: sample(now),
+        summary, _ = self.run_with(lambda now, deadline=None: sample(now),
                                    capture=FakeProc(exit_code=1))
         self.assertEqual(summary["verdict"], "INCOMPLETE")
         self.assertEqual(summary["reason"], "capture_exited")
 
     def test_serial_stall(self):
         summary, _ = self.run_with(
-            lambda now: sample(now),
+            lambda now, deadline=None: sample(now),
             params=cfg(baseline_s=60, soak_s=180, serial_stall_s=60))
         self.assertEqual(summary["verdict"], "INCOMPLETE")
         self.assertEqual(summary["reason"], "serial_stall")
@@ -428,7 +520,7 @@ class RunnerTests(unittest.TestCase):
     def test_sample_gap(self):
         clock = FakeClock()
 
-        def sess(now):
+        def sess(now, deadline=None):
             if now == 60:
                 clock.advance(500)
             return sample(now)
@@ -447,7 +539,7 @@ class RunnerTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         path = Path(tmp.name) / "serial.log"
         path.write_text("", encoding="utf-8")
-        runner = r.Runner(cfg(), lambda now: sample(now), r.SerialTail(path),
+        runner = r.Runner(cfg(), lambda now, deadline=None: sample(now), r.SerialTail(path),
                           clock, tmp.name, telemetry_pass)
         runner.request_stop("sigterm")
         summary = runner.run()
@@ -460,7 +552,7 @@ class RunnerTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         path = Path(tmp.name) / "serial.log"
         path.write_text("", encoding="utf-8")
-        runner = r.Runner(cfg(), lambda now: sample(now), r.SerialTail(path),
+        runner = r.Runner(cfg(), lambda now, deadline=None: sample(now), r.SerialTail(path),
                           clock, tmp.name, telemetry_pass)
 
         def fail(*_args):

@@ -23,6 +23,27 @@ def _stop_capture(capture):
         capture.wait(timeout=5)
     except subprocess.TimeoutExpired:
         capture.kill()
+        try:
+            capture.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def start_capture(port, log_path, repo_root, popen=subprocess.Popen,
+                  sleep=time.sleep, attempts=40):
+    proc = popen([
+        sys.executable,
+        str(Path(repo_root) / "tools" / "capture_serial.py"),
+        port, str(log_path)])
+    for _ in range(attempts):
+        if Path(log_path).exists():
+            return proc
+        if proc.poll() is not None:
+            _stop_capture(proc)
+            raise SystemExit("serial capture exited before opening the port")
+        sleep(0.25)
+    _stop_capture(proc)
+    raise SystemExit("serial capture did not create its log in 10s")
 
 
 def main():
@@ -47,20 +68,8 @@ def main():
             serial_log = Path(ns.serial_log)
         elif ns.serial_port:
             serial_log = out / "serial_soak.log"
-            capture = subprocess.Popen([
-                sys.executable,
-                str(Path(ns.repo_root) / "tools" / "capture_serial.py"),
-                ns.serial_port, str(serial_log)])
-            for _ in range(40):
-                if serial_log.exists():
-                    break
-                if capture.poll() is not None:
-                    raise SystemExit(
-                        "serial capture exited before opening the port")
-                time.sleep(0.25)
-            else:
-                raise SystemExit(
-                    "serial capture did not create its log in 10s")
+            capture = start_capture(ns.serial_port, serial_log,
+                                    ns.repo_root)
         else:
             raise SystemExit("--serial-log or --serial-port required")
 
