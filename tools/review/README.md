@@ -314,4 +314,7 @@
 - 纯判定在 `c152_policy.py`；REST 映射在 `c152_rest_observer.py`；Host 测试：
   `make -C tests/c152_policy run`（fake REST transport / fake BLE session / fake clock，
   覆盖缺失/陈旧/边界/时钟偏差/401/403/404/429/5xx/超时/冲突/身份/终态/退出码/无 MQTT 依赖）。
+- 零写预检：`--preflight-only` 只做身份、REST 绑定、就绪、基线、状态/属性读取，
+  结构上不发送 `network.tryconnect`；结果 `mode=preflight_only`、`write_count=0`、
+  `reason=preflight_ok`。该 PASS 不等于 C15-2 PASS。
 - 设备执行需单独授权；本目录脚本不参与固件构建。
