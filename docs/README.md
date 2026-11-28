@@ -42,7 +42,7 @@
 - [C15-2 小程序 network.status 消费者核查（2026-11-28）](reviews/CMD/C15-2_小程序network_status消费者核查_2026-11-28.md)：只读核查 `aa4a9cf`/`bba65b5`/`5ffe17b`；仅 `acceptance.js:917` 读 `mode`；无 `network.status.net_mode` 消费者；版本分布 UNKNOWN。
 - [C15-2 network.status 字段统一设计（单字段 `net_mode`，2026-11-29）](design/CMD/C15-2_network_status字段迁移设计_2026-11-29.md)：C 双字段方案已撤回；`net_mode` 正式、`mode` 为错误字段并统一修正；Contract/固件/Host/客户端同步；DRAFT/PENDING。
 - [C15-2 network.status 字段统一设计评审（2026-11-29）](reviews/CMD/C15-2_network_status字段统一设计评审_2026-11-29.md)：R1–R6 全部 PASS，正式设计评审 **PASS（仅设计，不含实施授权）**；O1–O3 遗留项；主仓/客户端/设备授权均未授予。
-- [C15-2 net_mode 主仓实施构建环境阻断记录（2026-11-29）](reviews/CMD/C15-2_net_mode实施构建环境阻断记录_2026-11-29.md)：生产 build-only **NOT_RUN**（脚本 RC=1，编译前环境布局阻断）；Host 150/150 PASS 不替代固件构建或设备 wire 验证；后续环境修复方案均未授权。
+- [C15-2 net_mode 主仓实施构建环境阻断记录（2026-11-29）](reviews/CMD/C15-2_net_mode实施构建环境阻断记录_2026-11-29.md)：生产 build-only **NOT_RUN**（方案 1 建链后仍被 constraints 路径门禁阻断，未进入编译）；Host 150/150 PASS 不替代固件构建或设备 wire 验证；方案 2/3 未授权。
 - [C15-2 MQTT 路径判据与 harness 设计（2026-11-28，HISTORICAL）](design/CMD/C15-2_MQTT路径判据与harness设计_2026-11-28.md)：被上一份设计取代；保留 attributes 字段来源冲突与第二 MQTT 会话副作用记录。
 - [C15-2 hook/defer 诊断实现与 Host 验证（2026-11-27）](reviews/CMD/C15-2_hook_defer诊断实现与Host验证_2026-11-27.md)：实施基线、H1–H27 结果、构建/符号隔离与 NOT_COVERED 清单。
 - [C15-2 hook 路径设备验证（2026-11-28）](reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)：A0 连接参数预检 + A1 真 300 s TTL 的 hook 路径结果；C15-2 原始 NOT_COVERED 与 CMD-15 `TEST_PENDING` 不变。
