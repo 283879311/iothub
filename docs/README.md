@@ -33,6 +33,7 @@
 - [C15-2 Telemetry REST + Attributes + BLE 混合观测判据与 harness 设计（2026-11-28）](design/CMD/C15-2_TelemetryREST混合观测判据与harness设计_2026-11-28.md)：字段唯一来源、样本-操作时间关联、observer/device/operation 三类失败分离、Host 矩阵；设备验证未授权。
 - [C15-2 Telemetry REST 混合观测 Host 验收（2026-11-28）](reviews/CMD/C15-2_TelemetryREST_Host验收_2026-11-28.md)：rev3 108 项 Host PASS；写前样本排除（实际 `tx_time` 下界）、每键基线新鲜度、REST/BLE 身份绑定、`main/`/`contract/` 零变更、无 MQTT/token 依赖；设备阶段未启动。
 - [C15-2 preflight-only 零写路径 Host 验收（2026-11-28）](reviews/CMD/C15-2_PreflightOnly_Host验收_2026-11-28.md)：rev4 118 项 Host PASS；`--preflight-only` 结构上零写、UUID 404/名称错配分支、0 写断言；阶段 B 仍未授权。
+- [C15-2 REST precheck 与 cadence 门禁 Host 验收（2026-11-28）](reviews/CMD/C15-2_RESTPrecheck_Host验收_2026-11-28.md)：rev5 142 项 Host PASS；15 min 只读连续性/offset、authority+tenant 403、cadence 门禁、P7a/P7b 映射；设备阶段未启动。
 - [C15-2 MQTT 路径判据与 harness 设计（2026-11-28，HISTORICAL）](design/CMD/C15-2_MQTT路径判据与harness设计_2026-11-28.md)：被上一份设计取代；保留 attributes 字段来源冲突与第二 MQTT 会话副作用记录。
 - [C15-2 hook/defer 诊断实现与 Host 验证（2026-11-27）](reviews/CMD/C15-2_hook_defer诊断实现与Host验证_2026-11-27.md)：实施基线、H1–H27 结果、构建/符号隔离与 NOT_COVERED 清单。
 - [C15-2 hook 路径设备验证（2026-11-28）](reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)：A0 连接参数预检 + A1 真 300 s TTL 的 hook 路径结果；C15-2 原始 NOT_COVERED 与 CMD-15 `TEST_PENDING` 不变。
