@@ -243,6 +243,12 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["verdict"], "BLOCKED")
         self.assertEqual(summary["reason"], "baseline_resource_below_normal")
 
+    def test_identity_mismatch(self):
+        summary, _ = self.run_with(
+            lambda now: sample(now, firmware="1.3-956afcd"))
+        self.assertEqual(summary["verdict"], "BLOCKED")
+        self.assertIn("identity", summary["reason"])
+
     def test_ota_state_identity(self):
         summary, _ = self.run_with(lambda now: sample(now, ota_state="aborted"))
         self.assertEqual(summary["verdict"], "BLOCKED")

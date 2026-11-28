@@ -44,6 +44,13 @@ class SummarizeTests(unittest.TestCase):
         out = t.summarize(pts, 60, 0, 600, ["net_mode", "uart_baudrate"])
         self.assertEqual(out["status"], "FAIL")
 
+    def test_device_side_gap_not_measurable(self):
+        out = t.summarize(points(range(0, 600, 60)), 60, 0, 600,
+                          ["net_mode"])
+        self.assertEqual(out["device_side_gap"], "NOT_MEASURABLE")
+        self.assertEqual(out["e2e_gap"], "NOT_MEASURABLE")
+        self.assertIsNotNone(out["server_gap"])
+
     def test_coverage_missing_is_not_measurable(self):
         out = t.summarize(points(range(0, 600, 60)), 60, 0, 600,
                           ["net_mode"], coverage={})
