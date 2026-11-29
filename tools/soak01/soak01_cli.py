@@ -15,18 +15,25 @@ from soak01_runner import Runner, load_config
 
 
 def _stop_capture(capture):
-    if capture is None:
-        return
-    if capture.poll() is None:
-        capture.terminate()
     try:
-        capture.wait(timeout=5)
-    except subprocess.TimeoutExpired:
-        capture.kill()
+        if capture is None:
+            return
+        if capture.poll() is None:
+            capture.terminate()
         try:
             capture.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            pass
+            try:
+                capture.kill()
+            except Exception:
+                return
+            try:
+                capture.wait(timeout=5)
+            except Exception:
+                pass
+    except Exception:
+        # Cleanup must never mask the original exception.
+        pass
 
 
 def start_capture(port, log_path, repo_root, popen=subprocess.Popen,

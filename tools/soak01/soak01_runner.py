@@ -51,7 +51,7 @@ def count_unknown(window_start_mono, end_mono, interval_s, valid_count):
 def window_stats(samples, window_start_mono, end_mono, interval_s):
     window = [s for s in samples
               if s.get("ts_mono") is not None
-              and s["ts_mono"] >= window_start_mono]
+              and window_start_mono <= s["ts_mono"] <= end_mono]
     valid = [s for s in window if "error" not in s]
     failed = [s for s in window if "error" in s]
     return {
@@ -462,8 +462,14 @@ class Runner:
                 "recovered": False,
             })
         if window_start_mono is not None and last_sample_mono is not None:
+            if window_complete and window_end_mono is not None:
+                stats_end = window_end_mono
+            elif window_end_mono_actual is not None:
+                stats_end = window_end_mono_actual
+            else:
+                stats_end = self.clock.mono()
             stats = window_stats(samples, window_start_mono,
-                                 self.clock.mono(), cfg.interval_s)
+                                 stats_end, cfg.interval_s)
             mqtt_unknown = stats["unknown_intervals"]
             window_failed_samples = stats["failed_samples"]
         if window_start_wall is not None and window_end_wall_actual is None:

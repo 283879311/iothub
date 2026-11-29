@@ -76,6 +76,20 @@ class SerialTail:
         return events
 
 
+def remaining_budget(deadline_mono, now_mono=None):
+    if deadline_mono is None:
+        return None
+    now = time.monotonic() if now_mono is None else now_mono
+    return deadline_mono - now
+
+
+def deadline_remaining(deadline_mono, now_mono=None):
+    remaining = remaining_budget(deadline_mono, now_mono)
+    if remaining is not None and remaining <= 0:
+        raise SessionError("deadline", "deadline already passed")
+    return remaining
+
+
 def stage_timings(t0, t_connect, t_login, now, stage):
     """Return connect/login/read milliseconds, including the failing stage."""
     out = {"connect": None, "login": None, "read": None}
@@ -103,9 +117,7 @@ class P0BleBackend:
         self.address = address
 
     def __call__(self, _now_mono, deadline_mono=None):
-        remaining = None
-        if deadline_mono is not None:
-            remaining = max(0.1, deadline_mono - time.monotonic())
+        remaining = deadline_remaining(deadline_mono)
         try:
             return asyncio.run(asyncio.wait_for(self._sample(remaining),
                                                 timeout=remaining))
@@ -132,7 +144,7 @@ class P0BleBackend:
         try:
             connect_timeout = 25.0
             if timeout_s is not None:
-                connect_timeout = max(0.1, min(25.0, timeout_s))
+                connect_timeout = min(25.0, timeout_s)
             cli = BleakClient(self.address, timeout=connect_timeout)
             await cli.connect()
             sess.cli = cli
@@ -150,7 +162,7 @@ class P0BleBackend:
             stage = "read"
             read_timeout = 15.0
             if timeout_s is not None:
-                read_timeout = max(0.1, min(15.0, timeout_s))
+                read_timeout = min(15.0, timeout_s)
             info = await sess.v1("device.info", {}, timeout=read_timeout,
                                  token=False)
             st = await sess.v1("device.status", {}, timeout=read_timeout)

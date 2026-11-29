@@ -339,11 +339,48 @@ class RunnerTests(unittest.TestCase):
             {"ts_mono": 60},
             {"ts_mono": 120, "error": "failed"},
             {"ts_mono": 240},
+            {"ts_mono": 360},
         ]
         stats = r.window_stats(samples, 60, 300, 60)
         self.assertEqual(stats["valid_samples"], 2)
         self.assertEqual(stats["failed_samples"], 1)
         self.assertEqual(stats["unknown_intervals"], 2)
+
+    def test_remaining_budget_exact(self):
+        import soak01_io as io
+        self.assertIsNone(io.remaining_budget(None))
+        self.assertAlmostEqual(io.remaining_budget(10.0, 9.95), 0.05)
+        self.assertEqual(io.remaining_budget(10.0, 10.0), 0.0)
+        self.assertLess(io.remaining_budget(10.0, 10.1), 0.0)
+
+    def test_deadline_remaining_raises_before_ble_call(self):
+        import soak01_io as io
+        self.assertAlmostEqual(io.deadline_remaining(10.0, 9.95), 0.05)
+        with self.assertRaises(io.SessionError):
+            io.deadline_remaining(10.0, 10.0)
+        with self.assertRaises(io.SessionError):
+            io.deadline_remaining(10.0, 10.1)
+
+    def test_runner_window_stats_failed_and_unknown(self):
+        clock = FakeClock()
+
+        def sess(now, deadline=None):
+            if now == 120:
+                raise r.SessionError("read", "failed sample")
+            if now == 183:
+                clock.advance(60)
+            return sample(now)
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        runner = r.Runner(cfg(baseline_s=60, soak_s=240, serial_stall_s=1200),
+                          sess, r.SerialTail(path), clock, tmp.name,
+                          telemetry_pass)
+        summary = runner.run()
+        tmp.cleanup()
+        self.assertTrue(summary["window_complete"])
+        self.assertEqual(summary["window_failed_samples"], 1)
+        self.assertEqual(summary["mqtt_unknown_intervals"], 1)
 
     def test_mqtt_unrecovered_interval_closed(self):
         def sess(now, deadline=None):
