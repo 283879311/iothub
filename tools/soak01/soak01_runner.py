@@ -48,6 +48,20 @@ def count_unknown(window_start_mono, end_mono, interval_s, valid_count):
     return max(0, expected - valid_count)
 
 
+def window_stats(samples, window_start_mono, end_mono, interval_s):
+    window = [s for s in samples
+              if s.get("ts_mono") is not None
+              and s["ts_mono"] >= window_start_mono]
+    valid = [s for s in window if "error" not in s]
+    failed = [s for s in window if "error" in s]
+    return {
+        "valid_samples": len(valid),
+        "failed_samples": len(failed),
+        "unknown_intervals": count_unknown(
+            window_start_mono, end_mono, interval_s, len(valid)),
+    }
+
+
 def load_config(path, overrides=None):
     data = {}
     if path:
@@ -448,14 +462,10 @@ class Runner:
                 "recovered": False,
             })
         if window_start_mono is not None and last_sample_mono is not None:
-            window_samples = [s for s in samples
-                              if s.get("ts_mono") is not None
-                              and s["ts_mono"] >= window_start_mono]
-            valid_samples = [s for s in window_samples if "error" not in s]
-            mqtt_unknown = count_unknown(
-                window_start_mono, self.clock.mono(), cfg.interval_s,
-                len(valid_samples))
-            window_failed_samples = len(window_samples) - len(valid_samples)
+            stats = window_stats(samples, window_start_mono,
+                                 self.clock.mono(), cfg.interval_s)
+            mqtt_unknown = stats["unknown_intervals"]
+            window_failed_samples = stats["failed_samples"]
         if window_start_wall is not None and window_end_wall_actual is None:
             window_end_wall_actual = self.clock.wall()
             window_end_mono_actual = self.clock.mono()

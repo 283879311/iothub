@@ -1,4 +1,4 @@
-# SOAK-01 tools (outside repository), Rev.4
+# SOAK-01 tools (outside repository), Rev.5
 
 Status: tool development and mock Host tests only. This directory does not
 authorize device, serial, BLE, ThingsBoard, flashing, or long-run execution.
@@ -53,9 +53,11 @@ device or server in this environment.
   `ble_recovery_s` (default 30 s). Retry attempts are part of one fault event,
   not additional failed sessions.
 - Each retry receives the recovery deadline; the BLE backend bounds its
-  connect/read timeouts to the remaining budget.
-- Recovery time is measured from failure detection to the successful retry.
-  Exactly 30 s is allowed; more than 30 s → `FAIL / ble_recovery_timeout`.
+  connect/read timeouts to the remaining budget. Disconnect cleanup is bounded
+  to 2 s, so the verdict deadline is 30 s and cleanup may add at most 2 s.
+- Recovery time is measured from failure detection to the successful retry,
+  using the monotonic clock even if the retry returns late.
+- Exactly 30 s is allowed; more than 30 s → `FAIL / ble_recovery_timeout`.
 - Connection, login, and read failures record stage and stage timing; the
   successful recovery records attempts and total duration.
 - Total failures `>= max_failed_sessions` or consecutive failures
@@ -110,7 +112,7 @@ default; `--allow-http` is only for local tests.
 python3 -m unittest discover -s tests -v
 ```
 
-Expected: 61 tests, all passing. They use fake clocks, fake BLE callbacks,
+Expected: 66 tests, all passing. They use fake clocks, fake BLE callbacks,
 temporary serial logs, a fake capture process, and mock telemetry summaries.
 
 ## Production invocation (requires separate authorization; do not run now)
@@ -160,7 +162,8 @@ authorization.
   truncated result is `NOT_MEASURABLE`.
 - The BLE backend and REST observer have not been exercised against real
   hardware/services in this environment.
-- Capture lifecycle tests cover start timeout, early exit, and kill/wait
-  cleanup with fake process objects; they do not spawn a real capture process.
+- Capture lifecycle tests cover start timeout, early exit, main() initialization
+  and execution exceptions, and kill/wait cleanup with fake process objects;
+  they do not spawn a real capture process.
 - Serial stall detection uses a 300 s default; quiet device logs can require a
   larger value in the execution authorization.

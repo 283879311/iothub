@@ -4,89 +4,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import soak01_runner as r  # noqa: E402
 import soak01_cli as cli  # noqa: E402
 
 
-class FakeClock:
-    def __init__(self, mono0=0.0, wall0=1_700_000_000.0):
-        self.m = mono0
-        self.w = wall0
-
-    def mono(self):
-        return self.m
-
-    def wall(self):
-        return self.w
-
-    def sleep(self, seconds):
-        self.m += seconds
-        self.w += seconds
-
-    def advance(self, seconds):
-        self.sleep(seconds)
-
-    def jump_wall(self, seconds):
-        self.w += seconds
-
-
-class FakeProc:
-    def __init__(self, exit_code=None):
-        self.exit_code = exit_code
-        self.terminated = False
-
-    def poll(self):
-        return self.exit_code
-
-    def terminate(self):
-        self.terminated = True
-        self.exit_code = 0
-
-    def wait(self, timeout=None):
-        return 0
-
-    def kill(self):
-        self.exit_code = -9
-
-
-def sample(now, uptime=None, free=40000, largest=34000, mqtt=True,
-           mqtt_last_error="", firmware="1.3-8ccef54",
-           build_sha="c467c449e", device_id="IotHub-65D8",
-           partition="ota_0", ota_state="valid",
-           reset_reason="poweron", stage_ms=None):
-    return {
-        "device_id": device_id,
-        "firmware": firmware,
-        "build_sha": build_sha,
-        "uptime_ms": int(now * 1000 + 100000) if uptime is None else uptime,
-        "reset_reason": reset_reason,
-        "partition_label": partition,
-        "ota_state": ota_state,
-        "free_heap": free,
-        "largest": largest,
-        "mqtt_connected": mqtt,
-        "mqtt_last_error": mqtt_last_error,
-        "net_mode": "sta",
-        "mode_present": False,
-        "session_duration_s": 1.0,
-        "stage_ms": stage_ms or {"connect": 10, "login": 20, "read": 30},
-    }
-
-
-def cfg(**over):
-    base = dict(baseline_s=120, baseline_max_s=600, soak_s=120,
-                interval_s=60, max_sample_gap_s=120, serial_stall_s=300,
-                free_normal_kb=30, largest_normal_kb=24,
-                free_stop_kb=8, largest_stop_kb=6,
-                max_failed_sessions=3, max_consecutive_failures=3,
-                ble_recovery_s=30, mqtt_max_disconnects=1,
-                mqtt_recovery_s=60)
-    base.update(over)
-    return r.Config(**base)
-
-
-def telemetry_pass(ws=None, we=None):
-    return {"status": "PASS", "device_side_gap": 0, "e2e_gap": 0}
+from support import FakeClock, FakeProc, sample, cfg, telemetry_pass
 
 
 class RunnerTests(unittest.TestCase):
@@ -251,7 +174,6 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["ble_failure_stages"], ["login"])
         self.assertEqual(summary["ble_last_failure_stage"], "login")
         self.assertEqual(summary["ble_failure_stage_ms"][0]["login"], 20)
-        self.assertGreaterEqual(summary["window_failed_samples"], 1)
 
     def test_wall_clock_jump_uses_actual_end(self):
         clock = FakeClock()
@@ -319,11 +241,14 @@ class RunnerTests(unittest.TestCase):
 
     def test_recovery_budget_starts_at_failure_detection(self):
         clock = FakeClock()
+        seen = {}
 
         def sess(now, deadline=None):
             if now == 120:
                 clock.advance(25)
                 raise r.SessionError("connect", "slow failure")
+            if deadline is not None:
+                seen["deadline"] = deadline
             return sample(now)
         tmp = tempfile.TemporaryDirectory()
         path = Path(tmp.name) / "serial.log"
@@ -336,6 +261,29 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary["verdict"], "PASS")
         self.assertAlmostEqual(summary["ble_recovery_max_s"], 3.0)
         self.assertEqual(summary["failed_sessions"], 1)
+        self.assertEqual(seen["deadline"], 175.0)
+        self.assertGreaterEqual(summary["window_failed_samples"], 1)
+
+    def test_retry_crosses_deadline_fails(self):
+        clock = FakeClock()
+
+        def sess(now, deadline=None):
+            if now == 120:
+                raise r.SessionError("read", "first")
+            if now == 123:
+                clock.advance(35)
+                return sample(now)
+            return sample(now)
+        tmp = tempfile.TemporaryDirectory()
+        path = Path(tmp.name) / "serial.log"
+        path.write_text("", encoding="utf-8")
+        runner = r.Runner(cfg(baseline_s=60, soak_s=600, serial_stall_s=1200),
+                          sess, r.SerialTail(path), clock, tmp.name,
+                          telemetry_pass)
+        summary = runner.run()
+        tmp.cleanup()
+        self.assertEqual(summary["verdict"], "FAIL")
+        self.assertEqual(summary["reason"], "ble_recovery_timeout")
 
     def test_recovery_exactly_30s_allowed(self):
         def sess(now, deadline=None):
@@ -385,6 +333,17 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(r.count_unknown(60, 300, 60, 3), 1)
         self.assertEqual(r.count_unknown(60, 300, 60, 4), 0)
         self.assertEqual(r.count_unknown(60, 300, 60, 0), 4)
+
+    def test_window_stats_combination(self):
+        samples = [
+            {"ts_mono": 60},
+            {"ts_mono": 120, "error": "failed"},
+            {"ts_mono": 240},
+        ]
+        stats = r.window_stats(samples, 60, 300, 60)
+        self.assertEqual(stats["valid_samples"], 2)
+        self.assertEqual(stats["failed_samples"], 1)
+        self.assertEqual(stats["unknown_intervals"], 2)
 
     def test_mqtt_unrecovered_interval_closed(self):
         def sess(now, deadline=None):

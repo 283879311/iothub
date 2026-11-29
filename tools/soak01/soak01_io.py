@@ -164,7 +164,7 @@ class P0BleBackend:
         finally:
             if cli is not None:
                 try:
-                    await cli.disconnect()
+                    await asyncio.wait_for(cli.disconnect(), timeout=2.0)
                 except Exception:
                     pass
 

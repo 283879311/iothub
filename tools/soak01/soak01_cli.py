@@ -63,6 +63,7 @@ def main():
     out = Path(ns.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     capture = None
+    summary = None
     try:
         if ns.serial_log:
             serial_log = Path(ns.serial_log)
@@ -94,7 +95,8 @@ def main():
         summary = runner.run()
     finally:
         _stop_capture(capture)
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if summary is not None:
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

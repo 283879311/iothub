@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import soak01_cli as cli  # noqa: E402
@@ -75,6 +76,58 @@ class CaptureLifecycleTests(unittest.TestCase):
         self.assertTrue(proc.terminated)
         self.assertTrue(proc.killed)
         self.assertEqual(proc.wait_calls, 2)
+
+
+class MainLifecycleTests(unittest.TestCase):
+    def test_runner_init_exception_cleans_capture(self):
+        tmp = tempfile.TemporaryDirectory()
+        proc = FakeProc(exit_code=None, terminate_exits=True)
+        argv = ["soak01_cli.py", "--out-dir", tmp.name,
+                "--serial-port", "/dev/fake"]
+        with mock.patch.object(cli, "start_capture", return_value=proc), \
+                mock.patch.object(cli, "P0BleBackend",
+                                  side_effect=RuntimeError("init")), \
+                mock.patch.object(sys, "argv", argv):
+            with self.assertRaises(RuntimeError):
+                cli.main()
+        tmp.cleanup()
+        self.assertTrue(proc.terminated)
+
+    def test_runner_execution_exception_cleans_capture(self):
+        tmp = tempfile.TemporaryDirectory()
+        proc = FakeProc(exit_code=None, terminate_exits=True)
+        argv = ["soak01_cli.py", "--out-dir", tmp.name,
+                "--serial-port", "/dev/fake"]
+
+        class BadRunner:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def request_stop(self, _reason):
+                pass
+
+            def run(self):
+                raise RuntimeError("run failed")
+
+        with mock.patch.object(cli, "start_capture", return_value=proc), \
+                mock.patch.object(cli, "P0BleBackend", return_value=object()), \
+                mock.patch.object(cli, "Runner", BadRunner), \
+                mock.patch.object(sys, "argv", argv):
+            with self.assertRaises(RuntimeError):
+                cli.main()
+        tmp.cleanup()
+        self.assertTrue(proc.terminated)
+
+    def test_main_start_capture_exit_propagates(self):
+        tmp = tempfile.TemporaryDirectory()
+        argv = ["soak01_cli.py", "--out-dir", tmp.name,
+                "--serial-port", "/dev/fake"]
+        with mock.patch.object(cli, "start_capture",
+                               side_effect=SystemExit("no log")), \
+                mock.patch.object(sys, "argv", argv):
+            with self.assertRaises(SystemExit):
+                cli.main()
+        tmp.cleanup()
 
 
 if __name__ == "__main__":
