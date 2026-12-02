@@ -131,8 +131,11 @@ typedef struct {
     cleanup_effect_record_t effects[APP_CLEANUP_MAX_EFFECTS];
 } cleanup_release_proof_t;
 
+/* namespace_trusted must reflect a trusted persistent boot/instance epoch.
+ * Untrusted namespace input is rejected; the module cannot prove continuity
+ * across MCU reset by itself. */
 bool cleanup_obligation_reset(uint32_t scope, uint32_t operation_generation,
-                              uint32_t namespace_epoch);
+                              uint32_t namespace_epoch, bool namespace_trusted);
 bool cleanup_obligation_set_build_identity(const char *identity);
 
 bool cleanup_obligation_register_not_required_evidence(
