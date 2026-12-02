@@ -415,6 +415,7 @@ static void test_scope_mismatch(void)
     g_operation = 8U;
     g_namespace++;
     CHECK(cleanup_obligation_reset(g_scope, g_operation, g_namespace, true));
+    CHECK(cleanup_obligation_set_build_identity("test-build"));
     (void)register_protection(g_scope, CLEANUP_PROTECTION_NONE, 0U, 0U);
     CHECK(!cleanup_release_proof_validate(&proof));
 }
@@ -515,6 +516,7 @@ static void test_operation_generation_mismatch_rejected(void)
     g_operation = 8U;
     g_namespace++;
     CHECK(cleanup_obligation_reset(g_scope, g_operation, g_namespace, true));
+    CHECK(cleanup_obligation_set_build_identity("test-build"));
     (void)register_protection(g_scope, CLEANUP_PROTECTION_NONE, 0U, 0U);
     CHECK(cleanup_obligation_register(CLEANUP_OBLIGATION_GENERIC,
                                       RESTART_BIT, &id));
@@ -564,6 +566,44 @@ static void test_set_version_overflow_rejected(void)
     cleanup_obligation_test_set_set_version(UINT32_MAX);
     CHECK(!cleanup_obligation_register(CLEANUP_OBLIGATION_GENERIC,
                                        RESTART_BIT, NULL));
+}
+
+static void test_same_namespace_reset_rejected(void)
+{
+    setup();
+    CHECK(!cleanup_obligation_reset(g_scope, g_operation, g_namespace, true));
+}
+
+static void test_build_identity_required_after_reset(void)
+{
+    cleanup_effect_identity_t effect;
+    cleanup_release_proof_t old_proof;
+    cleanup_release_proof_t proof;
+    uint32_t id = 0;
+
+    setup();
+    CHECK(cleanup_obligation_register(CLEANUP_OBLIGATION_GENERIC,
+                                      RESTART_BIT, &id));
+    CHECK(cleanup_effect_identity_alloc(CLEANUP_EFFECT_RESTART, &effect));
+    CHECK(cleanup_effect_begin(&effect, 1U));
+    CHECK(cleanup_effect_complete(&effect, CLEANUP_EFFECT_OK, true));
+    CHECK(cleanup_release_proof_build(&old_proof));
+    CHECK(cleanup_release_proof_validate(&old_proof));
+
+    g_namespace++;
+    CHECK(cleanup_obligation_reset(g_scope, g_operation, g_namespace, true));
+    (void)register_protection(g_scope, CLEANUP_PROTECTION_NONE, 0U, 0U);
+    CHECK(cleanup_obligation_register(CLEANUP_OBLIGATION_GENERIC,
+                                      RESTART_BIT, &id));
+    CHECK(cleanup_effect_identity_alloc(CLEANUP_EFFECT_RESTART, &effect));
+    CHECK(cleanup_effect_begin(&effect, 1U));
+    CHECK(cleanup_effect_complete(&effect, CLEANUP_EFFECT_OK, true));
+
+    CHECK(!cleanup_release_proof_build(&proof));
+    CHECK(cleanup_obligation_set_build_identity("test-build"));
+    CHECK(cleanup_release_proof_build(&proof));
+    CHECK(cleanup_release_proof_validate(&proof));
+    CHECK(!cleanup_release_proof_validate(&old_proof));
 }
 
 static void test_untrusted_namespace_rejected(void)
@@ -660,6 +700,7 @@ static void test_reset_clears_registry(void)
     g_operation = 9U;
     g_namespace++;
     CHECK(cleanup_obligation_reset(g_scope, g_operation, g_namespace, true));
+    CHECK(cleanup_obligation_set_build_identity("test-build"));
     (void)register_protection(g_scope, CLEANUP_PROTECTION_NONE, 0U, 0U);
     CHECK(cleanup_obligation_count() == 0U);
     CHECK(cleanup_obligation_set_version() == 0U);
@@ -691,6 +732,8 @@ int main(void)
     test_namespace_is_monotonic();
     test_generation_wrap_rejected();
     test_set_version_overflow_rejected();
+    test_same_namespace_reset_rejected();
+    test_build_identity_required_after_reset();
     test_untrusted_namespace_rejected();
     test_evidence_capacity_fails_closed();
     test_effect_history_capacity_fails_closed();
