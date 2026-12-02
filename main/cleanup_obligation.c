@@ -33,6 +33,7 @@ static uint32_t s_effect_generation[CLEANUP_EFFECT_COUNT];
 static uint32_t s_effect_completed[CLEANUP_EFFECT_COUNT];
 static uint32_t s_namespace_epoch;
 static bool s_namespace_valid;
+static bool s_build_identity_set;
 static char s_build_identity[APP_CLEANUP_BUILD_IDENTITY_LEN];
 
 static bool obligation_is_terminal(cleanup_obligation_state_t state)
@@ -203,20 +204,21 @@ static bool next_evidence_id(uint32_t *out)
 }
 
 bool cleanup_obligation_reset(uint32_t scope, uint32_t operation_generation,
-                              uint32_t namespace_epoch)
+                              uint32_t namespace_epoch, bool namespace_trusted)
 {
-    if (namespace_epoch == 0U) {
+    if (!namespace_trusted || namespace_epoch == 0U) {
         return false;
     }
-    if (s_namespace_valid && namespace_epoch < s_namespace_epoch) {
+    if (s_namespace_valid && namespace_epoch <= s_namespace_epoch) {
         return false;
     }
-    if (s_namespace_valid && namespace_epoch > s_namespace_epoch) {
+    if (s_namespace_valid) {
         memset(s_effect_generation, 0, sizeof(s_effect_generation));
         memset(s_effect_completed, 0, sizeof(s_effect_completed));
     }
     s_namespace_epoch = namespace_epoch;
     s_namespace_valid = true;
+    s_build_identity_set = false;
 
     memset(&s_state, 0, sizeof(s_state));
     s_state.scope = scope;
@@ -242,7 +244,13 @@ bool cleanup_obligation_set_build_identity(const char *identity)
     if (len == 0U || len >= sizeof(s_build_identity)) {
         return false;
     }
+    if (s_build_identity_set) {
+        /* Build identity is immutable within a registry namespace. Returning
+         * to an old string must not revive an old proof. */
+        return strcmp(s_build_identity, identity) == 0;
+    }
     memcpy(s_build_identity, identity, len + 1U);
+    s_build_identity_set = true;
     return true;
 }
 
