@@ -3,8 +3,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Minimal cleanup obligation registry / release proof model (D6-D10).
- * Pure logic: no ESP-IDF, no FreeRTOS, no heap. */
+/* Cleanup obligation registry / release proof model (D6-D10).
+ *
+ * Pure logic: no ESP-IDF, no FreeRTOS, no heap.
+ *
+ * Synchronization contract: all APIs must be called from one serialized
+ * context. proof build/validate must not race with reset/register/effect
+ * begin/complete. Production integration must provide that serialization
+ * (for example under the cmd_net_job lock). */
 
 #define APP_CLEANUP_MAX_OBLIGATIONS 8
 #define APP_CLEANUP_MAX_EFFECTS 8
@@ -26,9 +32,10 @@ typedef enum {
 } cleanup_effect_result_t;
 
 typedef struct {
-    uint8_t type;
+    uint32_t namespace_epoch;
     uint32_t scope;
     uint32_t generation;
+    uint8_t type;
 } cleanup_effect_identity_t;
 
 typedef enum {
@@ -57,11 +64,39 @@ typedef enum {
 } cleanup_protection_state_t;
 
 typedef struct {
+    uint32_t protection_id;
+    uint32_t required_scope;
+    cleanup_protection_state_t state;
+    bool evidence_valid;
+    uint32_t evidence_version;
+    uint32_t release_authorization_id;
+    uint32_t release_commit_record_id;
+} cleanup_protection_evidence_t;
+
+typedef struct {
+    uint32_t scope;
+    uint32_t obligation_set_version;
+    uint32_t inventory_version;
+    uint32_t evidence_version;
+    uint32_t authority_id;
+    bool evidence_valid;
+} cleanup_not_required_evidence_t;
+
+typedef struct {
+    cleanup_effect_identity_t identity;
+    uint32_t covered_obligation_mask;
+    cleanup_effect_result_t result;
+    bool evidence_valid;
+    bool active;
+} cleanup_effect_record_t;
+
+typedef struct {
     uint32_t obligation_id;
     uint8_t type;
     cleanup_obligation_state_t state;
     uint32_t required_effect_mask;
     uint32_t completed_effect_mask;
+    uint8_t inflight_effect_count;
 } cleanup_obligation_record_t;
 
 typedef struct {
@@ -69,18 +104,25 @@ typedef struct {
     char build_identity[APP_CLEANUP_BUILD_IDENTITY_LEN];
     uint32_t scope;
     uint32_t operation_generation;
+    uint32_t namespace_epoch;
     uint32_t obligation_set_version;
     uint32_t decision_generation;
-    uint8_t protection_state;
+    cleanup_protection_evidence_t protection;
     uint8_t not_required;
+    cleanup_not_required_evidence_t not_required_evidence;
     uint8_t obligation_count;
     cleanup_obligation_record_t obligations[APP_CLEANUP_MAX_OBLIGATIONS];
+    uint8_t effect_count;
+    cleanup_effect_record_t effects[APP_CLEANUP_MAX_EFFECTS];
 } cleanup_release_proof_t;
 
-void cleanup_obligation_reset(uint32_t scope, uint32_t operation_generation);
+bool cleanup_obligation_reset(uint32_t scope, uint32_t operation_generation,
+                              uint32_t namespace_epoch);
 bool cleanup_obligation_set_build_identity(const char *identity);
-void cleanup_obligation_set_protection_state(cleanup_protection_state_t state);
-void cleanup_obligation_set_decision_generation(uint32_t generation);
+bool cleanup_obligation_set_protection_evidence(
+    const cleanup_protection_evidence_t *evidence);
+bool cleanup_obligation_commit_decision(uint32_t generation);
+uint32_t cleanup_obligation_decision_generation(void);
 
 uint32_t cleanup_obligation_set_version(void);
 uint8_t cleanup_obligation_count(void);
@@ -91,7 +133,7 @@ bool cleanup_obligation_register(cleanup_obligation_type_t type,
 bool cleanup_obligation_mark_handoff_pending(uint32_t obligation_id);
 bool cleanup_obligation_mark_unknown(uint32_t obligation_id);
 
-bool cleanup_effect_identity_alloc(cleanup_effect_type_t type, uint32_t scope,
+bool cleanup_effect_identity_alloc(cleanup_effect_type_t type,
                                    cleanup_effect_identity_t *out);
 bool cleanup_effect_begin(const cleanup_effect_identity_t *identity,
                           uint32_t covered_obligation_mask);
@@ -100,5 +142,12 @@ bool cleanup_effect_complete(const cleanup_effect_identity_t *identity,
                              bool evidence_valid);
 
 bool cleanup_release_proof_build(cleanup_release_proof_t *out);
-bool cleanup_not_required_proof_build(cleanup_release_proof_t *out);
+bool cleanup_not_required_proof_build(
+    cleanup_release_proof_t *out,
+    const cleanup_not_required_evidence_t *evidence);
 bool cleanup_release_proof_validate(const cleanup_release_proof_t *proof);
+
+#ifdef CLEANUP_OBLIGATION_TEST
+void cleanup_obligation_test_set_effect_generation(cleanup_effect_type_t type,
+                                                   uint32_t value);
+#endif
