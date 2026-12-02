@@ -2,27 +2,26 @@
 
 #include <string.h>
 
-typedef struct {
-    bool used;
-    cleanup_effect_identity_t identity;
-    uint32_t covered_obligation_mask;
-} cleanup_effect_record_t;
-
 static struct {
     uint32_t scope;
     uint32_t operation_generation;
+    uint32_t namespace_epoch;
     uint32_t obligation_set_version;
     uint32_t decision_generation;
-    cleanup_protection_state_t protection_state;
+    cleanup_protection_evidence_t protection;
     uint8_t obligation_count;
     cleanup_obligation_record_t obligations[APP_CLEANUP_MAX_OBLIGATIONS];
-    uint8_t effect_count;
+    uint8_t effect_count;   /* history count, including active records */
     cleanup_effect_record_t effects[APP_CLEANUP_MAX_EFFECTS];
 } s_state;
 
 /* Effect generations are intentionally not reset with the registry: an effect
- * identity is never reused across operations. */
+ * identity is never reused within a namespace. A namespace change permits a
+ * fresh generation space because the namespace epoch is part of the identity. */
 static uint32_t s_effect_generation[CLEANUP_EFFECT_COUNT];
+static uint32_t s_effect_completed[CLEANUP_EFFECT_COUNT];
+static uint32_t s_namespace_epoch;
+static bool s_namespace_valid;
 static char s_build_identity[APP_CLEANUP_BUILD_IDENTITY_LEN];
 
 static bool obligation_is_terminal(cleanup_obligation_state_t state)
@@ -43,29 +42,100 @@ static cleanup_obligation_record_t *find_obligation(uint32_t obligation_id)
 static bool effect_identity_equal(const cleanup_effect_identity_t *a,
                                   const cleanup_effect_identity_t *b)
 {
-    return a->type == b->type && a->scope == b->scope &&
+    return a->namespace_epoch == b->namespace_epoch &&
+           a->scope == b->scope &&
+           a->type == b->type &&
            a->generation == b->generation;
 }
 
-static cleanup_effect_record_t *find_effect(const cleanup_effect_identity_t *identity)
+static cleanup_effect_record_t *find_effect(
+    const cleanup_effect_identity_t *identity)
 {
     uint8_t i;
 
-    for (i = 0; i < APP_CLEANUP_MAX_EFFECTS; i++) {
-        if (s_state.effects[i].used &&
-            effect_identity_equal(&s_state.effects[i].identity, identity)) {
+    for (i = 0; i < s_state.effect_count; i++) {
+        if (effect_identity_equal(&s_state.effects[i].identity, identity)) {
             return &s_state.effects[i];
         }
     }
     return NULL;
 }
 
-void cleanup_obligation_reset(uint32_t scope, uint32_t operation_generation)
+static bool effect_type_active(cleanup_effect_type_t type)
 {
+    uint8_t i;
+
+    for (i = 0; i < s_state.effect_count; i++) {
+        if (s_state.effects[i].active &&
+            s_state.effects[i].identity.type == (uint8_t)type) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool protection_equal(const cleanup_protection_evidence_t *a,
+                             const cleanup_protection_evidence_t *b)
+{
+    return a->protection_id == b->protection_id &&
+           a->required_scope == b->required_scope &&
+           a->state == b->state &&
+           a->evidence_valid == b->evidence_valid &&
+           a->evidence_version == b->evidence_version &&
+           a->release_authorization_id == b->release_authorization_id &&
+           a->release_commit_record_id == b->release_commit_record_id;
+}
+
+static bool protection_allows_release(
+    const cleanup_protection_evidence_t *protection)
+{
+    if (!protection->evidence_valid ||
+        protection->protection_id == 0U ||
+        protection->evidence_version == 0U ||
+        protection->required_scope != s_state.scope) {
+        return false;
+    }
+    if (protection->state == CLEANUP_PROTECTION_NONE) {
+        return true;
+    }
+    if (protection->state == CLEANUP_PROTECTION_RELEASED) {
+        return protection->release_authorization_id != 0U &&
+               protection->release_commit_record_id != 0U;
+    }
+    return false;
+}
+
+static bool not_required_evidence_valid(
+    const cleanup_not_required_evidence_t *evidence)
+{
+    return evidence->evidence_valid &&
+           evidence->scope == s_state.scope &&
+           evidence->obligation_set_version == s_state.obligation_set_version &&
+           evidence->inventory_version == APP_CLEANUP_INVENTORY_VERSION &&
+           evidence->evidence_version != 0U &&
+           evidence->authority_id != 0U;
+}
+
+bool cleanup_obligation_reset(uint32_t scope, uint32_t operation_generation,
+                              uint32_t namespace_epoch)
+{
+    if (namespace_epoch == 0U) {
+        return false;
+    }
+
+    if (s_namespace_valid && namespace_epoch != s_namespace_epoch) {
+        memset(s_effect_generation, 0, sizeof(s_effect_generation));
+        memset(s_effect_completed, 0, sizeof(s_effect_completed));
+    }
+    s_namespace_epoch = namespace_epoch;
+    s_namespace_valid = true;
+
     memset(&s_state, 0, sizeof(s_state));
     s_state.scope = scope;
     s_state.operation_generation = operation_generation;
-    s_state.protection_state = CLEANUP_PROTECTION_NONE;
+    s_state.namespace_epoch = namespace_epoch;
+    s_state.protection.state = CLEANUP_PROTECTION_UNKNOWN;
+    return true;
 }
 
 bool cleanup_obligation_set_build_identity(const char *identity)
@@ -83,14 +153,28 @@ bool cleanup_obligation_set_build_identity(const char *identity)
     return true;
 }
 
-void cleanup_obligation_set_protection_state(cleanup_protection_state_t state)
+bool cleanup_obligation_set_protection_evidence(
+    const cleanup_protection_evidence_t *evidence)
 {
-    s_state.protection_state = state;
+    if (evidence == NULL) {
+        return false;
+    }
+    s_state.protection = *evidence;
+    return true;
 }
 
-void cleanup_obligation_set_decision_generation(uint32_t generation)
+bool cleanup_obligation_commit_decision(uint32_t generation)
 {
+    if (generation == 0U || generation <= s_state.decision_generation) {
+        return false;
+    }
     s_state.decision_generation = generation;
+    return true;
+}
+
+uint32_t cleanup_obligation_decision_generation(void)
+{
+    return s_state.decision_generation;
 }
 
 uint32_t cleanup_obligation_set_version(void)
@@ -156,23 +240,24 @@ bool cleanup_obligation_mark_unknown(uint32_t obligation_id)
     return true;
 }
 
-bool cleanup_effect_identity_alloc(cleanup_effect_type_t type, uint32_t scope,
+bool cleanup_effect_identity_alloc(cleanup_effect_type_t type,
                                    cleanup_effect_identity_t *out)
 {
     uint32_t next;
 
-    if (out == NULL || (unsigned)type >= CLEANUP_EFFECT_COUNT) {
+    if (out == NULL ||
+        (unsigned)type >= CLEANUP_EFFECT_COUNT ||
+        !s_namespace_valid ||
+        s_effect_generation[type] == UINT32_MAX) {
         return false;
     }
 
     next = s_effect_generation[type] + 1U;
-    if (next == 0U) {
-        next = 1U;   /* 32-bit wrap: keep zero reserved as invalid. */
-    }
     s_effect_generation[type] = next;
 
+    out->namespace_epoch = s_state.namespace_epoch;
+    out->scope = s_state.scope;
     out->type = (uint8_t)type;
-    out->scope = scope;
     out->generation = next;
     return true;
 }
@@ -180,15 +265,31 @@ bool cleanup_effect_identity_alloc(cleanup_effect_type_t type, uint32_t scope,
 bool cleanup_effect_begin(const cleanup_effect_identity_t *identity,
                           uint32_t covered_obligation_mask)
 {
-    cleanup_effect_record_t *effect = NULL;
+    cleanup_effect_record_t *effect;
     uint32_t valid_obligations;
     uint8_t i;
 
     if (identity == NULL ||
         (unsigned)identity->type >= CLEANUP_EFFECT_COUNT ||
         identity->generation == 0U ||
+        identity->namespace_epoch != s_state.namespace_epoch ||
+        identity->scope != s_state.scope ||
         covered_obligation_mask == 0U ||
         s_state.effect_count >= APP_CLEANUP_MAX_EFFECTS) {
+        return false;
+    }
+
+    /* A fabricated future identity is rejected; a completed or already
+     * registered identity is rejected as a replay. */
+    if (identity->generation > s_effect_generation[identity->type] ||
+        identity->generation <= s_effect_completed[identity->type] ||
+        find_effect(identity) != NULL) {
+        return false;
+    }
+
+    /* One active effect per type and no concurrent effect on an obligation
+     * keeps the result attribution chain unambiguous. */
+    if (effect_type_active((cleanup_effect_type_t)identity->type)) {
         return false;
     }
 
@@ -197,34 +298,20 @@ bool cleanup_effect_begin(const cleanup_effect_identity_t *identity,
         return false;
     }
 
-    for (i = 0; i < APP_CLEANUP_MAX_EFFECTS; i++) {
-        if (s_state.effects[i].used &&
-            effect_identity_equal(&s_state.effects[i].identity, identity)) {
-            return false;
-        }
-    }
-
-    /* Pre-validate all covered obligations before changing any state. */
     for (i = 0; i < s_state.obligation_count; i++) {
         if ((covered_obligation_mask & (1U << i)) != 0U &&
-            obligation_is_terminal(s_state.obligations[i].state)) {
+            (obligation_is_terminal(s_state.obligations[i].state) ||
+             s_state.obligations[i].inflight_effect_count != 0U)) {
             return false;
         }
     }
 
-    for (i = 0; i < APP_CLEANUP_MAX_EFFECTS; i++) {
-        if (!s_state.effects[i].used) {
-            effect = &s_state.effects[i];
-            break;
-        }
-    }
-    if (effect == NULL) {
-        return false;
-    }
-
-    effect->used = true;
+    effect = &s_state.effects[s_state.effect_count];
+    memset(effect, 0, sizeof(*effect));
     effect->identity = *identity;
     effect->covered_obligation_mask = covered_obligation_mask;
+    effect->result = CLEANUP_EFFECT_UNKNOWN;
+    effect->active = true;
     s_state.effect_count++;
 
     for (i = 0; i < s_state.obligation_count; i++) {
@@ -234,6 +321,7 @@ bool cleanup_effect_begin(const cleanup_effect_identity_t *identity,
         if (!covered) {
             continue;
         }
+        record->inflight_effect_count++;
         if (record->state == CLEANUP_OBL_OPEN) {
             record->state = CLEANUP_OBL_CLAIMED;
             s_state.obligation_set_version++;
@@ -258,26 +346,36 @@ bool cleanup_effect_complete(const cleanup_effect_identity_t *identity,
         return false;
     }
     effect = find_effect(identity);
-    if (effect == NULL) {
+    if (effect == NULL || !effect->active) {
         return false;
     }
 
     covered_mask = effect->covered_obligation_mask;
-    effect->used = false;
-    s_state.effect_count--;
+    effect->active = false;
+    effect->result = result;
+    effect->evidence_valid = evidence_valid;
+    if (s_effect_completed[identity->type] < identity->generation) {
+        s_effect_completed[identity->type] = identity->generation;
+    }
 
     for (i = 0; i < s_state.obligation_count; i++) {
         cleanup_obligation_record_t *record = &s_state.obligations[i];
 
-        if ((covered_mask & (1U << i)) == 0U ||
-            obligation_is_terminal(record->state)) {
+        if ((covered_mask & (1U << i)) == 0U) {
+            continue;
+        }
+        if (record->inflight_effect_count > 0U) {
+            record->inflight_effect_count--;
+        }
+        if (obligation_is_terminal(record->state)) {
             continue;
         }
 
         if (result == CLEANUP_EFFECT_OK) {
             record->completed_effect_mask |= (1U << identity->type);
             if ((record->completed_effect_mask & record->required_effect_mask) ==
-                record->required_effect_mask) {
+                    record->required_effect_mask &&
+                record->inflight_effect_count == 0U) {
                 record->state = CLEANUP_OBL_RESOLVED;
             } else {
                 record->state = CLEANUP_OBL_EXECUTING;
@@ -306,19 +404,28 @@ bool cleanup_release_proof_build(cleanup_release_proof_t *out)
     memcpy(out->build_identity, s_build_identity, sizeof(out->build_identity));
     out->scope = s_state.scope;
     out->operation_generation = s_state.operation_generation;
+    out->namespace_epoch = s_state.namespace_epoch;
     out->obligation_set_version = s_state.obligation_set_version;
     out->decision_generation = s_state.decision_generation;
-    out->protection_state = (uint8_t)s_state.protection_state;
+    out->protection = s_state.protection;
     out->not_required = 0U;
     out->obligation_count = s_state.obligation_count;
     memcpy(out->obligations, s_state.obligations, sizeof(out->obligations));
+    out->effect_count = s_state.effect_count;
+    memcpy(out->effects, s_state.effects, sizeof(out->effects));
     return true;
 }
 
-bool cleanup_not_required_proof_build(cleanup_release_proof_t *out)
+bool cleanup_not_required_proof_build(
+    cleanup_release_proof_t *out,
+    const cleanup_not_required_evidence_t *evidence)
 {
-    if (out == NULL || s_state.obligation_count != 0U ||
-        s_state.effect_count != 0U) {
+    if (out == NULL ||
+        evidence == NULL ||
+        s_state.obligation_count != 0U ||
+        s_state.effect_count != 0U ||
+        !protection_allows_release(&s_state.protection) ||
+        !not_required_evidence_valid(evidence)) {
         return false;
     }
 
@@ -327,11 +434,14 @@ bool cleanup_not_required_proof_build(cleanup_release_proof_t *out)
     memcpy(out->build_identity, s_build_identity, sizeof(out->build_identity));
     out->scope = s_state.scope;
     out->operation_generation = s_state.operation_generation;
+    out->namespace_epoch = s_state.namespace_epoch;
     out->obligation_set_version = s_state.obligation_set_version;
     out->decision_generation = s_state.decision_generation;
-    out->protection_state = (uint8_t)s_state.protection_state;
+    out->protection = s_state.protection;
     out->not_required = 1U;
+    out->not_required_evidence = *evidence;
     out->obligation_count = 0U;
+    out->effect_count = 0U;
     return true;
 }
 
@@ -345,17 +455,28 @@ bool cleanup_release_proof_validate(const cleanup_release_proof_t *proof)
         strcmp(proof->build_identity, s_build_identity) != 0 ||
         proof->scope != s_state.scope ||
         proof->operation_generation != s_state.operation_generation ||
+        proof->namespace_epoch != s_state.namespace_epoch ||
         proof->obligation_set_version != s_state.obligation_set_version ||
         proof->decision_generation != s_state.decision_generation ||
-        (s_state.protection_state != CLEANUP_PROTECTION_NONE &&
-         s_state.protection_state != CLEANUP_PROTECTION_RELEASED) ||
-        proof->protection_state != (uint8_t)s_state.protection_state ||
-        s_state.effect_count != 0U) {
+        !protection_equal(&proof->protection, &s_state.protection) ||
+        !protection_allows_release(&s_state.protection)) {
+        return false;
+    }
+
+    for (i = 0; i < s_state.effect_count; i++) {
+        if (s_state.effects[i].active) {
+            return false;
+        }
+    }
+    if (proof->effect_count != s_state.effect_count) {
         return false;
     }
 
     if (proof->not_required != 0U) {
-        return s_state.obligation_count == 0U && proof->obligation_count == 0U;
+        return s_state.obligation_count == 0U &&
+               proof->obligation_count == 0U &&
+               proof->effect_count == 0U &&
+               not_required_evidence_valid(&proof->not_required_evidence);
     }
 
     if (s_state.obligation_count == 0U ||
@@ -370,13 +491,38 @@ bool cleanup_release_proof_validate(const cleanup_release_proof_t *proof)
         if (p->obligation_id != r->obligation_id ||
             p->type != r->type ||
             p->state != r->state ||
+            p->state != CLEANUP_OBL_RESOLVED ||
             p->required_effect_mask != r->required_effect_mask ||
             p->completed_effect_mask != r->completed_effect_mask ||
-            p->state != CLEANUP_OBL_RESOLVED ||
+            p->inflight_effect_count != 0U ||
             (p->completed_effect_mask & p->required_effect_mask) !=
                 p->required_effect_mask) {
             return false;
         }
     }
+
+    for (i = 0; i < s_state.effect_count; i++) {
+        const cleanup_effect_record_t *p = &proof->effects[i];
+        const cleanup_effect_record_t *r = &s_state.effects[i];
+
+        if (!effect_identity_equal(&p->identity, &r->identity) ||
+            p->covered_obligation_mask != r->covered_obligation_mask ||
+            p->result != r->result ||
+            p->evidence_valid != r->evidence_valid ||
+            p->active != r->active ||
+            p->active) {
+            return false;
+        }
+    }
     return true;
 }
+
+#ifdef CLEANUP_OBLIGATION_TEST
+void cleanup_obligation_test_set_effect_generation(cleanup_effect_type_t type,
+                                                   uint32_t value)
+{
+    if ((unsigned)type < CLEANUP_EFFECT_COUNT) {
+        s_effect_generation[type] = value;
+    }
+}
+#endif
