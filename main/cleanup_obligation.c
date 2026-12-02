@@ -219,6 +219,7 @@ bool cleanup_obligation_reset(uint32_t scope, uint32_t operation_generation,
     s_namespace_epoch = namespace_epoch;
     s_namespace_valid = true;
     s_build_identity_set = false;
+    memset(s_build_identity, 0, sizeof(s_build_identity));
 
     memset(&s_state, 0, sizeof(s_state));
     s_state.scope = scope;
@@ -550,7 +551,8 @@ bool cleanup_effect_complete(const cleanup_effect_identity_t *identity,
 
 bool cleanup_release_proof_build(cleanup_release_proof_t *out)
 {
-    if (out == NULL || s_state.obligation_count == 0U) {
+    if (out == NULL || s_state.obligation_count == 0U ||
+        !s_build_identity_set) {
         return false;
     }
 
@@ -581,6 +583,7 @@ bool cleanup_not_required_proof_build(cleanup_release_proof_t *out,
         evidence == NULL ||
         s_state.obligation_count != 0U ||
         s_state.effect_count != 0U ||
+        !s_build_identity_set ||
         !protection_allows_release(&s_state.protection) ||
         !not_required_evidence_valid(evidence)) {
         return false;
@@ -608,6 +611,7 @@ bool cleanup_release_proof_validate(const cleanup_release_proof_t *proof)
 
     if (proof == NULL ||
         proof->inventory_version != APP_CLEANUP_INVENTORY_VERSION ||
+        !s_build_identity_set ||
         s_build_identity[0] == '\0' ||
         strcmp(proof->build_identity, s_build_identity) != 0 ||
         proof->scope != s_state.scope ||
