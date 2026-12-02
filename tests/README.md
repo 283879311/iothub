@@ -20,6 +20,9 @@ make -C tests/operation_host falsify
 # Wi-Fi owner 状态机
 make -C tests/wifi_owner run
 
+# Cleanup obligation registry / release proof
+make -C tests/cleanup_obligation run
+
 # netcheck 策略
 make -C tests/netcheck run
 

@@ -57,7 +57,6 @@ static app_cmd_net_job_port_t s_port;
 static bool s_inited;
 
 static bool app_cmd_net_job_owned_by_locked(const app_operation_t *op, uint32_t expected_gen);
-static bool app_cmd_net_trial_ready_locked(const char *trial_id);
 static void app_cmd_net_job_clear_impl_locked(void);
 
 static void app_cmd_net_wipe(char *buf, size_t len)
