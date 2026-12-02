@@ -7,13 +7,20 @@
  *
  * Pure logic: no ESP-IDF, no FreeRTOS, no heap.
  *
+ * Trust/authority boundary:
+ *   - NOT_REQUIRED and Protection evidence must be registered through the
+ *     authority APIs below and are referenced by evidence_id.
+ *   - Only the production authority/integration layer may call the evidence
+ *     registration APIs; the module validates the stored registry record, not
+ *     an ad-hoc caller-provided boolean.
+ *
  * Synchronization contract: all APIs must be called from one serialized
  * context. proof build/validate must not race with reset/register/effect
- * begin/complete. Production integration must provide that serialization
- * (for example under the cmd_net_job lock). */
+ * begin/complete. Production integration must provide that serialization. */
 
 #define APP_CLEANUP_MAX_OBLIGATIONS 8
 #define APP_CLEANUP_MAX_EFFECTS 8
+#define APP_CLEANUP_MAX_EVIDENCE 8
 #define APP_CLEANUP_BUILD_IDENTITY_LEN 65
 #define APP_CLEANUP_INVENTORY_VERSION 1
 
@@ -33,6 +40,7 @@ typedef enum {
 
 typedef struct {
     uint32_t namespace_epoch;
+    uint32_t operation_generation;
     uint32_t scope;
     uint32_t generation;
     uint8_t type;
@@ -64,8 +72,12 @@ typedef enum {
 } cleanup_protection_state_t;
 
 typedef struct {
+    uint32_t evidence_id;
+    uint32_t namespace_epoch;
+    uint32_t operation_generation;
     uint32_t protection_id;
     uint32_t required_scope;
+    uint32_t released_scope;
     cleanup_protection_state_t state;
     bool evidence_valid;
     uint32_t evidence_version;
@@ -74,6 +86,9 @@ typedef struct {
 } cleanup_protection_evidence_t;
 
 typedef struct {
+    uint32_t evidence_id;
+    uint32_t namespace_epoch;
+    uint32_t operation_generation;
     uint32_t scope;
     uint32_t obligation_set_version;
     uint32_t inventory_version;
@@ -119,8 +134,13 @@ typedef struct {
 bool cleanup_obligation_reset(uint32_t scope, uint32_t operation_generation,
                               uint32_t namespace_epoch);
 bool cleanup_obligation_set_build_identity(const char *identity);
-bool cleanup_obligation_set_protection_evidence(
-    const cleanup_protection_evidence_t *evidence);
+
+bool cleanup_obligation_register_not_required_evidence(
+    cleanup_not_required_evidence_t *evidence);
+bool cleanup_obligation_register_protection_evidence(
+    cleanup_protection_evidence_t *evidence);
+bool cleanup_obligation_use_protection_evidence(uint32_t evidence_id);
+
 bool cleanup_obligation_commit_decision(uint32_t generation);
 uint32_t cleanup_obligation_decision_generation(void);
 
@@ -142,12 +162,12 @@ bool cleanup_effect_complete(const cleanup_effect_identity_t *identity,
                              bool evidence_valid);
 
 bool cleanup_release_proof_build(cleanup_release_proof_t *out);
-bool cleanup_not_required_proof_build(
-    cleanup_release_proof_t *out,
-    const cleanup_not_required_evidence_t *evidence);
+bool cleanup_not_required_proof_build(cleanup_release_proof_t *out,
+                                      uint32_t evidence_id);
 bool cleanup_release_proof_validate(const cleanup_release_proof_t *proof);
 
 #ifdef CLEANUP_OBLIGATION_TEST
 void cleanup_obligation_test_set_effect_generation(cleanup_effect_type_t type,
                                                    uint32_t value);
+void cleanup_obligation_test_set_set_version(uint32_t value);
 #endif
