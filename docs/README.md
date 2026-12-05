@@ -27,12 +27,14 @@
 - [CMD-04c 已实施部分审查证据](reviews/CMD/CMD-04c_execute_method内联快照清单与判定表_2026-11-14.md)
 - [CMD-05 config/profile 锁序审查](reviews/CMD/CMD-05_config_profile锁序审查_2026-11-15.md)
 - [MQTT 运行态与 config 同步实施证据](reviews/MQTT/MQTT运行态与config同步复核_2026-11-15.md)
+- [R 数据路由层架构（讨论稿）](R_数据路由层架构_2026-10-26.md)：data_pipe 架构现状；讨论稿，不代表已实施变更。
 
 设计文件说明设计约束，审查文件保存限定时点的证据；任务状态只在对应台账维护，专项材料不另行维护状态。
 
 ## 操作授权
 
 - [S6 阶段 B 一次性操作授权申请](authorization/S6阶段B操作授权申请_2026-11-16.md)：当前为待批准申请，不是操作授权。未取得明确批准前不得进行设备操作。
+- [CMD-02/15 阶段 3 C15 复测授权申请（草稿）](authorization/CMD02_15_阶段3_C15复测_授权申请_2026-11-22.md)：DRAFT，未批准；获批前不得连接设备或执行设备操作。
 
 ## 设备报告与原始证据
 
@@ -42,6 +44,8 @@
 - [S6 阶段 A 分区证据](evidence/S6_stageA/README.md)
 - [S6 阶段 B 镜像 manifest](evidence/S6_stageB/images_manifest.md)
 - [S6 阶段 B 身份采集](evidence/S6_stageB/identity_2026-11-15/README.md)
+- [PROTO-ID-01 设备验收记录](reviews/PROTO-ID-01_设备验收记录_2026-11-21.md)：2026-11-22 已关闭；§1–§7 保留当时结论。
+- [WIFI-OP-RESOURCE-RACE / CMD-01 设备复测记录](reviews/WIFI-OP-RESOURCE-RACE_CMD-01_设备复测记录_2026-11-22.md)：CURRENT 执行记录；任务状态以 CMD 台账为准。
 
 ## 历史材料
 
