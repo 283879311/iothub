@@ -25,7 +25,8 @@ T14        PASS（初始化失败路径注入：错误码 + attr 清理计数）
 summary: 0 failed
 ```
 
-`EXPECTED` 计入非失败；任何 `FAIL` 都会使退出码非 0。
+`EXPECTED` 计入非失败；任何 `FAIL` 都会使退出码非 0。runner 对每个用例设 15s
+超时，超时后终止子进程并记 `TIMEOUT`/失败。
 
 ## 文件
 

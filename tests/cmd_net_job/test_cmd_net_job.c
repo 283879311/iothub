@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include <errno.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -392,11 +393,14 @@ static void hook_fn(const char *point, app_operation_t *op, uint32_t gen)
         }
     }
     pthread_mutex_lock(&g_hook_m);
-    g_hook_reached = true;
-    pthread_cond_broadcast(&g_hook_c);
-    while (g_wait_point != NULL && strcmp(point, g_wait_point) == 0 &&
-           !g_hook_release) {
-        pthread_cond_wait(&g_hook_c, &g_hook_m);
+    /* 只有目标 point 才报告 reached 并阻塞；其它 hook 直接放行，避免
+     * 后续新增用例时把非目标 hook 误判为已到达。 */
+    if (g_wait_point != NULL && strcmp(point, g_wait_point) == 0) {
+        g_hook_reached = true;
+        pthread_cond_broadcast(&g_hook_c);
+        while (!g_hook_release) {
+            pthread_cond_wait(&g_hook_c, &g_hook_m);
+        }
     }
     pthread_mutex_unlock(&g_hook_m);
 }
@@ -503,9 +507,22 @@ static void *ticker(void *arg)
     return NULL;
 }
 
+static bool thread_start(pthread_t *th, void *(*fn)(void *), void *arg,
+                         const char *where)
+{
+    int rc = pthread_create(th, NULL, fn, arg);
+
+    if (rc != 0) {
+        fprintf(stderr, "%s: pthread_create failed rc=%d\n", where, rc);
+        return false;
+    }
+    return true;
+}
+
 static void init_all(void)
 {
     pthread_t t;
+    int rc;
 
     job_test_port_reset();
     job_test_port_install();
@@ -514,8 +531,16 @@ static void init_all(void)
         _exit(2);
     }
     app_cmd_net_job_test_hook_set(hook_fn);
-    pthread_create(&t, NULL, ticker, NULL);
-    pthread_detach(t);
+    rc = pthread_create(&t, NULL, ticker, NULL);
+    if (rc != 0) {
+        fprintf(stderr, "ticker: pthread_create failed rc=%d\n", rc);
+        _exit(2);
+    }
+    rc = pthread_detach(t);
+    if (rc != 0) {
+        fprintf(stderr, "ticker: pthread_detach failed rc=%d\n", rc);
+        _exit(2);
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -534,7 +559,9 @@ static bool t01(void)
     }
     arg.op = A;
     hook_wait_for("trial_before_lock");
-    pthread_create(&th, NULL, trial_store_thread, &arg);
+    if (!thread_start(&th, trial_store_thread, &arg, "trial_store")) {
+        return false;
+    }
     bool reached = hook_wait_reached(2000);
     (void)app_operation_cancel(A);
     hook_release();
@@ -559,7 +586,9 @@ static bool t02(void)
     }
     arg.op = A;
     hook_wait_for("trial_before_lock");
-    pthread_create(&th, NULL, trial_store_thread, &arg);
+    if (!thread_start(&th, trial_store_thread, &arg, "trial_store")) {
+        return false;
+    }
     bool reached = hook_wait_reached(2000);
     (void)app_operation_cancel(A);
     if (!begin_job_only(&b, &B, 30000, "B")) {
@@ -591,7 +620,9 @@ static bool t03(void)
     arg.op = A;
     arg.gen = a.gen;
     hook_wait_for("netcheck_before_lock");
-    pthread_create(&th, NULL, netcheck_thread, &arg);
+    if (!thread_start(&th, netcheck_thread, &arg, "netcheck")) {
+        return false;
+    }
     bool reached = hook_wait_reached(2000);
     (void)app_operation_cancel(A);
     if (!begin_job_only(&b, &B, 30000, "B")) {
@@ -622,7 +653,9 @@ static bool t04(void)
     arg.op = A;
     arg.gen = a.gen;
     hook_wait_for("stages_before_lock");
-    pthread_create(&th, NULL, stages_thread, &arg);
+    if (!thread_start(&th, stages_thread, &arg, "stages")) {
+        return false;
+    }
     bool reached = hook_wait_reached(2000);
     (void)app_operation_cancel(A);
     if (!begin_job_only(&b, &B, 30000, "B")) {
@@ -655,7 +688,9 @@ static bool t05(void)
     arg.op = A;
     arg.gen = a.gen;
     hook_wait_for("clear_before_lock");
-    pthread_create(&th, NULL, clear_thread, &arg);
+    if (!thread_start(&th, clear_thread, &arg, "clear")) {
+        return false;
+    }
     bool reached = hook_wait_reached(2000);
     (void)app_operation_cancel(A);
     if (!begin_job_only(&b, &B, 30000, "B")) {
@@ -687,9 +722,15 @@ static bool t06(void)
     c1.op = A;
     c2.op = A;
     hook_wait_for("cleanup_after_claim");
-    pthread_create(&th1, NULL, cleanup_thread, &c1);
+    if (!thread_start(&th1, cleanup_thread, &c1, "cleanup_pair-1")) {
+        return false;
+    }
     bool reached = hook_wait_reached(2000);
-    pthread_create(&th2, NULL, cleanup_thread, &c2);
+    if (!thread_start(&th2, cleanup_thread, &c2, "cleanup_pair-2")) {
+        hook_release();
+        pthread_join(th1, NULL);
+        return false;
+    }
     usleep(50000);
     hook_release();
     pthread_join(th1, NULL);
@@ -738,9 +779,15 @@ static bool t08(void)
     c1.op = A;
     c2.op = A;
     hook_wait_for("cleanup_after_claim");
-    pthread_create(&th1, NULL, cleanup_thread, &c1);
+    if (!thread_start(&th1, cleanup_thread, &c1, "cleanup_pair-1")) {
+        return false;
+    }
     bool reached = hook_wait_reached(2000);
-    pthread_create(&th2, NULL, cleanup_thread, &c2);
+    if (!thread_start(&th2, cleanup_thread, &c2, "cleanup_pair-2")) {
+        hook_release();
+        pthread_join(th1, NULL);
+        return false;
+    }
     usleep(50000);
     hook_release();
     pthread_join(th1, NULL);
@@ -771,7 +818,9 @@ static bool t09_common(bool measure)
     }
     c1.op = A;
     hook_wait_for("cleanup_after_claim");
-    pthread_create(&th1, NULL, cleanup_thread, &c1);
+    if (!thread_start(&th1, cleanup_thread, &c1, "cleanup_single")) {
+        return false;
+    }
     if (!hook_wait_reached(2000)) {
         hook_release();
         pthread_join(th1, NULL);
@@ -836,7 +885,9 @@ static bool t10(void)
     }
     c1.op = A;
     hook_wait_for("cleanup_after_claim");
-    pthread_create(&th1, NULL, cleanup_thread, &c1);
+    if (!thread_start(&th1, cleanup_thread, &c1, "cleanup_single")) {
+        return false;
+    }
     if (!hook_wait_reached(2000)) {
         return false;
     }
@@ -978,6 +1029,36 @@ typedef struct {
     bool (*fn)(void);
 } test_case_t;
 
+#define CASE_TIMEOUT_MS 15000
+typedef enum {
+    CHILD_DONE = 0,
+    CHILD_TIMEOUT,
+    CHILD_ERROR,
+} child_wait_result_t;
+
+static child_wait_result_t wait_child(pid_t pid, int *status, int timeout_ms)
+{
+    int waited = 0;
+
+    for (;;) {
+        pid_t r = waitpid(pid, status, WNOHANG);
+
+        if (r == pid) {
+            return CHILD_DONE;
+        }
+        if (r < 0) {
+            return CHILD_ERROR;
+        }
+        if (waited >= timeout_ms) {
+            (void)kill(pid, SIGKILL);
+            (void)waitpid(pid, status, 0);
+            return CHILD_TIMEOUT;
+        }
+        usleep(10000);
+        waited += 10;
+    }
+}
+
 int main(void)
 {
     static const test_case_t cases[] = {
@@ -1001,7 +1082,14 @@ int main(void)
             continue;
         }
         int status = 0;
-        if (waitpid(pid, &status, 0) < 0) {
+        child_wait_result_t wr = wait_child(pid, &status, CASE_TIMEOUT_MS);
+
+        if (wr == CHILD_TIMEOUT) {
+            printf("%s TIMEOUT\n", cases[i].name);
+            failed++;
+            continue;
+        }
+        if (wr == CHILD_ERROR) {
             printf("%s WAIT_FAIL\n", cases[i].name);
             failed++;
             continue;
