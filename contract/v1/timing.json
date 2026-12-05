@@ -41,8 +41,7 @@
     "dns_budget_ms": 3000,
     "mqtt_grace_ms": 4000,
     "poll_ms": 100,
-    "verify_wait_ms": 35000,
-    "$comment_verify_wait": "tryconnect 等待判决归档的上限；netcheck 正常判决受 budget_ms=25000 约束，35s 仅为归档竞态留余量，且小于 accepted_ttl_ms=45000。",
+    "verify_wait_ms": 25000,
     "fail_stages": [
       "internet",
       "mqtt"

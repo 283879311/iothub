@@ -71,7 +71,7 @@
     { "code": "rollback_failed", "scope": "op", "class": "op_terminal", "action": "check_device" },
     { "code": "storage_failed", "scope": "op", "class": "op_terminal", "action": "check_device" },
     { "code": "apply_failed", "scope": "op", "class": "op_terminal", "action": "check_device" },
-    { "code": "verify_timeout", "scope": "op", "class": "op_terminal", "action": "retry_once_then_check_network", "note": "验证等待上限（35s）到期仍无 netcheck 判决快照" },
+    { "code": "verify_timeout", "scope": "op", "class": "op_terminal", "action": "retry_once_then_check_network", "note": "验证等待 25s 上限到期" },
     { "code": "internet_unverified", "scope": "op", "class": "op_terminal", "action": "change_network", "note": "拿到 IP 但 broker 路径不通；已自动回滚" },
     { "code": "mqtt_unavailable", "scope": "op", "class": "op_terminal", "action": "check_broker", "note": "TCP 通但 MQTT 会话未建立；已自动回滚" },
     { "code": "wifi_config_offline", "scope": "op", "class": "transient", "action": "retry", "retry_after_ms": 1500, "max_retries": 3, "note": "cancel/expire 清理的 restore 窗口（实测 2-6s）内入口门拒绝；瞬态非缺陷" },

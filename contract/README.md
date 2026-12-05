@@ -77,6 +77,7 @@
   必须按 `main/cmd_error.c` 的映射落入该命令的 `possible_errors`；
 - `device.status.partition/stack` 的条件字段与源码一致；
 - `errors.json` 必须覆盖实现中可返回的 wire code 与 message 诊断词；
-- `timing.json#netcheck.verify_wait_ms` 必须与 `main/wifi.c` 的
-  `APP_NETCHECK_VERIFY_WAIT_MS` 一致；
+- `timing.json#netcheck.verify_wait_ms` 必须与声明的 `firmware_source_commit`
+  对应 `main/wifi.c` 的 `APP_NETCHECK_VERIFY_WAIT_MS` 一致（当前基线 `351c423`
+  为 25000；后续 35s 修复不在本合同基线内，随新基线更新）；
 - 客户端 `data.js` 必须由 JSON 派生，不得手改。
