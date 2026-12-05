@@ -49,6 +49,9 @@ tests/wifi_owner/wifi_owner_test
 build-*/
 artifacts/
 tests/cmd_*/
+# C3: 仅跟踪 cmd_net_job host harness；其余 tests/cmd_* 保持忽略
+!tests/cmd_net_job/
+tests/cmd_net_job/cmd_net_job_test
 tests/netcheck/netcheck_policy_test
 *.heartbeat
 *.pid
