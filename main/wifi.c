@@ -744,9 +744,10 @@ static uint8_t s_wifi_attempted_mask = 0;
 static int64_t s_wifi_startup_retry_at_ms = 0;
 static int64_t s_sta_connected_at_ms = 0;
 static bool s_wifi_sta_connecting = false;
-/* DEF-NET-001 选 B 条件 2:tryconnect 验证等待上限(具名常量,25s =
- * netcheck 总预算同值;到期拆链,worker 按 verify_timeout 收尾) */
-#define APP_NETCHECK_VERIFY_WAIT_MS 25000
+/* DEF-NET-001 选 B 条件 2:tryconnect 验证等待上限。
+ * netcheck 总预算 25s;等待窗口需留出收尾/归档余量,避免 25s 到期与
+ * 判决归档竞态。35s 仍小于 accepted_ttl=45s。 */
+#define APP_NETCHECK_VERIFY_WAIT_MS 35000
 static bool s_wifi_fast_path_pending = false;
 /* WIFI-OP-RESOURCE-RACE:auto-connect 任务最近一次调度者(B5,调度时刻打印) */
 static const char *s_wifi_connect_task_caller = "unknown";

@@ -455,8 +455,13 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
                     return ESP_OK;
                 }
                 /* 契约 v1.1:失败终态也保留"已完成阶段"真值(候选拿到过 IP
-                 * 才有 netcheck 判决;wifi/ip 已达成,联网/MQTT 未达成)。 */
-                app_cmd_net_stage_snap_put(app_operation_id(op), true, true, false, false);
+                 * 才有 netcheck 判决;wifi/ip 已达成)。
+                 * FAIL_MQTT 表示 broker 路径 TCP 可达、仅 MQTT 会话未建立,
+                 * 因此 internet_verified=true；其余失败为 false。 */
+                app_cmd_net_stage_snap_put(
+                    app_operation_id(op), true, true,
+                    have && dres.outcome == APP_NETCHECK_OUT_FAIL_MQTT,
+                    false);
                 /* 判别点 B(state != COMMITTING → restore_persistent):清 trial/job
                  * + schedule_restart 回持久配置,再给 op 终态。 */
                 (void)app_cmd_net_cleanup_run(op, NULL);
