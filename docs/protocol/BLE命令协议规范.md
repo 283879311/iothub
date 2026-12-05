@@ -26,7 +26,9 @@
 {"id":"req-1","version":"1.0","cmd":"device.info","args":{},"token":"<TOKEN>"}
 ```
 
-- `id`：必填，字符串或数字；响应原样回显。建议 1–64 字符。
+- `id`：必填。string 必须非空、1–64 **UTF-8 字节**、严格 UTF-8；或有限 number（NaN/Infinity 非法）。响应 `id` 必须同类型同值；非法 `id` 时响应省略 `id`。number 按数值语义回显，不承诺任意精度整数。
+- `payload_rule`（当前实现）：cJSON 解析成功后，原始 JSON 文本中任意字符串（含对象键与值）出现有效 `\u0000` 转义时，返回 `invalid_argument`，响应省略 `id`。
+- 原始 `0x00` 字节：已决策在解析前拒绝，但 `1.3-1ff92db` 未实现；当前 wire 不保证，待实现并验收后并入 `payload_rule`。
 - `version`：必填 `"1.0"`；缺失返回 `unsupported_version`。
 - `cmd`：必填，见命令目录。
 - `args`：必填对象；无参数传 `{}`。
@@ -61,7 +63,7 @@
 | cmd | args | 说明 |
 | --- | --- | --- |
 | `device.info` | `{}` | 型号、固件、device_id、`protocol_versions:["1.0"]`、`build_variant`、security |
-| `device.status` | `{}` | 运行时长、复位原因、堆、BLE/MQTT、分区、网络摘要 |
+| `device.status` | `{}` | 运行时长、复位原因、堆、BLE/MQTT、分区、网络摘要；`partition`/`stack` 为加法字段，条件字段以 `contract/v1/commands.json` 为准 |
 | `gpio.status` | `{}` | relay/led/input、io_seq、极性、上电策略、引脚 |
 | `uart.runtime` | `{}` | UART 帧/波特率/引脚/驱动/收发计数 |
 | `config.get` | `{"domains"?:["network","mqtt","bluetooth","uart","gpio","web"]}` | 脱敏配置 |
@@ -71,9 +73,10 @@
 
 | cmd | args | 说明 |
 | --- | --- | --- |
-| `config.set` | `{"patch":{...},"idempotency_key"?}` | 同步 patch；BLE v1 允许 network/static 域；MQTT 仍禁止 net/MQTT 域 |
+| `config.set` | `{"patch":{...}}` | 同步 patch；BLE v1 允许 network/static 域；MQTT 仍禁止 net/MQTT 域 |
 
-- BLE v1 静态 IP：`patch` 内 `sta_use_static`/`sta_static_ip`/gateway/netmask/dns1/dns2；`effect:"reboot"` 时响应后重启。
+- `config.set` 不提供写请求幂等：未实现 `idempotency_key`，重复提交会重新执行 patch；重试前先 `config.get` 读回确认。
+- BLE v1 静态 IP：`patch` 内 `sta_use_static`/`sta_static_ip`/`sta_static_gateway`/`sta_static_netmask`/`sta_static_dns1`/`sta_static_dns2`；`effect:"reboot"` 时响应后重启。
 - `network`/`mqtt`/`bluetooth`/`uart`/`web` 域按 `config_apply` 校验；未知字段忽略。
 - MQTT v1 `config.set` 仅允许非 net/MQTT/BT/UART/admin 域。
 
@@ -81,11 +84,13 @@
 
 | cmd | args |
 | --- | --- |
-| `led.set` / `led.toggle` | `{"value":bool}` / `{}` |
-| `relay.set` / `relay.toggle` | `{"value":bool}` / `{}` |
-| `io.set` | `{"relay_on"?:bool,"led_on"?:bool}` |
-| `uart.send` | `{"encoding":"text"/"hex","data":"..."}`（仅 BLE） |
-| `data.loopback` | `{"enabled":bool}`（仅 BLE） |
+| `led.set` / `led.toggle` | `{"value"?:bool|number}` / `{}` |
+| `relay.set` / `relay.toggle` | `{"value"?:bool|number}` / `{}` |
+| `io.set` | `{"relay_on"?:bool|number,"led_on"?:bool|number}`（number 非零=true） |
+| `uart.send` | `{"encoding"?:"text"/"hex","data":"..."}`（默认 text；仅 BLE） |
+| `data.loopback` | `{"enabled":bool|number}`（仅 BLE） |
+
+- `led.set`/`relay.set` 的 `value` 缺失或类型不符时，当前实现回退为翻转（与 toggle 相同）；该语义待确认。
 
 ### 4.4 网络
 
@@ -102,6 +107,7 @@
 | `network.cancel` | `{"operation_id"}` | 取消事务；BLE 可跨 owner，MQTT 只能取消 MQTT-owned |
 
 `ip_mode`：`"keep"`（默认）或 `"dhcp"`；`"static"`、`allow_leave_static` 返回 `invalid_argument`。当前静态模式下跨 SSID 或 `ip_mode="dhcp"` 返回 `static_ip_pinned`；离开静态需先 BLE v1 `config.set` 切 DHCP。
+`network.tryconnect` 的受理响应只表示 accepted；连接/验证失败（`wrong_password`、`ap_not_found`、`connect_timeout`、`internet_unverified`、`mqtt_unavailable`、`verify_timeout` 等）在 `operation.get` 的 `data.error` 返回，不在受理外壳的 `error.code`。
 
 ### 4.5 身份/维护
 
@@ -110,6 +116,9 @@
 | `auth.login` | `{"username","password"}` | BLE |
 | `auth.admin.set` | `{"old_password","new_password","new_username"?}` | BLE |
 | `provisioning.pin.set` | `{"pin","password"}` | BLE |
+
+- `auth.admin.set`：`new_password` ≥8（等于出厂默认口令时例外）；`new_username` 不得含 ':'；成功后作废全部 token。
+- `provisioning.pin.set`：`pin` 8–64 可打印 ASCII（0x20–0x7E）；不回显 PIN，不写日志。
 
 ## 5. 网络事务
 
@@ -129,7 +138,9 @@ network.tryconnect
 
 常用 v1 code：
 
-`invalid_argument`、`unauthorized`、`forbidden`、`busy`、`not_found`、`operation_state`、`trial_invalid`、`wrong_password`、`ap_not_found`、`wifi_scan_failed`、`connect_timeout`、`connect_failed`、`wifi_config_offline`、`static_ip_pinned`、`last_profile`、`storage_failed`、`rollback_failed`、`apply_failed`、`rate_limited`、`internal_error`。
+`invalid_argument`、`unauthorized`、`forbidden`、`busy`、`not_found`、`operation_state`、`trial_invalid`、`wrong_password`、`ap_not_found`、`wifi_scan_failed`、`connect_timeout`、`connect_failed`、`wifi_config_offline`、`static_ip_pinned`、`last_profile`、`storage_failed`、`rollback_failed`、`apply_failed`、`rate_limited`、`internal_error`、`no_slot`、`conflict`。
+
+`error.message` 可能携带更细粒度的诊断词（如 `params_required`、`guard_rejected`、`invalid_config`、`save_failed`、`out_of_memory`、`gpio_apply_failed`、`uart_send_failed`、`delete_failed`、`invalid_username` 等）。客户端必须只按 `error.code` 分支，不得按 `message` 分支；逐命令的 wire code 见 `contract/v1/commands.json#possible_errors`，诊断词见同命令 `possible_message_tokens`。
 
 规则：
 

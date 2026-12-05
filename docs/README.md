@@ -55,7 +55,7 @@
 - [主机测试入口](../tests/README.md)
 - [BLE P0 harness 与结果索引](../tools/ble_p0/README.md)
 - [BLE P0 历史过程材料索引](../tools/ble_p0/results/README.md)
-- 协议契约：`../contract/v1/`
+- 协议契约：[维护入口](../contract/README.md) · [v1 定义](../contract/v1/)
 
 ## 文档状态约定
 

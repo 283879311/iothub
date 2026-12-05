@@ -1,6 +1,7 @@
 {
   "contract_version": "1.1-draft",
-  "firmware_baseline": "1.3-2ef2a38 / build_sha 98f2465cb (2026-11-10)",
+  "firmware_baseline": "1.3-1ff92db / build_sha 32b10dfa5 (2026-11-22)",
+  "firmware_source_commit": "351c423c036aff4e20795f543b2176da7f0112b4",
   "$comment": "计时与容量常量登记表。改任何一个值都算语义变更（§4 变更流程）。",
   "ble_transport": {
     "cmd_line_max_bytes": 512,
@@ -40,7 +41,8 @@
     "dns_budget_ms": 3000,
     "mqtt_grace_ms": 4000,
     "poll_ms": 100,
-    "verify_wait_ms": 25000,
+    "verify_wait_ms": 35000,
+    "$comment_verify_wait": "tryconnect 等待判决归档的上限；netcheck 正常判决受 budget_ms=25000 约束，35s 仅为归档竞态留余量，且小于 accepted_ttl_ms=45000。",
     "fail_stages": [
       "internet",
       "mqtt"
@@ -90,5 +92,5 @@
     "client_adv_wait_rule": "断链后等外设重新广播的窗口（设备侧断连证据）；与 scan 预算分开计。客户端 P2-2 已收口为单常量，Phase 3 起改读本值",
     "client_link_stale_code": "link_stale（客户端本地结果码，非 wire 错误码）：拆旧链后 waitForAdvertising 未见广播 → 走适配器重启，不烧扫描窗口"
   },
-  "status": "基线冻结候选（与 errors.json/states.json 同版本）"
+  "status": "reconciled-draft：四件套基线/元数据已对齐（1.3-1ff92db）；内容待跨仓复核与签字；未冻结"
 }
