@@ -20,9 +20,11 @@ $(BIN): $(SRCS) $(HDRS)
 
 run: all
 	./$(BIN)
+	$(MAKE) -C finish_stale run
 
 falsify: all
 	./check_falsifiable.sh
 
 clean:
 	rm -f $(BIN)
+	$(MAKE) -C finish_stale clean
