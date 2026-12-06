@@ -10,5 +10,7 @@ $(BIN): $(SRCS) ../../main/netcheck_policy.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(SRCS)
 run: $(BIN)
 	./$(BIN)
+	$(MAKE) -C lifecycle run
 clean:
 	rm -f $(BIN)
+	$(MAKE) -C lifecycle clean

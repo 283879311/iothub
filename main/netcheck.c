@@ -392,6 +392,13 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
 static void nc_task(void *arg)
 {
     (void)arg;
+
+    /* 启动握手:app_netcheck_start() 在 s_nc.task 登记后才 notify。
+     * worker 在此之前不得进入可能退出的工作路径 —— 否则任务可能在
+     * 创建者写回 handle 前完成并把 s_nc.task 清空,留下已退出任务的
+     * 旧 handle,后续 start 误以为 worker 仍在而永久停在 RUNNING。 */
+    (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+
     for (;;) {
         uint32_t gen;
         char stage[12] = "none";
@@ -506,6 +513,8 @@ esp_err_t app_netcheck_start(uint32_t link_gen)
         portENTER_CRITICAL(&s_nc.mux);
         s_nc.task = handle;
         portEXIT_CRITICAL(&s_nc.mux);
+        /* handle 已登记,放行 worker。 */
+        (void)xTaskNotifyGive(handle);
     }
     return ESP_OK;
 }
