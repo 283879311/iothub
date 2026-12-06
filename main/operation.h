@@ -73,6 +73,10 @@ typedef enum {
     APP_OPERATION_CLEANUP_OUTCOME_STALE,
 } app_operation_cleanup_outcome_t;
 
+/* STALE：回调无法安全释放资源（所有权/代次已变化）。operation 层不重试
+ * cleanup，而是把本代次收敛为 FAILED/CLEANUP_FAILED；若槽位已被新代次
+ * 复用，generation 检查保证不会触碰新 operation 的状态。 */
+
 typedef enum {
     APP_OPERATION_FINISH_DONE = 0,
     APP_OPERATION_FINISH_PENDING,
