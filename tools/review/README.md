@@ -2,14 +2,18 @@
 
 本目录存放**等待代码审查**的测试 harness 快照，不参与固件构建，也不随固件发布。
 
-## `cmd0215_stage3_v9.py`（已退役，2026-11-26）
+## `cmd0215_stage3_v9.py`（已退役；2026-12-07 C15-2 来源判据修复）
 
-- 状态：**已退役**。已用于 CMD-02/15 阶段 3 r1–r7；不再用于 C15-2 或全量重跑。
+- 状态：**已退役（full stage3）**。已用于 CMD-02/15 阶段 3 r1–r7；不再用于全量重跑。
   `--selftest` 只用 mock 验证控制流，不需要凭据、不加载 `p0_acceptance`、不连接设备。
-- SHA-256 `fb79bd7a2214103dabf5130425da7841eb8aea36b1e69538120ac564f49046a8`，1517 行。
-- 退役原因（2026-11-26）：C15-2 判据仍从 attributes 读取 `sta_has_ip`（该字段仅 telemetry）；
-  单次只读超时会终止轮询；就绪等待日志与 `stable >= 10` 不一致。C15-2 另立专项脚本，
-  修正字段来源与有界超时容错后再单独授权设备验证。单文件 1517 行超过规范，拆分另行处理。
+- SHA-256 `12d961ea491de6e8ecc127abbafb9f7617624b1e7cca1753e1da67a483f9491c`，1558 行。
+- 退役原因（2026-11-26）：单次只读超时会终止轮询；就绪等待日志与 `stable >= 10` 不一致。
+  原 C15-2 判据还存在 attributes/telemetry 来源冲突。
+- 修订（2026-12-07，test-only，C15-2 来源判据）：attributes 明确只断言
+  `net_mode/sta_ssid/sta_ip/uart_baudrate`；`sta_has_ip` 改由同一窗口
+  `network.status` 提供。新增 T32/T33：属性不含 `sta_has_ip` 仍可 PASS，
+  status 无 IP/IP 不一致必 FAIL。`--selftest` 33/33。该修订不改变固件、不授权设备运行；
+  v9 仍不作为 full stage3 或 C15-2 设备验收的现成授权。
 - 修订（2026-11-25）：仅将 `--expect-fw/--expect-sha` 的帮助示例更新为当前生产基线
   `1.3-956afcd` / `c231c9501`；控制流、C2/C15 判据、串口/停止/恢复逻辑未变。
   原示例基线为 `1.3-1ff92db` / `32b10dfa5`（历史对照，不用于本次执行）。
@@ -29,7 +33,7 @@
     `load_p0_acceptance()`。
   - 新增 T30：在 `sys.path` 放置会写 sentinel 的同名 `p0_acceptance.py`，
     重新加载 harness 后断言 sentinel 未生成且 `ConnectionLost is None`。
-- 自测：`--selftest` 共 31 项，输出 `SELFTEST: PASS (31/31)`。
+- 自测：`--selftest` 共 33 项，输出 `SELFTEST: PASS (33/33)`。
 - **设备操作前的未决项**：`SERIAL_PORT` 默认 `/dev/ttyUSB0`，但 `2026-11-16` 授权
   文档记录的是 `/dev/ttyUSB1`（且该文档状态为 PENDING）。这不代表串口已获授权；
   任何设备运行前必须核对当前有效授权与实际 boot 后的串口映射，不得默认两者一致。
