@@ -1,0 +1,44 @@
+name: Host regression
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches:
+      - review/merge-readiness-20261207
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: host-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-regression:
+    name: Host regression (GCC / Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Record toolchain
+        run: |
+          uname -a
+          gcc --version
+          make --version
+          setarch --version
+
+      - name: Cleanup obligation model
+        run: make -C tests/cleanup_obligation run
+
+      - name: Operation host regressions
+        run: make -C tests/operation_host run
+
+      - name: netcheck policy, lifecycle, DNS races and TSan
+        run: make -C tests/netcheck run
+
+      - name: CMD network job regressions
+        run: make -C tests/cmd_net_job run
