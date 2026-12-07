@@ -14,7 +14,7 @@
 | CMD-01 | P0 | `io.get` Wi-Fi runtime 读取快照 | PASS | 修复 `add93e7`；构建通过；BLE/MQTT `io.get` 与 `network.status` 一致性对读通过（[复测记录](../reviews/WIFI-OP-RESOURCE-RACE_CMD-01_设备复测记录_2026-11-22.md)，设备 65D8 / `1.3-1ff92db`） |
 | CMD-02 | P0 | `s_net_async` 字段所有权与读点 | PASS | 七处读点已实施（`28f9090`）；阶段 1 ESP-IDF fullclean/build 和阶段 2 host tests 按执行报告通过；阶段 3 于 2026-11-26 执行 r1–r7：C2-1、C2-2、C2-3 absent、C2-4 每轮 PASS，C2-3 `got_ip` NOT_COVERED（整体 PARTIAL，按授权接受），判定 PASS（[报告](../reports/CMD-02_15_阶段3设备回归结果_2026-11-26.md)，[证据](../evidence/CMD-02_15_stage3_2026-11-26/README.md)） |
 | CMD-03 | P0 | operation 锁序、回调时序及 expiring 窄窗口 | PASS | H1-P1 已进入 `main`：本轮执行基线 `0e4d49c`（PR #4 merge；全局源码维护基线见 `docs/baseline/`），证据文档 `956afcd`。Host `tests/cmd_net_job` 为 24 个可执行用例（T09 拆为 T09a/T09b）：23 PASS + T09a EXPECTED、0 failed；`tests/operation_host` S1–S5 各 50/50；断言 A1/A2/A3/A4/A5/A5h/A7 均 PASS（无独立 A6 断言）；ESP-IDF build 证据来自 `0e4d49c`（PASS），`956afcd` 仅证据文档合并。设备 65D8 / `1.3-0e4d49c` / `build_sha=659cf7f1c` 的外部可触发 cancel、重复 cancel、BLE 断连 cleanup、持久恢复、网络/MQTT 恢复 PASS（[证据](../evidence/H1-P1_device_main_2026-11-24/README.md)）。阶段 A v2 clean-cycle（测试专用 helper 分支 `407be43`，未合入 `main`）设备侧 T13/T19 PASS，NVS 前后一致，生产 `main` `956afcd` 已恢复并核验（[证据](../evidence/CMD-03_phase_a_clean_2026-11-25/README.md)）。阶段 B WAIT200 于 2026-11-25 完成：空闲 10/10 + BLE 负载 10/10 PASS，全调用墙钟 200–210 ms，`T_max=250 ms` 已冻结；NVS 整分区不一致（仅 `phy/cal_data`），按 D1 记为系统管理数据例外，持久配置一致（[证据](../evidence/CMD-03_phase_b_wait200_2026-11-25/README.md)，[验收规范](../reviews/CMD/CMD-03_WAIT200与NVS验收规范_2026-11-25.md)）。阶段 B 已按定义 A 关闭（限 WAIT200 测量与验收决策，见[规范 §4](../reviews/CMD/CMD-03_WAIT200与NVS验收规范_2026-11-25.md)）。CMD-03 已按路径 A 关闭为 `PASS`（2026-11-25 独立评审，依据上述 Host/设备证据与路径 A 设备适用性口径）。设备侧 T01–T12、T14–T18、T20–T23 按路径 A 以 Host 证据验收，不纳入设备补测（设备侧 NOT_COVERED）。 |
-| CMD-03-R1 | P0 | stale operation finish 收敛与终态保护 | IMPLEMENTED | stale finish 生命周期竞争修复已实现，Host 回归 PASS，固件构建证据见 §2.2；独立代码审查待完成，设备验证不作为功能完成阻塞条件。 |
+| CMD-03-R1 | P0 | stale operation finish 收敛与终态保护 | PASS | stale finish 生命周期竞争修复已实现；Host、TSan、重复运行和固件构建证据见 §2.2；2026-12-07 ZCode 只读独立复核未发现阻断项；设备验证不作为功能完成阻塞条件。 |
 | CMD-04 | P1 | status 响应快照化 | IN_PROGRESS | `main/cmd.c` 中已存在 04a `app_cmd_net_operation_status` / `app_cmd_net_op_status_capture` 与 04b `app_cmd_build_network_status` / `app_cmd_network_status_snap_t` 实现入口；目前仅确认源码存在，尚未完成对冻结设计的逐分支静态复核及完整验收。04c 已实施部分仍以专项审查记录为准。
 | CMD-05 | P1 | config/profile 全局锁序 | REVIEWED | 静态审查确认偏序 `J → C → P`；未测持锁时长，CMD-06 必须遵守递归锁和锁序约束 |
 | CMD-06 | P1 | 网络异步事务迁移到 `cmd_net_txn.c` | TODO | 等待阶段 A 相关风险与验证收口；迁移不得改变状态机、owner、generation、cleanup 和锁序 |
@@ -82,11 +82,11 @@
 | 维度 | 状态 | 说明 |
 |---|---|---|
 | 代码实现 | `IMPLEMENTED` | `fix(operation): converge stale finish to cleanup_failed`；候选分支 `b39085e1`，原始实现提交 `559902c`，patch-id 相同。 |
-| Host 回归 | `PASS` | `tests/operation_host run` 与 `finish_stale run` 通过；覆盖 stale finish、`FAILED/CLEANUP_FAILED`、终态不可重新激活、旧 generation 不影响新 operation、finish 回调并发。 |
+| Host 回归 | `PASS` | `tests/operation_host run` 与 `finish_stale run` 通过；覆盖 stale finish、`FAILED/CLEANUP_FAILED`、终态不可重新激活、旧 generation 不影响新 operation、finish 回调并发。`finish_stale` 另以 TSan 构建运行通过，同一场景连续 50 次 PASS。 |
 | 固件构建 | `PASS @ 9415e40a` | 1207/1207，0 error，4 条既有 `main/uart.c` warning；`main/` 树为 `7c90e3bf...`。后续文档/CI 提交未改变 `main/`。 |
-| 独立代码审查 | `PENDING` | 合并前完成；未完成前不得切换 PR Ready 或合并。 |
+| 独立代码审查 | `PASS` | 2026-12-07 ZCode 只读复核 `b39085e1` 的 `main/operation.c`、`main/operation.h` 和 `tests/operation_host/finish_stale`；未发现阻断项（[复核记录](../reviews/CMD/CMD-03-R1_独立代码复核_2026-12-07.md)）。该复核不等于 PR #5 的外部人工审阅。 |
 | 设备验证 | `NOT_REQUIRED_FOR_FUNCTION_COMPLETION` | 作为独立现场验收项保留；如执行，单独记录，不反向阻塞本项功能关闭。 |
-| 功能关闭 | `PENDING_INDEPENDENT_REVIEW` | 独立代码审查完成后关闭。 |
+| 功能关闭 | `PASS` | 2026-12-07 关闭；PR #5 的外部审阅与合并门禁另行保持。 |
 
 结论边界：
 
