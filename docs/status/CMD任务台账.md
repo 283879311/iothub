@@ -126,14 +126,15 @@
 | C15-1 | `PASS` | r3/r5 设备轮次已完成；证据保持原范围。 |
 | C15-2 attributes/telemetry 来源判据 | `PASS（Host selftest）` | `cmd0215_stage3_v9.py` 的 C15-2 判据不再从 attributes 读取 `sta_has_ip`；attributes 只断言 `net_mode/sta_ssid/sta_ip/uart_baudrate`，`sta_has_ip` 由同一窗口 `network.status` 提供。新增 T32/T33，selftest 33/33。 |
 | C15-2 设备验证 | `FAILED_ATTEMPT` | 2026-12-08 对 65D8（候选 `1.3-a21c3363` / `27ed883f0`）执行 C15-2-only：身份、基线、前置就绪和 attributes 订阅 PASS；`network.tryconnect` 返回 `busy`，未取得 operation_id，按停止条件未重试。C8E4 已烧写但未执行测试；两板 app 均已恢复。原始 `NOT_COVERED` 保留。 |
-| busy 根因（只读） | `MQTT_RESTART_ACTIVE` | 串口时间线显示 tryconnect 前约 0.8s 发生 `MQTT_EVENT_DISCONNECTED` 和 `mqtt restart attempt`，随后 MQTT 重连；`app_operation_start_with_finish` 调用 `app_mqtt_defer_restart_begin()` 时 `s_restart_active` 仍为真，返回 `ESP_ERR_INVALID_STATE`，在 cmd_net_job 映射为 `busy`。没有 evidence 指向 operation/trial 残留；不是已确认的固件缺陷，本轮未改固件。 |
+| busy 根因（只读） | `MQTT_RESTART_ACTIVE / HIGH_PROBABILITY` | 串口时间线显示 tryconnect 前约 0.8s 发生 `MQTT_EVENT_DISCONNECTED` 和 `mqtt restart attempt`，随后 MQTT 重连；`app_operation_start_with_finish` 调用 `app_mqtt_defer_restart_begin()` 时 `s_restart_active` 仍为真，返回 `ESP_ERR_INVALID_STATE`，在 cmd_net_job 映射为 `busy`。没有 evidence 指向 operation/trial 残留；不是已确认的固件缺陷。`BRANCH_LEVEL_PROOF = PENDING`。 |
+| busy 行为 Host 验证 | `PASS` | 新增 `tests/operation_host/defer_busy`：defer begin 返回 `ESP_ERR_INVALID_STATE` 时 start 被拒绝、无 operation；恢复 `ESP_OK` 后同一路径可创建 operation。7/7 PASS；完整 `tests/operation_host run` PASS。 |
 | CMD-15 整体 | `TEST_PENDING` | C15-1 PASS 与来源判据修复已记录；C15-2 设备验证失败尝试，尚未形成有效设备 PASS。 |
 
 边界：
 
 - v9 仍为退役 full stage3 harness；本轮只修复 C15-2 的来源判据并增加 mock 自测。
 - 2026-12-08 的设备尝试仅覆盖 65D8 到 `busy` 为止；C8E4 未执行测试，不能把烧写成功当作 C15-2 结果。
-- `busy` 的只读时序证据指向 MQTT restart 活跃窗口，而不是 operation/trial 永久占用；分支级诊断构建尚未执行。
+- `busy` 的只读时序证据指向 MQTT restart 活跃窗口，而不是 operation/trial 永久占用；Host mock 已验证拒绝/释放行为，但实际 65D8 的 branch-level 诊断尚未执行。
 - `--selftest` 只证明 mock 控制流与字段来源判定，不证明 MQTT 回调时序、真实窗口或设备恢复。
 - C15-2 原始 `NOT_COVERED` 不因本修复自动变成 `PASS`。
 
