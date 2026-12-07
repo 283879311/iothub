@@ -104,4 +104,28 @@ data_pipe 任务读取路由位图时也没有持 C。即"C 保护了写者，�
 
 - config/profile 锁存在明确的偏序 `J → C → P`，未发现反向边；风险集中在**长持锁**（C 跨 NVS、guard 跨两次 NVS）
   与**递归锁隐式契约**，不是死锁。
-- CMD-05 标记 `REVIEWED`；不产生代码修改。CMD-06 启动前必须以本文件 §4 为前置约束。
+- 本文件当时标记 `REVIEWED`；2026-12-07 静态收口为 `PASS`，见 §7。不产生代码修改。CMD-06 启动前必须以本文件 §4 为前置约束。
+
+## 7. 当前树复核与收口（2026-12-07）
+
+复核基线：`ef9572a1e0d6c7496cc3a4a3cd04a4ea2be869e7`。复核范围包括
+`main/config.c`、`main/config_apply.c`、`main/cmd_cfg_txn.c`、`main/cmd.c`、
+`main/cmd_net_job.c`、`main/wifi.c` 和 `main/mqtt.c` 的锁获取点。
+
+结论：
+
+- 当前路径仍保持 `J → C → P` 与 `J → P`；未发现 `C/P → J` 反向边。
+- `app_cmd_net_apply_async` 的 COMMITTING 持锁段仍按设计保留，未在 CMD-05 中移动。
+- `C/P/W` 的递归锁属性未改变；`app_mutex_ensure` 创建 mux 内仍不取其他锁。
+- 本轮未执行持锁时长、优先级反转或 NVS 抖动测量；这些属于 CMD-14，不是
+  CMD-05 的锁序静态结论。
+- 本轮未修改代码、未执行设备验证。
+
+因此：
+
+```text
+CMD-05 = PASS（静态锁序审查范围）
+CMD-14 = TODO（持锁时长测量）
+```
+
+CMD-06 启动前仍必须以 §4 为前置约束；若后续引入 `C/P → J`，CMD-05 结论失效并需重新审查。
