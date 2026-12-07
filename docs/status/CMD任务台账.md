@@ -20,7 +20,7 @@
 | CMD-06 | P1 | 网络异步事务迁移到 `cmd_net_txn.c` | TODO | 等待阶段 A 相关风险与验证收口；迁移不得改变状态机、owner、generation、cleanup 和锁序 |
 | CMD-07 | P1 | 普通网络命令迁移到 `cmd_net.c` | TODO | scan/profile/reconnect/status 行为及权限保持一致 |
 | CMD-08 | P1 | 状态构造迁移到 `cmd_status.c` | TODO | device/network/gpio/uart 字段及快照语义保持一致 |
-| CMD-09 | P2 | GPIO 控制共享 helper | TODO | 旧命令行为保持一致 |
+| CMD-09 | P2 | GPIO 控制共享 helper | PASS | 新增 `main/cmd_gpio.c` 共享 apply/toggle helper；`led/relay set/toggle` 与 `io.set` 统一走该路径。`tests/cmd_gpio` 7/7 PASS；当前候选 ESP-IDF build 1208/1208、0 error（4 条既有 uart warning）；未操作设备。 |
 | CMD-10 | P2 | 配置命令迁移到 `cmd_config.c` | TODO | domain/patch/effect/权限/事务 guard 保持一致 |
 | CMD-11 | P2 | UART/IO/data 命令迁移到 `cmd_device.c` | TODO | 命令协议、错误码和来源权限保持一致 |
 | CMD-12 | P2 | CMD 内部重复 helper 与旧 wrapper 清理 | TODO | 先核对全仓调用者；再评估 owner 映射、domain 白名单、管理员密码校验命名等重复点；无调用证据前不删除 |

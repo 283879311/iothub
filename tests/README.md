@@ -13,6 +13,9 @@ make -C tests/token_store audit
 # 统一命令上下文
 make -C tests/cmd_context run
 
+# CMD-09 GPIO shared apply/toggle helper
+make -C tests/cmd_gpio run
+
 # CMD-03 network job/trial ownership
 make -C tests/cmd_net_job run
 

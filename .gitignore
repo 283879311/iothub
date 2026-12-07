@@ -49,6 +49,9 @@ tests/wifi_owner/wifi_owner_test
 build-*/
 artifacts/
 tests/cmd_*/
+!tests/cmd_gpio/
+!tests/cmd_gpio/**
+tests/cmd_gpio/cmd_gpio_test
 tests/netcheck/netcheck_policy_test
 # NVS 分区快照可能含 Wi-Fi 口令/设备 token，禁止再次入库
 tools/ble_p0/results/static_ip_m1_20261103/T3_nvs_backup/nvs_*.bin
