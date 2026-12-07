@@ -12,7 +12,6 @@
 #include "freertos/task.h"
 
 #include "bt.h"
-#include "bt_gattc.h"
 #include "bt_gatts.h"
 #include "common.h"
 #include "constants.h"
@@ -61,7 +60,7 @@ static void app_diag_dump(void)
         bool ble_conn;
 
         app_bt_get_status(&bt_mode, NULL, 0);
-        ble_conn = app_ble_gatts_connected() || app_ble_gattc_connected();
+        ble_conn = app_ble_gatts_connected();
         ESP_LOGI(TAG, "heap free=%u min=%u largest=%u level=%s | wifi mode=%d ch=%u/%d"
                  " adv=%d conn=%d cf=%d rx_age=%d role=%s"
                  " mqtt_outbox=%d mqtt_shed=%u pipe_yield=%u",
@@ -188,7 +187,7 @@ static void app_diag_sample_heap(void)
     s_heap_low.largest_at_min = heap_caps_get_largest_free_block(MALLOC_CAP_DEFAULT);
     s_heap_low.uptime_s = (uint32_t)(esp_timer_get_time() / 1000000);
     s_heap_low.ble_adv = app_bt_advertising();
-    s_heap_low.ble_conn = app_ble_gatts_connected() || app_ble_gattc_connected();
+    s_heap_low.ble_conn = app_ble_gatts_connected();
     app_mqtt_lock();
     s_heap_low.mqtt_conn = s_mqtt.connected;
     app_mqtt_unlock();

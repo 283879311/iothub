@@ -42,7 +42,3 @@ uint32_t app_bt_adv_retry_count(void);
 /* 读取蓝牙运行态快照(BT 栈回调线程与 Web 线程并发访问,内部加锁)。
  * runtime_mode/last_error_buf 任一可为 NULL 表示不取该项。 */
 void app_bt_get_status(uint8_t *runtime_mode, char *last_error_buf, size_t last_error_buf_size);
-
-/* 清除 last_error 状态串(1.3-64:central 连接建立后由 bt_gattc_nimble 调用,
- * 避免状态页长期显示 "central_scanning"/"ble_starting") */
-void app_bt_status_clear_error(void);

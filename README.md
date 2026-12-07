@@ -80,7 +80,7 @@ BLE CMD 与 ThingsBoard MQTT RPC 使用项目自己的 v1 JSON envelope：
              framing / routing / bounded queue
 ```
 
-- **BLE**：正常产品运行固定为 Peripheral。设备提供 NUS 服务，Data RX/TX 使用 `6E400002/003`，CMD RX/TX 使用 `6E400004/005`。源码仍保留 Central/GATTC 兼容和 A/B 测试代码，但当前产品启动流程强制收敛为 Peripheral，Central 不是正常运行模式。
+- **BLE**：正常产品运行固定为 NimBLE Peripheral。设备提供 NUS 服务，Data RX/TX 使用 `6E400002/003`，CMD RX/TX 使用 `6E400004/005`。固件不包含 Central/GATTC 运行时代码；手机/PC 作为 central 连接设备。
 - **启动顺序**：加载配置和 operation 基础设施后先启动 BLE，再启动 Wi-Fi；因此 Wi-Fi 启动/连接故障不应阻断现场 BLE 救援。
 - **Wi-Fi 事务**：`network.tryconnect` 由异步 operation 执行，按 owner、trial、operation ID 和 cleanup 生命周期管理；不会把“STA 已关联”直接当作提交成功。
 - **联网验证**：DEF-NET-001 在候选拿到 IP 后验证 Broker TCP 路径和 MQTT 会话。当前 `got_ip` 是试连流程的联网验证就绪阶段，不只是 Wi-Fi 关联或 DHCP 成功；验证失败会进入失败清理/恢复路径。历史设备验收证据见 [R-NET 设备验收报告](docs/archive/2026-11/R-NET设备验收报告_2026-11-07.md)，不得外推为当前设备状态。

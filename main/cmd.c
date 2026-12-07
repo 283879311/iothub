@@ -17,7 +17,6 @@
 
 #include "auth.h"
 #include "bt.h"
-#include "bt_gattc.h"
 #include "bt_gatts.h"
 #include "cmd.h"
 #include "cmd_cfg_txn.h"
@@ -1745,7 +1744,7 @@ static cJSON *app_cmd_build_get_config(const cJSON *domains)
             bool connected;
 
             app_bt_get_status(&runtime_mode, last_error, sizeof(last_error));
-            connected = app_ble_gatts_connected() || app_ble_gattc_connected();
+            connected = app_ble_gatts_connected();
             cJSON_AddStringToObject(sec, "runtime_mode", app_bt_mode_to_string(runtime_mode));
             cJSON_AddBoolToObject(sec, "adv_active", app_bt_advertising());
             cJSON_AddBoolToObject(sec, "connected", connected);

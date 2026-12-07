@@ -10,7 +10,6 @@
 #include "freertos/task.h"
 
 #include "bt.h"
-#include "bt_gattc.h"
 #include "bt_gatts.h"
 #include "common.h"
 #include "constants.h"
@@ -106,13 +105,6 @@ static void app_bt_adv_watchdog_tick(void)
     app_bt_adv_watchdog_tick_impl(&s_silent_ticks, &s_next_retry_s);
 }
 
-/* 1.3-64:供 NimBLE central 模块在连接建立后清除 "central_scanning";
- * peripheral 侧在广播启动/连接建立/断开后重广播时由 bt.c 自行清空。 */
-void app_bt_status_clear_error(void)
-{
-    app_bt_status_set_error("");
-}
-
 static uint8_t app_bt_status_get_mode(void)
 {
     uint8_t mode;
@@ -138,15 +130,13 @@ void app_bt_get_status(uint8_t *runtime_mode, char *last_error_buf, size_t last_
  *   nimble_port_init(内含 controller init/enable + esp_nimble_hci_init)
  *   + nimble_port_freertos_init(host 任务跑 nimble_port_run + ble_hs_sync)
  *   + 全局 GAP 回调(ble_hs_cfg.gap_cb)统一收发连接/订阅/MTU/广播事件,
- *     转发给 bt_gatts_nimble(central 侧 Step 3 再接 bt_gattc_nimble)。
+ *     转发给 bt_gatts_nimble（NUS Peripheral）。
  * ============================================================================ */
 /* 广播状态:NimBLE 由 ADV_COMPLETE/adv_start 返回值维护(1.3-03) */
 static bool s_adv_active = false;
 /* NimBLE:广播只能在 host sync 之后开启(host 启动流程 ble_hs_start →
  * ble_gatts_start 要求"无活动 GAP 过程",先开广播会触发 assert 崩溃,1.3-56 实测) */
 static bool s_adv_requested = false;
-/* 1.3-58:host sync 后走 peripheral(GATTS+广播)还是 central(GATTC 扫描) */
-static bool s_central_mode = false;
 
 
 #include "esp_bt.h"
@@ -224,10 +214,6 @@ static int app_bt_nimble_start_adv(void);
 
 static void app_bt_nimble_on_sync(void)
 {
-    if (s_central_mode) {
-        app_ble_gattc_nimble_on_sync();   /* 主角色:host 就绪后开始扫描 */
-        return;
-    }
     app_ble_gatts_nimble_on_sync();   /* peripheral 服务注册(host 任务上下文) */
     if (s_adv_requested && !app_bt_adv_authoritative()) {
         (void)app_bt_nimble_start_adv();
@@ -414,7 +400,6 @@ static esp_err_t app_bt_start_ble(void)
 {
     esp_err_t err;
 
-    s_central_mode = false;
     err = app_bt_init_stack(ESP_BT_MODE_BLE);
     if (err != ESP_OK) {
         app_bt_status_set_errorf("bt_stack:%s", esp_err_to_name(err));
@@ -427,30 +412,6 @@ static esp_err_t app_bt_start_ble(void)
     s_adv_requested = true;   /* 广播由 on_sync 在宿主就绪后开启 */
     app_bt_status_set_mode(BT_MODE_BLE);
     app_bt_status_set_error("ble_starting");
-    return ESP_OK;
-}
-
-/* 产品基线固定 Peripheral(app_bt_apply_config 强制收敛);central 仅作代码兼容
- * 保留、当前无调用方。这里显式标注 unused,避免重编 bt.c 时的告警噪音。 */
-static esp_err_t app_bt_start_central(void) __attribute__((unused));
-static esp_err_t app_bt_start_central(void)
-{
-    esp_err_t err;
-
-    s_central_mode = true;
-    /* 先注册数据面端口 + 初始化 central 状态,再起 host;
-     * 扫描在 sync_cb(host 任务) 里启动,避免 sync 前触碰 GAP。 */
-    if (app_ble_dataplane_start_central() != ESP_OK) {
-        ESP_LOGW(TAG, "BLE central data plane start failed");
-    }
-    err = app_bt_init_stack(ESP_BT_MODE_BLE);
-    if (err != ESP_OK) {
-        app_bt_status_set_errorf("bt_stack:%s", esp_err_to_name(err));
-        app_bt_stop();
-        return err;
-    }
-    app_bt_status_set_mode(BT_ROLE_CENTRAL);
-    app_bt_status_set_error("central_scanning");
     return ESP_OK;
 }
 
@@ -469,9 +430,6 @@ esp_err_t app_bt_restart_advertising(void)
 {
     int rc;
 
-    if (s_central_mode) {
-        return ESP_ERR_INVALID_STATE;   /* 主角色不广播(1.3-58) */
-    }
     /* P0-6 路径4:早退只认权威广播态(ble_gap_adv_active),不认 s_adv_active ——
      * 标志卡 true 时这里曾静默 no-op,设备从此不可见。 */
     if (app_bt_adv_authoritative()) {
@@ -517,7 +475,7 @@ static bool app_bt_adv_authoritative(void)
 static void app_bt_adv_watchdog_tick_impl(uint32_t *silent_ticks, uint32_t *next_retry_s)
 {
     static bool s_desync_reported = false;
-    bool connected = app_ble_gatts_connected() || app_ble_gattc_connected();
+    bool connected = app_ble_gatts_connected();
     bool authoritative = app_bt_adv_authoritative();
     bool flag = s_adv_active;
 
@@ -533,8 +491,8 @@ static void app_bt_adv_watchdog_tick_impl(uint32_t *silent_ticks, uint32_t *next
         s_desync_reported = false;   /* 出口去抖:退出 desync 后允许再次报告 */
     }
 
-    /* 判据:非 central + host 已 sync + 无连接 + 权威广播停。任一不满足即清零。 */
-    if (s_central_mode || connected || !ble_hs_synced() || authoritative) {
+    /* 判据:host 已 sync + 无连接 + 权威广播停。任一不满足即清零。 */
+    if (connected || !ble_hs_synced() || authoritative) {
         *silent_ticks = 0;
         *next_retry_s = 0;
         return;
@@ -576,8 +534,8 @@ esp_err_t app_bt_apply_config(void)
 {
     app_bt_stop();
 
-    /* 产品基线：BLE 始终为 Peripheral。central/off 仅保留代码兼容，
-     * 不在运行时生效；旧配置由 config 层收敛并持久化。 */
+    /* 产品基线：BLE 始终为 Peripheral。旧 off/central 配置由 config 层
+     * 收敛并持久化；Central/GATTC 运行时代码已移除。 */
     app_config_force_ble_peripheral();
     if (s_config.bt_role != BT_ROLE_PERIPHERAL) {
         ESP_LOGE(TAG, "BLE role could not be forced to peripheral (role=%u)",

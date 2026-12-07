@@ -15,9 +15,6 @@
 /* 启动 BLE 数据面:注册 BLE 端口 + 注册数据面 GATT 服务 */
 esp_err_t app_ble_dataplane_start(void);
 
-/* 启动主角色数据面:BLE 端口 = 写对端 RX 特征 + 启动 GATT Client(扫描/连接) */
-esp_err_t app_ble_dataplane_start_central(void);
-
 /* 拆栈时清理(供 bt.c 调用) */
 void app_ble_dataplane_reset(void);
 
