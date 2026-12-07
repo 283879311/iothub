@@ -26,7 +26,7 @@
 | CMD-12 | P2 | CMD 内部重复 helper 与旧 wrapper 清理 | TODO | 先核对全仓调用者；再评估 owner 映射、domain 白名单、管理员密码校验命名等重复点；无调用证据前不删除 |
 | CMD-13 | P2 | 收敛 `cmd.c` 入口职责 | TODO | 仅保留 context、policy、分发和统一收尾；以实际代码结构为准更新 README |
 | CMD-14 | P1 | 测量 `apply_async` 持 job 锁跨 NVS 的时间 | TODO | 先定义测量方法并取得相应授权；测量前不得缩短锁区 |
-| CMD-15 | P1 | MQTT 运行态读取 `s_config` 的一致性 | TEST_PENDING | R1/R2（`999db00`）及 R4（`8d7d768`）已实施；联合构建和 host tests 按执行报告通过；阶段 3 于 2026-11-26：C15-1 PASS（r3/r5），C15-2 NOT_COVERED（attributes/telemetry 字段来源冲突、时序抖动；v9 退役，需专项修正后重测）；整体保持 TEST_PENDING（[报告](../reports/CMD-02_15_阶段3设备回归结果_2026-11-26.md)）；R3/R5 未授权；2026-11-28 C15-2 **hook 路径**设备验证 PASS（仅限 hook 路径判据；C15-2 整体原始结论不变）：A0（生产固件，6000 ms 初始参数 60 s 无断链）+ A1（测试镜像 `1.3-65f6dbb`，真 300 s TTL）：pause_post_cleanup 进入/退出 11.15 s、暂停期第二次 tryconnect `busy`（`operation_id=null`）、终态 `expired/timeout/cleanup=ok`、`restore_persistent` 回滚、链路 362.9 s 无 0x222（[报告](../reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)；证据分支 `evidence/c15-a0-a1-20261128 @ 2e0d45e`）；C15-2 原始设备结论仍 NOT_COVERED，CMD-15 整体状态不变；2026-12-07 C15-2 来源判据已在退役 v9 harness 中修复（T32/T33，selftest 33/33，test-only），设备 C15-2 仍未执行，见 §2.4 |
+| CMD-15 | P1 | MQTT 运行态读取 `s_config` 的一致性 | TEST_PENDING | R1/R2（`999db00`）及 R4（`8d7d768`）已实施；联合构建和 host tests 按执行报告通过；阶段 3 于 2026-11-26：C15-1 PASS（r3/r5），C15-2 NOT_COVERED（attributes/telemetry 字段来源冲突、时序抖动；v9 退役，需专项修正后重测）；整体保持 TEST_PENDING（[报告](../reports/CMD-02_15_阶段3设备回归结果_2026-11-26.md)）；R3/R5 未授权；2026-11-28 C15-2 **hook 路径**设备验证 PASS（仅限 hook 路径判据；C15-2 整体原始结论不变）：A0（生产固件，6000 ms 初始参数 60 s 无断链）+ A1（测试镜像 `1.3-65f6dbb`，真 300 s TTL）：pause_post_cleanup 进入/退出 11.15 s、暂停期第二次 tryconnect `busy`（`operation_id=null`）、终态 `expired/timeout/cleanup=ok`、`restore_persistent` 回滚、链路 362.9 s 无 0x222（[报告](../reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)；证据分支 `evidence/c15-a0-a1-20261128 @ 2e0d45e`）；C15-2 原始设备结论仍 NOT_COVERED，CMD-15 整体状态不变；2026-12-07 C15-2 来源判据已在退役 v9 harness 中修复（T32/T33，selftest 33/33，test-only）；2026-12-08 65D8 C15-2-only 尝试在 `network.tryconnect` 返回 `busy`，未取得 operation_id，按停止条件未重试；C8E4 已烧写但未执行测试，两板 app 已恢复，见 §2.4 |
 
 ## 2. 当前未关闭事项与推进依赖
 
@@ -125,12 +125,13 @@
 |---|---|---|
 | C15-1 | `PASS` | r3/r5 设备轮次已完成；证据保持原范围。 |
 | C15-2 attributes/telemetry 来源判据 | `PASS（Host selftest）` | `cmd0215_stage3_v9.py` 的 C15-2 判据不再从 attributes 读取 `sta_has_ip`；attributes 只断言 `net_mode/sta_ssid/sta_ip/uart_baudrate`，`sta_has_ip` 由同一窗口 `network.status` 提供。新增 T32/T33，selftest 33/33。 |
-| C15-2 设备验证 | `NOT_PERFORMED` | 未获授权执行 C15-2 设备重测；原始设备轮次 `NOT_COVERED` 保留，不升级为设备 PASS。 |
-| CMD-15 整体 | `TEST_PENDING` | C15-1 PASS 与来源判据修复已记录；C15-2 设备验证仍未完成。 |
+| C15-2 设备验证 | `FAILED_ATTEMPT` | 2026-12-08 对 65D8（候选 `1.3-a21c3363` / `27ed883f0`）执行 C15-2-only：身份、基线、前置就绪和 attributes 订阅 PASS；`network.tryconnect` 返回 `busy`，未取得 operation_id，按停止条件未重试。C8E4 已烧写但未执行测试；两板 app 均已恢复。原始 `NOT_COVERED` 保留。 |
+| CMD-15 整体 | `TEST_PENDING` | C15-1 PASS 与来源判据修复已记录；C15-2 设备验证失败尝试，尚未形成有效设备 PASS。 |
 
 边界：
 
-- v9 仍为退役 full stage3 harness；本轮只修复 C15-2 的来源判据并增加 mock 自测，不授权设备运行。
+- v9 仍为退役 full stage3 harness；本轮只修复 C15-2 的来源判据并增加 mock 自测。
+- 2026-12-08 的设备尝试仅覆盖 65D8 到 `busy` 为止；C8E4 未执行测试，不能把烧写成功当作 C15-2 结果。
 - `--selftest` 只证明 mock 控制流与字段来源判定，不证明 MQTT 回调时序、真实窗口或设备恢复。
 - C15-2 原始 `NOT_COVERED` 不因本修复自动变成 `PASS`。
 

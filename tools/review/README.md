@@ -6,7 +6,7 @@
 
 - 状态：**已退役（full stage3）**。已用于 CMD-02/15 阶段 3 r1–r7；不再用于全量重跑。
   `--selftest` 只用 mock 验证控制流，不需要凭据、不加载 `p0_acceptance`、不连接设备。
-- SHA-256 `12d961ea491de6e8ecc127abbafb9f7617624b1e7cca1753e1da67a483f9491c`，1558 行。
+- SHA-256 `0f184b88046a41b83a515f42c9fab4966739acb8731ee0918879e5d4c0c19ab7`，1569 行。
 - 退役原因（2026-11-26）：单次只读超时会终止轮询；就绪等待日志与 `stable >= 10` 不一致。
   原 C15-2 判据还存在 attributes/telemetry 来源冲突。
 - 修订（2026-12-07，test-only，C15-2 来源判据）：attributes 明确只断言
@@ -14,6 +14,10 @@
   `network.status` 提供。新增 T32/T33：属性不含 `sta_has_ip` 仍可 PASS，
   status 无 IP/IP 不一致必 FAIL。`--selftest` 33/33。该修订不改变固件、不授权设备运行；
   v9 仍不作为 full stage3 或 C15-2 设备验收的现成授权。
+- 修订（2026-12-08，test-only）：新增 `--serial`、`--addr`、`--only-c152`；
+  C15-2-only 运行仍要求 `IOTHUB_MQTT_TOKEN`。65D8 首次 C15-2-only 尝试在
+  `network.tryconnect` 返回 `busy`（无 operation_id），按停止条件未重试；C8E4 未执行，
+  两板 app 已恢复。该结果不改变 C15-2 Host 来源判据结论。
 - 修订（2026-11-25）：仅将 `--expect-fw/--expect-sha` 的帮助示例更新为当前生产基线
   `1.3-956afcd` / `c231c9501`；控制流、C2/C15 判据、串口/停止/恢复逻辑未变。
   原示例基线为 `1.3-1ff92db` / `32b10dfa5`（历史对照，不用于本次执行）。
