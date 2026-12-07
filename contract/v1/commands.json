@@ -57,7 +57,7 @@
         "connected_ssid": "string", "connected_profile": "number", "internet_verified": "bool",
         "net_verify_stage": "string(none|internet|mqtt|skipped)", "nc_tcp_fails_last": "number",
         "nc_tcp_last_errno": "number", "rssi": "number", "channel": "number", "bssid": "string",
-        "rssi_valid": "bool", "net_mode": "string", "mqtt_connected": "bool", "sta_ssid": "string",
+        "rssi_valid": "bool", "mode": "string", "mqtt_connected": "bool", "sta_ssid": "string",
         "bluetooth": { "advertising": "bool", "adv_retry_count": "number", "rx_age_ms": "number", "conn": "number" }
       },
       "client_timeout_ms": 10000,
