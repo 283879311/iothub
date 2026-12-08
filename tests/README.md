@@ -13,6 +13,9 @@ make -C tests/token_store audit
 # 统一命令上下文
 make -C tests/cmd_context run
 
+# MQTT 事件身份与错误分类
+make -C tests/mqtt_event_guard run
+
 # CMD-09 GPIO shared apply/toggle helper
 make -C tests/cmd_gpio run
 
