@@ -17,6 +17,7 @@
 
 - [CMD 唯一任务台账](status/CMD任务台账.md)
 - [S6 现场验收状态与操作边界](status/S6现场验收总览.md)
+- [MQTT-EVENT-GUARD 稳定性改进](status/MQTT-EVENT-GUARD.md)
 
 ## 设计与审查依据
 
