@@ -12,11 +12,16 @@
 
 | 项 | 状态 |
 |---|---|
-| implementation | `IMPLEMENTED` |
+| implementation | `CURRENT`（软件实现完成） |
 | host tests | `PASS`（`tests/mqtt_event_guard` 15/15） |
 | clean firmware build | `PASS @ 24720047`（1209/1209，0 error，4 条既有 uart warning） |
-| device validation | `NOT_RUN / SEPARATE` |
+| candidate sync | `PASS`（本地/远端 `ad7e5e38`） |
+| remote CI coverage | `PENDING`（workflow 尚未加入 `mqtt_event_guard`） |
+| device validation | `PENDING / NOT_RUN` |
+| Keepalive / backoff | `UNCHANGED` |
 | CMD-15 / C15-2 | 不因本项改变；仍 `TEST_PENDING` |
+| 65D8 EOF root cause | `PENDING` |
+| merge | `NOT_AUTHORIZED` |
 
 ## 3. 实现内容
 
@@ -69,3 +74,6 @@ ELF_SHA256 = 53f49faebabca5740be7fa4d13a24d69120ced223997fd170306583bfc03f45e
 - `transport_closed_unspecified` 仍不能区分 broker 主动关闭、网络中间设备关闭或
   上游断链；需要真实环境证据。
 - 本项未执行设备验证，未修改 Keepalive 或重启退避策略。
+- 远端 CI 尚未加入 `tests/mqtt_event_guard`；需取得 workflow scope 后单独提交并确认实际执行 15/15。
+- Host 15/15 只证明纯函数和模拟事件路径；不证明旧客户端事件在新 CONNECTED 之后到达时的真实 ESP-MQTT 回调时序。
+- 65D8 的 `transport_read(): EOF` 根因仍未确定，不能把 `transport_closed_unspecified` 解释为 broker 主动关闭。
