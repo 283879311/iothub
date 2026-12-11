@@ -1,0 +1,33 @@
+test_600_success_then_operator_end (test_ble_420ms_pilot2_integration.IntegrationTests.test_600_success_then_operator_end) ... ok
+test_baseline_invalid_exhausts_and_stops (test_ble_420ms_pilot2_integration.IntegrationTests.test_baseline_invalid_exhausts_and_stops) ... ok
+test_baseline_recovers_within_window (test_ble_420ms_pilot2_integration.IntegrationTests.test_baseline_recovers_within_window) ... ok
+test_ble_connect_failure_is_abnormal (test_ble_420ms_pilot2_integration.IntegrationTests.test_ble_connect_failure_is_abnormal) ... ok
+test_cleanup_failure_vetoes_pass_but_keeps_primary (test_ble_420ms_pilot2_integration.IntegrationTests.test_cleanup_failure_vetoes_pass_but_keeps_primary) ... ok
+test_cleanup_order_ble_before_serial (test_ble_420ms_pilot2_integration.IntegrationTests.test_cleanup_order_ble_before_serial) ... ok
+test_command_timeout_is_distinct_and_not_retried (test_ble_420ms_pilot2_integration.IntegrationTests.test_command_timeout_is_distinct_and_not_retried) ... ok
+test_device_id_mismatch_stops (test_ble_420ms_pilot2_integration.IntegrationTests.test_device_id_mismatch_stops) ... ok
+test_exception_cleans_everything (test_ble_420ms_pilot2_integration.IntegrationTests.test_exception_cleans_everything) ... ok
+test_final_window_failure_after_600_not_pass (test_ble_420ms_pilot2_integration.IntegrationTests.test_final_window_failure_after_600_not_pass) ... ok
+test_first_load_window_failure_never_starts_commands (test_ble_420ms_pilot2_integration.IntegrationTests.test_first_load_window_failure_never_starts_commands) ... ok
+test_generation_mismatch_never_passes (test_ble_420ms_pilot2_integration.IntegrationTests.test_generation_mismatch_never_passes) ... ok
+test_late_operator_event_keeps_reader_until_event (test_ble_420ms_pilot2_integration.IntegrationTests.test_late_operator_event_keeps_reader_until_event) ... ok
+test_latency_samples_match_request_ids (test_ble_420ms_pilot2_integration.IntegrationTests.test_latency_samples_match_request_ids) ... ok
+test_manifest_required_fields (test_ble_420ms_pilot2_integration.IntegrationTests.test_manifest_required_fields) ... ok
+test_missing_disconnect_event_is_evidence_incomplete (test_ble_420ms_pilot2_integration.IntegrationTests.test_missing_disconnect_event_is_evidence_incomplete) ... ok
+test_natural_disconnect_at_599_not_normal (test_ble_420ms_pilot2_integration.IntegrationTests.test_natural_disconnect_at_599_not_normal) ... ok
+test_no_device_modules_imported (test_ble_420ms_pilot2_integration.IntegrationTests.test_no_device_modules_imported) ... ok
+test_partial_final_window_is_evidence_only (test_ble_420ms_pilot2_integration.IntegrationTests.test_partial_final_window_is_evidence_only) ... ok
+test_policy_generation_mismatch_stops (test_ble_420ms_pilot2_integration.IntegrationTests.test_policy_generation_mismatch_stops) ... ok
+test_post_run_update_request_fails (test_ble_420ms_pilot2_integration.IntegrationTests.test_post_run_update_request_fails) ... ok
+test_second_load_window_failure_never_starts_commands (test_ble_420ms_pilot2_integration.IntegrationTests.test_second_load_window_failure_never_starts_commands) ... ok
+test_second_session_fault_stops (test_ble_420ms_pilot2_integration.IntegrationTests.test_second_session_fault_stops) ... ok
+test_serial_open_failure_is_evidence_incomplete (test_ble_420ms_pilot2_integration.IntegrationTests.test_serial_open_failure_is_evidence_incomplete) ... ok
+test_subprocess_cleanup (test_ble_420ms_pilot2_integration.IntegrationTests.test_subprocess_cleanup) ... ok
+test_third_window_failure_stops_at_actual_count (test_ble_420ms_pilot2_integration.IntegrationTests.test_third_window_failure_stops_at_actual_count) ... ok
+test_update_request_fault_stops_before_commands (test_ble_420ms_pilot2_integration.IntegrationTests.test_update_request_fault_stops_before_commands) ... ok
+test_wifi_unknown_blocks_commands (test_ble_420ms_pilot2_integration.IntegrationTests.test_wifi_unknown_blocks_commands) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.119s
+
+OK

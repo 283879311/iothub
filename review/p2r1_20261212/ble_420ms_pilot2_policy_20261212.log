@@ -1,0 +1,40 @@
+test_expected_flag_cannot_mask_222 (test_ble_420ms_pilot2_policy.DisconnectTests.test_expected_flag_cannot_mask_222) ... ok
+test_expected_operator_end (test_ble_420ms_pilot2_policy.DisconnectTests.test_expected_operator_end) ... ok
+test_generation_mismatch (test_ble_420ms_pilot2_policy.DisconnectTests.test_generation_mismatch) ... ok
+test_missing_event (test_ble_420ms_pilot2_policy.DisconnectTests.test_missing_event) ... ok
+test_natural_disconnect_not_swallowed (test_ble_420ms_pilot2_policy.DisconnectTests.test_natural_disconnect_not_swallowed) ... ok
+test_commands_gate_on_load (test_ble_420ms_pilot2_policy.LoadWindowTests.test_commands_gate_on_load) ... ok
+test_per_window_no_average (test_ble_420ms_pilot2_policy.LoadWindowTests.test_per_window_no_average) ... ok
+test_window_accepts_100pps (test_ble_420ms_pilot2_policy.LoadWindowTests.test_window_accepts_100pps) ... ok
+test_window_rejects_high (test_ble_420ms_pilot2_policy.LoadWindowTests.test_window_rejects_high) ... ok
+test_window_rejects_low (test_ble_420ms_pilot2_policy.LoadWindowTests.test_window_rejects_low) ... ok
+test_window_rejects_zero (test_ble_420ms_pilot2_policy.LoadWindowTests.test_window_rejects_zero) ... ok
+test_complete_manifest (test_ble_420ms_pilot2_policy.ManifestTests.test_complete_manifest) ... ok
+test_hash_match (test_ble_420ms_pilot2_policy.ManifestTests.test_hash_match) ... ok
+test_hash_mismatch (test_ble_420ms_pilot2_policy.ManifestTests.test_hash_mismatch) ... ok
+test_missing_field (test_ble_420ms_pilot2_policy.ManifestTests.test_missing_field) ... ok
+test_nearest_rank_600 (test_ble_420ms_pilot2_policy.StatsTests.test_nearest_rank_600) ... ok
+test_p99_limit (test_ble_420ms_pilot2_policy.StatsTests.test_p99_limit) ... ok
+test_abnormal_disconnect (test_ble_420ms_pilot2_policy.VerdictTests.test_abnormal_disconnect) ... ok
+test_command_errors (test_ble_420ms_pilot2_policy.VerdictTests.test_command_errors) ... ok
+test_commands_incomplete (test_ble_420ms_pilot2_policy.VerdictTests.test_commands_incomplete) ... ok
+test_conn_update (test_ble_420ms_pilot2_policy.VerdictTests.test_conn_update) ... ok
+test_evidence_incomplete (test_ble_420ms_pilot2_policy.VerdictTests.test_evidence_incomplete) ... ok
+test_ll_timeout (test_ble_420ms_pilot2_policy.VerdictTests.test_ll_timeout) ... ok
+test_load_fail (test_ble_420ms_pilot2_policy.VerdictTests.test_load_fail) ... ok
+test_manifest_invalid (test_ble_420ms_pilot2_policy.VerdictTests.test_manifest_invalid) ... ok
+test_p99_exceeded (test_ble_420ms_pilot2_policy.VerdictTests.test_p99_exceeded) ... ok
+test_pass (test_ble_420ms_pilot2_policy.VerdictTests.test_pass) ... ok
+test_policy_mismatch (test_ble_420ms_pilot2_policy.VerdictTests.test_policy_mismatch) ... ok
+test_update_requested (test_ble_420ms_pilot2_policy.VerdictTests.test_update_requested) ... ok
+test_wifi_invalid_stops (test_ble_420ms_pilot2_policy.VerdictTests.test_wifi_invalid_stops) ... ok
+test_wifi_unknown_stops (test_ble_420ms_pilot2_policy.VerdictTests.test_wifi_unknown_stops) ... ok
+test_all_true (test_ble_420ms_pilot2_policy.WifiTests.test_all_true) ... ok
+test_false (test_ble_420ms_pilot2_policy.WifiTests.test_false) ... ok
+test_missing_key_is_unknown (test_ble_420ms_pilot2_policy.WifiTests.test_missing_key_is_unknown) ... ok
+test_unknown (test_ble_420ms_pilot2_policy.WifiTests.test_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.002s
+
+OK
