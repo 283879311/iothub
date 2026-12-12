@@ -42,3 +42,9 @@ jobs:
 
       - name: CMD network job regressions
         run: make -C tests/cmd_net_job run
+
+      - name: CMD GPIO helper regressions
+        run: make -C tests/cmd_gpio run
+
+      - name: MQTT event guard regressions
+        run: make -C tests/mqtt_event_guard run
