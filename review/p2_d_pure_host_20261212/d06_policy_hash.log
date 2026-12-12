@@ -1,0 +1,14 @@
+policy_sha256 9876ef66295c594ae08e038cf154702a98ea929e9d8902fd3cadb5c6e0fcc272
+version=p2-p99-draft-1
+method=nearest_rank
+percentile=0.99
+metric=command_rtt_ms
+sample_unit=one successful command response
+pilot_min_samples=600
+formal_window=complete formal Pilot run; all successful command samples
+short_window=10s load-feasibility window; observational only
+formula=max(100, ceil_to_10ms(1.5 * p99_ms))
+short_window_role=LOAD_FEASIBILITY_ONLY
+freeze_state=DRAFT_NOT_FROZEN
+threshold_source=FORMAL_PILOT_APPROVAL
+approval_fields=('approved_by', 'approved_at', 'threshold_ms', 'threshold_source')

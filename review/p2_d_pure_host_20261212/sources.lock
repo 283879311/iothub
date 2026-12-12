@@ -1,0 +1,13 @@
+# D-09 fixed source snapshot provenance
+# Format: sha256  module  approved provenance
+6636d239e306e188bcd7ac9c6a9c1732710dbe47d11a46d0b194b27b7ff3693a  ble_420ms_pilot2_logparse.py  P2-ADAPTER-A REVIEW_PASS
+512d3da22238389db19797b1003ee93e5b40cf13e57e6c00d61168f2783aaef7  ble_420ms_pilot2_manifest.py  P2-D-HOST1 REVIEW_PASS (H3)
+e8edd2342ad26bff88ead5fa06c50eb9088af965e318d93390e85cbf127ddbcd  ble_420ms_pilot2_orchestrator.py  P2-R1-FIX5 Host final acceptance
+4d89fbc0f9c6b8a848d7b21ea6d224468a536945aebf63cc8d4726fe4a4944ad  ble_420ms_pilot2_pilot.py  P2-D-HOST1 REVIEW_PASS
+805953b3794bc7aef7c89844801752c2b69f6a9638ed0e83760ed5aa382000c6  ble_420ms_pilot2_policy.py  P2-R1 baseline
+3370c007a24e5557873c60e8e6ad31582ccaf91415cd92791de313d9a7f40cdb  ble_420ms_pilot2_runtime_ble.py  P2-ADAPTER-B REVIEW_PASS
+81ff14f8d05d1a0e24d786ca521b7bcd6abb528b04e51d1f549afe9b38fd3a39  ble_420ms_pilot2_runtime_load.py  P2-ADAPTER-B REVIEW_PASS
+c3ba6ac92072eb1e1ae1ef5024e9297ad8021f9a4cceafc3c1d47d33887d723b  ble_420ms_pilot2_runtime.py  P2-ADAPTER-B REVIEW_PASS
+06523219dd1d0f1f0be1c37e4bcc72edb291df324cf1eab285312f2570bd869d  ble_420ms_pilot2_runtime_serial.py  P2-ADAPTER-B REVIEW_PASS
+90f1354f282fe1bfd1e39e4e6a7ee685d9853e434b9bd2517ede9dd8e06bbcc7  ble_420ms_pilot2_windows.py  P2-ADAPTER-A REVIEW_PASS
+30b23673c371343d3895c07e94a6c979a6df0c2ecccb5422c350d0baa9df4ee9  ble_420ms_pilot2_transports.py  P2-ADAPTER-B REVIEW_PASS (real transports)

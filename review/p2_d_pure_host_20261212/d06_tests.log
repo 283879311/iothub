@@ -1,0 +1,15 @@
+test_draft_limit_matches_existing_formula (test_pilot2_p99.P99PolicyTests.test_draft_limit_matches_existing_formula) ... ok
+test_formal_pilot_is_only_ready_for_review_not_frozen (test_pilot2_p99.P99PolicyTests.test_formal_pilot_is_only_ready_for_review_not_frozen) ... ok
+test_invalid_samples_do_not_raise_or_leak (test_pilot2_p99.P99PolicyTests.test_invalid_samples_do_not_raise_or_leak) ... ok
+test_invalid_samples_rejected (test_pilot2_p99.P99PolicyTests.test_invalid_samples_rejected) ... ok
+test_missing_approval_or_threshold_not_ready (test_pilot2_p99.P99PolicyTests.test_missing_approval_or_threshold_not_ready) ... ok
+test_nearest_rank_p99 (test_pilot2_p99.P99PolicyTests.test_nearest_rank_p99) ... ok
+test_policy_is_explicitly_unfrozen (test_pilot2_p99.P99PolicyTests.test_policy_is_explicitly_unfrozen) ... ok
+test_sample_quality_threshold (test_pilot2_p99.P99PolicyTests.test_sample_quality_threshold) ... ok
+test_short_window_cannot_freeze (test_pilot2_p99.P99PolicyTests.test_short_window_cannot_freeze) ... ok
+test_too_few_formal_samples_not_ready (test_pilot2_p99.P99PolicyTests.test_too_few_formal_samples_not_ready) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.006s
+
+OK

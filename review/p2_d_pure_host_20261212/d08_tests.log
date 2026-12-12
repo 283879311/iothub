@@ -1,0 +1,21 @@
+test_empty_or_wrong_type_rejected (test_pilot2_env.Pilot2EnvTests.test_empty_or_wrong_type_rejected) ... ok
+test_env_path_resolution (test_pilot2_env.Pilot2EnvTests.test_env_path_resolution) ... ok
+test_error_messages_do_not_leak_secret_values (test_pilot2_env.Pilot2EnvTests.test_error_messages_do_not_leak_secret_values) ... ok
+test_invalid_endpoints_rejected (test_pilot2_env.Pilot2EnvTests.test_invalid_endpoints_rejected) ... ok
+test_load_or_exit_fails_closed_without_secrets (test_pilot2_env.Pilot2EnvTests.test_load_or_exit_fails_closed_without_secrets) ... ok
+test_load_valid_and_redact_secrets (test_pilot2_env.Pilot2EnvTests.test_load_valid_and_redact_secrets) ... ok
+test_logging_does_not_write_secrets (test_pilot2_env.Pilot2EnvTests.test_logging_does_not_write_secrets) ... ok
+test_malformed_json_rejected (test_pilot2_env.Pilot2EnvTests.test_malformed_json_rejected) ... ok
+test_missing_file_rejected (test_pilot2_env.Pilot2EnvTests.test_missing_file_rejected) ... ok
+test_missing_required_field_rejected (test_pilot2_env.Pilot2EnvTests.test_missing_required_field_rejected) ... ok
+test_non_object_json_rejected (test_pilot2_env.Pilot2EnvTests.test_non_object_json_rejected) ... ok
+test_open_permissions_rejected (test_pilot2_env.Pilot2EnvTests.test_open_permissions_rejected) ... ok
+test_optional_paths (test_pilot2_env.Pilot2EnvTests.test_optional_paths) ... ok
+test_p0_tools_must_exist_and_log_must_not_be_dir (test_pilot2_env.Pilot2EnvTests.test_p0_tools_must_exist_and_log_must_not_be_dir) ... ok
+test_symlink_rejected (test_pilot2_env.Pilot2EnvTests.test_symlink_rejected) ... ok
+test_unknown_field_rejected (test_pilot2_env.Pilot2EnvTests.test_unknown_field_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.015s
+
+OK
