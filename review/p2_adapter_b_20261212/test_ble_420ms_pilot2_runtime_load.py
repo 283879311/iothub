@@ -82,6 +82,14 @@ class BlockingPingRunner:
         self.release.set()
 
 
+class UnkillablePingRunner(BlockingPingRunner):
+    def __init__(self, clock):
+        super().__init__(clock, sig_releases=False)
+
+    def kill(self, handle):
+        self.kills += 1
+
+
 def good_output(sent=500):
     return f"{sent} packets transmitted, {sent} received, 0% packet loss\n"
 
@@ -214,6 +222,25 @@ class LoadSessionTests(unittest.TestCase):
         self.assertTrue(final["partial"])
         self.assertTrue(session._store.frozen)
         self.assertEqual(session.stop_and_join(), "")
+
+
+    def test_stop_join_timeout_does_not_freeze(self):
+        clock = FakeClock()
+        runner = UnkillablePingRunner(clock)
+        session = LoadSession(
+            runner, clock=clock, partial_timeout=0.05,
+            stop_join_timeout_s=0.1, stop_kill_timeout_s=0.2)
+        session.start("192.0.2.50")
+        self.assertTrue(runner.waiting.wait(1.0))
+        error = session.stop_and_join()
+        self.assertIn("load_worker_join_timeout", error)
+        self.assertFalse(session._store.frozen)
+        self.assertTrue(session._thread.is_alive())
+        runner.release.set()
+        session._thread.join(timeout=1.0)
+        self.assertFalse(session._thread.is_alive())
+        self.assertEqual(session.stop_and_join(), "")
+        self.assertTrue(session._store.frozen)
 
 
 if __name__ == "__main__":

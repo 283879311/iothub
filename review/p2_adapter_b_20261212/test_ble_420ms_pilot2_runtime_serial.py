@@ -206,6 +206,25 @@ class SerialSessionTests(unittest.TestCase):
         self.assertEqual(self.session.evidence()["update_requested"], 0)
         self.assertIsNone(self.session.poll_fault())
 
+    def test_arm_fails_after_reader_error(self):
+        self.transport.error = RuntimeError("usb gone")
+        self.assertTrue(wait_until(
+            lambda: (self.session.poll_fault() or {}).get("kind") ==
+            "serial_error"))
+        with self.assertRaises(SerialSessionError):
+            self.session.arm()
+        self.assertIsNone(self.session._arm_mono)
+
+    def test_arm_fails_after_log_write_error(self):
+        self.session._log.close()
+        self.transport.feed(SESSION)
+        self.assertTrue(wait_until(
+            lambda: (self.session.poll_fault() or {}).get("kind") ==
+            "serial_error"))
+        with self.assertRaises(SerialSessionError):
+            self.session.arm()
+        self.assertIsNone(self.session._arm_mono)
+
     def test_pre_arm_sessions_do_not_fault(self):
         self.transport.feed("session begin gen=3 conn=1\n")
         self.transport.feed("session begin gen=4 conn=2\n")

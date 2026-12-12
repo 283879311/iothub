@@ -138,6 +138,7 @@ class LoadSession:
                 self._thread.join(timeout=self._stop_kill_timeout_s)
             if self._thread.is_alive():
                 errors.append("load_worker_join_timeout")
+                return ";".join(errors)
         self._store.freeze()
         if self._error:
             errors.append(f"load_error:{self._error}")

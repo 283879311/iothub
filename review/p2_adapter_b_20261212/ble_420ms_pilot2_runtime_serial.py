@@ -86,6 +86,13 @@ class SerialSession:
                         raise SerialSessionError(
                             f"transport pending failed:{type(exc).__name__}")
                     if pending_count <= 0:
+                        if self._error:
+                            raise SerialSessionError(
+                                f"serial reader error:{self._error}")
+                        if (self._reader is None or
+                                not self._reader.is_alive()):
+                            raise SerialSessionError(
+                                "serial reader not alive")
                         self._baseline = self._parser.evidence()
                         self._arm_mono = time.monotonic()
                         return

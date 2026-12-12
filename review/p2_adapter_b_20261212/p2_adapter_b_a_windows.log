@@ -20,6 +20,6 @@ test_published_and_snapshot_content_match (test_ble_420ms_pilot2_windows.WindowS
 test_version_reads_do_not_change_it (test_ble_420ms_pilot2_windows.WindowStoreTests.test_version_reads_do_not_change_it) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.002s
+Ran 20 tests in 0.003s
 
 OK

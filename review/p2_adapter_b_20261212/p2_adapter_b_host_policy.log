@@ -35,6 +35,6 @@ test_missing_key_is_unknown (test_ble_420ms_pilot2_policy.WifiTests.test_missing
 test_unknown (test_ble_420ms_pilot2_policy.WifiTests.test_unknown) ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 0.002s
+Ran 35 tests in 0.003s
 
 OK

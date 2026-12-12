@@ -4,9 +4,10 @@ test_fence_freezes_store_and_is_read_only (test_ble_420ms_pilot2_runtime_load.Lo
 test_fence_partial_converges_and_freezes (test_ble_420ms_pilot2_runtime_load.LoadSessionTests.test_fence_partial_converges_and_freezes) ... ok
 test_fence_timeout_returns_none_without_freezing (test_ble_420ms_pilot2_runtime_load.LoadSessionTests.test_fence_timeout_returns_none_without_freezing) ... ok
 test_partial_window_is_marked_and_faulted (test_ble_420ms_pilot2_runtime_load.LoadSessionTests.test_partial_window_is_marked_and_faulted) ... ok
+test_stop_join_timeout_does_not_freeze (test_ble_420ms_pilot2_runtime_load.LoadSessionTests.test_stop_join_timeout_does_not_freeze) ... ok
 test_wait_next_window_timeout (test_ble_420ms_pilot2_runtime_load.LoadSessionTests.test_wait_next_window_timeout) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.549s
+Ran 8 tests in 0.850s
 
 OK
