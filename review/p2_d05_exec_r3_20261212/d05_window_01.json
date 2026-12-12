@@ -1,0 +1,31 @@
+{
+  "failure_reason": "PROCESS_LOSS_NONFINITE",
+  "partial": false,
+  "pps": 74.7,
+  "processes": [
+    {
+      "elapsed_s": 13.386,
+      "loss_pct": 36.2,
+      "recv": 319,
+      "sent": 500
+    },
+    {
+      "elapsed_s": 13.386,
+      "loss_pct": 35.2,
+      "recv": 324,
+      "sent": 500
+    }
+  ],
+  "reasons": [
+    "PROCESS_LOSS_NONFINITE",
+    "PROCESS_LOSS_NONFINITE",
+    "PPS_OUT_OF_RANGE"
+  ],
+  "recv": 643,
+  "sent": 1000,
+  "status": "FAIL",
+  "window": 1,
+  "window_elapsed_s": 13.386519,
+  "window_end_mono": 617945.980460405,
+  "window_start_mono": 617932.593941728
+}

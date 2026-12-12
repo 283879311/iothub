@@ -1,0 +1,8 @@
+re_enumeration=one_ch340
+scan_hits=1 name=IotHubBLE-65D8
+/home/tc/.venvs/iothub-bleak-d01/lib/python3.12/site-packages/bleak/backends/bluezdbus/client.py:646: UserWarning: Using default MTU value. Call _acquire_mtu() or set _mtu_size first to avoid this warning.
+  warnings.warn(
+identity_ok device_id=IotHub-65D8 build_sha=dabde5c16
+auth_login=ok
+network_ok target_ip_sha=cac69d3d3cb32fc4 ssid_match=true
+STOP RuntimeError: window failure: 1:PROCESS_LOSS_NONFINITE,2:WINDOW_NOT_REACHED,3:WINDOW_NOT_REACHED

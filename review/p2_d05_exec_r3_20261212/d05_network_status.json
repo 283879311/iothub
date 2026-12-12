@@ -1,0 +1,27 @@
+{
+  "bssid": "<redacted>",
+  "cfg_state": "dhcp",
+  "channel": 1,
+  "connected_profile": 1,
+  "connected_ssid": "<redacted>",
+  "internet_verified": true,
+  "last_disconnect": "<redacted>",
+  "mode": "sta",
+  "mqtt_connected": true,
+  "mqtt_last_error": "",
+  "nc_tcp_fails_last": 0,
+  "nc_tcp_last_errno": 0,
+  "net_verify_stage": "mqtt",
+  "password_set": true,
+  "persistent_static_ip": "",
+  "persistent_use_static": false,
+  "rssi": "<redacted>",
+  "rssi_valid": true,
+  "sta_connected": true,
+  "sta_has_ip": true,
+  "sta_ip": "<redacted>",
+  "sta_ssid": "<redacted>",
+  "trial": {
+    "state": "idle"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "device_info": {
+    "data": {
+      "build_sha": "dabde5c16",
+      "build_variant": "mqtt_net_txn=on",
+      "device_id": "IotHub-65D8",
+      "firmware": "1.3-087317a8-dirty",
+      "model": "iothub",
+      "protocol_versions": [
+        "1.0"
+      ],
+      "security": {
+        "bonded": false,
+        "l2_ready": false,
+        "link_encrypted": false,
+        "sensitive_writes_allowed": false
+      }
+    },
+    "id": "d05-device-info",
+    "ok": true
+  },
+  "errors": [
+    "RuntimeError:window failure: 1:PROCESS_LOSS_NONFINITE,2:WINDOW_NOT_REACHED,3:WINDOW_NOT_REACHED"
+  ],
+  "expected_ssid_sha256": "f32828acecb4282c87eaa554d2e1db74e418cd6845843012463a3324028bdd9d",
+  "status": "FAIL",
+  "target_ip_sha256": "cac69d3d3cb32fc487d5f605f0ff9dc70aec0623e65f6f5088d5dcf6f284e166",
+  "window_summary": {
+    "ble_close_error": "",
+    "cleanup_errors": [],
+    "failed_windows": [
+      1,
+      2,
+      3
+    ],
+    "run_error": "RUN_FAILED",
+    "status": "FAIL",
+    "window_count": 3,
+    "windows": [
+      {
+        "failure_reason": "PROCESS_LOSS_NONFINITE",
+        "partial": false,
+        "pps": 74.7,
+        "processes": [
+          {
+            "elapsed_s": 13.386,
+            "loss_pct": 36.2,
+            "recv": 319,
+            "sent": 500
+          },
+          {
+            "elapsed_s": 13.386,
+            "loss_pct": 35.2,
+            "recv": 324,
+            "sent": 500
+          }
+        ],
+        "reasons": [
+          "PROCESS_LOSS_NONFINITE",
+          "PROCESS_LOSS_NONFINITE",
+          "PPS_OUT_OF_RANGE"
+        ],
+        "recv": 643,
+        "sent": 1000,
+        "status": "FAIL",
+        "window": 1,
+        "window_elapsed_s": 13.386519,
+        "window_end_mono": 617945.980460405,
+        "window_start_mono": 617932.593941728
+      },
+      {
+        "failure_reason": "WINDOW_NOT_REACHED",
+        "partial": null,
+        "pps": null,
+        "processes": [],
+        "reasons": [
+          "WINDOW_NOT_REACHED"
+        ],
+        "recv": null,
+        "sent": null,
+        "status": "NOT_RUN",
+        "window": 2,
+        "window_elapsed_s": null,
+        "window_end_mono": null,
+        "window_start_mono": null
+      },
+      {
+        "failure_reason": "WINDOW_NOT_REACHED",
+        "partial": null,
+        "pps": null,
+        "processes": [],
+        "reasons": [
+          "WINDOW_NOT_REACHED"
+        ],
+        "recv": null,
+        "sent": null,
+        "status": "NOT_RUN",
+        "window": 3,
+        "window_elapsed_s": null,
+        "window_end_mono": null,
+        "window_start_mono": null
+      }
+    ]
+  }
+}
