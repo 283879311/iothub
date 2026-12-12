@@ -1,0 +1,25 @@
+test_bool_window_id_rejected (test_ble_420ms_pilot2_windows.WindowStoreTests.test_bool_window_id_rejected) ... ok
+test_count_tracks_published_windows (test_ble_420ms_pilot2_windows.WindowStoreTests.test_count_tracks_published_windows) ... ok
+test_duplicate_id_rejected (test_ble_420ms_pilot2_windows.WindowStoreTests.test_duplicate_id_rejected) ... ok
+test_explicit_ids_accepted (test_ble_420ms_pilot2_windows.WindowStoreTests.test_explicit_ids_accepted) ... ok
+test_extra_fields_are_preserved (test_ble_420ms_pilot2_windows.WindowStoreTests.test_extra_fields_are_preserved) ... ok
+test_freeze_is_idempotent (test_ble_420ms_pilot2_windows.WindowStoreTests.test_freeze_is_idempotent) ... ok
+test_freeze_rejects_new_publish (test_ble_420ms_pilot2_windows.WindowStoreTests.test_freeze_rejects_new_publish) ... ok
+test_gap_id_rejected (test_ble_420ms_pilot2_windows.WindowStoreTests.test_gap_id_rejected) ... ok
+test_gate_windows_are_retained (test_ble_420ms_pilot2_windows.WindowStoreTests.test_gate_windows_are_retained) ... ok
+test_invalid_field_values_rejected (test_ble_420ms_pilot2_windows.WindowStoreTests.test_invalid_field_values_rejected) ... ok
+test_invalid_window_object_rejected (test_ble_420ms_pilot2_windows.WindowStoreTests.test_invalid_window_object_rejected) ... ok
+test_loss_values_are_finite (test_ble_420ms_pilot2_windows.WindowStoreTests.test_loss_values_are_finite) ... ok
+test_missing_fields_rejected (test_ble_420ms_pilot2_windows.WindowStoreTests.test_missing_fields_rejected) ... ok
+test_out_of_order_id_rejected (test_ble_420ms_pilot2_windows.WindowStoreTests.test_out_of_order_id_rejected) ... ok
+test_partial_window_is_published_as_partial (test_ble_420ms_pilot2_windows.WindowStoreTests.test_partial_window_is_published_as_partial) ... ok
+test_publish_assigns_1_based_ids (test_ble_420ms_pilot2_windows.WindowStoreTests.test_publish_assigns_1_based_ids) ... ok
+test_publish_returns_isolated_copy (test_ble_420ms_pilot2_windows.WindowStoreTests.test_publish_returns_isolated_copy) ... ok
+test_published_and_snapshot_are_independent_copies (test_ble_420ms_pilot2_windows.WindowStoreTests.test_published_and_snapshot_are_independent_copies) ... ok
+test_published_and_snapshot_content_match (test_ble_420ms_pilot2_windows.WindowStoreTests.test_published_and_snapshot_content_match) ... ok
+test_version_reads_do_not_change_it (test_ble_420ms_pilot2_windows.WindowStoreTests.test_version_reads_do_not_change_it) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.002s
+
+OK
