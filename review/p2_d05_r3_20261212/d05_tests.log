@@ -1,0 +1,21 @@
+test_aggregate_must_match_processes (test_d05_window_policy.WindowPolicyTests.test_aggregate_must_match_processes) ... ok
+test_all_windows_pass (test_d05_window_policy.WindowPolicyTests.test_all_windows_pass) ... ok
+test_ble_close_error_cannot_pass (test_d05_window_policy.WindowPolicyTests.test_ble_close_error_cannot_pass) ... ok
+test_cleanup_failure_cannot_pass (test_d05_window_policy.WindowPolicyTests.test_cleanup_failure_cannot_pass) ... ok
+test_failed_window_is_saved_with_full_stats (test_d05_window_policy.WindowPolicyTests.test_failed_window_is_saved_with_full_stats) ... ok
+test_finalize_cleanup_marks_failure (test_d05_window_policy.WindowPolicyTests.test_finalize_cleanup_marks_failure) ... ok
+test_missing_window_marks_not_run_and_fails (test_d05_window_policy.WindowPolicyTests.test_missing_window_marks_not_run_and_fails) ... ok
+test_no_tmp_files_left (test_d05_window_policy.WindowPolicyTests.test_no_tmp_files_left) ... ok
+test_nonfinite_loss_elapsed_and_time_rejected (test_d05_window_policy.WindowPolicyTests.test_nonfinite_loss_elapsed_and_time_rejected) ... ok
+test_not_run_write_failure_is_classified (test_d05_window_policy.WindowPolicyTests.test_not_run_write_failure_is_classified) ... ok
+test_partial_missing_or_true_is_rejected (test_d05_window_policy.WindowPolicyTests.test_partial_missing_or_true_is_rejected) ... ok
+test_process_count_must_be_two (test_d05_window_policy.WindowPolicyTests.test_process_count_must_be_two) ... ok
+test_process_loss_inconsistent_rejected (test_d05_window_policy.WindowPolicyTests.test_process_loss_inconsistent_rejected) ... ok
+test_run_error_cannot_pass (test_d05_window_policy.WindowPolicyTests.test_run_error_cannot_pass) ... ok
+test_window_time_missing_rejected (test_d05_window_policy.WindowPolicyTests.test_window_time_missing_rejected) ... ok
+test_window_write_failure_cannot_pass (test_d05_window_policy.WindowPolicyTests.test_window_write_failure_cannot_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.149s
+
+OK

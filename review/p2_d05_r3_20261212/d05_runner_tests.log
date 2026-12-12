@@ -1,0 +1,7 @@
+test_bounded_session_records_boundary_on_exception (test_d05_runner_integration.RunnerIntegrationTests.test_bounded_session_records_boundary_on_exception) ... ok
+test_bounded_session_records_explicit_window_times (test_d05_runner_integration.RunnerIntegrationTests.test_bounded_session_records_explicit_window_times) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
