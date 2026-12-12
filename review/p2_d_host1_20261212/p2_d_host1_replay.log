@@ -1,0 +1,22 @@
+test_canonical_bytes_stable_and_rounded (test_ble_420ms_pilot2_manifest.ManifestTests.test_canonical_bytes_stable_and_rounded) ... ok
+test_harness_bundle_is_sorted_and_content_sensitive (test_ble_420ms_pilot2_manifest.ManifestTests.test_harness_bundle_is_sorted_and_content_sensitive) ... ok
+test_harness_duplicate_normalized_name_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_harness_duplicate_normalized_name_rejected) ... ok
+test_harness_path_escape_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_harness_path_escape_rejected) ... ok
+test_invalid_field_types_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_invalid_field_types_rejected) ... ok
+test_manifest_hash_excludes_self (test_ble_420ms_pilot2_manifest.ManifestTests.test_manifest_hash_excludes_self) ... ok
+test_missing_field_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_missing_field_rejected) ... ok
+test_non_finite_float_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_non_finite_float_rejected) ... ok
+test_tamper_is_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_tamper_is_rejected) ... ok
+test_write_and_verify (test_ble_420ms_pilot2_manifest.ManifestTests.test_write_and_verify) ... ok
+test_cleanup_failure_manifest_not_pass (test_ble_420ms_pilot2_pilot.PilotRunnerTests.test_cleanup_failure_manifest_not_pass) ... ok
+test_cleanup_failure_never_overrides_primary_pass (test_ble_420ms_pilot2_pilot.PilotRunnerTests.test_cleanup_failure_never_overrides_primary_pass) ... ok
+test_command_timeout_manifest_not_pass (test_ble_420ms_pilot2_pilot.PilotRunnerTests.test_command_timeout_manifest_not_pass) ... ok
+test_evidence_incomplete_manifest_not_pass (test_ble_420ms_pilot2_pilot.PilotRunnerTests.test_evidence_incomplete_manifest_not_pass) ... ok
+test_execution_error_manifest_not_pass (test_ble_420ms_pilot2_pilot.PilotRunnerTests.test_execution_error_manifest_not_pass) ... ok
+test_startup_failure_manifest_not_pass (test_ble_420ms_pilot2_pilot.PilotRunnerTests.test_startup_failure_manifest_not_pass) ... ok
+test_success_writes_complete_manifest (test_ble_420ms_pilot2_pilot.PilotRunnerTests.test_success_writes_complete_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.782s
+
+OK
