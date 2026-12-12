@@ -1,0 +1,18 @@
+# D-01 bleak environment verification
+time_utc=2026-12-12T06:36:01Z
+python=3.12.3
+executable=/home/tc/.venvs/iothub-bleak-d01/bin/python
+platform=Linux-7.0.0-44-generic-x86_64-with-glibc2.39
+--- packages ---
+bleak==3.0.2
+dbus-fast==5.2.0
+pyserial==3.5
+--- pip check ---
+No broken requirements found.
+--- imports (no BLE scan/connect) ---
+bleak 3.0.2 /home/tc/.venvs/iothub-bleak-d01/lib/python3.12/site-packages/bleak/__init__.py
+pyserial 3.5 /home/tc/.venvs/iothub-bleak-d01/lib/python3.12/site-packages/serial/__init__.py
+dbus-fast 5.2.0
+p0_acceptance /home/tc/esp/workspace/iothub/tools/ble_p0/p0_acceptance.py
+BleakTransport constructed BleakTransport
+no scan/connect invoked

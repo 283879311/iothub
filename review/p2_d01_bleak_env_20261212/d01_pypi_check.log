@@ -1,0 +1,8 @@
+# D-01 PyPI wheel digest cross-check
+time_utc=2026-12-12T06:36:35Z
+bleak 3.0.2
+  bleak-3.0.2-py3-none-any.whl 39092feb9e83f1df5ad2f88e837723c7211c982ce9e9cda6235104bc2ebe0d0d
+pyserial 3.5
+  pyserial-3.5-py2.py3-none-any.whl c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0
+dbus-fast 5.2.0
+  dbus_fast-5.2.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl 236327794a5957238e83c363809903b6a47d1f4fecd64831a29fd09458d90f0e

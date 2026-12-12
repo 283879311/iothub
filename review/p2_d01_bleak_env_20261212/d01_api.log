@@ -1,0 +1,10 @@
+# D-01 API surface check (inspect only, no device access)
+time_utc=2026-12-12T06:36:06Z
+BleakClient (address_or_ble_device: 'Union[BLEDevice, str]', disconnected_callback: 'Optional[Callable[[BleakClient], None]]' = None, services: 'Optional[Iterable[str]]' = None, *, timeout: 'float' = 30, pair: 'bool' = False, bluez: 'BlueZClientArgs' = {}, winrt: 'WinRTClientArgs' = {}, backend: 'Optional[type[BaseBleakClient]]' = None, **kwargs: 'Any') -> 'None'
+BleakClient.connect True
+BleakClient.start_notify True
+BleakClient.disconnect True
+BleakScanner.discover (timeout: 'float' = 5.0, *, return_adv: 'bool' = False, **kwargs: 'Unpack[ExtraArgs]')
+scan_filtered (timeout: 'float') -> 'list[dict[str, Any]]'
+Session.__init__ (self, cli: 'BleakClient', address: 'str | None' = None, username: 'str | None' = None, password: 'str | None' = None, max_write: 'int' = 20) -> 'None'
+choose_target (records: 'list[dict[str, Any]]', address: 'str | None') -> 'dict[str, Any] | None'
