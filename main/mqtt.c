@@ -1991,9 +1991,12 @@ static void app_mqtt_restart_task_fn(void *arg)
 
 bool app_mqtt_schedule_restart(void)
 {
-    TaskHandle_t h;
+    TaskHandle_t h = NULL;
     BaseType_t rt;
     app_mqtt_ensure_runtime_init();
+    /* Keep check/create/register in one critical section: two concurrent
+     * schedulers must not both pass the NULL-handle check and create workers.
+     * The worker blocks on its notification until after registration. */
     app_mqtt_lock();
     if (s_restart_deferred) {
         s_restart_pending = true;
@@ -2007,18 +2010,15 @@ bool app_mqtt_schedule_restart(void)
         xTaskNotifyGive(h);
         return true;
     }
-    app_mqtt_unlock();
     xEventGroupClearBits(s_mqtt.stop_events, MQTT_STOP_EVENT_RESTART);
     rt = xTaskCreate(app_mqtt_restart_task_fn, "mqtt_restart", 3072, NULL, 5, &h);
     if (rt != pdPASS) {
-        ESP_LOGE(TAG, "Failed to create mqtt_restart task");
         app_copy_string(s_mqtt.last_error, sizeof(s_mqtt.last_error), "restart_task_failed");
+        app_mqtt_unlock();
+        ESP_LOGE(TAG, "Failed to create mqtt_restart task");
         return false;
     }
-    app_mqtt_lock();
-    if (s_mqtt.restart_task == NULL) {
-        s_mqtt.restart_task = h;
-    }
+    s_mqtt.restart_task = h;
     app_mqtt_unlock();
     xTaskNotifyGive(h);
     return true;

@@ -14,6 +14,8 @@ $(BIN): $(SRCS) $(HDRS)
 
 run: $(BIN)
 	./$(BIN)
+	# CMD-15 restart singleton guard runs in the same CI step.
+	$(MAKE) -C ../mqtt_restart_guard run
 
 clean:
 	rm -f $(BIN)
