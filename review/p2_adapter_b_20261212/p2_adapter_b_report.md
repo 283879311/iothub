@@ -1,6 +1,6 @@
 # P2-ADAPTER-B 报告（Runtime 接线 + Fake Transport）
 
-> 状态：HOST_IMPLEMENTED / TESTS_PASS / PENDING_REVIEW
+> 状态：HOST_FIXED / TESTS_PASS / PENDING_REVIEW（B-FIX1）
 > 范围：SerialSession、BleSession/WifiProbe、LoadSession、真实 transports、RuntimeBundle。
 > 未修改 orchestrator；未连接设备、未打开串口、未调用 BLE；未构建、未烧录、未 Git。
 > B 通过不代表设备 Pilot 授权；PILOT_THRESHOLD 仍未冻结。
@@ -8,14 +8,14 @@
 ## 1. 交付物
 
 ```text
-ble_420ms_pilot2_runtime_serial.py        235 行
+ble_420ms_pilot2_runtime_serial.py        282 行
 ble_420ms_pilot2_runtime_ble.py           147 行
-ble_420ms_pilot2_runtime_load.py          243 行
+ble_420ms_pilot2_runtime_load.py          248 行
 ble_420ms_pilot2_transports.py            203 行
 ble_420ms_pilot2_runtime.py                66 行
-test_ble_420ms_pilot2_runtime_serial.py   180 行
+test_ble_420ms_pilot2_runtime_serial.py   229 行
 test_ble_420ms_pilot2_runtime_ble.py      178 行
-test_ble_420ms_pilot2_runtime_load.py     154 行
+test_ble_420ms_pilot2_runtime_load.py     220 行
 test_ble_420ms_pilot2_runtime_contract.py 167 行
 p2_adapter_b_report.md
 SHA256SUMS
@@ -30,8 +30,11 @@ p2_adapter_b_*.log
   `session begin`/`central connected`/policy。
 - Host 调用 `arm()` 时记录 campaign evidence 基线；`poll_fault`/`evidence`
   使用增量计数，arm 前的 update/conn/reset/wifi 不计入 campaign。
-- `arm()` 先等待 transport 的 pending 数据排空，避免 arm 前字节在 arm 后
-  被误计为 campaign 事件。
+- `session_count` 也按 campaign 基线折算为 1/2：arm 前已有多个 session
+  不会触发 second_session；arm 后新增 session 才触发。
+- `arm()` 建立 Reader/Parser 屏障：暂停新 read，等待当前 read/parser
+  处理完成且 transport pending 归零；无法在 `arm_timeout_s` 内确认时抛
+  `SerialSessionError`，不建立基线、不继续 campaign。
 - `wait_disconnect()` 只接受 arm 之后、当前 gen 的断连事件。
 - `poll_fault` 映射 update/conn/ll/session_count/reset/wifi/serial_error。
 - `close()`：停 reader、join、parser.flush、fsync 日志、关闭 transport。
@@ -58,8 +61,9 @@ p2_adapter_b_*.log
 - `wait_next_window` 返回已发布窗口（包括失败窗口），超时才返回 None。
 - 完整失败窗口置 fault 并停止 worker；partial 在非 fence/stop 情况下也置
   fault；fence 产生的 partial 不置 fault。
-- `fence_window`：停止调度、等待当前窗口、超时 SIGINT 产生 partial、
-  最后 freeze store；返回最后窗口。
+- `fence_window`：停止调度、等待当前窗口；超时 SIGINT 产生 partial。
+  若 Worker 仍未退出，返回 None 且不 freeze store，交由 Host 判
+  EVIDENCE_INCOMPLETE；只有 Worker 收敛后才 freeze 并返回最后窗口。
 - `stop_and_join`：SIGINT→terminate/kill，join worker，freeze store，
   返回独立错误串。
 - `published/snapshot/version` 委托 WindowStore；读取不改变版本。
@@ -76,9 +80,9 @@ p2_adapter_b_*.log
 ## 6. 测试结果
 
 ```text
-SerialSession          10/10 PASS
+SerialSession          13/13 PASS
 BleSession/WifiProbe   11/11 PASS
-LoadSession             5/5  PASS
+LoadSession             7/7  PASS
 Runtime contract        1/1  PASS（orchestrator + fake runtime）
 A 批 WindowStore       20/20 PASS
 A 批 SerialLogParser   26/26 PASS
@@ -86,6 +90,16 @@ Host 集成回归          63/63 PASS
 Host 策略回归          35/35 PASS
 py_compile             PASS
 依赖检查               适配器/测试无顶层 serial/bleak/端口依赖
+```
+
+B-FIX1 针对性回归：
+
+```text
+test_arm_barrier_timeout_raises
+test_arm_waits_for_inflight_reader
+test_pre_arm_sessions_do_not_fault
+test_fence_timeout_returns_none_without_freezing
+test_fence_partial_converges_and_freezes
 ```
 
 Runtime contract 覆盖完整 3 命令 PASS 路径：serial open/arm、BLE
@@ -104,7 +118,7 @@ cleanup。
 
 ```text
 P2_ADAPTER_A           = REVIEW_PASS
-P2_ADAPTER_B           = HOST_IMPLEMENTED / TESTS_PASS / PENDING_REVIEW
+P2_ADAPTER_B           = HOST_FIXED / TESTS_PASS / PENDING_REVIEW
 P2_ADAPTER_C           = PENDING
 P2_ADAPTER_D           = NOT_AUTHORIZED
 

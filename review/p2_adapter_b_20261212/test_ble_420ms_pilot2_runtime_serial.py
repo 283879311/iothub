@@ -27,6 +27,10 @@ class FakeSerialTransport:
         self.opened = 0
         self.closed = 0
         self.error = None
+        self.pending_count_override = None
+        self.read_gate = threading.Event()
+        self.read_gate.set()
+        self.read_blocked = threading.Event()
 
     def open(self):
         self.opened += 1
@@ -40,6 +44,8 @@ class FakeSerialTransport:
             self._cond.notify_all()
 
     def pending(self):
+        if self.pending_count_override is not None:
+            return self.pending_count_override
         with self._cond:
             return len(self._chunks)
 
@@ -51,6 +57,10 @@ class FakeSerialTransport:
                 self._cond.wait(timeout)
                 if not self._chunks:
                     return b""
+        if not self.read_gate.is_set():
+            self.read_blocked.set()
+            self.read_gate.wait(1.0)
+        with self._cond:
             return self._chunks.pop(0)
 
 
@@ -165,6 +175,45 @@ class SerialSessionTests(unittest.TestCase):
         self.assertTrue(wait_until(
             lambda: (self.session.poll_fault() or {}).get("kind") ==
             "serial_error"))
+
+    def test_arm_barrier_timeout_raises(self):
+        self.transport.pending_count_override = 1
+        self.session._arm_timeout_s = 0.05
+        with self.assertRaises(SerialSessionError):
+            self.session.arm()
+
+    def test_arm_waits_for_inflight_reader(self):
+        self.transport.read_gate.clear()
+        self.transport.feed(SESSION + UPDATE)
+        self.assertTrue(self.transport.read_blocked.wait(1.0))
+        arm_result = []
+
+        def run_arm():
+            try:
+                self.session.arm()
+                arm_result.append(None)
+            except Exception as exc:  # noqa: BLE001
+                arm_result.append(exc)
+
+        thread = threading.Thread(target=run_arm)
+        thread.start()
+        time.sleep(0.05)
+        self.assertTrue(thread.is_alive())
+        self.transport.read_gate.set()
+        thread.join(timeout=1.0)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(arm_result, [None])
+        self.assertEqual(self.session.evidence()["update_requested"], 0)
+        self.assertIsNone(self.session.poll_fault())
+
+    def test_pre_arm_sessions_do_not_fault(self):
+        self.transport.feed("session begin gen=3 conn=1\n")
+        self.transport.feed("session begin gen=4 conn=2\n")
+        self.assertTrue(wait_until(
+            lambda: self.session.current_generation() == 4))
+        self.session.arm()
+        self.assertEqual(self.session.evidence()["session_count"], 1)
+        self.assertIsNone(self.session.poll_fault())
 
     def test_close_flushes_log_and_closes_transport(self):
         self.feed_session()

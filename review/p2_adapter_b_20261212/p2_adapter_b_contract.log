@@ -1,6 +1,6 @@
 test_orchestrator_with_fake_runtime_passes (test_ble_420ms_pilot2_runtime_contract.RuntimeContractTests.test_orchestrator_with_fake_runtime_passes) ... ok
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.049s
+Ran 1 test in 0.056s
 
 OK

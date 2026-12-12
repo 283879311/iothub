@@ -20,12 +20,13 @@ class SerialSessionError(Exception):
 
 class SerialSession:
     def __init__(self, transport, parser=None, log_path=None,
-                 boot_wait_s=6.0, reader_poll_s=0.2):
+                 boot_wait_s=6.0, reader_poll_s=0.2, arm_timeout_s=1.0):
         self._transport = transport
         self._parser = parser or SerialLogParser()
         self._log_path = log_path
         self._boot_wait_s = boot_wait_s
         self._reader_poll_s = reader_poll_s
+        self._arm_timeout_s = arm_timeout_s
         self._cond = threading.Condition(threading.RLock())
         self._stop = threading.Event()
         self._reader = None
@@ -36,6 +37,9 @@ class SerialSession:
         self._baseline = None
         self._arm_mono = None
         self._expect_operator_end = False
+        self._read_in_flight = False
+        self._processing = False
+        self._pause = False
 
     def open(self):
         with self._cond:
@@ -64,18 +68,36 @@ class SerialSession:
 
     def arm(self):
         pending = getattr(self._transport, "pending", None)
-        if pending is not None:
-            deadline = time.monotonic() + 0.5
-            while time.monotonic() < deadline:
-                try:
-                    if pending() <= 0:
-                        break
-                except Exception:  # noqa: BLE001
-                    break
-                time.sleep(0.01)
+        if pending is None:
+            raise SerialSessionError("transport pending unavailable")
+        deadline = time.monotonic() + self._arm_timeout_s
         with self._cond:
-            self._baseline = self._parser.evidence()
-            self._arm_mono = time.monotonic()
+            try:
+                while True:
+                    self._pause = True
+                    while self._read_in_flight or self._processing:
+                        if time.monotonic() >= deadline:
+                            raise SerialSessionError(
+                                "serial arm barrier timeout")
+                        self._cond.wait(0.01)
+                    try:
+                        pending_count = pending()
+                    except Exception as exc:  # noqa: BLE001
+                        raise SerialSessionError(
+                            f"transport pending failed:{type(exc).__name__}")
+                    if pending_count <= 0:
+                        self._baseline = self._parser.evidence()
+                        self._arm_mono = time.monotonic()
+                        return
+                    self._pause = False
+                    self._cond.notify_all()
+                    if time.monotonic() >= deadline:
+                        raise SerialSessionError(
+                            "serial arm barrier timeout")
+                    self._cond.wait(0.01)
+            finally:
+                self._pause = False
+                self._cond.notify_all()
 
     def disarm(self):
         # Keep the parser armed until close so a trailing partial line can be
@@ -124,7 +146,7 @@ class SerialSession:
             if self._delta(evidence, base, "ll_timeout_count") > 0:
                 return {"kind": "ll_timeout",
                         "gen": evidence.get("current_generation")}
-            if evidence.get("session_count", 0) > 1:
+            if self._campaign_session_count(evidence, base) > 1:
                 return {"kind": "second_session",
                         "gen": evidence.get("current_generation")}
             if self._delta(evidence, base, "reset_count") > 0:
@@ -148,7 +170,8 @@ class SerialSession:
                     evidence, base, "conn_update_count"),
                 "ll_timeout_count": self._delta(
                     evidence, base, "ll_timeout_count"),
-                "session_count": int(evidence.get("session_count", 0)),
+                "session_count": self._campaign_session_count(
+                    evidence, base),
                 "reset_count": self._delta(
                     evidence, base, "reset_count"),
                 "wifi_events": self._campaign_wifi(evidence),
@@ -191,23 +214,39 @@ class SerialSession:
     # ------------------------------------------------------------- internals
     def _reader_loop(self):
         while not self._stop.is_set():
+            with self._cond:
+                while self._pause and not self._stop.is_set():
+                    self._cond.wait(0.05)
+                if self._stop.is_set():
+                    return
+                self._read_in_flight = True
             try:
                 data = self._transport.read(4096, self._reader_poll_s)
             except Exception as exc:  # noqa: BLE001
                 with self._cond:
+                    self._read_in_flight = False
                     self._error = f"{type(exc).__name__}:{exc}"
                     self._cond.notify_all()
                 return
-            if not data:
-                continue
             with self._cond:
-                if self._log is not None:
+                self._read_in_flight = False
+                if data:
+                    self._processing = True
                     try:
-                        self._log.write(data)
-                        self._log.flush()
+                        if self._log is not None:
+                            try:
+                                self._log.write(data)
+                                self._log.flush()
+                            except Exception as exc:  # noqa: BLE001
+                                self._error = (
+                                    f"log_write:{type(exc).__name__}")
+                        self._parser.feed(data.decode("utf-8", "replace"))
                     except Exception as exc:  # noqa: BLE001
-                        self._error = f"log_write:{type(exc).__name__}"
-                self._parser.feed(data.decode("utf-8", "replace"))
+                        self._error = f"parser:{type(exc).__name__}"
+                        self._processing = False
+                        self._cond.notify_all()
+                        return
+                    self._processing = False
                 self._cond.notify_all()
 
     def _last_disconnect_locked(self):
@@ -233,3 +272,11 @@ class SerialSession:
     @staticmethod
     def _delta(evidence, base, key):
         return max(0, int(evidence.get(key, 0)) - int(base.get(key, 0)))
+
+    @staticmethod
+    def _campaign_session_count(evidence, base):
+        count = int(evidence.get("session_count", 0))
+        base_count = int(base.get("session_count", 0))
+        if count > 1 and count > base_count:
+            return 2
+        return 1

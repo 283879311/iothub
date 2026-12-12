@@ -11,6 +11,6 @@ test_timeout_maps_to_command_timeout (test_ble_420ms_pilot2_runtime_ble.BleSessi
 test_wifi_probe_uses_same_session (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_wifi_probe_uses_same_session) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.052s
+Ran 11 tests in 0.051s
 
 OK

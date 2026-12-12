@@ -63,6 +63,6 @@ test_version_after_bool_rejected (test_ble_420ms_pilot2_integration.IntegrationT
 test_wifi_unknown_blocks_commands (test_ble_420ms_pilot2_integration.IntegrationTests.test_wifi_unknown_blocks_commands) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 0.128s
+Ran 63 tests in 0.131s
 
 OK

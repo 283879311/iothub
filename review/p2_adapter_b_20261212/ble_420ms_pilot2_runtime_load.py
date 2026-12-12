@@ -26,7 +26,8 @@ class LoadSession:
     def __init__(self, ping_runner, store=None, window_seconds=10.0,
                  packets_per_proc=PACKETS_PER_PROC,
                  interval=PING_INTERVAL, payload=PAYLOAD,
-                 partial_timeout=2.0, clock=None):
+                 partial_timeout=2.0, clock=None,
+                 stop_join_timeout_s=5.0, stop_kill_timeout_s=2.0):
         self._runner = ping_runner
         self._store = store or WindowStore()
         self._window_seconds = window_seconds
@@ -35,6 +36,8 @@ class LoadSession:
         self._payload = payload
         self._partial_timeout = partial_timeout
         self._clock = clock or time
+        self._stop_join_timeout_s = stop_join_timeout_s
+        self._stop_kill_timeout_s = stop_kill_timeout_s
         self._cond = threading.Condition(threading.RLock())
         self._thread = None
         self._started = False
@@ -97,6 +100,8 @@ class LoadSession:
                 while self._current_active and time.monotonic() < extra:
                     self._cond.wait(min(0.05, max(0.0, extra -
                                                        time.monotonic())))
+            if self._current_active:
+                return None
             self._store.freeze()
             windows = self._store.published_windows()
             return windows[-1] if windows else None
@@ -122,7 +127,7 @@ class LoadSession:
             self._cond.notify_all()
         errors = []
         if self._thread is not None:
-            self._thread.join(timeout=max(5.0, self._window_seconds + 2.0))
+            self._thread.join(timeout=self._stop_join_timeout_s)
             if self._thread.is_alive():
                 with self._cond:
                     for handle in list(self._current_handles):
@@ -130,7 +135,7 @@ class LoadSession:
                             self._runner.kill(handle)
                         except Exception:  # noqa: BLE001
                             pass
-                self._thread.join(timeout=2.0)
+                self._thread.join(timeout=self._stop_kill_timeout_s)
             if self._thread.is_alive():
                 errors.append("load_worker_join_timeout")
         self._store.freeze()

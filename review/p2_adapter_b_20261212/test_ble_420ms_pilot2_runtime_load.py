@@ -1,4 +1,5 @@
 import signal
+import threading
 import time
 import unittest
 
@@ -46,6 +47,39 @@ class FakePingRunner:
 
     def kill(self, handle):
         self.killed.append(handle)
+
+
+class BlockingPingRunner:
+    def __init__(self, clock, sig_releases=False,
+                 output="0 packets transmitted, 0 received\n"):
+        self.clock = clock
+        self.sig_releases = sig_releases
+        self.output = output
+        self.release = threading.Event()
+        self.waiting = threading.Event()
+        self.signals = 0
+        self.kills = 0
+        self.next_handle = 0
+
+    def start(self, command):
+        handle = self.next_handle
+        self.next_handle += 1
+        return handle
+
+    def wait(self, handle, timeout):
+        self.waiting.set()
+        self.release.wait(timeout)
+        self.clock.advance(1.0)
+        return self.output
+
+    def signal(self, handle, sig):
+        self.signals += 1
+        if self.sig_releases:
+            self.release.set()
+
+    def kill(self, handle):
+        self.kills += 1
+        self.release.set()
 
 
 def good_output(sent=500):
@@ -148,6 +182,38 @@ class LoadSessionTests(unittest.TestCase):
         self.assertEqual(session.stop_and_join(), "")
         with self.assertRaises(Exception):
             session._store.publish(dict(before[0]))
+
+
+    def test_fence_timeout_returns_none_without_freezing(self):
+        clock = FakeClock()
+        runner = BlockingPingRunner(clock, sig_releases=False)
+        session = LoadSession(
+            runner, clock=clock, partial_timeout=0.05,
+            stop_join_timeout_s=0.2, stop_kill_timeout_s=0.5)
+        session.start("192.0.2.50")
+        self.assertTrue(runner.waiting.wait(1.0))
+        self.assertIsNone(session.fence_window(0.05))
+        self.assertFalse(session._store.frozen)
+        self.assertTrue(session._thread.is_alive())
+        self.assertEqual(session.stop_and_join(), "")
+        self.assertTrue(session._store.frozen)
+        self.assertFalse(session._thread.is_alive())
+
+    def test_fence_partial_converges_and_freezes(self):
+        clock = FakeClock()
+        runner = BlockingPingRunner(
+            clock, sig_releases=True,
+            output="250 packets transmitted, 250 received, 0% packet loss\n")
+        session = LoadSession(
+            runner, clock=clock, partial_timeout=0.5,
+            stop_join_timeout_s=0.5, stop_kill_timeout_s=0.5)
+        session.start("192.0.2.50")
+        self.assertTrue(runner.waiting.wait(1.0))
+        final = session.fence_window(0.05)
+        self.assertIsNotNone(final)
+        self.assertTrue(final["partial"])
+        self.assertTrue(session._store.frozen)
+        self.assertEqual(session.stop_and_join(), "")
 
 
 if __name__ == "__main__":
