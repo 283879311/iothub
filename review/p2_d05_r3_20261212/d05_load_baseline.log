@@ -1,0 +1,9 @@
+LoadSession.__module__ = ble_420ms_pilot2_runtime_load
+LoadSession.__file__ = /home/tc/esp/workspace/iothub/tools/ble_pilot2/ble_420ms_pilot2_runtime_load.py
+runtime_sha256 = 81ff14f8d05d1a0e24d786ca521b7bcd6abb528b04e51d1f549afe9b38fd3a39
+snapshot = /home/tc/esp/workspace/iothub/.zcode/review/p2_d05_r3_20261212/sources/ble_420ms_pilot2_runtime_load.py
+snapshot_sha256 = 81ff14f8d05d1a0e24d786ca521b7bcd6abb528b04e51d1f549afe9b38fd3a39
+snapshot_matches_runtime = True
+source_line_159 = window = self._run_window()
+source_line_168 = stored = self._store.publish(window)
+publish_order = _run_window_returns_then_store_publish
