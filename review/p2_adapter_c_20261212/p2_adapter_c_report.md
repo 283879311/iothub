@@ -10,8 +10,11 @@
 ```text
 test_ble_420ms_pilot2_c_integration.py  286 行
 p2_adapter_c_report.md
+DEPENDENCIES.md
+sources/                                7 个输入模块快照
 SHA256SUMS
 p2_adapter_c_c.log
+p2_adapter_c_dependency_replay.log
 p2_adapter_c_serial.log
 p2_adapter_c_ble.log
 p2_adapter_c_load.log
@@ -24,6 +27,10 @@ p2_adapter_c_host_policy.log
 
 C 批只新增测试文件，未修改 orchestrator、WindowStore、Parser、Runtime
 适配器或 transports。
+
+`DEPENDENCIES.md` 固定 C 实际导入的 7 个模块 SHA256、来源和快照；
+`sources/` 提供逐字节副本；`p2_adapter_c_dependency_replay.log` 记录用
+快照重放 C 测试 4/4 PASS。
 
 ## 2. 集成验收内容
 
@@ -86,6 +93,25 @@ py_compile            PASS
 依赖检查              无顶层 serial/bleak/端口依赖；C 测试 sys.modules
                       不含 serial/bleak
 ```
+
+## 3.1 输入依赖基线
+
+C 测试导入的 7 个模块已在 `DEPENDENCIES.md` 固定 SHA256，并在 `sources/`
+提供逐字节快照：
+
+```text
+orchestrator   e8edd234…ddbcd
+policy         805953b3…000c6
+logparse       6636d239…693a
+windows        90f1354f…6bbcc7
+runtime_serial 06523219…b869d
+runtime_ble    3370c007…40cdb
+runtime_load   81ff14f8…d3a39
+```
+
+`runtime_serial/ble/load` 来源为 B evidence 分支
+`evidence/p2-adapter-b-20261212` commit `4f63ddcf`；其余为 Host/A 本地最终
+验收版本，快照随 C 包提供。重放命令和 Python 版本见 `DEPENDENCIES.md`。
 
 ## 4. 残余
 
