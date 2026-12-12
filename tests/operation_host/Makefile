@@ -20,9 +20,13 @@ $(BIN): $(SRCS) $(HDRS)
 
 run: all
 	./$(BIN)
+	$(MAKE) -C finish_stale run
+	$(MAKE) -C defer_busy run
 
 falsify: all
 	./check_falsifiable.sh
 
 clean:
 	rm -f $(BIN)
+	$(MAKE) -C finish_stale clean
+	$(MAKE) -C defer_busy clean

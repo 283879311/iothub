@@ -1279,9 +1279,39 @@ app_operation_request_finish(app_operation_t *op, uint32_t expected_generation,
         return APP_OPERATION_FINISH_PENDING;
     }
     if (outcome == APP_OPERATION_CLEANUP_OUTCOME_STALE) {
+        app_op_state_t final_state;
+        app_operation_error_t final_error;
+        bool applied;
+
+        /* STALE 表示 finish 回调无法安全释放资源(所有权/代次已变化)。
+         * 不能留在 active + expiring:此后 set_state/cancel/expire 全被挡,
+         * operation 会永久停在 GOT_IP。这里不重试 cleanup,只把本代次收敛
+         * 为 FAILED/CLEANUP_FAILED;若槽位已被新代次复用,前面的 generation
+         * 检查已保证不会触达新 operation。 */
+        applied = app_operation_finish_apply_locked(
+            op, APP_OPERATION_CLEANUP_OUTCOME_DONE_FAIL);
+        if (applied) {
+            final_state = op->state;
+            final_error = op->error;
+        } else if (op->used && op->generation == expected_generation) {
+            /* 同代次但已由其他路径终态化:清掉遗留 finish 意图,避免
+             * finish_registered/expiring 继续影响状态观察。 */
+            op->finish_registered = false;
+            op->finish_phase = APP_OPERATION_FINISH_PHASE_DONE;
+            op->expiring = false;
+            final_state = op->state;
+            final_error = op->error;
+        } else {
+            final_state = APP_OP_FREE;
+            final_error = APP_OPERATION_ERR_NONE;
+        }
         portEXIT_CRITICAL(&s_ops_mux);
-        ESP_LOGW(TAG, "finish %s gen=%u cleanup stale; operation left active",
-                 op_id, (unsigned)log_gen);
+        if (applied) {
+            app_mqtt_defer_restart_end_at("op_finish/stale_terminal");
+        }
+        ESP_LOGW(TAG, "finish %s gen=%u cleanup stale -> %s/%s",
+                 op_id, (unsigned)log_gen, app_op_state_name(final_state),
+                 app_operation_error_name(final_error));
         return APP_OPERATION_FINISH_STALE;
     }
     if (!app_operation_finish_apply_locked(op, outcome)) {

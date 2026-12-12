@@ -21,6 +21,7 @@
 #include "bt_gatts.h"
 #include "cmd.h"
 #include "cmd_cfg_txn.h"
+#include "cmd_gpio.h"
 #include "cmd_net_adapter.h"
 #include "cmd_net_job.h"
 #include "cmd_policy.h"
@@ -2207,65 +2208,59 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
             }
         } else if (strcmp(m, "led.toggle") == 0 || strcmp(m, "relay.toggle") == 0) {
             bool is_relay = (strcmp(m, "relay.toggle") == 0);
-            app_io_state_t before;
-            app_io_state_t after;
-            bool want;
-            cJSON *changed = cJSON_CreateArray();
+            bool changed = false;
+            cJSON *changed_arr = cJSON_CreateArray();
 
-            app_io_get_state(&before);
-            want = is_relay ? !before.relay_on : !before.led_on;
-            if (changed == NULL) {
+            if (changed_arr == NULL) {
                 err = "out_of_memory";
-            } else if (app_io_set_outputs(is_relay, want, !is_relay, want,
-                                          io_source) != ESP_OK) {
-                cJSON_Delete(changed);
+            } else if (app_cmd_gpio_toggle(is_relay, io_source, &changed) != ESP_OK) {
+                cJSON_Delete(changed_arr);
                 err = "gpio_apply_failed";
             } else {
-                app_io_get_state(&after);
-                changed_any = is_relay ? (before.relay_on != after.relay_on)
-                                       : (before.led_on != after.led_on);
-                if (changed_any) {
-                    cJSON_AddItemToArray(changed, cJSON_CreateString(is_relay ? "relay_on" : "led_on"));
+                changed_any = changed;
+                if (changed) {
+                    cJSON_AddItemToArray(changed_arr,
+                                         cJSON_CreateString(is_relay ? "relay_on" : "led_on"));
                 }
-                resp = app_cmd_build_success(changed, CFG_EFFECT_NONE);
-                changed = NULL;
+                resp = app_cmd_build_success(changed_arr, CFG_EFFECT_NONE);
+                changed_arr = NULL;
                 if (resp == NULL) {
                     err = "out_of_memory";
                 }
             }
-            if (changed != NULL) {
-                cJSON_Delete(changed);
+            if (changed_arr != NULL) {
+                cJSON_Delete(changed_arr);
             }
         } else if (strcmp(m, "relay.set") == 0 || strcmp(m, "led.set") == 0) {
             bool is_relay = (strcmp(m, "relay.set") == 0);
             app_io_state_t before;
-            app_io_state_t after;
+            bool relay_changed = false;
+            bool led_changed = false;
             bool want;
-            cJSON *changed = cJSON_CreateArray();
+            cJSON *changed_arr = cJSON_CreateArray();
 
             app_io_get_state(&before);
             want = app_cmd_parse_bool_param(params, !(is_relay ? before.relay_on : before.led_on));
-            if (changed == NULL) {
+            if (changed_arr == NULL) {
                 err = "out_of_memory";
-            } else if (app_io_set_outputs(is_relay, want, !is_relay, want,
-                                          io_source) != ESP_OK) {
-                cJSON_Delete(changed);
+            } else if (app_cmd_gpio_apply(is_relay, want, !is_relay, want, io_source,
+                                          &relay_changed, &led_changed) != ESP_OK) {
+                cJSON_Delete(changed_arr);
                 err = "gpio_apply_failed";
             } else {
-                app_io_get_state(&after);
-                changed_any = is_relay ? (before.relay_on != after.relay_on)
-                                       : (before.led_on != after.led_on);
+                changed_any = is_relay ? relay_changed : led_changed;
                 if (changed_any) {
-                    cJSON_AddItemToArray(changed, cJSON_CreateString(is_relay ? "relay_on" : "led_on"));
+                    cJSON_AddItemToArray(changed_arr,
+                                         cJSON_CreateString(is_relay ? "relay_on" : "led_on"));
                 }
-                resp = app_cmd_build_success(changed, CFG_EFFECT_NONE);
-                changed = NULL;
+                resp = app_cmd_build_success(changed_arr, CFG_EFFECT_NONE);
+                changed_arr = NULL;
                 if (resp == NULL) {
                     err = "out_of_memory";
                 }
             }
-            if (changed != NULL) {
-                cJSON_Delete(changed);
+            if (changed_arr != NULL) {
+                cJSON_Delete(changed_arr);
             }
         } else if (strcmp(m, "io.set") == 0) {
             cJSON *rel = cJSON_IsObject(params) ? cJSON_GetObjectItemCaseSensitive(params, "relay_on") : NULL;
@@ -2274,30 +2269,27 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
             bool set_led = cJSON_IsBool(led) || cJSON_IsNumber(led);
             bool relay_on = set_relay ? (cJSON_IsBool(rel) ? cJSON_IsTrue(rel) : (rel->valueint != 0)) : false;
             bool led_on = set_led ? (cJSON_IsBool(led) ? cJSON_IsTrue(led) : (led->valueint != 0)) : false;
-            app_io_state_t before;
-            app_io_state_t after;
+            bool relay_changed = false;
+            bool led_changed = false;
             cJSON *changed = NULL;
 
             if (!set_relay && !set_led) {
                 err = "params_required";
             } else {
-                app_io_get_state(&before);
                 changed = cJSON_CreateArray();
                 if (changed == NULL) {
                     err = "out_of_memory";
-                } else if (app_io_set_outputs(set_relay, relay_on, set_led, led_on,
-                                              io_source) != ESP_OK) {
+                } else if (app_cmd_gpio_apply(set_relay, relay_on, set_led, led_on, io_source,
+                                              &relay_changed, &led_changed) != ESP_OK) {
                     cJSON_Delete(changed);
                     changed = NULL;
                     err = "gpio_apply_failed";
                 } else {
-                    app_io_get_state(&after);
-                    changed_any = (before.relay_on != after.relay_on) ||
-                                  (before.led_on != after.led_on);
-                    if (before.relay_on != after.relay_on) {
+                    changed_any = relay_changed || led_changed;
+                    if (relay_changed) {
                         cJSON_AddItemToArray(changed, cJSON_CreateString("relay_on"));
                     }
-                    if (before.led_on != after.led_on) {
+                    if (led_changed) {
                         cJSON_AddItemToArray(changed, cJSON_CreateString("led_on"));
                     }
                     resp = app_cmd_build_success(changed, CFG_EFFECT_NONE);

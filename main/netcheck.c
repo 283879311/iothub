@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -62,9 +63,12 @@ static netcheck_state_t s_nc = {
     .last_stage = "none",
 };
 
-/* 异步 DNS 结果承载:回调(tcpip 线程)写,任务侧读,短临界区保可见。 */
+/* 异步 DNS 结果承载:回调(tcpip 线程)写,任务侧读,短临界区保可见。
+ * token 每次查询递增并通过 callback arg 带回;旧代次/旧查询的迟到回调
+ * token 不匹配,只能丢弃,绝不能写入当前查询的 done/addr。 */
 static struct {
     portMUX_TYPE mux;
+    uint32_t token;   /* 当前查询令牌;0=未使用 */
     volatile bool done;
     volatile bool ok;
     ip_addr_t addr;
@@ -109,9 +113,16 @@ static bool nc_cancelled_or_superseded(uint32_t gen)
 
 static void nc_dns_cb(const char *name, const ip_addr_t *ipaddr, void *arg)
 {
+    uint32_t token = (uint32_t)(uintptr_t)arg;
+
     (void)name;
-    (void)arg;
     portENTER_CRITICAL(&s_dns.mux);
+    /* 旧代次(或同一代次内旧查询)的迟到回调:token 已被下一次查询替换,
+     * 直接丢弃。否则旧结果会把新查询的 done/addr 污染成旧 IP。 */
+    if (token == 0 || token != s_dns.token) {
+        portEXIT_CRITICAL(&s_dns.mux);
+        return;
+    }
     if (ipaddr != NULL) {
         s_dns.ok = true;
         ip_addr_copy(s_dns.addr, *ipaddr);
@@ -120,6 +131,18 @@ static void nc_dns_cb(const char *name, const ip_addr_t *ipaddr, void *arg)
     }
     s_dns.done = true;
     portEXIT_CRITICAL(&s_dns.mux);
+}
+
+/* 轮询读取 done 必须在 s_dns.mux 内快照:callback 在 tcpip 线程写同一字段,
+ * volatile 不构成同步。临界区只做一次读,不在此处阻塞。 */
+static bool nc_dns_done(uint32_t token)
+{
+    bool done;
+
+    portENTER_CRITICAL(&s_dns.mux);
+    done = (s_dns.token == token) && s_dns.done;
+    portEXIT_CRITICAL(&s_dns.mux);
+    return done;
 }
 
 /* 非阻塞 TCP connect + select 等 writable,出结果即关套接字。
@@ -210,6 +233,7 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
     char host[64];
     uint16_t port = 0;
     int64_t deadline;
+    ip_addr_t dns_addr;
     app_netcheck_verdict_t verdict;
     const char *stage;
 
@@ -238,28 +262,43 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
      * 取消/预算都管不住它;dns_gethostbyname 回调式,轮询即可取消)。 */
     {
         err_t dns_err;
+        uint32_t dns_token;
 
         portENTER_CRITICAL(&s_dns.mux);
         s_dns.done = false;
         s_dns.ok = false;
+        dns_token = s_dns.token + 1;
+        if (dns_token == 0) {
+            dns_token = 1;   /* 0 保留为"无查询",避免 NULL arg 歧义 */
+        }
+        s_dns.token = dns_token;
         portEXIT_CRITICAL(&s_dns.mux);
         int64_t dns_deadline = nc_now_ms() + APP_NETCHECK_DNS_BUDGET_MS;
 
         if (dns_deadline > deadline) {
             dns_deadline = deadline;   /* 不越过任务总预算 */
         }
-        dns_err = dns_gethostbyname(host, &s_dns.addr, nc_dns_cb, NULL);
+        /* 同步结果写本地 dns_addr;异步结果由 callback 写 s_dns.addr,
+         * 等待结束后在锁内复制到本地。这样 s_dns.addr 不再在锁外被
+         * 同步调用和 callback 共享写。 */
+        dns_err = dns_gethostbyname(host, &dns_addr, nc_dns_cb,
+                                    (void *)(uintptr_t)dns_token);
         ESP_LOGI(TAG, "dns host='%s' err=%d ok_pending=%d", host,
                  (int)dns_err, dns_err == ERR_INPROGRESS);
         if (dns_err == ERR_OK) {
             facts.dns_ok = true;   /* IP 字面量,同步返回 */
         } else if (dns_err == ERR_INPROGRESS) {
-            while (!s_dns.done && !nc_cancelled_or_superseded(gen) &&
+            while (!nc_dns_done(dns_token) && !nc_cancelled_or_superseded(gen) &&
                    nc_now_ms() < dns_deadline) {
                 vTaskDelay(pdMS_TO_TICKS(APP_NETCHECK_POLL_MS));
             }
             portENTER_CRITICAL(&s_dns.mux);
-            facts.dns_ok = s_dns.done && s_dns.ok;
+            /* 只接受本次查询令牌的结果;若令牌已变,说明等待期间已有新
+             * 查询接管,旧结果不得计入。 */
+            facts.dns_ok = (s_dns.token == dns_token) && s_dns.done && s_dns.ok;
+            if (facts.dns_ok) {
+                ip_addr_copy(dns_addr, s_dns.addr);
+            }
             portEXIT_CRITICAL(&s_dns.mux);
             if (!facts.dns_ok) {
                 ESP_LOGI(TAG, "dns not resolved within %dms budget",
@@ -291,7 +330,7 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
             if (left <= 0) {
                 break;
             }
-            facts.tcp_ok = nc_tcp_probe(&s_dns.addr, port,
+            facts.tcp_ok = nc_tcp_probe(&dns_addr, port,
                                         (uint32_t)(left < APP_NETCHECK_TCP_TIMEOUT_MS
                                                        ? (uint32_t)left
                                                        : APP_NETCHECK_TCP_TIMEOUT_MS));
@@ -392,6 +431,13 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
 static void nc_task(void *arg)
 {
     (void)arg;
+
+    /* 启动握手:app_netcheck_start() 在 s_nc.task 登记后才 notify。
+     * worker 在此之前不得进入可能退出的工作路径 —— 否则任务可能在
+     * 创建者写回 handle 前完成并把 s_nc.task 清空,留下已退出任务的
+     * 旧 handle,后续 start 误以为 worker 仍在而永久停在 RUNNING。 */
+    (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+
     for (;;) {
         uint32_t gen;
         char stage[12] = "none";
@@ -506,6 +552,8 @@ esp_err_t app_netcheck_start(uint32_t link_gen)
         portENTER_CRITICAL(&s_nc.mux);
         s_nc.task = handle;
         portEXIT_CRITICAL(&s_nc.mux);
+        /* handle 已登记,放行 worker。 */
+        (void)xTaskNotifyGive(handle);
     }
     return ESP_OK;
 }

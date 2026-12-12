@@ -173,6 +173,31 @@ def merge_attrs(msgs, t0, t1):
     return merged, n_attr, n_tel
 
 
+def c152_source_ok(attrs, status):
+    """C15-2 字段来源判定：attributes 不发布 sta_has_ip。
+
+    attributes 负责 net_mode/sta_ssid/sta_ip/uart_baudrate；sta_has_ip 由同一
+    窗口的 network.status 提供。禁止把 telemetry 字段塞回 attributes 判据。
+    """
+    need = {"net_mode", "sta_ssid", "sta_ip", "uart_baudrate"}
+    if not need.issubset(attrs):
+        return False, "attributes_fields"
+    if status.get("sta_has_ip") is not True:
+        return False, "status_sta_has_ip"
+    if not status.get("sta_ip"):
+        return False, "status_sta_ip"
+    if attrs.get("sta_ip") != status.get("sta_ip"):
+        return False, "sta_ip_mismatch"
+    status_mode = status.get("mode", status.get("net_mode"))
+    if status_mode is not None and attrs.get("net_mode") != status_mode:
+        return False, "net_mode_mismatch"
+    if attrs.get("net_mode") != "sta":
+        return False, "net_mode_not_sta"
+    if status.get("sta_ssid") is not None and attrs.get("sta_ssid") != status.get("sta_ssid"):
+        return False, "sta_ssid_mismatch"
+    return True, "ok"
+
+
 class AttrTap:
     """订阅属性/遥测；必须 CONNACK + SUBACK 成功才返回。消息带 topic/ts。"""
 
@@ -838,18 +863,18 @@ async def case_c152(sess, st, expect_device, attr_factory=None):
                    window={"w0": w0, "w1": w1,
                            "semantics": "operation_and_recovery_interval"})
             return False
-        torn = ((merged.get("sta_has_ip") is False and bool(merged.get("sta_ip")))
-                or (merged.get("sta_has_ip") is True and not merged.get("sta_ip")))
-        match = (post.get("sta_has_ip") == merged.get("sta_has_ip")
-                 and post.get("sta_ip") == merged.get("sta_ip"))
-        ok = bool(okA and restored and not torn and match)
+        source_ok, source_why = c152_source_ok(merged, post)
+        ok = bool(okA and restored and source_ok)
         st.rec("C15-2 tryconnect 及恢复区间属性自洽", ok,
-               "窗口 attributes=%d telemetry=%d 恢复=%s torn=%s 对读=%s" %
-               (n_attr, n_tel, restored, torn, match),
+               "窗口 attributes=%d telemetry=%d 恢复=%s source=%s" %
+               (n_attr, n_tel, restored, source_why),
                window={"w0": w0, "w1": w1,
                        "semantics": "operation_and_recovery_interval"},
-               attr={k: merged.get(k) for k in ("net_mode", "sta_has_ip", "sta_ip")},
-               post={k: post.get(k) for k in ("sta_has_ip", "sta_ip")})
+               attr={k: merged.get(k) for k in ("net_mode", "sta_ssid", "sta_ip",
+                                                "uart_baudrate")},
+               post={k: post.get(k) for k in ("sta_has_ip", "sta_ip", "mode",
+                                              "net_mode", "sta_ssid")},
+               source=source_why)
         return ok
     finally:
         if tap is not None:
@@ -871,11 +896,14 @@ async def disconnect_quietly(sess):
         pass
 
 
-async def run_device(expect_fw=None, expect_sha=None, expect_device=None):
+async def run_device(expect_fw=None, expect_sha=None, expect_device=None,
+                     serial_port=None, addr=None, only_c152=False):
     ok, why = device_preconditions(expect_fw=expect_fw, expect_sha=expect_sha,
                                    expect_device=expect_device)
     if not ok:
         raise RuntimeError(why)
+    if only_c152 and not os.environ.get("IOTHUB_MQTT_TOKEN"):
+        raise RuntimeError("C15-2-only 需要 IOTHUB_MQTT_TOKEN")
     global ConnectionLost
     p0 = load_p0_acceptance()
     ConnectionLost = p0.ConnectionLost
@@ -884,9 +912,9 @@ async def run_device(expect_fw=None, expect_sha=None, expect_device=None):
     sess = None
     evidence_ok = True
     try:
-        cap = SerialCapture(SERIAL_PORT, OUT)
+        cap = SerialCapture(serial_port or SERIAL_PORT, OUT)
         cap.start()
-        sess = p0.Session(cli=None, address=ADDR,
+        sess = p0.Session(cli=None, address=addr or ADDR,
                           username=os.environ["IOTHUB_BLE_USER"],
                           password=os.environ["IOTHUB_BLE_PASSWORD"])
         await sess._connect_once()
@@ -904,12 +932,13 @@ async def run_device(expect_fw=None, expect_sha=None, expect_device=None):
                "firmware=%s/%s build_sha=%s/%s" % (fw, expect_fw, sha, expect_sha))
         if not base_ok:
             raise RuntimeError("基线镜像不匹配或缺失，拒绝执行用例")
-        for fn in (case_c21, case_c22, case_c23, case_c24):
-            if not await fn(sess, st):
-                st.fatal = "停止条件：%s 失败" % fn.__name__
-                break
-        if st.fatal is None and not await case_c151(sess, st, actual, make_attr_tap):
-            st.fatal = "停止条件：case_c151 失败"
+        if not only_c152:
+            for fn in (case_c21, case_c22, case_c23, case_c24):
+                if not await fn(sess, st):
+                    st.fatal = "停止条件：%s 失败" % fn.__name__
+                    break
+            if st.fatal is None and not await case_c151(sess, st, actual, make_attr_tap):
+                st.fatal = "停止条件：case_c151 失败"
         if st.fatal is None and not await case_c152(sess, st, actual, make_attr_tap):
             st.fatal = "停止条件：case_c152 失败"
     except Exception as exc:  # noqa: BLE001
@@ -1184,6 +1213,22 @@ async def selftest():
     merged, n_attr, n_tel = merge_attrs(msgs, 4, 11)
     check("attr-window-isolation", n_attr == 1 and n_tel == 1
           and "old" not in merged and merged.get("sta_has_ip") is True)
+
+    # T32 C15-2 来源修正：attributes 不含 sta_has_ip，由 network.status 提供
+    attrs32 = {"net_mode": "sta", "sta_ssid": "CMCC-502",
+               "sta_ip": "1.2.3.4", "uart_baudrate": 115200}
+    status32 = {"sta_has_ip": True, "sta_ip": "1.2.3.4",
+                "mode": "sta", "sta_ssid": "CMCC-502"}
+    ok32, why32 = c152_source_ok(attrs32, status32)
+    check("c152-source-attributes-no-sta-has-ip", ok32, why32)
+
+    # T33 status 无 IP 或字段不一致必须失败
+    ok33a, _ = c152_source_ok(attrs32, dict(status32, sta_has_ip=False))
+    ok33b, _ = c152_source_ok(attrs32, dict(status32, sta_ip="5.6.7.8"))
+    ok33c, _ = c152_source_ok({k: v for k, v in attrs32.items()
+                               if k != "sta_ip"}, status32)
+    check("c152-source-status-mismatch-fails",
+          ok33a is False and ok33b is False and ok33c is False)
 
     # T17 stop 顺序：disconnect → loop_stop
     class FakeCli:
@@ -1505,12 +1550,19 @@ if __name__ == "__main__":
                     help="基线 build_sha，例如 c231c9501；设备路径必填")
     ap.add_argument("--expect-device", default=None,
                     help="授权目标 device_id，例如 IotHub-65D8；设备路径必填")
+    ap.add_argument("--serial", default=SERIAL_PORT,
+                    help="本次授权串口，默认 %s" % SERIAL_PORT)
+    ap.add_argument("--addr", default=ADDR,
+                    help="本次授权设备 BLE 地址，默认 %s" % ADDR)
+    ap.add_argument("--only-c152", action="store_true",
+                    help="只执行 C15-2，不执行 C2/C15-1")
     a = ap.parse_args()
     OUT = Path(a.out)
     if a.selftest:
         raise SystemExit(asyncio.run(selftest()))
     try:
-        rc = asyncio.run(run_device(a.expect_fw, a.expect_sha, a.expect_device))
+        rc = asyncio.run(run_device(a.expect_fw, a.expect_sha, a.expect_device,
+                                    a.serial, a.addr, a.only_c152))
     except RuntimeError as exc:
         print("REFUSE:", exc)
         raise SystemExit(2)

@@ -1,7 +1,7 @@
 # Wi-Fi 网络与 owner fencing
 
 > **文档状态：CURRENT（当前 Wi-Fi 架构、限制与验收入口）**
-> 更新：2026-11-19。产品行为以当前源码和 `contract/v1/` 为准；设备验收结论必须限定到对应设备、镜像和报告。
+> 更新：2026-11-19；DNS token/回调章节：2026-12-07。产品行为以当前源码和 `contract/v1/` 为准；设备验收结论必须限定到对应设备、镜像和报告。
 
 ## 1. 范围与核心原则
 
@@ -59,6 +59,18 @@ owner 状态：
 | owner 仲裁与状态迁移 | `main/wifi_op_owner.c`（193 行） |
 
 行号只用于快速定位；代码变化后以符号名为准，不把行号当契约。
+
+### 3.2 DNS 查询回调生命周期与 token 归属
+
+`main/netcheck.c` 的异步 DNS 查询使用每次查询递增的 token，规则如下：
+
+1. token `0` 保留为“无查询”；每次 `dns_gethostbyname()` 前在 `s_dns.mux` 内递增 token，并把 token 作为 callback `arg` 带回。
+2. callback 在 `s_dns.mux` 内比较 token；不匹配的迟到 callback（旧链路代次或同一代次内的旧查询）直接丢弃，不得写当前 `done`/`addr`/`ok`。
+3. 轮询 `done` 必须在同一 `s_dns.mux` 内读取；不能把 `volatile` 当同步。
+4. 等待结束后在锁内把回调地址复制到任务本地 `dns_addr`，TCP 探测只使用本地地址；不得在锁内做阻塞 DNS/TCP 操作。
+5. cancel 或 generation 被取代时，等待循环退出；旧 callback 即使随后到达，也因 token 不匹配而不能复活旧查询。
+
+验证入口是 `tests/netcheck`：lifecycle、`dns_race` generation 和 TSan poll-race 都已纳入 `run`；`old` 反例目标不计作回归通过。当前证据是 Host/TSan 级别，不代表新增设备网络验收。
 
 ## 4. 当前实现与风险结论
 

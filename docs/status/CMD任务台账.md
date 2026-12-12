@@ -7,33 +7,34 @@
 
 ## 1. 当前任务状态
 
-状态含义：`TODO` 未开始；`REVIEWED` 静态审查完成；`IN_PROGRESS` 有未关闭的实施/验证工作；`TEST_PENDING` 代码已改但指定验证未完成；`PASS` 必须有对应代码、测试和验收证据；`DEFERRED` 经明确决策暂缓。
+状态含义：`TODO` 未开始；`REVIEWED` 静态审查完成；`IN_PROGRESS` 有未关闭的实施/验证工作；`IMPLEMENTED` 功能实现完成且 Host/构建证据齐备，独立审查或功能关闭未完成；`TEST_PENDING` 代码已改但指定验证未完成；`PASS` 必须有对应代码、测试和验收证据；`DEFERRED` 经明确决策暂缓。
 
 | ID | 优先级 | 当前事项 | 状态 | 当前结论 / 关闭条件 |
 |---|---|---|---|---|
 | CMD-01 | P0 | `io.get` Wi-Fi runtime 读取快照 | PASS | 修复 `add93e7`；构建通过；BLE/MQTT `io.get` 与 `network.status` 一致性对读通过（[复测记录](../reviews/WIFI-OP-RESOURCE-RACE_CMD-01_设备复测记录_2026-11-22.md)，设备 65D8 / `1.3-1ff92db`） |
 | CMD-02 | P0 | `s_net_async` 字段所有权与读点 | PASS | 七处读点已实施（`28f9090`）；阶段 1 ESP-IDF fullclean/build 和阶段 2 host tests 按执行报告通过；阶段 3 于 2026-11-26 执行 r1–r7：C2-1、C2-2、C2-3 absent、C2-4 每轮 PASS，C2-3 `got_ip` NOT_COVERED（整体 PARTIAL，按授权接受），判定 PASS（[报告](../reports/CMD-02_15_阶段3设备回归结果_2026-11-26.md)，[证据](../evidence/CMD-02_15_stage3_2026-11-26/README.md)） |
 | CMD-03 | P0 | operation 锁序、回调时序及 expiring 窄窗口 | PASS | H1-P1 已进入 `main`：本轮执行基线 `0e4d49c`（PR #4 merge；全局源码维护基线见 `docs/baseline/`），证据文档 `956afcd`。Host `tests/cmd_net_job` 为 24 个可执行用例（T09 拆为 T09a/T09b）：23 PASS + T09a EXPECTED、0 failed；`tests/operation_host` S1–S5 各 50/50；断言 A1/A2/A3/A4/A5/A5h/A7 均 PASS（无独立 A6 断言）；ESP-IDF build 证据来自 `0e4d49c`（PASS），`956afcd` 仅证据文档合并。设备 65D8 / `1.3-0e4d49c` / `build_sha=659cf7f1c` 的外部可触发 cancel、重复 cancel、BLE 断连 cleanup、持久恢复、网络/MQTT 恢复 PASS（[证据](../evidence/H1-P1_device_main_2026-11-24/README.md)）。阶段 A v2 clean-cycle（测试专用 helper 分支 `407be43`，未合入 `main`）设备侧 T13/T19 PASS，NVS 前后一致，生产 `main` `956afcd` 已恢复并核验（[证据](../evidence/CMD-03_phase_a_clean_2026-11-25/README.md)）。阶段 B WAIT200 于 2026-11-25 完成：空闲 10/10 + BLE 负载 10/10 PASS，全调用墙钟 200–210 ms，`T_max=250 ms` 已冻结；NVS 整分区不一致（仅 `phy/cal_data`），按 D1 记为系统管理数据例外，持久配置一致（[证据](../evidence/CMD-03_phase_b_wait200_2026-11-25/README.md)，[验收规范](../reviews/CMD/CMD-03_WAIT200与NVS验收规范_2026-11-25.md)）。阶段 B 已按定义 A 关闭（限 WAIT200 测量与验收决策，见[规范 §4](../reviews/CMD/CMD-03_WAIT200与NVS验收规范_2026-11-25.md)）。CMD-03 已按路径 A 关闭为 `PASS`（2026-11-25 独立评审，依据上述 Host/设备证据与路径 A 设备适用性口径）。设备侧 T01–T12、T14–T18、T20–T23 按路径 A 以 Host 证据验收，不纳入设备补测（设备侧 NOT_COVERED）。 |
-| CMD-04 | P1 | status 响应快照化 | IN_PROGRESS | `main/cmd.c` 中已存在 04a `app_cmd_net_operation_status` / `app_cmd_net_op_status_capture` 与 04b `app_cmd_build_network_status` / `app_cmd_network_status_snap_t` 实现入口；目前仅确认源码存在，尚未完成对冻结设计的逐分支静态复核及完整验收。04c 已实施部分仍以专项审查记录为准。
-| CMD-05 | P1 | config/profile 全局锁序 | REVIEWED | 静态审查确认偏序 `J → C → P`；未测持锁时长，CMD-06 必须遵守递归锁和锁序约束 |
+| CMD-03-R1 | P0 | stale operation finish 收敛与终态保护 | PASS | stale finish 生命周期竞争修复已实现；Host、TSan、重复运行和固件构建证据见 §2.2；2026-12-07 ZCode 只读独立复核未发现阻断项；设备验证不作为功能完成阻塞条件。 |
+| CMD-04 | P1 | status 响应快照化 | PASS | 04a/04b/04c 实现完成并通过静态复核；固件构建 PASS @9415；现有 Host 回归不直接覆盖 `cmd.c` 构建器，按功能收口口径不作为阻塞。wire golden、栈/HWM、RACE/T4、设备验证保留为独立验证项；契约中的 `network.status` 字段名已按实际 wire 修正。 |
+| CMD-05 | P1 | config/profile 全局锁序 | PASS | 当前树静态复核确认偏序 `J → C → P` / `J → P`，未发现 `C/P → J` 反向边；C/P/W 递归属性保持。持锁时长测量独立归 CMD-14，不作为本项阻塞；CMD-06 必须继续遵守锁序和递归约束。 |
 | CMD-06 | P1 | 网络异步事务迁移到 `cmd_net_txn.c` | TODO | 等待阶段 A 相关风险与验证收口；迁移不得改变状态机、owner、generation、cleanup 和锁序 |
 | CMD-07 | P1 | 普通网络命令迁移到 `cmd_net.c` | TODO | scan/profile/reconnect/status 行为及权限保持一致 |
 | CMD-08 | P1 | 状态构造迁移到 `cmd_status.c` | TODO | device/network/gpio/uart 字段及快照语义保持一致 |
-| CMD-09 | P2 | GPIO 控制共享 helper | TODO | 旧命令行为保持一致 |
+| CMD-09 | P2 | GPIO 控制共享 helper | PASS | 新增 `main/cmd_gpio.c` 共享 apply/toggle helper；`led/relay set/toggle` 与 `io.set` 统一走该路径。`tests/cmd_gpio` 7/7 PASS；当前候选 ESP-IDF build 1208/1208、0 error（4 条既有 uart warning）；未操作设备。 |
 | CMD-10 | P2 | 配置命令迁移到 `cmd_config.c` | TODO | domain/patch/effect/权限/事务 guard 保持一致 |
 | CMD-11 | P2 | UART/IO/data 命令迁移到 `cmd_device.c` | TODO | 命令协议、错误码和来源权限保持一致 |
 | CMD-12 | P2 | CMD 内部重复 helper 与旧 wrapper 清理 | TODO | 先核对全仓调用者；再评估 owner 映射、domain 白名单、管理员密码校验命名等重复点；无调用证据前不删除 |
 | CMD-13 | P2 | 收敛 `cmd.c` 入口职责 | TODO | 仅保留 context、policy、分发和统一收尾；以实际代码结构为准更新 README |
 | CMD-14 | P1 | 测量 `apply_async` 持 job 锁跨 NVS 的时间 | TODO | 先定义测量方法并取得相应授权；测量前不得缩短锁区 |
-| CMD-15 | P1 | MQTT 运行态读取 `s_config` 的一致性 | TEST_PENDING | R1/R2（`999db00`）及 R4（`8d7d768`）已实施；联合构建和 host tests 按执行报告通过；阶段 3 于 2026-11-26：C15-1 PASS（r3/r5），C15-2 NOT_COVERED（attributes/telemetry 字段来源冲突、时序抖动；v9 退役，需专项修正后重测）；整体保持 TEST_PENDING（[报告](../reports/CMD-02_15_阶段3设备回归结果_2026-11-26.md)）；R3/R5 未授权；2026-11-28 C15-2 **hook 路径**设备验证 PASS（仅限 hook 路径判据；C15-2 整体原始结论不变）：A0（生产固件，6000 ms 初始参数 60 s 无断链）+ A1（测试镜像 `1.3-65f6dbb`，真 300 s TTL）：pause_post_cleanup 进入/退出 11.15 s、暂停期第二次 tryconnect `busy`（`operation_id=null`）、终态 `expired/timeout/cleanup=ok`、`restore_persistent` 回滚、链路 362.9 s 无 0x222（[报告](../reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)；证据分支 `evidence/c15-a0-a1-20261128 @ 2e0d45e`）；C15-2 原始 MQTT attributes/telemetry 来源冲突仍 NOT_COVERED，CMD-15 整体状态不变 |
+| CMD-15 | P1 | MQTT 运行态读取 `s_config` 的一致性 | TEST_PENDING | R1/R2（`999db00`）及 R4（`8d7d768`）已实施；联合构建和 host tests 按执行报告通过；阶段 3 于 2026-11-26：C15-1 PASS（r3/r5），C15-2 NOT_COVERED（attributes/telemetry 字段来源冲突、时序抖动；v9 退役，需专项修正后重测）；整体保持 TEST_PENDING（[报告](../reports/CMD-02_15_阶段3设备回归结果_2026-11-26.md)）；R3/R5 未授权；2026-11-28 C15-2 **hook 路径**设备验证 PASS（仅限 hook 路径判据；C15-2 整体原始结论不变）：A0（生产固件，6000 ms 初始参数 60 s 无断链）+ A1（测试镜像 `1.3-65f6dbb`，真 300 s TTL）：pause_post_cleanup 进入/退出 11.15 s、暂停期第二次 tryconnect `busy`（`operation_id=null`）、终态 `expired/timeout/cleanup=ok`、`restore_persistent` 回滚、链路 362.9 s 无 0x222（[报告](../reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)；证据分支 `evidence/c15-a0-a1-20261128 @ 2e0d45e`）；C15-2 原始设备结论仍 NOT_COVERED，CMD-15 整体状态不变；2026-12-07 C15-2 来源判据已在退役 v9 harness 中修复（T32/T33，selftest 33/33，test-only）；2026-12-08 65D8 C15-2-only 尝试在 `network.tryconnect` 返回 `busy`，未取得 operation_id，按停止条件未重试；C8E4 已烧写但未执行测试，两板 app 已恢复，见 §2.4 |
 
 ## 2. 当前未关闭事项与推进依赖
 
-1. **CMD-02 / CMD-15**：阶段 1 ESP-IDF fullclean/build 和阶段 2 host tests 于 2026-11-16 按执行报告通过。阶段 3 于 2026-11-26 执行 r1–r7：CMD-02 的 C2-1/C2-2/C2-3 absent/C2-4 每轮 PASS，C2-3 `got_ip` NOT_COVERED（整体 PARTIAL，按授权接受），判定 PASS；CMD-15 的 C15-1 在 r3/r5 PASS，C15-2 NOT_COVERED，整体保持 TEST_PENDING。证据：[阶段 3 报告](../reports/CMD-02_15_阶段3设备回归结果_2026-11-26.md)、[证据目录](../evidence/CMD-02_15_stage3_2026-11-26/README.md)。2026-11-28 补充：C15-2 **hook 路径**设备验证 PASS（仅限 hook 路径判据；C15-2 整体原始结论不变），A0/A1 判据见[报告](../reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)（证据分支 `evidence/c15-a0-a1-20261128 @ 2e0d45e`）；C15-2 原始 MQTT attributes/telemetry 来源冲突仍 NOT_COVERED，CMD-15 保持 TEST_PENDING。
+1. **CMD-02 / CMD-15**：阶段 1 ESP-IDF fullclean/build 和阶段 2 host tests 于 2026-11-16 按执行报告通过。阶段 3 于 2026-11-26 执行 r1–r7：CMD-02 的 C2-1/C2-2/C2-3 absent/C2-4 每轮 PASS，C2-3 `got_ip` NOT_COVERED（整体 PARTIAL，按授权接受），判定 PASS；CMD-15 的 C15-1 在 r3/r5 PASS，C15-2 NOT_COVERED，整体保持 TEST_PENDING。证据：[阶段 3 报告](../reports/CMD-02_15_阶段3设备回归结果_2026-11-26.md)、[证据目录](../evidence/CMD-02_15_stage3_2026-11-26/README.md)。2026-11-28 补充：C15-2 **hook 路径**设备验证 PASS（仅限 hook 路径判据；C15-2 整体原始结论不变），A0/A1 判据见[报告](../reviews/CMD/C15-2_hook路径设备验证_2026-11-28.md)（证据分支 `evidence/c15-a0-a1-20261128 @ 2e0d45e`）；C15-2 原始设备结论仍 NOT_COVERED；2026-12-07 其 attributes/telemetry 来源判据已由退役 v9 harness 的 T32/T33 修复（selftest 33/33，test-only），但设备 C15-2 仍未执行，CMD-15 保持 TEST_PENDING。
 2. **CMD-01**：已闭环（`add93e7` + 构建 + BLE/MQTT 回归），状态转 PASS；证据见 [复测记录](../reviews/WIFI-OP-RESOURCE-RACE_CMD-01_设备复测记录_2026-11-22.md)。不能用 CMD-02/15 的联合 host 结果替代该结论。
 3. **CMD-03**：H1-P1 已合入 `main`（本轮执行基线 `0e4d49c`；全局源码维护基线见 `docs/baseline/`，证据归档 `956afcd`）。Host `tests/cmd_net_job` 为 24 个可执行用例（T09 拆为 T09a/T09b）：23 PASS + T09a EXPECTED、0 failed，`tests/operation_host` S1–S5 各 50/50、断言 A1/A2/A3/A4/A5/A5h/A7 均 PASS（无独立 A6 断言）；ESP-IDF build 证据来自 `0e4d49c`（PASS），`956afcd` 仅证据文档合并。设备 65D8 / `1.3-0e4d49c` 的外部可触发 cancel、重复 cancel、BLE 断连 cleanup、持久恢复、网络/MQTT 恢复 PASS。阶段 A v2 clean-cycle 使用测试专用 helper 分支 `407be43`（未合入 `main`）完成设备侧 T13/T19 PASS、NVS 前后一致和生产 `main` `956afcd` 恢复核验（[证据](../evidence/CMD-03_phase_a_clean_2026-11-25/README.md)）。阶段 B WAIT200 于 2026-11-25 完成：空闲 10/10 + BLE 负载 10/10 PASS，全调用墙钟 200–210 ms，`T_max=250 ms` 已冻结；NVS 整分区不一致（仅 `phy/cal_data`），按 D1 记为系统管理数据例外，持久配置一致（[证据](../evidence/CMD-03_phase_b_wait200_2026-11-25/README.md)，[验收规范](../reviews/CMD/CMD-03_WAIT200与NVS验收规范_2026-11-25.md)）。T01–T12、T14–T18、T20–T23 按路径 A 以 Host 证据验收，设备侧 NOT_COVERED，不纳入设备补测。因此 CMD-03 已按路径 A 关闭为 `PASS`（2026-11-25 独立评审）；阶段 B 已按定义 A 关闭（限 WAIT200 测量与验收决策，见[规范 §4](../reviews/CMD/CMD-03_WAIT200与NVS验收规范_2026-11-25.md)）。
-4. **CMD-04**：04a/04b 的实现入口已存在于当前 `main/cmd.c`，但尚未完成按设计清单逐分支核对，不能仅凭函数存在标记完成或 PASS；对应设计文件仍标记 PENDING，表示设计材料本身的生命周期，不替代本台账中的实施状态。后续需核对 wire 字段/分支、失败路径、锁内外边界、资源预算及回归证据。04c 已实施部分不代表整个 CMD-04 关闭；其中同步 tryconnect 分支已确认不属于当前 v1 wire 可达路径，不得写成 wire 真机验收 PASS；apply dispatcher 的 trial patch 路径仍需按 async apply 全流程理解。
-5. **CMD-05 / CMD-14**：锁序静态审查完成，但长持锁尚未实测。CMD-14 测量前不得因“看起来持锁过久”直接缩短临界区。
+4. **CMD-04**：04a/04b/04c 的实现已完成静态复核，锁边界和字段映射未发现新的阻断问题；按本轮功能收口口径，代码/静态审查、构建和现有 Host 回归作为功能完成依据，wire golden、栈/HWM、RACE/T4 与设备验证列为独立验证，不反向阻塞功能关闭。对应 04a/04b 设计文件已转为 `HISTORICAL` 已实施设计依据；`network.status` 契约文档中的 `net_mode` 已按实际 `mode` 修正，见 §2.3；04c 同步 tryconnect 分支不得写成 wire 真机 PASS。
+5. **CMD-05 / CMD-14**：CMD-05 的锁序静态审查已按当前树复核并收口为 `PASS`；未发现 `C/P → J` 反向边。CMD-14 的持锁时长测量仍为 `TODO`，测量前不得因“看起来持锁过久”直接缩短临界区；设备实测未执行。
 6. **CMD-06 及后续模块迁移**：须等待相关锁契约、所有权边界和必要验证收口，再单独评审实施；不得把文件迁移与行为变化混在同一增量中。
 
 ### 2.1 P0 正式状态与关闭路径
@@ -73,6 +74,69 @@
 - `PASS` 只适用于路径 A 中完成的测试闭环。
 - `CLOSED_WITH_RISK_ACCEPTANCE` 是 P0 处置结果，不是 CMD 任务状态，也不是测试 PASS。
 - 当前 P0 处置为 `CLOSED`（2026-11-26 路径 A 已记录）。
+
+### 2.2 CMD-03-R1 实现与验证分项状态
+
+> 本小节拆分 CMD-03-R1 的实现、回归、构建、审查和设备验证状态；不得用 Host PASS 代替设备验收。CMD-03-R1 是 2026-11-26 原 P0 关闭后的补充修复项，不重新打开原 P0 处置记录。
+
+| 维度 | 状态 | 说明 |
+|---|---|---|
+| 代码实现 | `IMPLEMENTED` | `fix(operation): converge stale finish to cleanup_failed`；候选分支 `b39085e1`，原始实现提交 `559902c`，patch-id 相同。 |
+| Host 回归 | `PASS` | `tests/operation_host run` 与 `finish_stale run` 通过；覆盖 stale finish、`FAILED/CLEANUP_FAILED`、终态不可重新激活、旧 generation 不影响新 operation、finish 回调并发。`finish_stale` 另以 TSan 构建运行通过，同一场景连续 50 次 PASS。 |
+| 固件构建 | `PASS @ 9415e40a` | 1207/1207，0 error，4 条既有 `main/uart.c` warning；`main/` 树为 `7c90e3bf...`。后续文档/CI 提交未改变 `main/`。 |
+| 独立代码审查 | `PASS` | 2026-12-07 ZCode 只读复核 `b39085e1` 的 `main/operation.c`、`main/operation.h` 和 `tests/operation_host/finish_stale`；未发现阻断项（[复核记录](../reviews/CMD/CMD-03-R1_独立代码复核_2026-12-07.md)）。该复核不等于 PR #5 的外部人工审阅。 |
+| 设备验证 | `NOT_REQUIRED_FOR_FUNCTION_COMPLETION` | 作为独立现场验收项保留；如执行，单独记录，不反向阻塞本项功能关闭。 |
+| 功能关闭 | `PASS` | 2026-12-07 关闭；PR #5 的外部审阅与合并门禁另行保持。 |
+
+结论边界：
+
+- Host PASS 只证明 Host 覆盖路径，不得扩大解释为设备验收 PASS。
+- 本项功能完成以旧任务隔离、终态收敛、清理责任、并发回归和固件构建证据为依据；不要求为关闭本项增加串口、刷机、长稳或硬件前置条件。
+- 设备验证如安排，按独立现场验收记录处理，不改变本项的代码实现结论。
+
+### 2.3 CMD-04 分项状态与收口边界
+
+> 本小节只记录 04a/04b/04c 的静态复核和证据缺口；不把设计清单描述为已验收，也不把现有 Host 套件未覆盖的构建器标成 PASS。
+
+| 维度 | 状态 | 说明 |
+|---|---|---|
+| 04a operation_status | `PASS` | `app_cmd_net_op_status_capture` 在单次 job 锁内复制值快照，锁外构建；`st.id` 二次比对面已保留。 |
+| 04b network_status | `PASS` | runtime/config/mqtt 分域捕获，trial 对象创建后才执行 trial_ready；构建段在锁外，键序按设计保留。 |
+| 04c execute_method 内联段 | `PASS` | trial 状态响应与 apply patch 的锁内值复制已实现；password 栈/堆副本按既定擦除点处理；同步 tryconnect 分支为已记录不可达路径。 |
+| 固件构建 | `PASS @ 9415e40a` | 1207/1207，0 error，4 条既有 `main/uart.c` warning；后续文档/CI 提交未改变 `main/`。 |
+| Host 回归 | `PASS（现有套件）` | 现有 Host 套件通过，但没有直接覆盖 `app_cmd_net_operation_status` / `app_cmd_build_network_status` 的 JSON 构建。 |
+| wire golden 与字段核对 | `SEPARATE_VALIDATION` | 历史行为保留 `mode` 等既有键；无当前 CMD-04 golden。作为独立 wire 验证项，不阻塞功能关闭。 |
+| 栈/HWM 与锁实测 | `SEPARATE_VALIDATION` | 04a/04b 设计要求的栈水位、任务 HWM、锁内耗时实测保留为独立资源验证。 |
+| 设备/RACE/T4 | `SEPARATE_VALIDATION` | 未执行串口、烧录、RACE-01/02/03、T4；保留为独立现场验证。 |
+| 契约文档字段名 | `PASS` | `contract/v1/commands.json` 的 `network.status` 已按当前及历史 wire 修正为 `mode`；未改变固件输出；原 `net_mode` 文字属既有文档差异。 |
+| 功能关闭 | `PASS` | 按代码/静态审查、锁边界、构建和现有 Host 回归关闭；上述独立验证不回写为已通过。 |
+
+边界：
+
+- `docs/design/CMD/CMD-04a...`、`CMD-04b...` 和 CMD-04 总纲已转为 `HISTORICAL` 已实施设计依据；本台账的 `PASS` 是功能实现收口，不等于 wire 或设备验收通过。
+- `main/cmd.c` 的 apply COMMITTING 持锁段继续按设计 §3.4 保留，不因 CMD-04 收口而移动。
+- 04c 同步 tryconnect 分支属于已记录的 v1 不可达路径，不得写成 wire 真机 PASS。
+- `network.status` 的 `net_mode`/`mode` 契约文档差异已按实际 wire 修正为 `mode`；本次未改变固件输出。
+- Host 构建通过不等于 wire 字段兼容或设备验收通过。
+
+### 2.4 CMD-15 / C15-2 来源覆盖
+
+| 维度 | 状态 | 说明 |
+|---|---|---|
+| C15-1 | `PASS` | r3/r5 设备轮次已完成；证据保持原范围。 |
+| C15-2 attributes/telemetry 来源判据 | `PASS（Host selftest）` | `cmd0215_stage3_v9.py` 的 C15-2 判据不再从 attributes 读取 `sta_has_ip`；attributes 只断言 `net_mode/sta_ssid/sta_ip/uart_baudrate`，`sta_has_ip` 由同一窗口 `network.status` 提供。新增 T32/T33，selftest 33/33。 |
+| C15-2 设备验证 | `FAILED_ATTEMPT` | 2026-12-08 对 65D8（候选 `1.3-a21c3363` / `27ed883f0`）执行 C15-2-only：身份、基线、前置就绪和 attributes 订阅 PASS；`network.tryconnect` 返回 `busy`，未取得 operation_id，按停止条件未重试。C8E4 已烧写但未执行测试；两板 app 均已恢复。原始 `NOT_COVERED` 保留。 |
+| busy 根因（只读） | `MQTT_RESTART_ACTIVE / HIGH_PROBABILITY` | 串口时间线显示 tryconnect 前约 0.8s 发生 `MQTT_EVENT_DISCONNECTED` 和 `mqtt restart attempt`，随后 MQTT 重连；`app_operation_start_with_finish` 调用 `app_mqtt_defer_restart_begin()` 时 `s_restart_active` 仍为真，返回 `ESP_ERR_INVALID_STATE`，在 cmd_net_job 映射为 `busy`。没有 evidence 指向 operation/trial 残留；不是已确认的固件缺陷。`BRANCH_LEVEL_PROOF = PENDING`。 |
+| busy 行为 Host 验证 | `PASS` | 新增 `tests/operation_host/defer_busy`：defer begin 返回 `ESP_ERR_INVALID_STATE` 时 start 被拒绝、无 operation；恢复 `ESP_OK` 后同一路径可创建 operation。7/7 PASS；完整 `tests/operation_host run` PASS。 |
+| CMD-15 整体 | `TEST_PENDING` | C15-1 PASS 与来源判据修复已记录；C15-2 设备验证失败尝试，尚未形成有效设备 PASS。 |
+
+边界：
+
+- v9 仍为退役 full stage3 harness；本轮只修复 C15-2 的来源判据并增加 mock 自测。
+- 2026-12-08 的设备尝试仅覆盖 65D8 到 `busy` 为止；C8E4 未执行测试，不能把烧写成功当作 C15-2 结果。
+- `busy` 的只读时序证据指向 MQTT restart 活跃窗口，而不是 operation/trial 永久占用；Host mock 已验证拒绝/释放行为，但实际 65D8 的 branch-level 诊断尚未执行。
+- `--selftest` 只证明 mock 控制流与字段来源判定，不证明 MQTT 回调时序、真实窗口或设备恢复。
+- C15-2 原始 `NOT_COVERED` 不因本修复自动变成 `PASS`。
 
 ## 3. 必须保持的实现约束
 

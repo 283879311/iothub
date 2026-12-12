@@ -13,6 +13,12 @@ make -C tests/token_store audit
 # 统一命令上下文
 make -C tests/cmd_context run
 
+# MQTT 事件身份与错误分类
+make -C tests/mqtt_event_guard run
+
+# CMD-09 GPIO shared apply/toggle helper
+make -C tests/cmd_gpio run
+
 # CMD-03 network job/trial ownership
 make -C tests/cmd_net_job run
 
@@ -25,6 +31,9 @@ make -C tests/c15_hook run
 
 # Wi-Fi owner 状态机
 make -C tests/wifi_owner run
+
+# Cleanup obligation registry / release proof
+make -C tests/cleanup_obligation run
 
 # netcheck 策略
 make -C tests/netcheck run

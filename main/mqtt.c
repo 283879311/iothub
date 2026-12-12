@@ -35,6 +35,7 @@
 #include "data_pipe.h"
 #include "mem_guard.h"
 #include "mqtt.h"
+#include "mqtt_event.h"
 #include "ota.h"
 #include "state.h"
 #include "uart.h"
@@ -1417,6 +1418,21 @@ static uint32_t app_mqtt_backoff_delay_ms(uint8_t step)
     return table[step];
 }
 
+static app_mqtt_event_error_type_t app_mqtt_map_error_type(esp_mqtt_error_type_t type)
+{
+    switch (type) {
+    case MQTT_ERROR_TYPE_TCP_TRANSPORT:
+        return APP_MQTT_EVENT_ERROR_TCP_TRANSPORT;
+    case MQTT_ERROR_TYPE_CONNECTION_REFUSED:
+        return APP_MQTT_EVENT_ERROR_CONNECTION_REFUSED;
+    case MQTT_ERROR_TYPE_SUBSCRIBE_FAILED:
+        return APP_MQTT_EVENT_ERROR_SUBSCRIBE_FAILED;
+    case MQTT_ERROR_TYPE_NONE:
+    default:
+        return APP_MQTT_EVENT_ERROR_OTHER;
+    }
+}
+
 static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
 {
     esp_mqtt_event_handle_t event = event_data;
@@ -1428,18 +1444,29 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
     (void)base;
 
     switch ((esp_mqtt_event_id_t)event_id) {
-    case MQTT_EVENT_CONNECTED:
-        s_mqtt_connecting = false;
+    case MQTT_EVENT_CONNECTED: {
+        bool is_current_client;
+
         app_mqtt_lock();
-        s_mqtt.connected = true;
-        s_mqtt.fatal_error = false;
-        /* DEF-NET-001 会话归属:CONNACK 属于此刻的链路,打上代次;
-         * 事件在 esp-mqtt 任务上下文,读 gen 只走 wifi 的 runtime 锁;
-         * 此处形成既有 M→W 锁序(app_wifi_link_generation 内部取 W),
-         * 不是对 s_wifi 字段的无锁读取(字段读取统一走 app_mqtt_wifi_snapshot)。 */
-        s_mqtt.connected_gen = app_wifi_link_generation();
+        is_current_client = app_mqtt_event_is_current(
+            event != NULL ? (const void *)event->client : NULL,
+            (const void *)s_mqtt.client);
+        if (is_current_client) {
+            s_mqtt_connecting = false;
+            s_mqtt.connected = true;
+            s_mqtt.fatal_error = false;
+            /* DEF-NET-001 会话归属:CONNACK 属于此刻的链路,打上代次;
+             * 事件在 esp-mqtt 任务上下文,读 gen 只走 wifi 的 runtime 锁;
+             * 此处形成既有 M→W 锁序(app_wifi_link_generation 内部取 W),
+             * 不是对 s_wifi 字段的无锁读取(字段读取统一走 app_mqtt_wifi_snapshot)。 */
+            s_mqtt.connected_gen = app_wifi_link_generation();
+            app_copy_string(s_mqtt.last_error, sizeof(s_mqtt.last_error), "");
+        }
         app_mqtt_unlock();
-        app_copy_string(s_mqtt.last_error, sizeof(s_mqtt.last_error), "");
+        if (!is_current_client) {
+            ESP_LOGW(TAG, "MQTT_EVENT_CONNECTED (stale client, ignored)");
+            break;
+        }
         s_restart_backoff_step = 0;   /* 连上即复位退避 */
         esp_mqtt_client_subscribe(event->client, app_mqtt_rpc_topic(), 1);
         esp_mqtt_client_subscribe(event->client, app_mqtt_shared_attr_response_topic(), 1);
@@ -1455,18 +1482,23 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
         ESP_LOGI(TAG, "MQTT connected: subscribed RPC + shared attrs, requested initial attrs");
         app_mqtt_schedule_boost();
         break;
+    }
     case MQTT_EVENT_DISCONNECTED: {
         bool is_current_client;
 
-        s_mqtt_connecting = false;
         app_mqtt_lock();
-        s_mqtt.connected = false;
         /* 重连流程会先把 s_mqtt.client 置 NULL 再 stop/destroy 旧客户端；
          * 旧客户端随后补发的 DISCONNECTED 不能再次触发 restart，否则
          * "stop 旧客户端 -> 收旧事件 -> 调度重连 -> 再 stop" 会形成自激循环。 */
-        is_current_client = (event != NULL && event->client == s_mqtt.client);
+        is_current_client = app_mqtt_event_is_current(
+            event != NULL ? (const void *)event->client : NULL,
+            (const void *)s_mqtt.client);
+        if (is_current_client) {
+            s_mqtt_connecting = false;
+            s_mqtt.connected = false;
+            app_copy_string(s_mqtt.last_error, sizeof(s_mqtt.last_error), "disconnected");
+        }
         app_mqtt_unlock();
-        app_copy_string(s_mqtt.last_error, sizeof(s_mqtt.last_error), "disconnected");
         ESP_LOGW(TAG, "MQTT_EVENT_DISCONNECTED%s",
                  is_current_client ? "" : " (stale client, ignored)");
         /* 已关闭客户端内建自动重连 → 由应用层按退避重连。
@@ -1543,34 +1575,69 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
     case MQTT_EVENT_UNSUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_UNSUBSCRIBED: msg_id=%d", event->msg_id);
         break;
-    case MQTT_EVENT_ERROR:
-        s_mqtt_connecting = false;
+    case MQTT_EVENT_ERROR: {
+        bool is_current_client;
+        bool has_handle = (event != NULL && event->error_handle != NULL);
+        app_mqtt_error_fields_t fields = {0};
+        app_mqtt_error_class_t cls;
+        uint32_t gen = 0;
+
+        if (has_handle) {
+            fields.error_type = app_mqtt_map_error_type(event->error_handle->error_type);
+            fields.connect_return_code = (int)event->error_handle->connect_return_code;
+            fields.tls_last_esp_err = (int)event->error_handle->esp_tls_last_esp_err;
+            fields.tls_stack_err = event->error_handle->esp_tls_stack_err;
+            fields.tls_cert_verify_flags = event->error_handle->esp_tls_cert_verify_flags;
+            fields.sock_errno = event->error_handle->esp_transport_sock_errno;
+        }
+        cls = app_mqtt_classify_error(has_handle ? &fields : NULL);
+
         app_mqtt_lock();
-        s_mqtt.connected = false;
+        is_current_client = app_mqtt_event_is_current(
+            event != NULL ? (const void *)event->client : NULL,
+            (const void *)s_mqtt.client);
+        if (is_current_client) {
+            s_mqtt_connecting = false;
+            s_mqtt.connected = false;
+            /* 1.3-43:认证被拒/标识被拒属致命错误(换 token 前重连必失败),
+             * 置位后自动重连停止,避免对 broker 无限 CONNECT;配置变更会清位 */
+            if (has_handle &&
+                event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED &&
+                (event->error_handle->connect_return_code == 2 ||
+                 event->error_handle->connect_return_code == 4 ||
+                 event->error_handle->connect_return_code == 5)) {
+                s_mqtt.fatal_error = true;
+            }
+            if (has_handle) {
+                snprintf(s_mqtt.last_error, sizeof(s_mqtt.last_error),
+                         "mqtt_%s t=%d tls=%d sock=%d",
+                         app_mqtt_error_class_name(cls),
+                         (int)event->error_handle->error_type,
+                         fields.tls_last_esp_err, fields.sock_errno);
+            } else {
+                snprintf(s_mqtt.last_error, sizeof(s_mqtt.last_error),
+                         "event_error_%ld", (long)event_id);
+            }
+            gen = s_mqtt.connected_gen;
+        }
         app_mqtt_unlock();
-        /* 1.3-43:认证被拒/标识被拒属致命错误(换 token 前重连必失败),
-         * 置位后自动重连停止,避免对 broker 无限 CONNECT;配置变更会清位 */
-        if (event->error_handle != NULL &&
-            event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED &&
-            (event->error_handle->connect_return_code == 2 ||
-             event->error_handle->connect_return_code == 4 ||
-             event->error_handle->connect_return_code == 5)) {
-            app_mqtt_lock();
-            s_mqtt.fatal_error = true;
-            app_mqtt_unlock();
+
+        if (!is_current_client) {
+            ESP_LOGW(TAG, "MQTT_EVENT_ERROR (stale client, ignored) type=%d conn_rc=%d",
+                     has_handle ? (int)event->error_handle->error_type : -1,
+                     has_handle ? (int)event->error_handle->connect_return_code : -1);
+            break;
         }
-        if (event->error_handle != NULL) {
-            snprintf(s_mqtt.last_error, sizeof(s_mqtt.last_error),
-                     "mqtt_err_type=%d connect_rc=%d",
-                     (int)event->error_handle->error_type,
-                     (int)event->error_handle->connect_return_code);
-            ESP_LOGE(TAG, "MQTT_EVENT_ERROR: type=%d connect_rc=%d",
-                     (int)event->error_handle->error_type,
-                     (int)event->error_handle->connect_return_code);
-        } else {
-            snprintf(s_mqtt.last_error, sizeof(s_mqtt.last_error), "event_error_%ld", (long)event_id);
-        }
+        ESP_LOGE(TAG,
+                 "MQTT_EVENT_ERROR current=1 type=%d conn_rc=%d tls_last=%d tls_stack=%d "
+                 "tls_flags=%d sock_errno=%d gen=%u class=%s",
+                 has_handle ? (int)event->error_handle->error_type : -1,
+                 has_handle ? (int)event->error_handle->connect_return_code : -1,
+                 fields.tls_last_esp_err, fields.tls_stack_err,
+                 fields.tls_cert_verify_flags, fields.sock_errno,
+                 (unsigned)gen, app_mqtt_error_class_name(cls));
         break;
+    }
     default:
         ESP_LOGD(TAG, "MQTT event id=%ld", (long)event_id);
         break;
