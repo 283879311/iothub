@@ -121,6 +121,8 @@ def _normalize_harness_name(name):
         raise ValueError("harness name must be a non-empty string")
     if name.startswith("/") or "\\" in name:
         raise ValueError(f"harness path must be relative: {name!r}")
+    if len(name) >= 2 and name[0].isalpha() and name[1] == ":":
+        raise ValueError(f"harness path must not use a drive prefix: {name!r}")
     normalized = posixpath.normpath(name)
     if normalized in (".", "..") or normalized.startswith("../"):
         raise ValueError(f"harness path escapes bundle: {name!r}")

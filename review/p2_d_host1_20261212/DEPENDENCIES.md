@@ -24,7 +24,7 @@ bleak   MISSING（本批不 import bleak）
 | `ble_420ms_pilot2_runtime_ble.py` | `3370c007a24e5557873c60e8e6ad31582ccaf91415cd92791de313d9a7f40cdb` | B evidence `4f63ddcf` |
 | `ble_420ms_pilot2_runtime_load.py` | `81ff14f8d05d1a0e24d786ca521b7bcd6abb528b04e51d1f549afe9b38fd3a39` | B evidence `4f63ddcf` |
 | `ble_420ms_pilot2_runtime.py` | `c3ba6ac92072eb1e1ae1ef5024e9297ad8021f9a4cceafc3c1d47d33887d723b` | B evidence `4f63ddcf` |
-| `ble_420ms_pilot2_manifest.py` | `ba6b67c0052eac11e56ac37a8305cca02f738efbe546021567a8e7bea4c25987` | 本批新增 |
+| `ble_420ms_pilot2_manifest.py` | `512d3da22238389db19797b1003ee93e5b40cf13e57e6c00d61168f2783aaef7` | 本批新增（H3 收敛） |
 | `ble_420ms_pilot2_pilot.py` | `4d89fbc0f9c6b8a848d7b21ea6d224468a536945aebf63cc8d4726fe4a4944ad` | 本批新增 |
 | `support/test_ble_420ms_pilot2_c_integration.py` | `75fae89ddcb4db2ab01368038e5f7c2d2d7ed397d530bc8a906b135223c4be3e` | C evidence `d0c9ed6` |
 
@@ -39,13 +39,14 @@ PYTHONPATH="$PWD/sources:$PWD/support" python3 -m unittest \
   test_ble_420ms_pilot2_manifest test_ble_420ms_pilot2_pilot -v
 ```
 
-本次重放（临时空目录，仅经 `PYTHONPATH` 引用 `sources/` 与 `support/`，
-确认导入的是快照而非包根同名文件）：
+H3 增量重放（临时空目录，仅经 `PYTHONPATH` 引用 `sources/` 与 `support/`，
+确认导入的是快照而非包根同名文件；只执行 manifest 测试，未重跑 Pilot
+runner / C 的 600 命令测试）：
 
 ```text
-17/17 PASS
+12/12 PASS
 log: p2_d_host1_replay.log
-log SHA256: 7934bf14607e99a76662b62aea2dd3b6e90bfafedbae22d0865882e8b02b8f74
+log SHA256: 7f88bb2c7045fbde0960504385a416fdb4b158c7489966efb89726a7a7b234ba
 ```
 
 测试不 import pyserial/bleak，也不访问设备、串口或 BLE。

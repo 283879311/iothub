@@ -123,6 +123,25 @@ class ManifestTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     harness_sha256([(name, path)])
 
+    def test_harness_windows_drive_prefix_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "a.py")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("a\n")
+            for name in ("C:/outside/harness.py", "C:relative.py",
+                         "z:/outside/harness.py"):
+                with self.assertRaises(ValueError):
+                    harness_sha256([(name, path)])
+
+    def test_harness_normal_relative_and_internal_parent_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "b.py")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("b\n")
+            self.assertEqual(harness_sha256([("a/../b.py", path)]),
+                             harness_sha256([("b.py", path)]))
+            self.assertEqual(len(harness_sha256([("dir/b.py", path)])), 64)
+
     def test_harness_duplicate_normalized_name_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "a.py")

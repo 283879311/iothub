@@ -1,7 +1,9 @@
 test_canonical_bytes_stable_and_rounded (test_ble_420ms_pilot2_manifest.ManifestTests.test_canonical_bytes_stable_and_rounded) ... ok
 test_harness_bundle_is_sorted_and_content_sensitive (test_ble_420ms_pilot2_manifest.ManifestTests.test_harness_bundle_is_sorted_and_content_sensitive) ... ok
 test_harness_duplicate_normalized_name_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_harness_duplicate_normalized_name_rejected) ... ok
+test_harness_normal_relative_and_internal_parent_allowed (test_ble_420ms_pilot2_manifest.ManifestTests.test_harness_normal_relative_and_internal_parent_allowed) ... ok
 test_harness_path_escape_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_harness_path_escape_rejected) ... ok
+test_harness_windows_drive_prefix_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_harness_windows_drive_prefix_rejected) ... ok
 test_invalid_field_types_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_invalid_field_types_rejected) ... ok
 test_manifest_hash_excludes_self (test_ble_420ms_pilot2_manifest.ManifestTests.test_manifest_hash_excludes_self) ... ok
 test_missing_field_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_missing_field_rejected) ... ok
@@ -10,6 +12,6 @@ test_tamper_is_rejected (test_ble_420ms_pilot2_manifest.ManifestTests.test_tampe
 test_write_and_verify (test_ble_420ms_pilot2_manifest.ManifestTests.test_write_and_verify) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.004s
+Ran 12 tests in 0.012s
 
 OK
