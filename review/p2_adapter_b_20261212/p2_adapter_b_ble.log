@@ -1,0 +1,16 @@
+test_close_without_connect (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_close_without_connect) ... ok
+test_connect_is_single_and_waits_for_policy (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_connect_is_single_and_waits_for_policy) ... ok
+test_connect_timeout_without_policy (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_connect_timeout_without_policy) ... ok
+test_device_info (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_device_info) ... ok
+test_disconnect_and_close (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_disconnect_and_close) ... ok
+test_disconnect_maps_to_command_disconnected (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_disconnect_maps_to_command_disconnected) ... ok
+test_not_ok_response_maps_to_command_error (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_not_ok_response_maps_to_command_error) ... ok
+test_other_error_maps_to_command_error (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_other_error_maps_to_command_error) ... ok
+test_send_device_info_timestamps_and_latency (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_send_device_info_timestamps_and_latency) ... ok
+test_timeout_maps_to_command_timeout (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_timeout_maps_to_command_timeout) ... ok
+test_wifi_probe_uses_same_session (test_ble_420ms_pilot2_runtime_ble.BleSessionTests.test_wifi_probe_uses_same_session) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.052s
+
+OK

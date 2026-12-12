@@ -1,0 +1,31 @@
+test_arm_resets_campaign (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_arm_resets_campaign) ... ok
+test_central_without_session_is_rejected (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_central_without_session_is_rejected) ... ok
+test_complete_session_and_policy (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_complete_session_and_policy) ... ok
+test_counts_and_ll_timeout (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_counts_and_ll_timeout) ... ok
+test_crlf_is_accepted (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_crlf_is_accepted) ... ok
+test_duplicate_policy_keeps_latest (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_duplicate_policy_keeps_latest) ... ok
+test_duplicate_session_begin_not_double_counted (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_duplicate_session_begin_not_double_counted) ... ok
+test_events_and_issues_are_copies (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_events_and_issues_are_copies) ... ok
+test_flush_after_disarm_is_empty (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_flush_after_disarm_is_empty) ... ok
+test_flush_trailing_partial (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_flush_trailing_partial) ... ok
+test_half_line_across_chunks (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_half_line_across_chunks) ... ok
+test_invalid_generation_zero (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_invalid_generation_zero) ... ok
+test_malformed_disconnect_is_issue (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_malformed_disconnect_is_issue) ... ok
+test_malformed_known_prefix_does_not_raise (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_malformed_known_prefix_does_not_raise) ... ok
+test_multiple_lines_in_one_chunk (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_multiple_lines_in_one_chunk) ... ok
+test_new_session_clears_old_policy_and_disconnect (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_new_session_clears_old_policy_and_disconnect) ... ok
+test_non_text_chunk_is_issue (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_non_text_chunk_is_issue) ... ok
+test_old_central_after_new_session_is_rejected (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_old_central_after_new_session_is_rejected) ... ok
+test_policy_before_session_is_stale (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_policy_before_session_is_stale) ... ok
+test_policy_is_deep_copy (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_policy_is_deep_copy) ... ok
+test_pre_arm_logs_are_ignored (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_pre_arm_logs_are_ignored) ... ok
+test_second_session_is_counted (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_second_session_is_counted) ... ok
+test_session_generation_must_increase (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_session_generation_must_increase) ... ok
+test_stale_generation_is_ignored (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_stale_generation_is_ignored) ... ok
+test_unrelated_lines_are_ignored (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_unrelated_lines_are_ignored) ... ok
+test_wifi_and_reset_events (test_ble_420ms_pilot2_logparse.SerialLogParserTests.test_wifi_and_reset_events) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.003s
+
+OK

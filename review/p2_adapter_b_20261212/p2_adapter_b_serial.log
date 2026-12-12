@@ -1,0 +1,15 @@
+test_close_flushes_log_and_closes_transport (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_close_flushes_log_and_closes_transport) ... ok
+test_conn_update_and_ll_timeout_mapping (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_conn_update_and_ll_timeout_mapping) ... ok
+test_generation_and_policy_available_before_arm (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_generation_and_policy_available_before_arm) ... ok
+test_open_is_single_attempt (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_open_is_single_attempt) ... ok
+test_pre_arm_counts_are_excluded (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_pre_arm_counts_are_excluded) ... ok
+test_pre_arm_disconnect_is_excluded (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_pre_arm_disconnect_is_excluded) ... ok
+test_reader_error_maps_to_serial_fault (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_reader_error_maps_to_serial_fault) ... ok
+test_second_session_fault (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_second_session_fault) ... ok
+test_wait_disconnect_after_arm (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_wait_disconnect_after_arm) ... ok
+test_wifi_events_are_campaign_scoped (test_ble_420ms_pilot2_runtime_serial.SerialSessionTests.test_wifi_events_are_campaign_scoped) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.414s
+
+OK
