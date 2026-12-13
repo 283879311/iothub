@@ -20,6 +20,9 @@ static void *g_handle;
 static int g_create_count;
 static atomic_int g_notify_count;
 static bool g_fail_next_create;
+static bool g_active;
+static bool g_deferred;
+static bool g_pending;
 
 static int g_failures;
 
@@ -69,6 +72,9 @@ static void reset_state(void)
     g_create_count = 0;
     atomic_store_explicit(&g_notify_count, 0, memory_order_relaxed);
     g_fail_next_create = false;
+    g_active = false;
+    g_deferred = false;
+    g_pending = false;
     pthread_mutex_unlock(&g_lock);
 }
 
@@ -135,11 +141,127 @@ static void test_existing_reuse(void)
     report("REUSE_NOTIFY", atomic_load_explicit(&g_notify_count, memory_order_relaxed) == 1);
 }
 
+static bool fake_defer_begin(void)
+{
+    bool ok;
+
+    pthread_mutex_lock(&g_lock);
+    ok = !g_active;
+    if (ok) {
+        g_deferred = true;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return ok;
+}
+
+static bool fake_worker_commit(void)
+{
+    bool committed;
+
+    pthread_mutex_lock(&g_lock);
+    if (g_deferred) {
+        g_pending = true;
+        committed = false;
+    } else {
+        g_active = true;
+        committed = true;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return committed;
+}
+
+static void fake_worker_release(void)
+{
+    pthread_mutex_lock(&g_lock);
+    g_active = false;
+    pthread_mutex_unlock(&g_lock);
+}
+
+static void test_defer_before_commit(void)
+{
+    reset_state();
+    report("DEFER_FIRST_BEGIN", fake_defer_begin());
+    report("DEFER_FIRST_WORKER_SKIPS", !fake_worker_commit());
+    report("DEFER_FIRST_PENDING", g_pending);
+    report("DEFER_FIRST_NO_ACTIVE", !g_active);
+}
+
+static void test_active_before_defer(void)
+{
+    reset_state();
+    report("ACTIVE_FIRST_COMMIT", fake_worker_commit());
+    report("ACTIVE_FIRST_DEFER_BUSY", !fake_defer_begin());
+    report("ACTIVE_FIRST_ACTIVE", g_active);
+    report("ACTIVE_FIRST_NOT_DEFERRED", !g_deferred);
+    fake_worker_release();
+}
+
+struct handoff_result {
+    bool ok;
+};
+
+static void *defer_worker(void *arg)
+{
+    struct handoff_result *result = arg;
+
+    (void)pthread_barrier_wait(&g_start_barrier);
+    result->ok = fake_defer_begin();
+    return NULL;
+}
+
+static void *commit_worker(void *arg)
+{
+    struct handoff_result *result = arg;
+
+    (void)pthread_barrier_wait(&g_start_barrier);
+    result->ok = fake_worker_commit();
+    return NULL;
+}
+
+static void test_concurrent_handoff(void)
+{
+    pthread_t d;
+    pthread_t c;
+    struct handoff_result rd = {false};
+    struct handoff_result rc = {false};
+    bool active;
+    bool deferred;
+    bool pending;
+
+    reset_state();
+    if (pthread_barrier_init(&g_start_barrier, NULL, 3) != 0) {
+        report("HANDOFF_BARRIER_INIT", false);
+        return;
+    }
+    pthread_create(&d, NULL, defer_worker, &rd);
+    pthread_create(&c, NULL, commit_worker, &rc);
+    (void)pthread_barrier_wait(&g_start_barrier);
+    pthread_join(d, NULL);
+    pthread_join(c, NULL);
+    pthread_barrier_destroy(&g_start_barrier);
+    pthread_mutex_lock(&g_lock);
+    active = g_active;
+    deferred = g_deferred;
+    pending = g_pending;
+    pthread_mutex_unlock(&g_lock);
+
+    report("HANDOFF_EXCLUSIVE", !(active && deferred));
+    report("HANDOFF_ONE_WINNER", rd.ok != rc.ok);
+    report("HANDOFF_DEFER_WIN_PENDING", !(rd.ok && !rc.ok) || pending);
+    report("HANDOFF_ACTIVE_WIN_DEFER_BUSY", !(rc.ok && !rd.ok) || !deferred);
+    if (active) {
+        fake_worker_release();
+    }
+}
+
 int main(void)
 {
     test_concurrent_create();
     test_create_failure_then_retry();
     test_existing_reuse();
+    test_defer_before_commit();
+    test_active_before_defer();
+    test_concurrent_handoff();
     printf("RESULT: %s (%d failures)\n",
            g_failures == 0 ? "PASS" : "FAIL", g_failures);
     return g_failures == 0 ? 0 : 1;
