@@ -99,7 +99,7 @@
       "notes": "cancel 返回≠清理收敛：restore 窗口 2-6s 内新 tryconnect 可能得 wifi_config_offline（瞬态，重试）"
     },
     "config.get": { "args": {}, "data": "配置对象（~1.1KB）", "client_timeout_ms": 30000 },
-    "config.set": { "args": "配置对象（域级）", "data": { "effect": "none|reboot", "changed": "array" }, "client_timeout_ms": 30000, "notes": "静态 IP 有效性（M2-01，2026-12-13）：sta_use_static=true 时必须提供 sta_static_ip/sta_static_gateway/sta_static_netmask；netmask 必须连续且前缀 /1–/30（/31、/32 不支持）；ip 与 gateway 必须同子网、互不相同、均为单播（排除 0.0.0.0/8、127.0.0.0/8、224.0.0.0/4、240.0.0.0/4）且非网络/广播地址；非法组合返回 invalid_config，不写配置、不触发应用。" },
+    "config.set": { "args": "配置对象（域级）", "data": { "effect": "none|reboot", "changed": "array" }, "client_timeout_ms": 30000, "notes": "静态 IP 有效性（M2-01，2026-12-13）：sta_use_static=true 时必须提供 sta_static_ip/sta_static_gateway/sta_static_netmask；netmask 必须连续且前缀 /1–/30（/31、/32 不支持）；ip 与 gateway 必须同子网、互不相同、均为单播（排除 0.0.0.0/8、127.0.0.0/8、224.0.0.0/4、240.0.0.0/4）且非网络/广播地址；非法组合返回 invalid_config，不写配置、不触发应用。DNS 应用（M2-02）：静态模式下 sta_static_dns1/sta_static_dns2 为空表示该槽位不使用 DNS，应用时写入 0.0.0.0 清除、不残留旧值；非空按配置写入，写入失败使配置应用失败（阶段 static_set_dns）。切回 DHCP 时先清除静态 DNS 槽位（阶段 dhcpc_dns_clear）再由 DHCP 下发。注意 config.set 的空串仍按字段 empty_keeps 语义保持原值，不能用空串清除已保存的 DNS。" },
     "network.profile.list": { "args": {}, "client_timeout_ms": 15000 },
     "network.profile.delete": { "args": { "ssid": "string, required" }, "possible_errors": ["last_profile", "not_found"], "client_timeout_ms": 15000 },
     "io.get": {

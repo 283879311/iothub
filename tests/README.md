@@ -41,6 +41,9 @@ make -C tests/netcheck run
 # 静态 IPv4 跨字段校验（M2-01）
 make -C tests/config_validate run
 
+# 静态 DNS 应用计划（M2-02）
+make -C tests/sta_dns_plan run
+
 # S6 操作门禁脚本
 python3 tests/s6_gate/test_gate.py
 
