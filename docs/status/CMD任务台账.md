@@ -131,13 +131,13 @@
 | C15-2 defer 设备路径 | `NOT_COVERED` | defer/pending 交接仅 Host 模型覆盖，本轮设备未覆盖。 |
 | busy 根因（只读） | `MQTT_RESTART_ACTIVE / HIGH_PROBABILITY` | 串口时间线显示 tryconnect 前约 0.8s 发生 `MQTT_EVENT_DISCONNECTED` 和 `mqtt restart attempt`，随后 MQTT 重连；`app_operation_start_with_finish` 调用 `app_mqtt_defer_restart_begin()` 时 `s_restart_active` 仍为真，返回 `ESP_ERR_INVALID_STATE`，在 cmd_net_job 映射为 `busy`。没有 evidence 指向 operation/trial 残留；不是已确认的固件缺陷。`BRANCH_LEVEL_PROOF = PENDING`。 |
 | busy 行为 Host 验证 | `PASS` | 新增 `tests/operation_host/defer_busy`：defer begin 返回 `ESP_ERR_INVALID_STATE` 时 start 被拒绝、无 operation；恢复 `ESP_OK` 后同一路径可创建 operation。7/7 PASS；完整 `tests/operation_host run` PASS。 |
-| CMD-15 整体 | `TEST_PENDING` | C15-1 PASS 与来源判据修复已记录；C15-2 设备验证失败尝试，尚未形成有效整体 PASS；2026-12-13 POKE 取消路径设备 PASS（见 CMD-15 行），C15-2 整体仍 PARTIAL。 |
+| CMD-15 整体 | `TEST_PENDING` | C15-1 PASS 与来源判据修复已记录；C15-2 设备验证失败尝试，尚未形成有效整体 PASS；2026-12-13 BUSY 诊断执行 PARTIAL（`NOT_REPRODUCED`，不代表 BUSY 已修复），POKE 取消路径设备 PASS（见 CMD-15 行）；C15-2 整体仍 PARTIAL。 |
 
 边界：
 
 - v9 仍为退役 full stage3 harness；本轮只修复 C15-2 的来源判据并增加 mock 自测。
 - 2026-12-08 的设备尝试仅覆盖 65D8 到 `busy` 为止；C8E4 未执行测试，不能把烧写成功当作 C15-2 结果。
-- `busy` 的只读时序证据指向 MQTT restart 活跃窗口，而不是 operation/trial 永久占用；Host mock 已验证拒绝/释放行为，但实际 65D8 的 branch-level 诊断尚未执行。
+- `busy` 的只读时序证据指向 MQTT restart 活跃窗口（`HIGH_PROBABILITY`，尚未证实）；Host mock 已验证拒绝/释放行为。2026-12-13 已在 65D8 执行一次 BUSY 诊断，但 tryconnect 被受理、未进入 busy，`C15_BUSY_DIAG` 为 0 行；因此 branch-level BUSY 根因仍为 `NOT_REPRODUCED`，不代表 BUSY 已修复。
 - `--selftest` 只证明 mock 控制流与字段来源判定，不证明 MQTT 回调时序、真实窗口或设备恢复。
 - C15-2 原始 `NOT_COVERED` 不因本修复自动变成 `PASS`。
 - 2026-12-08 的 `FAILED_ATTEMPT` 保留为历史尝试；2026-12-13 POKE 取消路径 `PASS` 仅限定该路径，FORCED/defer 设备路径未覆盖。
