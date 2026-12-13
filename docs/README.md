@@ -21,6 +21,7 @@
 
 ## 设计与审查依据
 
+- [代码模块重构建议（2026-12-13）](design/代码模块重构建议_2026-12-13.md)：基于 `main@c3f53713` 的只读静态审查；列出 Wi-Fi/CMD 优先拆分建议、MQTT 后续评估项及暂不重构模块，不构成代码实施授权。
 - [CMD-04 快照方案总纲](design/CMD/CMD-04_status快照方案_2026-11-14.md)
 - [CMD-04a operation_status 设计](design/CMD/CMD-04a_operation_status快照清单与判定表_2026-11-14.md)
 - [CMD-04b network_status 设计](design/CMD/CMD-04b_network_status快照清单与判定表_2026-11-14.md)
