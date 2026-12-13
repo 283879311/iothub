@@ -23,14 +23,14 @@ static bool cfg_ipv4_prefix_supported(uint32_t mask)
 
 static bool cfg_ipv4_is_unicast(uint32_t addr)
 {
-    if (addr == 0) {
-        return false;                      /* 0.0.0.0 */
-    }
-    if (addr == 0xFFFFFFFFU) {
-        return false;                      /* 255.255.255.255 受限广播 */
+    if ((addr & 0xFF000000U) == 0) {
+        return false;                      /* 0.0.0.0/8 This network（协议保留） */
     }
     if ((addr & 0xF0000000U) == 0xE0000000U) {
         return false;                      /* 224.0.0.0/4 组播 */
+    }
+    if ((addr & 0xF0000000U) == 0xF0000000U) {
+        return false;                      /* 240.0.0.0/4 Reserved（含 255.255.255.255） */
     }
     if ((addr & 0xFF000000U) == 0x7F000000U) {
         return false;                      /* 127.0.0.0/8 环回 */
