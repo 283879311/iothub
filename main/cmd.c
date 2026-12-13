@@ -35,6 +35,7 @@
 #include "esp_random.h"
 #include "esp_timer.h"
 #include "identity.h"
+#include "ip_conflict.h"
 #include "mqtt.h"
 #include "netcheck.h"
 #include "operation.h"
@@ -1116,11 +1117,12 @@ static bool app_cmd_net_cancel_async(const app_cmd_context_t *ctx,
 
 /* CMD-04b:network_status 四域值快照——锁内零 cJSON(评审批准的设计 §1/§3)。
  * 字段清单/判定表/资源预算见 docs/CMD-04b_network_status快照清单与判定表_2026-11-14.md；
- * sizeof=312B(目标编译器探针实测 2026-11-14)。 */
+ * sizeof=312B(目标编译器探针实测 2026-11-14)；M2-03 增加 1 个 enum 字段(约 +4B,仍低于 400B 守卫)。 */
 typedef struct {
     /* runtime 域（一次 app_wifi_runtime_lock，含 cfg_state 收编） */
     bool sta_connected;
     bool sta_has_ip;
+    app_ip_conflict_state_t ip_conflict; /* M2-03 三态 */
     char sta_ip[16];               /* runtime.h:95 */
     char last_disconnect[32];      /* runtime.h:98 */
     char connected_ssid[33];       /* runtime.h:102 */
@@ -1171,6 +1173,7 @@ static cJSON *app_cmd_build_network_status(void)
     app_wifi_runtime_lock();
     snap.sta_connected = s_wifi.sta_connected;
     snap.sta_has_ip = s_wifi.sta_has_ip;
+    snap.ip_conflict = s_wifi.sta_ip_conflict;
     app_copy_string(snap.sta_ip, sizeof(snap.sta_ip), s_wifi.sta_ip);
     app_copy_string(snap.last_disconnect, sizeof(snap.last_disconnect),
                     s_wifi.last_disconnect);
@@ -1219,6 +1222,9 @@ static cJSON *app_cmd_build_network_status(void)
     cJSON_AddBoolToObject(root, "sta_connected", snap.sta_connected);
     cJSON_AddBoolToObject(root, "sta_has_ip", snap.sta_has_ip);
     cJSON_AddStringToObject(root, "sta_ip", snap.sta_ip);
+    /* M2-03 加法字段：unknown=未检查/检查失败(含 DHCP 模式),clear/conflict 仅静态 IP 探测完成 */
+    cJSON_AddStringToObject(root, "ip_conflict",
+                            app_ip_conflict_state_name(snap.ip_conflict));
     cJSON_AddStringToObject(root, "last_disconnect", snap.last_disconnect);
     /* 加法字段：运行态实际连上的 SSID / profile 下标。sta_ssid 是正式配置，
      * 自动回退时二者不同；App 靠这两个字段判断"当前连的是哪个网络"。 */

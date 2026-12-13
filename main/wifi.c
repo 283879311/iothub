@@ -18,6 +18,7 @@
 #include "common.h"
 #include "config.h"
 #include "identity.h"
+#include "ip_conflict.h"
 #include "bt_gatts.h"
 #include "netcheck.h"
 #include "netcheck_policy.h"
@@ -934,18 +935,20 @@ static void app_sta_ip_conflict_check_task(void *arg)
     const ip4_addr_t *entry_ip = NULL;
     uint8_t own_mac[6] = {0};
     char ip_str[16];
-    bool conflict = false;
+    app_ip_conflict_evidence_t evidence = APP_IP_CONFLICT_EV_NONE;
     int i;
 
     vTaskDelay(pdMS_TO_TICKS(400));
     if (s_sta_netif == NULL ||
         esp_netif_get_ip_info(s_sta_netif, &ip_info) != ESP_OK) {
+        ESP_LOGW(TAG, "static ip conflict check: netif/ip info unavailable");
         goto done;
     }
     {
         struct netif *netif_lwip = (struct netif *)esp_netif_get_netif_impl(s_sta_netif);
 
         if (netif_lwip == NULL) {
+            ESP_LOGW(TAG, "static ip conflict check: lwip netif unavailable");
             goto done;
         }
         probe_ip.addr = ip_info.ip.addr;
@@ -957,24 +960,34 @@ static void app_sta_ip_conflict_check_task(void *arg)
         snprintf(ip_str, sizeof(ip_str), IPSTR, IP2STR(&ip_info.ip));
         if (etharp_find_addr(netif_lwip, &probe_ip, &entry_mac, &entry_ip) >= 0 &&
             entry_mac != NULL) {
-            if (esp_wifi_get_mac(WIFI_IF_STA, own_mac) == ESP_OK &&
-                memcmp(entry_mac->addr, own_mac, sizeof(own_mac)) == 0) {
+            if (esp_wifi_get_mac(WIFI_IF_STA, own_mac) != ESP_OK) {
+                /* 读取自身 MAC 失败 = 无法判定,不得误报 CONFLICT。 */
+                evidence = APP_IP_CONFLICT_EV_MAC_UNAVAILABLE;
+                ESP_LOGW(TAG, "static ip %s: own MAC unavailable, conflict unknown", ip_str);
+            } else if (memcmp(entry_mac->addr, own_mac, sizeof(own_mac)) == 0) {
+                evidence = APP_IP_CONFLICT_EV_OWN_MAC;
                 ESP_LOGI(TAG, "static ip %s: ARP entry is own MAC, no conflict", ip_str);
             } else {
-                conflict = true;
+                evidence = APP_IP_CONFLICT_EV_FOREIGN_MAC;
                 ESP_LOGW(TAG, "static ip CONFLICT: %s answered by %02x:%02x:%02x:%02x:%02x:%02x",
                          ip_str, entry_mac->addr[0], entry_mac->addr[1], entry_mac->addr[2],
                          entry_mac->addr[3], entry_mac->addr[4], entry_mac->addr[5]);
             }
         } else {
+            evidence = APP_IP_CONFLICT_EV_NO_ARP_ENTRY;
             ESP_LOGI(TAG, "static ip %s: no ARP answer, no conflict", ip_str);
         }
     }
 
 done:
-    app_wifi_runtime_lock();
-    s_wifi.sta_ip_conflict = conflict;
-    app_wifi_runtime_unlock();
+    {
+        app_ip_conflict_state_t state = app_ip_conflict_decide(evidence);
+
+        app_wifi_runtime_lock();
+        s_wifi.sta_ip_conflict = state;
+        app_wifi_runtime_unlock();
+        ESP_LOGI(TAG, "static ip conflict state=%s", app_ip_conflict_state_name(state));
+    }
     s_ip_conflict_task = NULL;
     vTaskDelete(NULL);
 }
@@ -984,10 +997,14 @@ static void app_sta_ip_conflict_check_start(void)
     if (s_ip_conflict_task != NULL) {
         return;
     }
+    /* 检查进行中:对外保持 UNKNOWN,避免把"尚未完成"读成 CLEAR。 */
+    app_wifi_runtime_lock();
+    s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
+    app_wifi_runtime_unlock();
     if (xTaskCreate(app_sta_ip_conflict_check_task, "ip_conflict", 2560, NULL, 3,
                     &s_ip_conflict_task) != pdPASS) {
         s_ip_conflict_task = NULL;
-        ESP_LOGW(TAG, "Failed to create static ip conflict check task");
+        ESP_LOGW(TAG, "static ip conflict check task create failed: state=unknown");
     }
 }
 
@@ -2675,7 +2692,7 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
             app_wifi_runtime_lock();
             s_wifi.sta_connected = false;
             s_wifi.sta_has_ip = false;
-            s_wifi.sta_ip_conflict = false;
+            s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
             /* DEF-NET-001:链路消亡即换代,旧代次的验证结论全部作废 */
             dying_gen = s_wifi.link_gen;   /* 换代前捕获:取消绑定旧代次 */
             s_wifi.link_gen++;
@@ -3195,7 +3212,7 @@ static void app_wifi_apply_cfg_common_reset(void)
     app_wifi_runtime_lock();
     s_wifi.sta_connected = false;
     s_wifi.sta_has_ip = false;
-    s_wifi.sta_ip_conflict = false;
+    s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
     s_wifi.sta_retries = 0;
     app_wifi_runtime_unlock();
     s_wifi_sta_connecting = false;
@@ -3898,7 +3915,7 @@ static void app_wifi_enter_offline(void)
         app_wifi_runtime_lock();
         s_wifi.sta_connected = false;
         s_wifi.sta_has_ip = false;
-        s_wifi.sta_ip_conflict = false;
+        s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
         s_wifi.sta_retries = 0;
         app_wifi_runtime_unlock();
         s_wifi_sta_connecting = false;

@@ -53,7 +53,7 @@
     "network.status": {
       "args": {},
       "data": {
-        "sta_connected": "bool", "sta_has_ip": "bool", "sta_ip": "string", "last_disconnect": "string",
+        "sta_connected": "bool", "sta_has_ip": "bool", "sta_ip": "string", "ip_conflict": "string(unknown|clear|conflict)", "last_disconnect": "string",
         "connected_ssid": "string", "connected_profile": "number", "internet_verified": "bool",
         "net_verify_stage": "string(none|internet|mqtt|skipped)", "nc_tcp_fails_last": "number",
         "nc_tcp_last_errno": "number", "rssi": "number", "channel": "number", "bssid": "string",
@@ -61,7 +61,7 @@
         "bluetooth": { "advertising": "bool", "adv_retry_count": "number", "rx_age_ms": "number", "conn": "number" }
       },
       "client_timeout_ms": 10000,
-      "notes": "sta_has_ip≠已联网；判联网看 internet_verified。僵尸链路判据：conn=1 且 rx_age_ms>90000（adv_retry_count 恒 0 不代表看门狗正常）"
+      "notes": "sta_has_ip≠已联网；判联网看 internet_verified。僵尸链路判据：conn=1 且 rx_age_ms>90000（adv_retry_count 恒 0 不代表看门狗正常）。ip_conflict 三态：unknown=未检查/检查失败/无法判定（含 DHCP 模式）；clear/conflict 仅在静态 IP 探测完成后出现。"
     },
     "network.scan": {
       "args": { "$ref": "见固件 cmd.c" },

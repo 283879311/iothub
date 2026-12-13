@@ -9,6 +9,7 @@
 #include "freertos/semphr.h"
 
 #include "constants.h"
+#include "ip_conflict.h"
 
 /* ===== M1 启动安全:配置应用阶段/失败记录/网络配置状态(设计稿 静态IP_M1启动安全设计稿_2026-11-03.md §3.1) ===== */
 
@@ -88,7 +89,7 @@ typedef struct {
     bool sta_connected;
     bool sta_has_ip;
     bool startup_connect_active;
-    bool sta_ip_conflict;       /* 静态 IP 冲突检测结果(ARP 探测,见 wifi.c) */
+    app_ip_conflict_state_t sta_ip_conflict;  /* M2-03 三态,见 ip_conflict.h */
     uint8_t sta_retries;
     int64_t startup_connect_deadline_ms;
     uint8_t scan_records_storage[WIFI_SCAN_LIST_SIZE * 512];

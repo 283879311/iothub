@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Verify the M2-03 tri-state wiring in main/wifi.c, main/runtime.h, main/cmd.c.
+
+The model test proves the policy mapping; this guard keeps the production
+call sites honest: MAC read failure must not become CONFLICT, task-create
+failure and resets must be UNKNOWN, and network.status must expose the
+tri-state string.
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+WIFI = (ROOT / "main" / "wifi.c").read_text(encoding="utf-8")
+RUNTIME = (ROOT / "main" / "runtime.h").read_text(encoding="utf-8")
+CMD = (ROOT / "main" / "cmd.c").read_text(encoding="utf-8")
+
+
+def body_of(text: str, anchor: str, last: bool = False) -> str:
+    start = text.rindex(anchor) if last else text.index(anchor)
+    end = text.index("\n}", start)
+    return text[start:end]
+
+
+task = body_of(WIFI, "static void app_sta_ip_conflict_check_task(void *arg)\n{")
+start_fn = body_of(WIFI, "static void app_sta_ip_conflict_check_start(void)\n{")
+
+checks = {
+    "RUNTIME_FIELD_TRI_STATE":
+        "app_ip_conflict_state_t sta_ip_conflict" in RUNTIME,
+    "TASK_TAKES_EVIDENCE":
+        "app_ip_conflict_evidence_t evidence" in task,
+    "TASK_MAC_UNAVAILABLE_UNKNOWN":
+        "APP_IP_CONFLICT_EV_MAC_UNAVAILABLE" in task
+        and "conflict = true" not in task,
+    "TASK_USES_DECIDE":
+        "app_ip_conflict_decide(evidence)" in task,
+    "TASK_LOGS_STATE":
+        "app_ip_conflict_state_name(state)" in task,
+    "START_SETS_UNKNOWN":
+        "APP_IP_CONFLICT_UNKNOWN" in start_fn,
+    "START_LOGS_CREATE_FAILURE":
+        "task create failed" in start_fn,
+    "RESETS_USE_UNKNOWN":
+        WIFI.count("s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;") >= 3,
+    "STATUS_EXPOSES_STRING":
+        '"ip_conflict"' in CMD and "app_ip_conflict_state_name(" in CMD,
+}
+
+failed = 0
+for name, ok in checks.items():
+    print(f"{name}={'PASS' if ok else 'FAIL'}")
+    if not ok:
+        failed += 1
+print(f"RESULT: {'PASS' if failed == 0 else 'FAIL'} ({failed} failures)")
+raise SystemExit(0 if failed == 0 else 1)
