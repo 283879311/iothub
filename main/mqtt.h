@@ -11,6 +11,9 @@ esp_err_t app_mqtt_apply_config(void);
 void app_mqtt_stop(void);
 void app_mqtt_restart_task(void *arg);
 bool app_mqtt_schedule_restart(void);
+/* 配置变更(MQTT 域)触发的强制重建:commit 点不得因"已连接"跳过。
+ * 与 app_mqtt_schedule_restart() 的 ENSURE 语义分开,避免误取消配置更新。 */
+bool app_mqtt_schedule_restart_forced(void);
 /* MQTT 是否正在做连接尝试(页面流避让用) */
 bool app_mqtt_connecting(void);
 /* 清除致命错误位(配置变更入口调用,1.3-43) */

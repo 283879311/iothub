@@ -134,6 +134,9 @@ app_mqtt_unlock();
 - 配置变更被 defer 合并 → 保留 FORCED，defer 结束后必定重建；
 - 两类请求同时被合并 → 取 max，FORCED 胜出。
 
+`app_mqtt_defer_timeout()` 与 `app_mqtt_defer_end()` 口径一致：消费
+`s_restart_pending_intent` 后按其重调度，并清零，避免超时路径遗留旧意图。
+
 ### 4.5 语义矩阵
 
 | 请求 | 已连接 | defer | 结果 |
@@ -172,16 +175,33 @@ app_mqtt_unlock();
 | POKE+FORCED 同时 defer | `DEFER_MERGE_*`（取 max，FORCED 胜出） | PASS |
 | 并发 FORCED vs commit | `RACE_FORCED_*`（FORCED 不丢，最终恰好一次 apply） | PASS |
 
-模型覆盖的是设计协议，不证明生产代码行为；实现落地时需补 source guard 断言
-（commit 顺序、forced 调用点、pending_intent 重调度）并重新运行。
+模型覆盖的是设计协议，不证明生产代码行为；实现在同一分支落地时已补 source guard
+断言（commit 顺序、forced 调用点、pending_intent 重调度、defer timeout 路径），
+并随 `make -C tests/mqtt_restart_guard run` 一起通过。源级断言只证明结构，
+不替代 ESP-IDF 构建与设备验证。
 
-## 6. 实现计划（另行授权）
+## 6. 实现与验证（2026-12-13 更新）
 
-1. `main/mqtt.c`：意图字段、`schedule_restart_forced()`、commit 跳过、defer_end 重调度；
-2. `main/mqtt.h`：新增接口声明与注释（仅 BLE/MQTT 内部使用）；
-3. `main/config_apply.c`：MQTT 域改调 `app_mqtt_schedule_restart_forced()`；
-4. `tests/mqtt_restart_guard/test_source_guard.py`：新增源级断言；
-5. 构建 + Host 回归；设备复测**不自动**安排，需单独授权。
+已实现（分支 `feat/c15-poke-restart-cancel-20261213`）：
+
+1. `main/mqtt.c`：意图字段、`schedule_restart_intent()` 内部入口、
+   commit 跳过、两处 defer 合并意图、`defer_end`/`defer_timeout` 按
+   `pending_intent` 重调度、任务退出清理意图；
+2. `main/mqtt.h`：新增 `app_mqtt_schedule_restart_forced()`；
+3. `main/config_apply.c`：MQTT 域改调 forced；
+4. `tests/mqtt_restart_guard/test_source_guard.py`：新增 10 项源级断言
+   （意图合并、commit 顺序、skip 位置、forced 调用点、defer 重调度）；
+5. 退避注释按实际表 `2/5/10/20/30 s` 校正。
+
+验证状态：
+
+```text
+Host 模型（原）           PASS
+Host 模型（poke-cancel）  PASS
+source guard              PASS
+ESP-IDF 构建              NOT_RUN（需单独授权）
+设备复测                  NOT_RUN（需单独授权）
+```
 
 ## 7. 风险与限制
 

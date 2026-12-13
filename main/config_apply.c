@@ -687,9 +687,11 @@ esp_err_t config_apply_domain_apply(cfg_domain_t domain)
         return ESP_OK;
 
     case CFG_DOMAIN_MQTT:
-        /* 1.3-43:配置变更 = 用户明确要重连,先清致命位再调度 */
+        /* 1.3-43:配置变更 = 用户明确要重连,先清致命位再调度。
+         * 使用 FORCED 意图:commit 点不得因"已连接"跳过配置重建
+         * (C15-2 poke-only 取消只作用于 netcheck poke)。 */
         app_mqtt_clear_fatal();
-        return app_mqtt_schedule_restart() ? ESP_OK : ESP_FAIL;
+        return app_mqtt_schedule_restart_forced() ? ESP_OK : ESP_FAIL;
 
     case CFG_DOMAIN_BT:
         /* 重启生效:角色/设备名已落盘,运行时动作由重启完成(避免热重配,见第 21 项) */

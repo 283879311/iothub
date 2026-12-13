@@ -1243,10 +1243,28 @@ static bool app_mqtt_schedule_boost(void)
 
 /* ---- 应用层重连退避 ----
  * 关闭 esp-mqtt 内建固定 5s 自动重连后,由 mqtt_restart 任务按指数退避重连:
- * 连接正常时的配置变更仅等 200ms(step=0);连续失败 1s→2→4→8→16→30s。
- * s_restart_backoff_step 仅该任务自增、由 MQTT_EVENT_CONNECTED 复位(单写者,无需加锁)。 */
+ * 连接正常时的配置变更仅等 2s(step=0);连续失败 5→10→20→30s。
+ * s_restart_backoff_step 仅该任务自增、由 MQTT_EVENT_CONNECTED 复位(单写者,无需加锁)。
+ * 注意:step=0 同时是"连接成功复位"与"poke 立即推进"的共享信号,
+ * 因此 commit 点另用 restart intent 判断请求是否已过时(见下)。 */
 #define APP_MQTT_BACKOFF_MAX_STEP 6
 static uint8_t s_restart_backoff_step = 0;
+
+/* Restart intent: 请求来源分级,合并时取最大值。
+ * POKE   = netcheck poke,commit 时已连接则可跳过;
+ * ENSURE = GOT_IP/DISCONNECTED/defer_end/boot 等"确保在线"请求;
+ * FORCED = 配置变更(MQTT 域),永不可跳过。 */
+typedef enum {
+    APP_MQTT_RESTART_INTENT_NONE = 0,
+    APP_MQTT_RESTART_INTENT_POKE,
+    APP_MQTT_RESTART_INTENT_ENSURE,
+    APP_MQTT_RESTART_INTENT_FORCED,
+} app_mqtt_restart_intent_t;
+
+static app_mqtt_restart_intent_t s_restart_intent = APP_MQTT_RESTART_INTENT_NONE;
+static app_mqtt_restart_intent_t s_restart_pending_intent = APP_MQTT_RESTART_INTENT_NONE;
+
+static bool app_mqtt_schedule_restart_intent(app_mqtt_restart_intent_t intent);
 
 /* G3 operation 冲突协调：只延迟客户端重建，不延迟连接状态记录/stop。 */
 #define APP_MQTT_RESTART_DEFER_MAX_MS 15000
@@ -1282,6 +1300,7 @@ static bool app_mqtt_defer_timer_ensure(void)
 static void app_mqtt_defer_timeout(void *arg)
 {
     bool pending = false;
+    app_mqtt_restart_intent_t pending_intent = APP_MQTT_RESTART_INTENT_NONE;
 
     (void)arg;
     app_mqtt_lock();
@@ -1289,12 +1308,14 @@ static void app_mqtt_defer_timeout(void *arg)
         s_restart_deferred = false;
         s_restart_defer_depth = 0;
         pending = s_restart_pending;
+        pending_intent = s_restart_pending_intent;
         s_restart_pending = false;
+        s_restart_pending_intent = APP_MQTT_RESTART_INTENT_NONE;
     }
     app_mqtt_unlock();
     if (pending) {
         ESP_LOGW(TAG, "restart defer timeout: release pending restart");
-        (void)app_mqtt_schedule_restart();
+        (void)app_mqtt_schedule_restart_intent(pending_intent);
     }
 }
 
@@ -1380,6 +1401,7 @@ void app_mqtt_defer_restart_end(void)
 {
     bool last = false;
     bool pending = false;
+    app_mqtt_restart_intent_t pending_intent = APP_MQTT_RESTART_INTENT_NONE;
 
     app_mqtt_lock();
     if (s_restart_defer_depth > 0) {
@@ -1389,7 +1411,9 @@ void app_mqtt_defer_restart_end(void)
         s_restart_deferred = false;
         last = true;
         pending = s_restart_pending;
+        pending_intent = s_restart_pending_intent;
         s_restart_pending = false;
+        s_restart_pending_intent = APP_MQTT_RESTART_INTENT_NONE;
     }
     app_mqtt_unlock();
 
@@ -1397,9 +1421,12 @@ void app_mqtt_defer_restart_end(void)
         if (s_restart_defer_timer != NULL) {
             (void)esp_timer_stop(s_restart_defer_timer);
         }
-        ESP_LOGI(TAG, "restart defer end pending=%d", (int)pending);
+        ESP_LOGI(TAG, "restart defer end pending=%d intent=%d",
+                 (int)pending, (int)pending_intent);
         if (pending) {
-            (void)app_mqtt_schedule_restart();
+            /* 保留合并前的最大意图:纯 poke 请求在 defer 结束后仍可被
+             * "已连接"判定跳过;配置变更(FORCED)合并后仍必定重建。 */
+            (void)app_mqtt_schedule_restart_intent(pending_intent);
         }
     }
 }
@@ -1911,6 +1938,9 @@ static void app_mqtt_restart_task_fn(void *arg)
             xEventGroupClearBits(s_mqtt.stop_events, MQTT_STOP_EVENT_RESTART);
             app_mqtt_lock();
             s_mqtt.restart_task = NULL;
+            /* 任务退出即丢弃未消费的意图,避免旧 POKE 影响下一次重建。 */
+            s_restart_intent = APP_MQTT_RESTART_INTENT_NONE;
+            s_restart_pending_intent = APP_MQTT_RESTART_INTENT_NONE;
             app_mqtt_unlock();
             vTaskDelete(NULL);
             return;
@@ -1949,6 +1979,9 @@ static void app_mqtt_restart_task_fn(void *arg)
             xEventGroupClearBits(s_mqtt.stop_events, MQTT_STOP_EVENT_RESTART);
             app_mqtt_lock();
             s_mqtt.restart_task = NULL;
+            /* 任务退出即丢弃未消费的意图,避免旧 POKE 影响下一次重建。 */
+            s_restart_intent = APP_MQTT_RESTART_INTENT_NONE;
+            s_restart_pending_intent = APP_MQTT_RESTART_INTENT_NONE;
             app_mqtt_unlock();
             vTaskDelete(NULL);
             return;
@@ -1964,6 +1997,9 @@ static void app_mqtt_restart_task_fn(void *arg)
             deferred = s_restart_deferred;
             if (deferred) {
                 s_restart_pending = true;
+                if (s_restart_intent > s_restart_pending_intent) {
+                    s_restart_pending_intent = s_restart_intent;
+                }
             }
             app_mqtt_unlock();
             if (deferred) {
@@ -1995,10 +2031,25 @@ static void app_mqtt_restart_task_fn(void *arg)
         app_mqtt_lock();
         if (s_restart_deferred) {
             s_restart_pending = true;
+            if (s_restart_intent > s_restart_pending_intent) {
+                s_restart_pending_intent = s_restart_intent;
+            }
             app_mqtt_unlock();
             ESP_LOGI(TAG, "restart attempt deferred at commit/merged");
             continue;
         }
+        /* Poke 过时判定:netcheck 的 poke 在宽限期后排队,若 commit 前
+         * MQTT 已连上,重建只会拆掉刚恢复的链路(2026-12-13 设备实测
+         * 约 1.1s 多余断连)。意图保留,使同一请求的重复通知继续跳过;
+         * 断链(connected=false)或 ENSURE/FORCED 升级后自然放行。
+         * FORCED(配置变更)永不在此跳过。 */
+        if (s_restart_intent == APP_MQTT_RESTART_INTENT_POKE && s_mqtt.connected) {
+            s_restart_backoff_step = 0;
+            app_mqtt_unlock();
+            ESP_LOGI(TAG, "restart skipped: poke target already connected");
+            continue;
+        }
+        s_restart_intent = APP_MQTT_RESTART_INTENT_NONE;
         s_restart_active = true;
         app_mqtt_unlock();
         if (app_mqtt_apply_config() != ESP_OK) {
@@ -2010,17 +2061,24 @@ static void app_mqtt_restart_task_fn(void *arg)
     }
 }
 
-bool app_mqtt_schedule_restart(void)
+static bool app_mqtt_schedule_restart_intent(app_mqtt_restart_intent_t intent)
 {
     TaskHandle_t h = NULL;
     BaseType_t rt;
+
     app_mqtt_ensure_runtime_init();
     /* Keep check/create/register in one critical section: two concurrent
      * schedulers must not both pass the NULL-handle check and create workers.
      * The worker blocks on its notification until after registration. */
     app_mqtt_lock();
+    if (intent > s_restart_intent) {
+        s_restart_intent = intent;
+    }
     if (s_restart_deferred) {
         s_restart_pending = true;
+        if (intent > s_restart_pending_intent) {
+            s_restart_pending_intent = intent;
+        }
         app_mqtt_unlock();
         ESP_LOGI(TAG, "restart request deferred/merged");
         return true;
@@ -2045,6 +2103,16 @@ bool app_mqtt_schedule_restart(void)
     return true;
 }
 
+bool app_mqtt_schedule_restart(void)
+{
+    return app_mqtt_schedule_restart_intent(APP_MQTT_RESTART_INTENT_ENSURE);
+}
+
+bool app_mqtt_schedule_restart_forced(void)
+{
+    return app_mqtt_schedule_restart_intent(APP_MQTT_RESTART_INTENT_FORCED);
+}
+
 void app_mqtt_restart_task(void *arg)
 {
     (void)arg;
@@ -2056,9 +2124,10 @@ void app_mqtt_poke_restart(void)
     /* DEF-NET-001(netcheck P2-3 修订):高退避档(20/30s)下 pending restart
      * 会等完整档,netcheck 的验证窗口必超时 —— 归零后再拉起。
      * 写者纪律:step 归零点 = CONNECTED(明确成功)与本函数(明确要求),
-     * 均在 mqtt.c 内;单写者假设按此口径维持。 */
+     * 均在 mqtt.c 内;单写者假设按此口径维持。
+     * POKE 意图允许 commit 点在"已连接"时跳过该请求(C15-2 poke-only 取消)。 */
     s_restart_backoff_step = 0;
-    (void)app_mqtt_schedule_restart();
+    (void)app_mqtt_schedule_restart_intent(APP_MQTT_RESTART_INTENT_POKE);
 }
 
 void app_mqtt_on_io_change(void)
