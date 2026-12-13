@@ -97,7 +97,7 @@ S6 当前状态、设备身份门禁、阶段 A/B 结论及操作授权边界统
 ### 6.3 静态 IP 启动安全：M1 实现、M2 缺口与 M4 边界
 
 - **M1 核心已进入当前源码**：`main/wifi.c` 已包含 `app_wifi_boot_apply_or_recover()`、`app_wifi_recover_from_apply_failure()`、RAM LKG、DHCP rescue、offline gate/quiesce 等路径。早期 M1 PR 草案中“未实施/待合并”的状态已过时；历史测试矩阵可用于追踪覆盖面，但不能据此宣称 M1-01～M1-10 全部设备验收 PASS。
-- **M2 静态参数语义校验仍有缺口**：当前 `main/config_apply.c` 的 `cfg_validate_static_ip_cross()` 检查 IP/网关/掩码字段存在、IPv4 格式合法且非 0.0.0.0、DNS 非空时格式合法；尚未检查掩码连续性、IP 与网关同子网、网络/广播地址、IP 与网关相同等约束。非法组合可能通过当前交叉校验，需单独评审并补充测试。2026-12-13 更新：M2-01 已补静态 IP 跨字段校验（`main/cfg_ipv4.c`，Host `tests/config_validate`）；DNS 应用（M2-02）与 ARP 冲突三态（M2-03）仍未覆盖。
+- **M2 静态参数语义校验仍有缺口**：当前 `main/config_apply.c` 的 `cfg_validate_static_ip_cross()` 检查 IP/网关/掩码字段存在、IPv4 格式合法且非 0.0.0.0、DNS 非空时格式合法；尚未检查掩码连续性、IP 与网关同子网、网络/广播地址、IP 与网关相同等约束。非法组合可能通过当前交叉校验，需单独评审并补充测试。2026-12-13 更新：M2-01 已补静态 IP 跨字段校验（`main/cfg_ipv4.c`，Host `tests/config_validate`），并随 PR #8 合入 `main@0c89ffaf`；DNS 应用（M2-02）与 ARP 冲突三态（M2-03）仍未覆盖。
 - **M4 持久化两阶段提交/回滚尚未实现**：当前 RAM LKG 与 DHCP rescue 是运行期启动恢复，不等于 NVS VALID/PENDING 两段提交；救援不会自动修正持久化静态配置，后续启动仍可能再次进入救援路径。M4 是否纳入 1.3 交付范围须单独决策，不在本次文档整理中扩展实现。
 - M1 板级故障注入和恢复覆盖以 [静态 reapply P0 设备验收报告](../archive/2026-11/静态reapply_P0设备验收报告_2026-11-05.md) 与 [P1 设备验收报告](../archive/2026-11/静态reapply_P1设备验收报告_2026-11-05.md) 的原始镜像、设备和场景为边界；源码存在、历史局部 PASS 或计划矩阵均不等于完整 M1 验收通过。
 
