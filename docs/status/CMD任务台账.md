@@ -40,6 +40,8 @@
 
 8. **M2-02 静态 DNS 应用**：已通过 PR #9 合入 `main`（merge commit `ba74c3cf`，head `f3b538f2`）。语义：空 DNS 槽写入 `0.0.0.0` 清除、非空写入并检查返回值、失败阶段 `static_set_dns`/`dhcpc_dns_clear`、DHCP 切换先清除；config 层 `empty_keeps` 不变。复审修正 `f3b538f2` 让静态 helper 使用调用方配置快照，LKG 恢复不再重读全局 `s_config`（同时覆盖 IP/GW/netmask）。证据：DNS Host 23 项 + source guard 6 项 + M2-01 回归 36 项 PASS（本地）、build `1.3-f3b538f2`/`46a083b58`（本地）、CI 六套件 PASS（不含新增测试）；`DEVICE = NOT_RUN`。source guard 为结构检查，不等于 LKG 故障恢复集成测试。M2-03（ARP 三态）未开始。
 
+9. **M2-03 静态 IP 冲突三态**：已通过 PR #10 合入 `main`（merge commit `cfca2a2b`，head `b5cd876e`）。三态 `unknown/clear/conflict`；自身 MAC 读取失败、任务创建失败、未完成检查、DHCP 模式均为 `unknown`；`network.status.ip_conflict` 为加法字段。生命周期：代次在 GOT_IP 请求时捕获，发布/补探测前复核静态模式/代次/链路，旧 worker 结果丢弃（在途探测不立即取消，但结果不会发布）。证据：Host 10 项 + source guard 20 项 + 回归 PASS（本地）、build `1.3-b5cd876e`/`f624ace37`（本地）、CI 7 套件 PASS；`DEVICE = NOT_RUN`。
+
 ### 2.1 P0 正式状态与关闭路径
 
 > 本小节是 P0 正式状态、关闭路径、处置词表和关闭条件的唯一维护入口；阶段性基线 §2 仅提供审核依据和技术解释。
