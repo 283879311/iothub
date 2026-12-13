@@ -1,0 +1,198 @@
+# C15-2 poke-only restart 取消设计（2026-12-13）
+
+> 文档状态：PENDING（设计待审）。设计成熟度：DESIGN_CANDIDATE。
+> 范围：仅设计 + 纯 Host 模型测试；**不修改生产代码**，不构建 ESP-IDF 镜像，不操作设备。
+> 基线：`main@d5626ef8073e0587e6acb6cdaef6447da312f110`。
+> 关联记录（在文档审查分支 `review/final-b1-clean-20261206 @ 99a8476b`，尚未合入 `main`）：
+> `docs/reviews/CMD/C15-2_BUSY诊断设备执行_2026-12-13.md`、
+> `docs/reviews/CMD/C15-2_netcheck_poke_restart观察_2026-12-13.md`。
+
+## 1. 背景
+
+设备执行 C15-2 时观察到：netcheck 在 MQTT 宽限期后 poke restart，MQTT 随后自行连上，
+但已排队的 restart 仍在连接后 340 ms 执行，造成约 1.1 s 多余断连。
+
+```text
+183393  netcheck: mqtt not up after grace -> poke restart
+184593  netcheck: ok gen=5 stage=mqtt
+184953  MQTT connected
+185293  mqtt restart attempt (backoff step 1)
+186073  MQTT connected
+```
+
+该现象**不归因 PR #7**：PR #7 解决的是 restart 与 tryconnect 的 defer 原子交接；
+本次是另一个问题——restart 意图已排队，但执行前不判断它是否已过时。
+
+## 2. 源码事实（main@d5626ef8）
+
+| 事实 | 位置/结论 |
+|---|---|
+| 宽限期与 poke | `netcheck.c:363-388`：4 s 宽限；仍未连接才 `app_mqtt_poke_restart()` |
+| poke | `mqtt.c:2054-2062`：`s_restart_backoff_step = 0` 后 `app_mqtt_schedule_restart()` |
+| 连接成功 | `mqtt.c:1470`：`s_restart_backoff_step = 0`（“连上即复位退避”） |
+| 退避等待 | `mqtt.c:1930-1941`：`while (remain_ms > 0 && s_restart_backoff_step > 0)`，step=0 立即跳过等待 |
+| commit 点 | `mqtt.c:2003-2010`：只检查 `s_restart_deferred`，然后 `s_restart_active=true` → `app_mqtt_apply_config()` |
+| apply 入口 | `mqtt.c:1782-1800`：`app_mqtt_apply_config()` 会停止旧客户端并重建 |
+| 强制重启调用点 | `config_apply.c:692`（MQTT 域）：`app_mqtt_clear_fatal()` + `app_mqtt_schedule_restart()` |
+| 退避表 | `mqtt.c:1407-1419`：`{2000,5000,10000,20000,30000,...}` |
+
+两个关键事实：
+
+1. `s_restart_backoff_step = 0` 是**双重语义**：既是“连接成功复位”，也是“poke 立即推进”。
+   worker 无法区分，CONNECTED 本身也会释放等待中的 worker。
+2. commit 点只做 defer 判定，**不检查 `s_mqtt.connected` 或请求来源**。
+
+附注：`mqtt.c` worker 附近注释仍写 `200ms/1s/2s/4s/8s/16s/30s`，与退避表
+`2/5/10/20/30 s` 不一致，属注释漂移，建议在实现补丁中一并校正（不影响本设计）。
+
+## 3. 设计目标与非目标
+
+目标：
+
+- netcheck poke 触发的 restart，在 commit 前 MQTT 已连接时**跳过**；
+- 配置变更（MQTT 域）触发的重建**永不被跳过**；
+- 不改变现有 defer/active 互斥与 pending 交接语义。
+
+非目标：
+
+- 不取消 GOT_IP / STA_DISCONNECTED 触发的 ENSURE 重启（保守保留）；
+- 不引入“已连接就全局跳过”的规则；
+- 不在本轮修改生产代码或安排设备复测。
+
+## 4. 设计
+
+### 4.1 重启意图
+
+```c
+typedef enum {
+    APP_MQTT_RESTART_INTENT_NONE = 0,
+    APP_MQTT_RESTART_INTENT_POKE,     /* netcheck：已连接则可取消 */
+    APP_MQTT_RESTART_INTENT_ENSURE,   /* GOT_IP / DISCONNECTED / defer_end / boot */
+    APP_MQTT_RESTART_INTENT_FORCED,   /* config_apply MQTT 域：永不可取消 */
+} app_mqtt_restart_intent_t;
+
+static app_mqtt_restart_intent_t s_restart_intent;          /* 待处理请求 */
+static app_mqtt_restart_intent_t s_restart_pending_intent;  /* defer 期间合并 */
+```
+
+全部字段由既有 `app_mqtt_lock` 保护，不新增锁。
+
+### 4.2 接口
+
+```c
+bool app_mqtt_schedule_restart(void);          /* 语义不变：ENSURE */
+bool app_mqtt_schedule_restart_forced(void);   /* 新增：FORCED，供 config_apply MQTT 域 */
+void app_mqtt_poke_restart(void);              /* POKE */
+```
+
+- `schedule(intent)` 锁内执行 `s_restart_intent = max(s_restart_intent, intent)`；
+- deferred 时同时 `s_restart_pending_intent = max(...)` 并置 `s_restart_pending=true`；
+- 其余单飞创建/注册逻辑不变（PR #6/#7 语义保留）。
+
+### 4.3 commit 点
+
+在现有 defer 检查同一临界区内追加：
+
+```c
+app_mqtt_lock();
+if (s_restart_deferred) {
+    s_restart_pending = true;
+    s_restart_pending_intent = max(s_restart_pending_intent, s_restart_intent);
+    app_mqtt_unlock();
+    ESP_LOGI(TAG, "restart attempt deferred at commit/merged");
+    continue;
+}
+if (s_restart_intent == INTENT_POKE && s_mqtt.connected) {
+    /* 意图保留：同一请求的重复通知继续跳过；断链或升级后自然失效 */
+    s_restart_backoff_step = 0;
+    app_mqtt_unlock();
+    ESP_LOGI(TAG, "restart skipped: poke target already connected");
+    continue;
+}
+s_restart_intent = INTENT_NONE;
+s_restart_active = true;
+app_mqtt_unlock();
+```
+
+要点：
+
+- `s_mqtt.connected` 在 `MQTT_EVENT_CONNECTED` 中同样由 `app_mqtt_lock` 保护，
+  判定与 active 声明在同一临界区，无新竞态；
+- POKE 跳过时**不清除**意图：重复通知（多次 poke 的多个 notify）继续跳过，
+  而不是在意图为 NONE 时回落为“直接 apply”；
+- 断链后 `connected=false`，下一次 commit 自然进入 apply；
+- ENSURE/FORCED 提升后绕过跳过条件；
+- 判定到 `apply_config()` 之间仍有极小窗口（微秒级），目标是把确定性的
+  秒级多余断连收敛掉，不宣称完全消除。
+
+### 4.4 defer 交接
+
+`app_mqtt_defer_end()` 目前用 `app_mqtt_schedule_restart()` 重调度。
+设计改为用 `s_restart_pending_intent` 重调度：
+
+- 仅 poke 被 defer 合并 → 保留 POKE，defer 结束后已连接则仍可跳过；
+- 配置变更被 defer 合并 → 保留 FORCED，defer 结束后必定重建；
+- 两类请求同时被合并 → 取 max，FORCED 胜出。
+
+### 4.5 语义矩阵
+
+| 请求 | 已连接 | defer | 结果 |
+|---|---|---|---|
+| POKE | 否 | 否 | apply |
+| POKE | 是 | 否 | skip（意图保留） |
+| ENSURE | 是 | 否 | apply |
+| FORCED | 是 | 否 | apply |
+| POKE→FORCED | 是 | 否 | apply |
+| POKE→ENSURE | 是 | 否 | apply |
+| POKE | — | 是 | defer pending(POKE) |
+| FORCED | — | 是 | defer pending(FORCED) |
+| POKE（defer 结束后） | 是 | 否 | skip |
+| FORCED（defer 结束后） | 是 | 否 | apply |
+
+## 5. Host 模型测试
+
+测试文件：`tests/mqtt_restart_guard/test_poke_cancel_guard.c`（独立 pthread 模型，test-only）。
+原 `test_mqtt_restart_guard.c` 保持不变（避免单文件超过 600 行）；
+`Makefile` 的 `run` 目标同时运行两个模型与既有 source guard。
+
+本轮已加入并通过（`make -C tests/mqtt_restart_guard run`：新模型 0 failures、
+原模型 0 failures、source guard 0 failures）：
+
+| 用例 | 断言组 | 结果 |
+|---|---|---|
+| POKE + 已连接 | `POKE_SKIP_*`（不 apply、skip 计数、step 归零、意图保留） | PASS |
+| POKE + 未连接 | `POKE_OFFLINE_*`（apply、意图清零） | PASS |
+| FORCED + 已连接 | `FORCED_CONNECTED_*`（apply、不 skip） | PASS |
+| ENSURE + 已连接 | `ENSURE_CONNECTED_*`（apply） | PASS |
+| POKE→FORCED / POKE→ENSURE | `ESCALATE_*`（apply） | PASS |
+| POKE skip 后断链 | `POKE_DOWN_*`（skip 后断链再 commit → apply） | PASS |
+| 两次 POKE 合并 | `POKE_COALESCE_*`（两次 skip、0 apply） | PASS |
+| POKE + defer 交接 | `DEFER_POKE_*`（pending 不丢、按 POKE 重调度、结束后已连接则 skip） | PASS |
+| FORCED + defer 交接 | `DEFER_FORCED_*`（pending 保留 FORCED、结束后 apply） | PASS |
+| POKE+FORCED 同时 defer | `DEFER_MERGE_*`（取 max，FORCED 胜出） | PASS |
+| 并发 FORCED vs commit | `RACE_FORCED_*`（FORCED 不丢，最终恰好一次 apply） | PASS |
+
+模型覆盖的是设计协议，不证明生产代码行为；实现落地时需补 source guard 断言
+（commit 顺序、forced 调用点、pending_intent 重调度）并重新运行。
+
+## 6. 实现计划（另行授权）
+
+1. `main/mqtt.c`：意图字段、`schedule_restart_forced()`、commit 跳过、defer_end 重调度；
+2. `main/mqtt.h`：新增接口声明与注释（仅 BLE/MQTT 内部使用）；
+3. `main/config_apply.c`：MQTT 域改调 `app_mqtt_schedule_restart_forced()`；
+4. `tests/mqtt_restart_guard/test_source_guard.py`：新增源级断言；
+5. 构建 + Host 回归；设备复测**不自动**安排，需单独授权。
+
+## 7. 风险与限制
+
+- commit 判定与 apply 之间仍有微秒级窗口，不是严格无锁证明；
+- ENSURE 保持不可取消，poke 被 defer 合并且随后有 ENSURE 请求时会保守重建；
+- POKE 意图在跳过期间保留，若后续无任何新请求则长期为 POKE；
+  它只影响后续 poke（继续跳过），断链或任何 ENSURE/FORCED 都会解除；
+- 模型测试不覆盖真实任务通知计数与 ACK gate 时序，设备行为需另行验证。
+
+## 8. 边界
+
+- 本文不修改源码、Contract、CMake 或设备；
+- 不改变 C15-2 `PARTIAL`、CMD-15 `TEST_PENDING`、D-05 冻结状态；
+- 不涉及 P2、hook 目标实验或 attributes 采集方式。
