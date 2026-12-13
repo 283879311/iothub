@@ -11,6 +11,7 @@ $(BIN): $(SRCS) ../../main/sta_dns_plan.h
 
 run: $(BIN)
 	./$(BIN)
+	python3 test_source_guard.py
 
 clean:
 	rm -f $(BIN)

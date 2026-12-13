@@ -152,7 +152,8 @@ static esp_err_t app_wifi_retry_with_pmf_required(void);
 
 /* ===== M1 启动安全(设计稿 静态IP_M1启动安全设计稿_2026-11-03.md §3)=====
  * 定义分散在原 apply/static 配置区与恢复链区;先集中声明,调用点遍布本文件。 */
-static esp_err_t app_configure_sta_static_ip(app_wifi_apply_stage_t *stage_out);
+static esp_err_t app_configure_sta_static_ip(const app_wifi_apply_cfg_t *cfg,
+                                             app_wifi_apply_stage_t *stage_out);
 static esp_err_t app_wifi_apply_cfg(const app_wifi_apply_cfg_t *cfg,
                                     app_wifi_apply_stage_t *stage_out);
 
@@ -1122,16 +1123,26 @@ static esp_err_t app_apply_sta_dns_plan(const sta_dns_plan_t *plan,
     return ESP_OK;
 }
 
-static esp_err_t app_configure_sta_static_ip(app_wifi_apply_stage_t *stage_out)
+static esp_err_t app_configure_sta_static_ip(const app_wifi_apply_cfg_t *cfg,
+                                             app_wifi_apply_stage_t *stage_out)
 {
     esp_netif_ip_info_t ip_info = {0};
-    char ip_str[sizeof(s_config.sta_static_ip)];
-    char gw_str[sizeof(s_config.sta_static_gateway)];
-    char mask_str[sizeof(s_config.sta_static_netmask)];
-    char dns1_str[sizeof(s_config.sta_static_dns1)];
-    char dns2_str[sizeof(s_config.sta_static_dns2)];
+    char ip_str[sizeof(cfg->static_ip)];
+    char gw_str[sizeof(cfg->static_gw)];
+    char mask_str[sizeof(cfg->static_mask)];
+    char dns1_str[sizeof(cfg->static_dns1)];
+    char dns2_str[sizeof(cfg->static_dns2)];
     esp_err_t err;
 
+    /* 必须使用调用方传入的配置快照(而非全局 s_config):LKG 恢复会用
+     * 旧快照调用 app_wifi_apply_cfg(),若这里重读全局,失败恢复会再次
+     * 应用新配置的静态 IP/DNS,而不是恢复 LKG。 */
+    if (cfg == NULL) {
+        if (stage_out != NULL) {
+            *stage_out = APP_WIFI_APPLY_STAGE_STATIC_PARSE;
+        }
+        return ESP_ERR_INVALID_ARG;
+    }
     if (s_sta_netif == NULL) {
         if (stage_out != NULL) {
             *stage_out = APP_WIFI_APPLY_STAGE_STATIC_PARSE;
@@ -1139,13 +1150,11 @@ static esp_err_t app_configure_sta_static_ip(app_wifi_apply_stage_t *stage_out)
         return ESP_ERR_INVALID_STATE;
     }
 
-    app_config_lock();
-    app_copy_string(ip_str, sizeof(ip_str), s_config.sta_static_ip);
-    app_copy_string(gw_str, sizeof(gw_str), s_config.sta_static_gateway);
-    app_copy_string(mask_str, sizeof(mask_str), s_config.sta_static_netmask);
-    app_copy_string(dns1_str, sizeof(dns1_str), s_config.sta_static_dns1);
-    app_copy_string(dns2_str, sizeof(dns2_str), s_config.sta_static_dns2);
-    app_config_unlock();
+    app_copy_string(ip_str, sizeof(ip_str), cfg->static_ip);
+    app_copy_string(gw_str, sizeof(gw_str), cfg->static_gw);
+    app_copy_string(mask_str, sizeof(mask_str), cfg->static_mask);
+    app_copy_string(dns1_str, sizeof(dns1_str), cfg->static_dns1);
+    app_copy_string(dns2_str, sizeof(dns2_str), cfg->static_dns2);
 
 #ifdef APP_WIFI_FAULT_INJECT
     if (app_wifi_test_take_failure(APP_WIFI_APPLY_STAGE_STATIC_PARSE)) {
@@ -3643,7 +3652,7 @@ static esp_err_t app_wifi_apply_cfg(const app_wifi_apply_cfg_t *cfg,
     }
 
     if (cfg->sta_use_static) {
-        err = app_configure_sta_static_ip(&stage);
+        err = app_configure_sta_static_ip(cfg, &stage);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "apply_cfg: static ip config failed: %s", esp_err_to_name(err));
             goto out_fail;
