@@ -35,6 +35,8 @@ static intent_t g_pending_intent;
 static bool g_deferred;
 static bool g_pending;
 static bool g_connected;
+static bool g_poke_queued;
+static bool g_pending_poke;
 static bool g_active;
 static unsigned g_step;
 static int g_apply_count;
@@ -59,6 +61,8 @@ static void reset_state(void)
     g_deferred = false;
     g_pending = false;
     g_connected = false;
+    g_poke_queued = false;
+    g_pending_poke = false;
     g_active = false;
     g_step = 0;
     g_apply_count = 0;
@@ -74,10 +78,16 @@ static void schedule(intent_t intent)
     if (intent > g_intent) {
         g_intent = intent;
     }
+    if (intent == INTENT_POKE) {
+        g_poke_queued = true;
+    }
     if (g_deferred) {
         g_pending = true;
         if (intent > g_pending_intent) {
             g_pending_intent = intent;
+        }
+        if (intent == INTENT_POKE) {
+            g_pending_poke = true;
         }
     }
     g_notify_count++;
@@ -121,6 +131,7 @@ static bool defer_begin(void)
 static void defer_end(void)
 {
     bool pending = false;
+    bool pending_poke = false;
     intent_t pending_intent = INTENT_NONE;
 
     pthread_mutex_lock(&g_lock);
@@ -128,12 +139,17 @@ static void defer_end(void)
         g_deferred = false;
         pending = g_pending;
         pending_intent = g_pending_intent;
+        pending_poke = g_pending_poke;
         g_pending = false;
         g_pending_intent = INTENT_NONE;
+        g_pending_poke = false;
     }
     pthread_mutex_unlock(&g_lock);
     if (pending) {
         g_schedule_count++;
+        if (pending_poke) {
+            g_poke_queued = true;
+        }
         schedule(pending_intent);
     }
 }
@@ -149,8 +165,11 @@ static bool commit(void)
         if (g_intent > g_pending_intent) {
             g_pending_intent = g_intent;
         }
+        if (g_poke_queued) {
+            g_pending_poke = true;
+        }
         committed = false;
-    } else if (g_intent == INTENT_POKE && g_connected) {
+    } else if (g_connected && g_poke_queued && g_intent < INTENT_ENSURE) {
         /* Sticky POKE: queued duplicate notifications skip again instead of
          * rebuilding; a disconnect or intent escalation bypasses the skip. */
         g_step = 0;
@@ -336,6 +355,18 @@ static void *commit_worker(void *arg)
     return NULL;
 }
 
+static void test_poke_merged_with_ensure(void)
+{
+    reset_state();
+    schedule(INTENT_ENSURE);
+    poke();              /* merges into ENSURE and queues a second notify */
+    connected();
+
+    report("MERGED_ENSURE_APPLY", commit());     /* ENSURE wins */
+    report("MERGED_POKE_SKIP", !commit());       /* queued poke notify */
+    report("MERGED_APPLY_ONCE", g_apply_count == 1);
+}
+
 static void test_concurrent_forced_commit(void)
 {
     pthread_t f;
@@ -383,6 +414,7 @@ int main(void)
     test_defer_poke_handoff();
     test_defer_forced_handoff();
     test_defer_merge_max_intent();
+    test_poke_merged_with_ensure();
     test_concurrent_forced_commit();
     printf("RESULT: %s (%d failures)\n",
            g_failures == 0 ? "PASS" : "FAIL", g_failures);

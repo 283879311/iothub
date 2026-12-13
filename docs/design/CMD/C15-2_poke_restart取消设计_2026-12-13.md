@@ -73,6 +73,8 @@ typedef enum {
 
 static app_mqtt_restart_intent_t s_restart_intent;          /* 待处理请求 */
 static app_mqtt_restart_intent_t s_restart_pending_intent;  /* defer 期间合并 */
+static bool s_restart_poke_queued;           /* poke 通知仍在队列 */
+static bool s_restart_pending_poke_queued;   /* defer 期间合并 */
 ```
 
 全部字段由既有 `app_mqtt_lock` 保护，不新增锁。
@@ -85,8 +87,9 @@ bool app_mqtt_schedule_restart_forced(void);   /* 新增：FORCED，供 config_a
 void app_mqtt_poke_restart(void);              /* POKE */
 ```
 
-- `schedule(intent)` 锁内执行 `s_restart_intent = max(s_restart_intent, intent)`；
-- deferred 时同时 `s_restart_pending_intent = max(...)` 并置 `s_restart_pending=true`；
+- `schedule(intent, poke_queued)` 锁内执行 `s_restart_intent = max(...)`，
+  `poke_queued=true` 时置 `s_restart_poke_queued`；
+- deferred 时同时合并 `s_restart_pending_intent` 与 `s_restart_pending_poke_queued`；
 - 其余单飞创建/注册逻辑不变（PR #6/#7 语义保留）。
 
 ### 4.3 commit 点
@@ -98,12 +101,15 @@ app_mqtt_lock();
 if (s_restart_deferred) {
     s_restart_pending = true;
     s_restart_pending_intent = max(s_restart_pending_intent, s_restart_intent);
+    if (s_restart_poke_queued) {
+        s_restart_pending_poke_queued = true;
+    }
     app_mqtt_unlock();
     ESP_LOGI(TAG, "restart attempt deferred at commit/merged");
     continue;
 }
-if (s_restart_intent == INTENT_POKE && s_mqtt.connected) {
-    /* 意图保留：同一请求的重复通知继续跳过；断链或升级后自然失效 */
+if (s_mqtt.connected && s_restart_poke_queued &&
+    s_restart_intent < INTENT_ENSURE) {
     s_restart_backoff_step = 0;
     app_mqtt_unlock();
     ESP_LOGI(TAG, "restart skipped: poke target already connected");
@@ -114,28 +120,38 @@ s_restart_active = true;
 app_mqtt_unlock();
 ```
 
-要点：
+为什么需要独立 poke latch（设计曾回退过一次）：
+
+设备实测序列是 GOT_IP 先排 ENSURE、netcheck 后 poke，两者在同一个 worker
+通知队列中合并。若只用单一 intent 取 max，首次 commit 以 ENSURE apply 后
+会把 intent 清零，排队的 poke 通知随后以 `intent=NONE` 回落成第二次 apply，
+多余断连仍然存在。因此 poke 必须由独立 latch 记录：
+
+- `s_restart_poke_queued`：poke 置位，直到 worker 退出；
+- commit 跳过条件 = `connected && poke_queued && intent < ENSURE`；
+- apply 只清 `intent`，不清 latch，使排队中的 poke 通知仍能识别并跳过；
+- ENSURE/FORCED 请求优先（`intent >= ENSURE` 不跳过）；
+- 断链后 `connected=false`，下一次 commit 自然进入 apply。
+
+其余要点：
 
 - `s_mqtt.connected` 在 `MQTT_EVENT_CONNECTED` 中同样由 `app_mqtt_lock` 保护，
   判定与 active 声明在同一临界区，无新竞态；
-- POKE 跳过时**不清除**意图：重复通知（多次 poke 的多个 notify）继续跳过，
-  而不是在意图为 NONE 时回落为“直接 apply”；
-- 断链后 `connected=false`，下一次 commit 自然进入 apply；
-- ENSURE/FORCED 提升后绕过跳过条件；
 - 判定到 `apply_config()` 之间仍有极小窗口（微秒级），目标是把确定性的
   秒级多余断连收敛掉，不宣称完全消除。
 
 ### 4.4 defer 交接
 
 `app_mqtt_defer_end()` 目前用 `app_mqtt_schedule_restart()` 重调度。
-设计改为用 `s_restart_pending_intent` 重调度：
+设计改为用 `(s_restart_pending_intent, s_restart_pending_poke_queued)` 重调度：
 
-- 仅 poke 被 defer 合并 → 保留 POKE，defer 结束后已连接则仍可跳过；
+- 仅 poke 被 defer 合并 → 恢复 POKE + latch，defer 结束后已连接则仍可跳过；
 - 配置变更被 defer 合并 → 保留 FORCED，defer 结束后必定重建；
-- 两类请求同时被合并 → 取 max，FORCED 胜出。
+- 两类请求同时被合并 → intent 取 max（FORCED 胜出），latch 一并恢复，
+  先按 FORCED 重建，排队中的 poke 通知随后跳过。
 
 `app_mqtt_defer_timeout()` 与 `app_mqtt_defer_end()` 口径一致：消费
-`s_restart_pending_intent` 后按其重调度，并清零，避免超时路径遗留旧意图。
+`pending_intent`/`pending_poke_queued` 后重调度并清零，避免超时路径遗留旧状态。
 
 ### 4.5 语义矩阵
 
@@ -173,24 +189,29 @@ app_mqtt_unlock();
 | POKE + defer 交接 | `DEFER_POKE_*`（pending 不丢、按 POKE 重调度、结束后已连接则 skip） | PASS |
 | FORCED + defer 交接 | `DEFER_FORCED_*`（pending 保留 FORCED、结束后 apply） | PASS |
 | POKE+FORCED 同时 defer | `DEFER_MERGE_*`（取 max，FORCED 胜出） | PASS |
+| ENSURE 与 POKE 合并后排队通知 | `MERGED_*`（首次 ENSURE apply，排队的 poke 通知 skip，apply 仅一次） | PASS |
 | 并发 FORCED vs commit | `RACE_FORCED_*`（FORCED 不丢，最终恰好一次 apply） | PASS |
 
+`MERGED_*` 是本轮设备实测序列的回归用例：GOT_IP 的 ENSURE 与 netcheck poke
+在 worker 通知队列中合并，单一 intent 取 max 会在首次 apply 后丢失 poke 身份，
+导致排队的 poke 通知回落成第二次 apply；poke latch 修正后该用例通过。
+
 模型覆盖的是设计协议，不证明生产代码行为；实现在同一分支落地时已补 source guard
-断言（commit 顺序、forced 调用点、pending_intent 重调度、defer timeout 路径），
-并随 `make -C tests/mqtt_restart_guard run` 一起通过。源级断言只证明结构，
-不替代 ESP-IDF 构建与设备验证。
+断言（commit 顺序、poke latch、forced 调用点、pending_intent/pending_poke 重调度、
+defer timeout 路径），共 29 项并随 `make -C tests/mqtt_restart_guard run` 一起通过。
+源级断言只证明结构，不替代 ESP-IDF 构建与设备验证。
 
 ## 6. 实现与验证（2026-12-13 更新）
 
 已实现（分支 `feat/c15-poke-restart-cancel-20261213`）：
 
-1. `main/mqtt.c`：意图字段、`schedule_restart_intent()` 内部入口、
-   commit 跳过、两处 defer 合并意图、`defer_end`/`defer_timeout` 按
-   `pending_intent` 重调度、任务退出清理意图；
+1. `main/mqtt.c`：意图字段 + poke latch、`schedule_restart_intent(intent, poke_queued)`
+   内部入口、commit 跳过、两处 defer 合并意图与 latch、`defer_end`/`defer_timeout`
+   按 pending 状态重调度、任务退出清理；
 2. `main/mqtt.h`：新增 `app_mqtt_schedule_restart_forced()`；
 3. `main/config_apply.c`：MQTT 域改调 forced；
-4. `tests/mqtt_restart_guard/test_source_guard.py`：新增 10 项源级断言
-   （意图合并、commit 顺序、skip 位置、forced 调用点、defer 重调度）；
+4. `tests/mqtt_restart_guard/test_source_guard.py`：新增 17 项源级断言
+   （意图合并、poke latch、commit 顺序、skip 位置、forced 调用点、defer 重调度）；
 5. 退避注释按实际表 `2/5/10/20/30 s` 校正。
 
 验证状态：
@@ -207,8 +228,10 @@ ESP-IDF 构建              NOT_RUN（需单独授权）
 
 - commit 判定与 apply 之间仍有微秒级窗口，不是严格无锁证明；
 - ENSURE 保持不可取消，poke 被 defer 合并且随后有 ENSURE 请求时会保守重建；
-- POKE 意图在跳过期间保留，若后续无任何新请求则长期为 POKE；
-  它只影响后续 poke（继续跳过），断链或任何 ENSURE/FORCED 都会解除；
+- poke latch 在 worker 生命周期内保持置位，只影响"已连接且无 ENSURE/FORCED
+  请求"的 commit（重复/陈旧的 poke 通知），断链或任何 ENSURE/FORCED 都会放行；
+- 若 worker 长期不退出，latch 长期为真；这只会抑制裸 `intent=NONE` 的
+  重复通知 apply，不改变有请求时的行为；
 - 模型测试不覆盖真实任务通知计数与 ACK gate 时序，设备行为需另行验证。
 
 ## 8. 边界
