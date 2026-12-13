@@ -38,6 +38,9 @@ make -C tests/cleanup_obligation run
 # netcheck 策略
 make -C tests/netcheck run
 
+# 静态 IPv4 跨字段校验（M2-01）
+make -C tests/config_validate run
+
 # S6 操作门禁脚本
 python3 tests/s6_gate/test_gate.py
 
