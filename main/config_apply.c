@@ -6,8 +6,10 @@
 
 #include "cJSON.h"
 #include "esp_log.h"
+#include "lwip/def.h"
 #include "lwip/ip4_addr.h"
 
+#include "cfg_ipv4.h"
 #include "common.h"
 #include "config.h"
 #include "config_apply.h"
@@ -242,7 +244,11 @@ static esp_err_t cfg_validate_ipv4(const cJSON *value, const char *field,
 static bool cfg_validate_static_ip_cross(const app_config_t *old_cfg, const app_config_t *new_cfg,
                                          char *err, size_t err_size)
 {
+    ip4_addr_t ip;
+    ip4_addr_t gw;
+    ip4_addr_t mask;
     ip4_addr_t addr;
+    cfg_ipv4_reason_t reason;
 
     (void)old_cfg;
     if (!new_cfg->sta_use_static) {
@@ -260,15 +266,15 @@ static bool cfg_validate_static_ip_cross(const app_config_t *old_cfg, const app_
         snprintf(err, err_size, "sta_static_netmask required when static IP enabled");
         return false;
     }
-    if (!ip4addr_aton(new_cfg->sta_static_ip, &addr) || ip4_addr_isany_val(addr)) {
+    if (!ip4addr_aton(new_cfg->sta_static_ip, &ip) || ip4_addr_isany_val(ip)) {
         snprintf(err, err_size, "sta_static_ip invalid");
         return false;
     }
-    if (!ip4addr_aton(new_cfg->sta_static_gateway, &addr) || ip4_addr_isany_val(addr)) {
+    if (!ip4addr_aton(new_cfg->sta_static_gateway, &gw) || ip4_addr_isany_val(gw)) {
         snprintf(err, err_size, "sta_static_gateway invalid");
         return false;
     }
-    if (!ip4addr_aton(new_cfg->sta_static_netmask, &addr) || ip4_addr_isany_val(addr)) {
+    if (!ip4addr_aton(new_cfg->sta_static_netmask, &mask) || ip4_addr_isany_val(mask)) {
         snprintf(err, err_size, "sta_static_netmask invalid");
         return false;
     }
@@ -280,6 +286,15 @@ static bool cfg_validate_static_ip_cross(const app_config_t *old_cfg, const app_
     if (new_cfg->sta_static_dns2[0] != '\0' &&
         (!ip4addr_aton(new_cfg->sta_static_dns2, &addr) || ip4_addr_isany_val(addr))) {
         snprintf(err, err_size, "sta_static_dns2 invalid");
+        return false;
+    }
+    /* M2-01: 跨字段语义校验(掩码连续性/前缀范围/同子网/网络与广播地址/
+     * 单播约束)。纯逻辑在 cfg_ipv4.c,Host 可测;失败仍映射 invalid_config,
+     * 调用方保证在写 NVS 之前返回。 */
+    reason = cfg_ipv4_check_static(lwip_ntohl(ip.addr), lwip_ntohl(gw.addr),
+                                   lwip_ntohl(mask.addr));
+    if (reason != CFG_IPV4_OK) {
+        snprintf(err, err_size, "%s", cfg_ipv4_reason_str(reason));
         return false;
     }
     return true;
