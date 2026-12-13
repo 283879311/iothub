@@ -8,6 +8,7 @@
  */
 #define _GNU_SOURCE
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <time.h>
@@ -17,7 +18,7 @@ static pthread_barrier_t g_start_barrier;
 
 static void *g_handle;
 static int g_create_count;
-static int g_notify_count;
+static atomic_int g_notify_count;
 static bool g_fail_next_create;
 
 static int g_failures;
@@ -47,7 +48,7 @@ static bool schedule_restart(void)
     handle = g_handle;
     if (handle != NULL) {
         pthread_mutex_unlock(&g_lock);
-        g_notify_count++;
+        atomic_fetch_add_explicit(&g_notify_count, 1, memory_order_relaxed);
         return true;
     }
     handle = fake_task_create();
@@ -66,7 +67,7 @@ static void reset_state(void)
     pthread_mutex_lock(&g_lock);
     g_handle = NULL;
     g_create_count = 0;
-    g_notify_count = 0;
+    atomic_store_explicit(&g_notify_count, 0, memory_order_relaxed);
     g_fail_next_create = false;
     pthread_mutex_unlock(&g_lock);
 }
@@ -110,7 +111,7 @@ static void test_concurrent_create(void)
 
     report("CONCURRENT_BOTH_TRUE", ra.ok && rb.ok);
     report("CONCURRENT_ONE_CREATE", g_create_count == 1);
-    report("CONCURRENT_TWO_NOTIFY", g_notify_count == 2);
+    report("CONCURRENT_TWO_NOTIFY", atomic_load_explicit(&g_notify_count, memory_order_relaxed) == 2);
     report("CONCURRENT_SHARED_HANDLE", g_handle == (void *)0x1000);
 }
 
@@ -131,7 +132,7 @@ static void test_existing_reuse(void)
     g_handle = (void *)0x2000;
     report("REUSE_TRUE", schedule_restart());
     report("REUSE_NO_CREATE", g_create_count == 0);
-    report("REUSE_NOTIFY", g_notify_count == 1);
+    report("REUSE_NOTIFY", atomic_load_explicit(&g_notify_count, memory_order_relaxed) == 1);
 }
 
 int main(void)
