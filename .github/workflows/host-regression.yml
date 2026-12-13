@@ -45,7 +45,6 @@ jobs:
 
       - name: CMD GPIO helper regressions
         run: make -C tests/cmd_gpio run
-        
       - name: Static IP conflict tri-state (M2-03)
         run: make -C tests/ip_conflict run
 
