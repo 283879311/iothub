@@ -43,6 +43,24 @@ checks = {
         WIFI.count("s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;") >= 3,
     "STATUS_EXPOSES_STRING":
         '"ip_conflict"' in CMD and "app_ip_conflict_state_name(" in CMD,
+    # M2-03 lifecycle: stale workers must not publish into a newer link
+    "TASK_BINDS_LINK_GEN":
+        "gen = s_wifi.link_gen;" in task,
+    "PUBLISH_REQUIRES_LINK":
+        "gen == s_wifi.link_gen" in task
+        and "s_wifi.sta_connected" in task
+        and "s_wifi.sta_has_ip" in task,
+    "STALE_RESULT_DROPPED":
+        "result dropped" in task,
+    "RECHECK_QUEUED":
+        "s_ip_conflict_recheck = true;" in start_fn,
+    "RECHECK_RESTARTS":
+        "if (recheck)" in task
+        and "app_sta_ip_conflict_check_start();" in task,
+    "STARTING_FLAG":
+        "s_ip_conflict_starting" in start_fn,
+    "RESETS_CLEAR_RECHECK":
+        WIFI.count("s_ip_conflict_recheck = false;") >= 3,
 }
 
 failed = 0
