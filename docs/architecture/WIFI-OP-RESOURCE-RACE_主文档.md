@@ -1,7 +1,7 @@
 # Wi-Fi 网络与 owner fencing
 
 > **文档状态：CURRENT（当前 Wi-Fi 架构、限制与验收入口）**
-> 更新：2026-11-19；DNS token/回调章节：2026-12-07。产品行为以当前源码和 `contract/v1/` 为准；设备验收结论必须限定到对应设备、镜像和报告。
+> 更新：2026-12-13；DNS token/回调章节：2026-12-07。产品行为以当前源码和 `contract/v1/` 为准；设备验收结论必须限定到对应设备、镜像和报告。
 
 ## 1. 范围与核心原则
 
@@ -94,36 +94,31 @@ S6 当前状态、设备身份门禁、阶段 A/B 结论及操作授权边界统
 
 旧 v1.2.1-37 的 STA 连接静默问题已由 1.3-08 记录修复，不再作为当前 OPEN 项。旧 Wi-Fi 网页连接向导（1.3-51）依赖已移除的 Web UI，不属于当前 1.3 产品功能或验收范围。
 
-### 6.3 静态 IP 启动安全：M1 实现、M2 缺口与 M4 边界
+### 6.3 静态 IP 启动安全：M1/M2 当前状态与 M4 边界
 
-- **M1 核心已进入当前源码**：`main/wifi.c` 已包含 `app_wifi_boot_apply_or_recover()`、`app_wifi_recover_from_apply_failure()`、RAM LKG、DHCP rescue、offline gate/quiesce 等路径。早期 M1 PR 草案中“未实施/待合并”的状态已过时；历史测试矩阵可用于追踪覆盖面，但不能据此宣称 M1-01～M1-10 全部设备验收 PASS。
-- **M2 静态参数语义校验仍有缺口**：当前 `main/config_apply.c` 的 `cfg_validate_static_ip_cross()` 检查 IP/网关/掩码字段存在、IPv4 格式合法且非 0.0.0.0、DNS 非空时格式合法；尚未检查掩码连续性、IP 与网关同子网、网络/广播地址、IP 与网关相同等约束。非法组合可能通过当前交叉校验，需单独评审并补充测试。2026-12-13 更新：M2-01 已补静态 IP 跨字段校验（`main/cfg_ipv4.c`，Host `tests/config_validate`），并随 PR #8 合入 `main@0c89ffaf`；M2-02 DNS 应用语义已实现（空槽写入 0.0.0.0 清除、设置失败进入 `static_set_dns` 阶段、DHCP 切换先清除 `dhcpc_dns_clear`）并随 PR #9 合入 `main@ba74c3cf`，静态 helper 改用调用方配置快照以修复 LKG 恢复；ARP 冲突三态（M2-03）已随 PR #10 合入 `main@cfca2a2b`：`unknown`（未检查/检查失败/无法判定）、`clear`、`conflict`，并作为加法字段输出到 `network.status`（`device.status.network` 复用同一对象）；探测 worker 绑定 `link_gen`，断连后旧结果不发布，旧 worker 未退出时新链路排队补探测。
-- **M4 持久化两阶段提交/回滚尚未实现**：当前 RAM LKG 与 DHCP rescue 是运行期启动恢复，不等于 NVS VALID/PENDING 两段提交；救援不会自动修正持久化静态配置，后续启动仍可能再次进入救援路径。M4 是否纳入 1.3 交付范围须单独决策，不在本次文档整理中扩展实现。
-- M1 板级故障注入和恢复覆盖以 [静态 reapply P0 设备验收报告](../archive/2026-11/静态reapply_P0设备验收报告_2026-11-05.md) 与 [P1 设备验收报告](../archive/2026-11/静态reapply_P1设备验收报告_2026-11-05.md) 的原始镜像、设备和场景为边界；源码存在、历史局部 PASS 或计划矩阵均不等于完整 M1 验收通过。
-
+- **M1 启动恢复**：`main/wifi.c` 已包含 `app_wifi_boot_apply_or_recover()`、`app_wifi_recover_from_apply_failure()`、RAM LKG、DHCP rescue、offline gate/quiesce 等路径。M1 的历史测试矩阵用于追溯覆盖面；不得据此宣称所有板级故障场景均已完成当前设备验收。
+- **M2-01 静态 IPv4 校验**：已随 PR #8 合入 `main@0c89ffaf`。纯校验模块拒绝非连续掩码及 `/0`、`/31`、`/32`，要求 IP/网关有效单播、同子网、互不相同且不是网络/广播地址；失败发生在 NVS 写入和配置应用之前。
+- **M2-02 静态 DNS 应用**：已随 PR #9 合入 `main@ba74c3cf`。静态应用按配置快照处理 MAIN/BACKUP DNS：空槽显式清除为 `0.0.0.0`，非空值执行 SET 并检查返回值；静态 DNS 设置失败进入 `static_set_dns`。切回 DHCP 时先清除 MAIN/BACKUP，再启动 DHCP client；清除失败进入 `dhcpc_dns_clear`。LKG 恢复使用调用方传入的完整配置快照。
+- **M2-03 ARP 冲突三态**：已随 PR #10 合入 `main@cfca2a2b`。状态为 `unknown/clear/conflict`，通过加法字段 `network.status.ip_conflict` 输出，`device.status.network` 复用同一对象。worker 按 GOT_IP 请求捕获的链路代次运行；发布/补探测前复核静态模式、代次和链路，过期结果丢弃。在途探测不会立即取消。
+- M2-01/02/03 的 Host、Build、CI 和设备验证边界以[固件 1.3 文档维护基线](../baseline/固件1.3文档基线_2026-11-18.md)中的各项合入记录为准；**M2-03 设备验证为 `NOT_RUN`**。代码合入或 Host/Build/CI 通过，不等于真实设备上的静态 IP、DNS 和 ARP 场景已验收。
+- **M4 持久化两阶段提交/回滚尚未实现**：RAM LKG 与 DHCP rescue 是运行期启动恢复，不等于 NVS VALID/PENDING 两段提交；救援不会自动修正持久化静态配置，后续启动仍可能再次进入救援路径。M4 是否纳入 1.3 交付范围须单独决策，不在本次文档整理中扩展实现。
+- M1 板级故障注入和恢复覆盖以[静态 reapply P0 设备验收报告](../archive/2026-11/静态reapply_P0设备验收报告_2026-11-05.md)与[P1 设备验收报告](../archive/2026-11/静态reapply_P1设备验收报告_2026-11-05.md)中的原始镜像、设备和场景为边界；不能从源码存在推导为完整设备验收通过。
 ### 6.4 N03/N07 时序注入缺口
 
 旧 MQTT v1 真机回归的 38/40、0 FAIL、2 SKIP 中，N03/N07 因静态 IP 锁条件按预期跳过；底层路径有当时真机证据，但 harness 尚不能完成对应时序注入闭环。此项属于低优先级测试工具能力缺口，不得改写为产品功能 FAIL，也不得把 SKIP 计为 PASS。重新执行须按当前镜像、设备和授权建立新记录。
 
-### 6.5 静态 IP 配置剩余运行时语义与可观察性
+### 6.5 M2 静态网络语义与剩余验证边界
 
-本节是当前源码事实与待验证边界，不代表设备验收结果。
+本节描述已合入的代码语义及尚未取得的设备证据。当前 M2-01/02/03 的实现状态不是待办；设备级验证仍单独记录。
 
-| 项目 | 当前源码事实 | 结论 |
+| 项目 | 当前实现语义 | 剩余边界 |
 |---|---|---|
-| 静态字段空串 | `sta_static_ip/gateway/netmask/dns1/dns2` 字段仍设置 `empty_keeps=true`；空串在 apply 时保留旧值 | 不能用空串清除单个静态字段；尚无字段级清除语义 |
-| DHCP client 停止 | `app_configure_sta_static_ip()` 对 `esp_netif_dhcpc_stop()` 的失败（除 ALREADY_STOPPED）会中止静态应用并进入 M1 恢复决策 | 旧清单“只告警继续”已过时 |
-| DNS 设置 | 非空 DNS 才调用 `esp_netif_set_dns_info()`，调用返回值未检查；空 DNS 不显式清除 MAIN/BACKUP | 设置失败未形成明确错误路径；DNS 空值/静态↔DHCP 切换残留仍需专项验证 |
-| 静态 IP 冲突检测 | GOT_IP 后启动 ARP 探测；内部结果只有 bool。若读取自身 MAC 失败但 ARP 有应答，当前代码仍置 conflict=true | 无法区分真实冲突与检测不完整，需引入 unknown/clear/conflict 语义 |
-| 冲突状态输出 | 当前 `config.get` 输出持久化静态配置，但未输出 `sta_ip_conflict`；没有可供客户端判断检测结果的三态字段 | 旧注释所称“状态接口透出”与实际输出不符 |
-| 静态模式 tryconnect | `app_cmd_static_switch_blocked()` 已拒绝静态模式下切换到不同 SSID 或请求 DHCP trial（返回 `static_ip_pinned`） | 旧清单中“缺少 tryconnect 互锁”已由当前实现覆盖 |
+| 静态 IPv4 参数校验（M2-01） | 连续掩码限定 `/1–/30`；IP/网关为有效单播、同子网、不同地址，且不得为网络/广播地址。非法参数在 NVS 写入/配置应用前拒绝。 | 当前有 Host、构建和 CI 证据；真实设备配置场景未由这些证据替代。 |
+| 静态配置字段空串 | `sta_static_ip/gateway/netmask/dns1/dns2` 的配置层 `empty_keeps=true` 仍表示空字符串保留已保存值，不等于清除 NVS。DNS 应用计划中“空 DNS 槽清为 `0.0.0.0`”是 netif 应用语义，二者处于不同层。 | 没有通过空字符串清除持久化静态字段的语义；如需要，须另行设计显式清除操作，不复用现有空串语义。 |
+| DHCP client 停止 | 静态应用检查 `esp_netif_dhcpc_stop()` 返回值；除 `ESP_ERR_ESP_NETIF_DHCP_ALREADY_STOPPED` 外的失败会中止静态应用并进入恢复决策。 | 设备异常路径仍需按独立设备验收计划覆盖。 |
+| DNS 应用（M2-02） | 静态应用对 MAIN/BACKUP 两槽都执行：空槽 CLEAR（`0.0.0.0`），非空槽 SET，且检查 `esp_netif_set_dns_info()` 返回值。失败阶段为 `static_set_dns`。切换 DHCP 前清除 MAIN/BACKUP；失败阶段为 `dhcpc_dns_clear`，随后启动 DHCP client。DHCP 租约中的 option 6 可在 client 启动后重新填入 DNS。 | 已有 Host、构建和 CI 证据；实际 netif DNS 状态、静态↔DHCP 切换及 LKG 故障恢复的设备表现仍未由 Host/source guard 证明。 |
+| ARP 冲突检测（M2-03） | `UNKNOWN`：未检查、检查中、前置失败、MAC 不可用、任务创建失败或 DHCP 模式；`CLEAR`：检查完成且无 ARP 项，或应答 MAC 为自身；`CONFLICT`：确认应答来自其它 MAC。旧链路代次的结果不会发布。 | Host/CI/Build 已通过；真实局域网中的无冲突、冲突、检测失败及重连场景设备验证为 `NOT_RUN`。已启动的在途探测不会立即取消，只在发布前丢弃过期结果。 |
+| 状态可观察性 | `network.status.ip_conflict` 是加法字段；`device.status.network` 复用同一 network 状态对象。 | 字段已实现并进入 Contract；客户端提示和现场行为仍须结合真机结果验收。 |
+| 静态模式 tryconnect | `app_cmd_static_switch_blocked()` 阻止静态 IP 模式下切换不同 SSID 或请求 DHCP trial，返回 `static_ip_pinned`。 | 不改变当前限制；如产品以后要支持临时 DHCP trial，须独立评审恢复和持久化语义。 |
 
-仍需独立验证/评审：
-
-1. DNS MAIN/BACKUP 的空值清理策略，以及静态↔DHCP 切换后实际 DNS 是否残留；不能仅由当前“非空才设置”的代码推断具体 netif 行为。
-2. `esp_netif_set_dns_info()` 失败时是否应中止配置、进入 M1 恢复，还是允许降级；需要明确产品语义并测试。
-3. ARP 冲突检测应区分检测未完成、无冲突和确认冲突；自身 MAC 获取失败不得直接等价于确认冲突。
-4. 冲突结果是否进入只读状态接口，以及客户端提示/恢复动作如何定义，需单独评审。
-5. 静态字段清除应通过明确的专用清除字段/操作定义，不应复用空串的“保持原值”语义。
-
-以上属于 M2/运行时可观察性和配置语义的剩余审查范围；本轮只迁移证据，不修改源码、Contract 或设备状态。
+M2 合并不表示 M4 已实现，也不把 `DEVICE=NOT_RUN` 改写成 PASS。新增设备验证须绑定当前固件完整 SHA、设备、网络场景和原始证据，并取得单独授权。
