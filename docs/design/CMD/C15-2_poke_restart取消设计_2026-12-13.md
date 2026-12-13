@@ -1,7 +1,9 @@
 # C15-2 poke-only restart 取消设计（2026-12-13）
 
-> 文档状态：PENDING（设计待审）。设计成熟度：DESIGN_CANDIDATE。
-> 范围：仅设计 + 纯 Host 模型测试；**不修改生产代码**，不构建 ESP-IDF 镜像，不操作设备。
+> 文档状态：PENDING（设计评审未正式完成）。设计成熟度：DESIGN_CANDIDATE。
+> 范围（2026-12-13 更新）：设计 + 纯 Host 模型测试 + 生产实现 + ESP-IDF 构建验证 +
+> 指定设备路径验证。设计评审状态仍为 PENDING；实现与验证结果见 §5/§6，
+> 设备验证只覆盖 POKE 取消路径，不代表设计整体已验收。
 > 基线：`main@d5626ef8073e0587e6acb6cdaef6447da312f110`。
 > 关联记录（在文档审查分支 `review/final-b1-clean-20261206 @ 99a8476b`，尚未合入 `main`）：
 > `docs/reviews/CMD/C15-2_BUSY诊断设备执行_2026-12-13.md`、

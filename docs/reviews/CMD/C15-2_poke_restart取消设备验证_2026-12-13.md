@@ -71,7 +71,8 @@ POST_SKIP_REBUILD         = NONE
 POST_SKIP_DISCONNECT      = NONE（93112 ms 之后 0 次）
 MQTT_STAYED_CONNECTED     = PASS
 OPERATION_TERMINAL        = PASS（failed/wrong_password，16.1 s）
-RECOVERY_302              = PASS（GOT_IP 87102 → MQTT 92722，46.2 s）
+RECOVERY_302              = PASS（302 GOT_IP 87102 → MQTT connected 92722，5.62 s；
+                                       stimulus 36512 → MQTT 92722，56.21 s）
 POST_CHECK_STABILITY      = PASS（5/5）
 ```
 
@@ -115,3 +116,6 @@ NVS_SEMANTIC_DIFF     = NOT_INDEPENDENTLY_VERIFIED
 ```
 
 构建证据：`.zcode/review/c15_poke_build_20261213/`（build_fix.log、镜像与哈希）。
+
+GitHub 未返回该分支提交的 status checks；Host/构建 PASS 均按本地执行证据采信，
+不表述为 GitHub Actions 通过。
