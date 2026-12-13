@@ -38,6 +38,8 @@
 
 7. **M2-01 静态 IPv4 校验**：已通过 PR #8 合入 `main`（merge commit `0c89ffaf`，基线 `e47b6765`）。规则：掩码连续且 /1–/30、ip/gateway 单播（排除 `0.0.0.0/8`、`127.0.0.0/8`、`224.0.0.0/4`、`240.0.0.0/4`）、同子网、互不相同、非网络/广播地址；失败仍返回 `invalid_config` 且不写 NVS。证据：Host `tests/config_validate` 36 项 PASS（本地）、ESP-IDF build `1.3-da837fd9` / `build_sha 35a5a3802`（本地）、GitHub Actions `Host regression` 六套件 PASS（不含新增测试）；`DEVICE = NOT_RUN`。M2-02（DNS 应用）与 M2-03（ARP 三态）未开始。
 
+8. **M2-02 静态 DNS 应用**：已通过 PR #9 合入 `main`（merge commit `ba74c3cf`，head `f3b538f2`）。语义：空 DNS 槽写入 `0.0.0.0` 清除、非空写入并检查返回值、失败阶段 `static_set_dns`/`dhcpc_dns_clear`、DHCP 切换先清除；config 层 `empty_keeps` 不变。复审修正 `f3b538f2` 让静态 helper 使用调用方配置快照，LKG 恢复不再重读全局 `s_config`（同时覆盖 IP/GW/netmask）。证据：DNS Host 23 项 + source guard 6 项 + M2-01 回归 36 项 PASS（本地）、build `1.3-f3b538f2`/`46a083b58`（本地）、CI 六套件 PASS（不含新增测试）；`DEVICE = NOT_RUN`。source guard 为结构检查，不等于 LKG 故障恢复集成测试。M2-03（ARP 三态）未开始。
+
 ### 2.1 P0 正式状态与关闭路径
 
 > 本小节是 P0 正式状态、关闭路径、处置词表和关闭条件的唯一维护入口；阶段性基线 §2 仅提供审核依据和技术解释。
