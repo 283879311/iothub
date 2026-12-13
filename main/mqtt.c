@@ -1953,12 +1953,23 @@ static void app_mqtt_restart_task_fn(void *arg)
             vTaskDelete(NULL);
             return;
         }
-        if (app_mqtt_restart_is_deferred()) {
+        {
+            bool deferred;
+
+            /* Atomic fast-path: observe deferred and register pending in the
+             * same lock.  Otherwise defer_end could clear deferred and see
+             * pending=false between our check and the pending write, leaving
+             * a pending restart with no notification. */
             app_mqtt_lock();
-            s_restart_pending = true;
+            deferred = s_restart_deferred;
+            if (deferred) {
+                s_restart_pending = true;
+            }
             app_mqtt_unlock();
-            ESP_LOGI(TAG, "restart attempt deferred/merged");
-            continue;
+            if (deferred) {
+                ESP_LOGI(TAG, "restart attempt deferred/merged");
+                continue;
+            }
         }
         /* 1.3-44:内存深紧张时推迟连接尝试 —— esp-mqtt 建客户端 + TCP + 订阅
          * 一次要吃掉 ~6KB 堆;在 largest 已跌破页面发送门槛时硬连,会把水位
@@ -1977,7 +1988,17 @@ static void app_mqtt_restart_task_fn(void *arg)
         /* DEF-MQTT-001:重启会拆掉 TCP,QoS1 受理回包若未 ACK 必丢 —— 执行点前有界等待 */
         app_mqtt_wait_resp_ack_gate();
         ESP_LOGW(TAG, "mqtt restart attempt (backoff step %u)", (unsigned)s_restart_backoff_step);
+        /* Commit point: re-check defer and claim active under one lock.
+         * A tryconnect that called defer_begin after the earlier check must
+         * prevent this rebuild; if active was claimed first, defer_begin
+         * returns busy.  These two states must never both be held. */
         app_mqtt_lock();
+        if (s_restart_deferred) {
+            s_restart_pending = true;
+            app_mqtt_unlock();
+            ESP_LOGI(TAG, "restart attempt deferred at commit/merged");
+            continue;
+        }
         s_restart_active = true;
         app_mqtt_unlock();
         if (app_mqtt_apply_config() != ESP_OK) {
