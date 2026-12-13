@@ -44,6 +44,9 @@ make -C tests/config_validate run
 # 静态 DNS 应用计划（M2-02）
 make -C tests/sta_dns_plan run
 
+# 静态 IP 冲突三态（M2-03）
+make -C tests/ip_conflict run
+
 # S6 操作门禁脚本
 python3 tests/s6_gate/test_gate.py
 
