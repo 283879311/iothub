@@ -40,7 +40,7 @@
 - [C15-2 BUSY 诊断设备执行（2026-12-13）](reviews/CMD/C15-2_BUSY诊断设备执行_2026-12-13.md)：65D8 单次 tryconnect 受理（非 busy）→ `failed/wrong_password` 16.1 s、stages 快照、STA 49.5 s / MQTT 56.3 s 恢复；`C15_BUSY_DIAG` 0 行（NOT_REPRODUCED）；C15-2 整体 PARTIAL、CMD-15 `TEST_PENDING`。
 - [C15-2 netcheck poke restart 观察（2026-12-13）](reviews/CMD/C15-2_netcheck_poke_restart观察_2026-12-13.md)：MQTT 连上后仍执行一次已排队 restart（约 1.1 s 多余断连）；仅观察，不归因 PR #7、不改代码。
 - [P2 启动定义（2026-11-28）](reviews/P2/P2启动定义_2026-11-28.md)：候选 A 连接参数条目生命周期验证；重置分类（power off/on 保留 vs 驱动释放清除）、五条判据与停止条件；未启动、不授权设备操作。
-- [T5 V2 VBUS 硬复位与广播恢复观察方案（2026-12-13）](design/BLE/T5_V2_VBUS硬复位与广播恢复观察方案_2026-12-13.md)：VBUS 断电/上电测试矩阵、断连直接重广播与 WDT 观察项；广播 watchdog 静默故障保持 NOT_COVERED；G2 技术审查通过（rev3），G3 设备执行未授权。
+- [T5 V2 VBUS 硬复位与广播恢复观察方案（2026-12-13）](design/BLE/T5_V2_VBUS硬复位与广播恢复观察方案_2026-12-13.md)：VBUS 断电/上电测试矩阵、断连直接重广播与 WDT 观察项；广播 watchdog 静默故障保持 NOT_COVERED；G2 技术审查通过（rev3）；2026-12-13 记为 DEFERRED（硬件前置与收益评估），G3 未授权/未执行。
 - [MQTT 运行态与 config 同步实施证据](reviews/MQTT/MQTT运行态与config同步复核_2026-11-15.md)
 
 设计文件说明设计约束，审查文件保存限定时点的证据；任务状态只在对应台账维护，专项材料不另行维护状态。
