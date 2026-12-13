@@ -98,7 +98,7 @@ S6 当前状态、设备身份门禁、阶段 A/B 结论及操作授权边界统
 
 - **M1 启动恢复**：`main/wifi.c` 已包含 `app_wifi_boot_apply_or_recover()`、`app_wifi_recover_from_apply_failure()`、RAM LKG、DHCP rescue、offline gate/quiesce 等路径。M1 的历史测试矩阵用于追溯覆盖面；不得据此宣称所有板级故障场景均已完成当前设备验收。
 - **M2-01 静态 IPv4 校验**：已随 PR #8 合入 `main@0c89ffaf`。纯校验模块拒绝非连续掩码及 `/0`、`/31`、`/32`，要求 IP/网关有效单播、同子网、互不相同且不是网络/广播地址；失败发生在 NVS 写入和配置应用之前。
-- **M2-02 静态 DNS 应用**：已随 PR #9 合入 `main@ba74c3cf`。静态应用按配置快照处理 MAIN/BACKUP DNS：空槽显式清除为 `0.0.0.0`，非空值执行 SET 并检查返回值；静态 DNS 设置失败进入 `static_set_dns`。切回 DHCP 时先清除 MAIN/BACKUP，再启动 DHCP client；清除失败进入 `dhcpc_dns_clear`。LKG 恢复使用调用方传入的完整配置快照。
+- **M2-02 静态 DNS 应用**：已随 PR #9 合入 `main@ba74c3cf`。静态应用按配置快照处理 MAIN/BACKUP DNS：空槽不写入（SKIP，保持现状），非空值执行 SET 并检查返回值；静态 DNS 设置失败进入 `static_set_dns`。**2026-12-13 设备执行修正**：IDF 的 `esp_netif_set_dns_info()` 拒绝 ANY（0.0.0.0），原“空槽清除/切换前清除”会导致 DHCP 启动失败；现改为空槽 SKIP 并移除 DHCP 预清除（static→DHCP 残留 DNS 为已知限制）。LKG 恢复使用调用方传入的完整配置快照。
 - **M2-03 ARP 冲突三态**：已随 PR #10 合入 `main@cfca2a2b`。状态为 `unknown/clear/conflict`，通过加法字段 `network.status.ip_conflict` 输出，`device.status.network` 复用同一对象。worker 按 GOT_IP 请求捕获的链路代次运行；发布/补探测前复核静态模式、代次和链路，过期结果丢弃。在途探测不会立即取消。
 - M2-01/02/03 的 Host、Build、CI 和设备验证边界以[固件 1.3 文档维护基线](../baseline/固件1.3文档基线_2026-11-18.md)中的各项合入记录为准；**M2-03 设备验证为 `NOT_RUN`**。代码合入或 Host/Build/CI 通过，不等于真实设备上的静态 IP、DNS 和 ARP 场景已验收。
 - **M4 持久化两阶段提交/回滚尚未实现**：RAM LKG 与 DHCP rescue 是运行期启动恢复，不等于 NVS VALID/PENDING 两段提交；救援不会自动修正持久化静态配置，后续启动仍可能再次进入救援路径。M4 是否纳入 1.3 交付范围须单独决策，不在本次文档整理中扩展实现。
@@ -116,7 +116,7 @@ S6 当前状态、设备身份门禁、阶段 A/B 结论及操作授权边界统
 | 静态 IPv4 参数校验（M2-01） | 连续掩码限定 `/1–/30`；IP/网关为有效单播、同子网、不同地址，且不得为网络/广播地址。非法参数在 NVS 写入/配置应用前拒绝。 | 当前有 Host、构建和 CI 证据；真实设备配置场景未由这些证据替代。 |
 | 静态配置字段空串 | `sta_static_ip/gateway/netmask/dns1/dns2` 的配置层 `empty_keeps=true` 仍表示空字符串保留已保存值，不等于清除 NVS。DNS 应用计划中“空 DNS 槽清为 `0.0.0.0`”是 netif 应用语义，二者处于不同层。 | 没有通过空字符串清除持久化静态字段的语义；如需要，须另行设计显式清除操作，不复用现有空串语义。 |
 | DHCP client 停止 | 静态应用检查 `esp_netif_dhcpc_stop()` 返回值；除 `ESP_ERR_ESP_NETIF_DHCP_ALREADY_STOPPED` 外的失败会中止静态应用并进入恢复决策。 | 设备异常路径仍需按独立设备验收计划覆盖。 |
-| DNS 应用（M2-02） | 静态应用对 MAIN/BACKUP 两槽都执行：空槽 CLEAR（`0.0.0.0`），非空槽 SET，且检查 `esp_netif_set_dns_info()` 返回值。失败阶段为 `static_set_dns`。切换 DHCP 前清除 MAIN/BACKUP；失败阶段为 `dhcpc_dns_clear`，随后启动 DHCP client。DHCP 租约中的 option 6 可在 client 启动后重新填入 DNS。 | 已有 Host、构建和 CI 证据；实际 netif DNS 状态、静态↔DHCP 切换及 LKG 故障恢复的设备表现仍未由 Host/source guard 证明。 |
+| DNS 应用（M2-02） | 静态应用按配置快照处理 MAIN/BACKUP：空槽 SKIP（不写入），非空槽 SET 并检查 `esp_netif_set_dns_info()` 返回值；失败阶段 `static_set_dns`。**2026-12-13 修正**：IDF 拒绝 ANY（0.0.0.0），已移除空槽清除与 DHCP 预清除；static→DHCP 残留 DNS 为已知限制。DHCP option 6 可覆盖可用值。 | Host/source guard 与构建证据；C8E4 设备启动回归已由该修正解除，但仍无完整的设备级 DNS 切换验收。 |
 | ARP 冲突检测（M2-03） | `UNKNOWN`：未检查、检查中、前置失败、MAC 不可用、任务创建失败或 DHCP 模式；`CLEAR`：检查完成且无 ARP 项，或应答 MAC 为自身；`CONFLICT`：确认应答来自其它 MAC。旧链路代次的结果不会发布。 | Host/CI/Build 已通过；真实局域网中的无冲突、冲突、检测失败及重连场景设备验证为 `NOT_RUN`。已启动的在途探测不会立即取消，只在发布前丢弃过期结果。 |
 | 状态可观察性 | `network.status.ip_conflict` 是加法字段；`device.status.network` 复用同一 network 状态对象。 | 字段已实现并进入 Contract；客户端提示和现场行为仍须结合真机结果验收。 |
 | 静态模式 tryconnect | `app_cmd_static_switch_blocked()` 阻止静态 IP 模式下切换不同 SSID 或请求 DHCP trial，返回 `static_ip_pinned`。 | 不改变当前限制；如产品以后要支持临时 DHCP trial，须独立评审恢复和持久化语义。 |

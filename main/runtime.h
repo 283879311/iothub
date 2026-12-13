@@ -25,7 +25,6 @@ typedef enum {
     APP_WIFI_APPLY_STAGE_STATIC_SET_DNS,   /* M2-02:静态 DNS 设置/清除失败 */
     APP_WIFI_APPLY_STAGE_DHCPC_START,
     APP_WIFI_APPLY_STAGE_WIFI_START,
-    APP_WIFI_APPLY_STAGE_DHCPC_DNS_CLEAR,   /* M2-02:DHCP 模式清除静态 DNS 槽位 */
 } app_wifi_apply_stage_t;
 
 /* 网络配置运行状态(M5 才对外暴露;M1 仅 RAM+日志) */
