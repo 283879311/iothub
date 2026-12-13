@@ -36,6 +36,8 @@
 
 CMD-01/02/03/04/05、CMD-09 的当前状态见 §1 状态表；M2-01/02/03 合入详情见[固件 1.3 文档维护基线](../baseline/固件1.3文档基线_2026-11-18.md)。这些已完成事项不再重复列为未关闭事项。
 
+10. **BLE Central/GATTC 遗留清理**：已通过 PR #12 合入 `main`（merge commit `063055b9`，head `b17efc66`）。删除未使用的 Central/GATTC 运行时（`bt_gattc_nimble.c` 800 行、`bt_gattc.h`、peer test 入口及兼容读取），保留 GATTS/NUS/认证/看门狗/断连恢复；配置层保留 `BT_ROLE_CENTRAL` 归一化。证据：引用检查无残留、Host CI PASS、build `1.3-b17efc66`/`f1886ab47`（GATTC 符号 0、GATTS 60、NUS 12）；`DEVICE = NOT_RUN`，手机端四特征验收与 BLE 韧性验收仍待完成。
+
 ### 2.1 P0 正式状态与关闭路径
 
 > 本小节是 P0 正式状态、关闭路径、处置词表和关闭条件的唯一维护入口；阶段性基线 §2 仅提供审核依据和技术解释。
