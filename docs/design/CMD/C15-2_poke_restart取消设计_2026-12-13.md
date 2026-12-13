@@ -218,11 +218,13 @@ defer timeout 路径），共 29 项并随 `make -C tests/mqtt_restart_guard run
 
 ```text
 Host 模型（原）           PASS
-Host 模型（poke-cancel）  PASS
-source guard              PASS
-ESP-IDF 构建              NOT_RUN（需单独授权）
-设备复测                  NOT_RUN（需单独授权）
+Host 模型（poke-cancel）  PASS（含 MERGED_* 回归用例）
+source guard              PASS（29 项）
+ESP-IDF 构建              PASS（1.3-a80193a1 / 11f02d169）
+设备验证                  PASS（poke 跳过、无额外断连；见设备验证记录）
 ```
+
+设备验证记录：[C15-2 poke-only restart 取消设备验证](../../reviews/CMD/C15-2_poke_restart取消设备验证_2026-12-13.md)。
 
 ## 7. 风险与限制
 
