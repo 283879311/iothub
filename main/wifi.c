@@ -927,8 +927,9 @@ static void app_set_sta_ip_strings(const esp_netif_ip_info_t *ip_info)
 static TaskHandle_t s_ip_conflict_task = NULL;
 static bool s_ip_conflict_starting = false;
 static bool s_ip_conflict_recheck = false;
+static uint32_t s_ip_conflict_recheck_gen = 0;
 
-static void app_sta_ip_conflict_check_start(void);
+static void app_sta_ip_conflict_check_start(uint32_t gen);
 
 static void app_sta_ip_conflict_check_task(void *arg)
 {
@@ -940,13 +941,9 @@ static void app_sta_ip_conflict_check_task(void *arg)
     uint8_t own_mac[6] = {0};
     char ip_str[16];
     app_ip_conflict_evidence_t evidence = APP_IP_CONFLICT_EV_NONE;
-    uint32_t gen;
+    /* 代次由 GOT_IP 请求启动时捕获并传入,不在 worker 内重读。 */
+    uint32_t gen = (uint32_t)(uintptr_t)arg;
     int i;
-
-    /* 绑定启动时的链路代次:探测窗口约 2.6s,期间可能断连/重连。 */
-    app_wifi_runtime_lock();
-    gen = s_wifi.link_gen;
-    app_wifi_runtime_unlock();
 
     vTaskDelay(pdMS_TO_TICKS(400));
     if (s_sta_netif == NULL ||
@@ -994,37 +991,66 @@ done:
         app_ip_conflict_state_t state = app_ip_conflict_decide(evidence);
         bool publish = false;
         bool recheck;
+        uint32_t recheck_gen;
+        bool use_static = false;
+
+        /* 发布前复核模式:DHCP 下不得产出 CLEAR/CONFLICT。 */
+        app_config_lock();
+        use_static = (s_config.sta_use_static != 0);
+        app_config_unlock();
 
         app_wifi_runtime_lock();
-        /* 旧链路的结果不得覆盖复位后的 UNKNOWN:代次未变且链路仍在线才发布。 */
-        if (gen == s_wifi.link_gen && s_wifi.sta_connected && s_wifi.sta_has_ip) {
+        /* 旧链路的结果不得覆盖复位后的 UNKNOWN:模式、代次、链路均有效才发布。 */
+        if (use_static && gen == s_wifi.link_gen &&
+            s_wifi.sta_connected && s_wifi.sta_has_ip) {
             s_wifi.sta_ip_conflict = state;
             publish = true;
         }
         s_ip_conflict_task = NULL;
         recheck = s_ip_conflict_recheck;
+        recheck_gen = s_ip_conflict_recheck_gen;
         s_ip_conflict_recheck = false;
+        s_ip_conflict_recheck_gen = 0;
         app_wifi_runtime_unlock();
         if (publish) {
             ESP_LOGI(TAG, "static ip conflict state=%s", app_ip_conflict_state_name(state));
         } else {
-            ESP_LOGW(TAG, "static ip conflict result dropped (stale gen=%u)", (unsigned)gen);
+            ESP_LOGW(TAG, "static ip conflict result dropped (mode/link changed, gen=%u)",
+                     (unsigned)gen);
         }
         if (recheck) {
-            /* 旧 worker 运行期间有新链路 GOT_IP:补一次探测,不静默丢弃。 */
-            app_sta_ip_conflict_check_start();
+            bool restart = false;
+            bool static_now = false;
+
+            /* 补探测前复核:模式仍为静态、代次仍有效、链路仍在线。 */
+            app_config_lock();
+            static_now = (s_config.sta_use_static != 0);
+            app_config_unlock();
+            if (static_now) {
+                app_wifi_runtime_lock();
+                restart = (recheck_gen == s_wifi.link_gen &&
+                           s_wifi.sta_connected && s_wifi.sta_has_ip);
+                app_wifi_runtime_unlock();
+            }
+            if (restart) {
+                /* 旧 worker 运行期间有新链路 GOT_IP:补一次探测,不静默丢弃。 */
+                app_sta_ip_conflict_check_start(recheck_gen);
+            } else {
+                ESP_LOGI(TAG, "static ip conflict recheck dropped (mode/link changed)");
+            }
         }
     }
     vTaskDelete(NULL);
 }
 
-static void app_sta_ip_conflict_check_start(void)
+static void app_sta_ip_conflict_check_start(uint32_t gen)
 {
     TaskHandle_t h = NULL;
 
     app_wifi_runtime_lock();
     if (s_ip_conflict_task != NULL || s_ip_conflict_starting) {
         s_ip_conflict_recheck = true;
+        s_ip_conflict_recheck_gen = gen;
         app_wifi_runtime_unlock();
         ESP_LOGI(TAG, "static ip conflict check running: recheck queued");
         return;
@@ -1034,8 +1060,8 @@ static void app_sta_ip_conflict_check_start(void)
     s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
     app_wifi_runtime_unlock();
 
-    if (xTaskCreate(app_sta_ip_conflict_check_task, "ip_conflict", 2560, NULL, 3,
-                    &h) != pdPASS) {
+    if (xTaskCreate(app_sta_ip_conflict_check_task, "ip_conflict", 2560,
+                    (void *)(uintptr_t)gen, 3, &h) != pdPASS) {
         app_wifi_runtime_lock();
         s_ip_conflict_starting = false;
         s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
@@ -2735,6 +2761,7 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
             s_wifi.sta_has_ip = false;
             s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
             s_ip_conflict_recheck = false;
+            s_ip_conflict_recheck_gen = 0;
             /* DEF-NET-001:链路消亡即换代,旧代次的验证结论全部作废 */
             dying_gen = s_wifi.link_gen;   /* 换代前捕获:取消绑定旧代次 */
             s_wifi.link_gen++;
@@ -2905,7 +2932,7 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
             use_static = s_config.sta_use_static;
             app_config_unlock();
             if (use_static) {
-                app_sta_ip_conflict_check_start();
+                app_sta_ip_conflict_check_start(app_wifi_link_generation());
             }
         }
 
@@ -3256,6 +3283,7 @@ static void app_wifi_apply_cfg_common_reset(void)
     s_wifi.sta_has_ip = false;
     s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
     s_ip_conflict_recheck = false;
+    s_ip_conflict_recheck_gen = 0;
     s_wifi.sta_retries = 0;
     app_wifi_runtime_unlock();
     s_wifi_sta_connecting = false;
@@ -3960,6 +3988,7 @@ static void app_wifi_enter_offline(void)
         s_wifi.sta_has_ip = false;
         s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
         s_ip_conflict_recheck = false;
+        s_ip_conflict_recheck_gen = 0;
         s_wifi.sta_retries = 0;
         app_wifi_runtime_unlock();
         s_wifi_sta_connecting = false;

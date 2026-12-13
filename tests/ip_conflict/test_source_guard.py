@@ -21,7 +21,7 @@ def body_of(text: str, anchor: str, last: bool = False) -> str:
 
 
 task = body_of(WIFI, "static void app_sta_ip_conflict_check_task(void *arg)\n{")
-start_fn = body_of(WIFI, "static void app_sta_ip_conflict_check_start(void)\n{")
+start_fn = body_of(WIFI, "static void app_sta_ip_conflict_check_start(uint32_t gen)\n{")
 
 checks = {
     "RUNTIME_FIELD_TRI_STATE":
@@ -44,23 +44,33 @@ checks = {
     "STATUS_EXPOSES_STRING":
         '"ip_conflict"' in CMD and "app_ip_conflict_state_name(" in CMD,
     # M2-03 lifecycle: stale workers must not publish into a newer link
-    "TASK_BINDS_LINK_GEN":
-        "gen = s_wifi.link_gen;" in task,
+    "TASK_USES_REQUEST_GEN":
+        "uint32_t gen = (uint32_t)(uintptr_t)arg;" in task,
+    "START_TAKES_GEN":
+        "app_sta_ip_conflict_check_start(uint32_t gen)" in WIFI
+        and "(void *)(uintptr_t)gen" in WIFI,
+    "GOTIP_CAPTURES_GEN":
+        "app_sta_ip_conflict_check_start(app_wifi_link_generation())" in WIFI,
     "PUBLISH_REQUIRES_LINK":
         "gen == s_wifi.link_gen" in task
         and "s_wifi.sta_connected" in task
         and "s_wifi.sta_has_ip" in task,
+    "PUBLISH_REQUIRES_STATIC":
+        "use_static" in task and "if (use_static && gen == s_wifi.link_gen" in task,
+    "RECHECK_VALIDATES":
+        "recheck_gen" in task and "static_now" in task,
     "STALE_RESULT_DROPPED":
         "result dropped" in task,
     "RECHECK_QUEUED":
         "s_ip_conflict_recheck = true;" in start_fn,
     "RECHECK_RESTARTS":
         "if (recheck)" in task
-        and "app_sta_ip_conflict_check_start();" in task,
+        and "app_sta_ip_conflict_check_start(recheck_gen);" in task,
     "STARTING_FLAG":
         "s_ip_conflict_starting" in start_fn,
     "RESETS_CLEAR_RECHECK":
-        WIFI.count("s_ip_conflict_recheck = false;") >= 3,
+        WIFI.count("s_ip_conflict_recheck = false;") >= 3
+        and WIFI.count("s_ip_conflict_recheck_gen = 0;") >= 4,
 }
 
 failed = 0
