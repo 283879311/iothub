@@ -26,7 +26,7 @@
 | CMD-12 | P2 | CMD 内部重复 helper 与旧 wrapper 清理 | TODO | 先核对全仓调用者；再评估 owner 映射、domain 白名单、管理员密码校验命名等重复点；无调用证据前不删除 |
 | CMD-13 | P2 | 收敛 `cmd.c` 入口职责 | TODO | 仅保留 context、policy、分发和统一收尾；以实际代码结构为准更新 README |
 | CMD-14 | P1 | 测量 `apply_async` 持 job 锁跨 NVS 的时间 | TODO | 先定义测量方法并取得相应授权；测量前不得缩短锁区 |
-| CMD-15 | P1 | MQTT 运行态读取 `s_config` 的一致性 | TEST_PENDING | R1/R2/R4、restart/defer 原子交接和 POKE 过时取消已实施；C15-1 PASS。C15-2 整体仍为 PARTIAL：BUSY 本轮 `NOT_REPRODUCED`（不代表已修复），attributes/telemetry 来源与 begin/trial/terminal hook 设备覆盖仍有缺口。分项证据见 §2.4。 |
+| CMD-15 | P1 | MQTT 运行态读取 `s_config` 的一致性 | TEST_PENDING | R1/R2/R4、restart/defer 原子交接和 POKE 过时取消已实施；C15-1 PASS。C15-2 整体仍为 PARTIAL：BUSY 本轮 `NOT_REPRODUCED`（不代表已修复），设备侧 attributes/telemetry 来源与 begin/trial/terminal hook 目标仍为 `NOT_COVERED`（来源判据的 Host selftest 已 PASS）。分项证据见 §2.4。 |
 
 ## 2. 当前未关闭事项与推进依赖
 
@@ -34,7 +34,7 @@
 2. **CMD-14（P1，`TODO`）**：先定义 `apply_async` 持 job 锁跨 NVS 的测量方法并取得相应授权；完成测量前，不因主观判断缩短临界区。
 3. **CMD-06～CMD-08、CMD-10～CMD-13（P1/P2，`TODO`）**：属于后续模块边界/职责收敛事项，不作为当前必须并行启动的工作。实施前先核对真实调用者、锁序、owner、generation、cleanup、权限和 wire 行为；每次只做一个可验收增量，不把纯文件迁移与行为修改混在同一变更中。
 
-CMD-01/02/03/04/05、CMD-09 和 M2-01/02/03 的当前状态已在 §1 状态表与[固件 1.3 文档维护基线](../baseline/固件1.3文档基线_2026-11-18.md)记录；这里不再重复列为未关闭事项。
+CMD-01/02/03/04/05、CMD-09 的当前状态见 §1 状态表；M2-01/02/03 合入详情见[固件 1.3 文档维护基线](../baseline/固件1.3文档基线_2026-11-18.md)。这些已完成事项不再重复列为未关闭事项。
 
 ### 2.1 P0 正式状态与关闭路径
 
