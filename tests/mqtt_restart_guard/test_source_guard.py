@@ -30,6 +30,10 @@ release = worker.index("s_restart_active = false;", active)
 apply = worker.index("app_mqtt_apply_config()", active)
 defer_active_check = defer_begin.index("if (s_restart_active)")
 defer_depth = defer_begin.index("s_restart_defer_depth++")
+fast_deferred = worker.index("deferred = s_restart_deferred;")
+fast_lock = worker.rfind("app_mqtt_lock();", 0, fast_deferred)
+fast_unlock = worker.index("app_mqtt_unlock();", fast_deferred)
+fast_pending = worker.index("s_restart_pending = true;", fast_deferred)
 checks = {
     "LOCK_BEFORE_CREATE": lock < create,
     "CREATE_SCOPE_NO_UNLOCK": "app_mqtt_unlock();" not in create_scope,
@@ -42,6 +46,9 @@ checks = {
     "COMMIT_PENDING_BEFORE_ACTIVE": active_lock < pending < active,
     "ACTIVE_RELEASED_AFTER_APPLY": active < apply < release,
     "DEFER_BEGIN_CHECKS_ACTIVE": defer_active_check < defer_depth,
+    "FAST_DEFER_LOCKED": fast_lock < fast_deferred < fast_pending < fast_unlock,
+    "FAST_DEFER_NO_SEPARATE_HELPER":
+        "app_mqtt_restart_is_deferred()" not in worker,
 }
 failed = 0
 for name, ok in checks.items():

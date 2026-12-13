@@ -1953,12 +1953,23 @@ static void app_mqtt_restart_task_fn(void *arg)
             vTaskDelete(NULL);
             return;
         }
-        if (app_mqtt_restart_is_deferred()) {
+        {
+            bool deferred;
+
+            /* Atomic fast-path: observe deferred and register pending in the
+             * same lock.  Otherwise defer_end could clear deferred and see
+             * pending=false between our check and the pending write, leaving
+             * a pending restart with no notification. */
             app_mqtt_lock();
-            s_restart_pending = true;
+            deferred = s_restart_deferred;
+            if (deferred) {
+                s_restart_pending = true;
+            }
             app_mqtt_unlock();
-            ESP_LOGI(TAG, "restart attempt deferred/merged");
-            continue;
+            if (deferred) {
+                ESP_LOGI(TAG, "restart attempt deferred/merged");
+                continue;
+            }
         }
         /* 1.3-44:内存深紧张时推迟连接尝试 —— esp-mqtt 建客户端 + TCP + 订阅
          * 一次要吃掉 ~6KB 堆;在 largest 已跌破页面发送门槛时硬连,会把水位
