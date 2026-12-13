@@ -1,4 +1,3 @@
-option(APP_BLE_PEER_TEST "Build the A/B four-characteristic central test harness (default OFF)" OFF)
 option(APP_OPERATION_SELFTEST "Build G3 operation table/worker selftest (default OFF)" OFF)
 option(APP_OPERATION_LIFECYCLE_TEST "Build G3 worker lifecycle/memory measurement (default OFF)" OFF)
 option(APP_OPERATION_WORKER_STATIC "Use static FreeRTOS stack/TCB for the G3 worker (default OFF)" OFF)
@@ -21,7 +20,7 @@ endif()
 # cleanup_obligation.c is a host-test model; exclude it from firmware until a
 # production cleanup integration and ownership/serialization design exists.
 idf_component_register(
-    SRCS "main.c" "auth.c" "auth_token.c" "ble_cmd.c" "bootstrap.c" "bt.c" "bt_gattc_nimble.c" "bt_gatts_nimble.c" "cmd.c" "cmd_context.c" "cmd_gpio.c" "cmd_policy.c" "cmd_cfg_txn.c" "cmd_v1.c" "cmd_v1_id.c" "cmd_v1_id_json.c" "cmd_net_job.c" "cmd_error.c" "common.c" "config.c" "config_apply.c" "cfg_ipv4.c" "data_pipe.c" "diag.c" "identity.c" "ip_conflict.c" "mem_guard.c" "mqtt.c" "mqtt_event.c" "netcheck.c" "netcheck_policy.c" "operation.c" "operation_state.c" "ota.c" "prov_pin.c" "sta_dns_plan.c" "state.c" "transport_ble.c" "uart.c" "wifi.c" "wifi_op_owner.c"
+    SRCS "main.c" "auth.c" "auth_token.c" "ble_cmd.c" "bootstrap.c" "bt.c" "bt_gatts_nimble.c" "cmd.c" "cmd_context.c" "cmd_gpio.c" "cmd_policy.c" "cmd_cfg_txn.c" "cmd_v1.c" "cmd_v1_id.c" "cmd_v1_id_json.c" "cmd_net_job.c" "cmd_error.c" "common.c" "config.c" "config_apply.c" "cfg_ipv4.c" "data_pipe.c" "diag.c" "identity.c" "ip_conflict.c" "mem_guard.c" "mqtt.c" "mqtt_event.c" "netcheck.c" "netcheck_policy.c" "operation.c" "operation_state.c" "ota.c" "prov_pin.c" "sta_dns_plan.c" "state.c" "transport_ble.c" "uart.c" "wifi.c" "wifi_op_owner.c"
     INCLUDE_DIRS "."
     REQUIRES
         app_update
@@ -41,9 +40,6 @@ idf_component_register(
         nvs_flash
         spi_flash
 )
-if(APP_BLE_PEER_TEST)
-    target_compile_definitions(${COMPONENT_LIB} PRIVATE APP_BLE_PEER_TEST=1)
-endif()
 if(APP_OPERATION_SELFTEST)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE APP_OPERATION_SELFTEST=1)
 endif()
