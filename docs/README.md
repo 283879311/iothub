@@ -21,6 +21,7 @@
 
 ## 设计与审查依据
 
+- [UART1、BLE、MQTT 三路数据转发与推进计划](design/data-pipe-plan-20261219.md)（PENDING，2026-12-19）。涵盖 MQTT 分片、分源队列、串口发送、路由查询与三路联调。进度见 [CMD 台账](status/CMD任务台账.md) 中的 DP 专项。
 - [代码模块重构建议（2026-12-13）](design/代码模块重构建议_2026-12-13.md)：基于 `main@c3f53713` 的只读静态审查；列出 Wi-Fi/CMD 优先拆分建议、MQTT 后续评估项及暂不重构模块，不构成代码实施授权。
 - [CMD-04 快照方案总纲](design/CMD/CMD-04_status快照方案_2026-11-14.md)
 - [CMD-04a operation_status 设计](design/CMD/CMD-04a_operation_status快照清单与判定表_2026-11-14.md)
