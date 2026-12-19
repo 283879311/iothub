@@ -422,7 +422,7 @@ static bool app_ble_gatts_notify_chunk(uint16_t val_handle, const uint8_t *data,
     return true;
 }
 
-bool app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx)
+size_t app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx)
 {
     size_t offset = 0;
     uint16_t chunk;
@@ -430,7 +430,7 @@ bool app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx)
     (void)ctx;
     if (!s_connected || !s_data_subscribed || s_tx_val_handle == 0 ||
         data == NULL || len == 0) {
-        return false;
+        return 0;
     }
     chunk = (s_mtu > 3) ? (uint16_t)(s_mtu - 3) : 20;
     if (chunk > NUS_NOTIFY_CHUNK_CAP) {
@@ -443,11 +443,11 @@ bool app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx)
             n = chunk;
         }
         if (!app_ble_gatts_notify_chunk(s_tx_val_handle, data + offset, n)) {
-            return offset > 0;   /* 已送出前缀则视为部分成功 */
+            break;
         }
         offset += n;
     }
-    return true;
+    return offset;
 }
 
 int app_ble_gatts_cmd_notify(const uint8_t *data, size_t len)

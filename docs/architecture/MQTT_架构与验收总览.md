@@ -36,23 +36,25 @@
 
 ## 4. ThingsBoard 属性与数据面边界
 
-- 共享属性下行仍需验证 `data` 非字符串、空值、超长值、重复下发、实体归属不匹配及 Base64 语义；初始同步的实体归属缺口已有修复记录，但不能外推为所有输入边界均已验收。
+- **实时下行**。ThingsBoard 的 `v1/devices/me/attributes` 只转发实时更新中的顶层 `data`。首片带 RETAIN 标记的属性、`v1/devices/me/attributes/response/+` 初始快照均不转发。连接建立时不再请求历史 `shared.data`。上行使用 `v1/devices/me/telemetry` 的 Base64 `data`。自定义 MQTT 原始字节主题和两种后端的 v1 RPC 保持原格式。
+- **兼容影响**。依赖初始同步的上位机需在设备在线后明确下发新数据。离线期间写入的属性不再由固件主动补取。重复的实时更新仍按多次输入处理。回退到旧固件会恢复初始同步，须先确认历史值可再次执行。
+- **上行顺序**。256 B 聚合缓冲满包或 250 ms 定时触发发送。同一时刻仅一方取包、编码并入 outbox，期间填满的下一包由当前发送者继续处理。若剩余空间不足，转发任务直接报告未接受的字节，其他目的端可继续工作。计入 MQTT `tx` 表示本地接受，后续定时发送失败另记 `s_dp_flush_fail_bytes`。验收需核对接收端字节和顺序。
 - `data_pipe` 支持 UART1、BLE、MQTT 三端口路由；队列深度 16，数据面为 best-effort，不提供应用层 ACK、序号、重传或背压保证。源码具备路由能力不等于 BLE↔MQTT 端到端验收完成。
 - 历史 QoS0/store=false 漏发问题已有修复记录，改为 QoS1/store=true；历史 6 分钟、1KB/s 测试报告 0 丢失、outbox 0、2,140 PUBACK。该结果仅适用于当时镜像和负载，不代表当前版本回归。
 - MQTT 发布计数需区分 telemetry 与全部发布：历史 `total_published` 实际只在 telemetry 分支递增，不能当作全量 PUBACK 计数。
 
 上述未验收边界不得标记 PASS；测试范围和结论以对应报告为准。
 
-### 4.1 连接与主题命名空间（以 `main/mqtt.c` 为准）
+### 4.1 自定义 MQTT 连接与主题（以 `main/mqtt.c` 为准）
 
 | 项 | 实现事实 | 位置 |
 | --- | --- | --- |
-| client_id | `iothub-<STA MAC 12 位大写十六进制>` | `main/mqtt.c:369` |
-| keepalive | **45 s**（由 15 s 上调，减少 PINGREQ 与无响应断连） | `main/mqtt.c:1756` |
-| 遥测上行 | `iothub/telemetry` | `main/mqtt.c:276` |
-| RPC | `iothub/rpc`（订阅同一自定义 topic） | `main/mqtt.c:284`、`:1009` |
-| 共享属性 | `iothub/attributes`；响应 `iothub/attributes/response/+` | `main/mqtt.c:292`、`:300` |
-| 数据面上行 / 下行 | `iothub/{mac}/data/up` / `iothub/{mac}/data/down` | `main/mqtt.c:393`、`:396` |
+| client_id | `iothub-<STA MAC 12 位大写十六进制>` | `app_mqtt_build_client_id` |
+| keepalive | **45 s**（由 15 s 上调，减少 PINGREQ 与无响应断连） | `mqtt_cfg.session.keepalive` |
+| 遥测上行 | `iothub/telemetry` | `app_mqtt_telemetry_topic` |
+| RPC | `iothub/rpc`（订阅同一自定义 topic） | `app_mqtt_rpc_topic`、`app_mqtt_apply_command` |
+| 共享属性 | `iothub/attributes`；响应 `iothub/attributes/response/+` | `app_mqtt_attributes_topic`、`app_mqtt_event_handler` |
+| 数据面上行 / 下行 | `iothub/{mac}/data/up` / `iothub/{mac}/data/down` | `app_mqtt_build_data_topics` |
 
 - `{mac}` 与 client_id 使用同一 STA MAC；主题按设备隔离，不等同于租户隔离。
 - 本节记录的是**实现事实**；对外字段、错误码与权限仍以 `contract/v1/` 为准。两者不一致时先登记差异，不在本文单方修改。

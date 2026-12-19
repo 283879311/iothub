@@ -294,14 +294,6 @@ static const char *app_mqtt_attributes_topic(void)
     return "iothub/attributes";
 }
 
-static const char *app_mqtt_shared_attr_response_topic(void)
-{
-    if (app_mqtt_is_thingsboard_backend()) {
-        return "v1/devices/me/attributes/response/+";
-    }
-    return "iothub/attributes/response/+";
-}
-
 static int app_mqtt_publish_json(const char *topic, cJSON *root, bool is_telemetry)
 {
     esp_mqtt_client_handle_t client;
@@ -376,12 +368,12 @@ static void app_mqtt_build_client_id(void)
  * 1.3-07 数据面 MQTT 边:
  *   up   = iothub/{mac}/data/up    设备 → 云(纯字节,data_pipe 出站)
  *   down = iothub/{mac}/data/down  云 → 设备(入站直喂 data_pipe)
- * 主题与后端类型无关(ThingsBoard 侧同样用自定义主题,与 1.3-31 协议表一致)。
+ * ThingsBoard 使用实时共享属性下行、遥测上行。
  * ------------------------------------------------------------------------- */
 static char s_data_up_topic[64];
 static char s_data_down_topic[64];
 /* 方案 A(1.3-07,TB 原生化)的静态缓冲:base64 编码 + telemetry JSON + 下行解码
- * (data_pipe 出站/入站均为单任务上下文,无重入) */
+ * 入站由事件任务使用，出站由聚合发送方串行使用。 */
 static char s_b64_buf[384];
 static char s_telemetry_buf[512];
 static uint8_t s_down_decode_buf[1024];
@@ -419,10 +411,11 @@ static void app_mqtt_build_data_topics(void)
 
 static uint8_t s_dp_agg[APP_MQTT_DP_AGG_BYTES];
 static size_t s_dp_agg_len;
+static bool s_dp_flushing;
 static portMUX_TYPE s_dp_agg_mux = portMUX_INITIALIZER_UNLOCKED;
 
 /* 1.3-82 诊断:把 data_pipe 的 dropped_mqtt 拆成可解释原因。data_pipe 只看到
- * app_mqtt_dataplane_write 的 bool,无法区分 outbox 满、未连接、编码失败或
+ * app_mqtt_dataplane_write 的接收字节数,无法区分 outbox 满、未连接、编码失败或
  * enqueue 失败;定时 flush 失败此前完全静默。计数均为字节,日志每 8 次打一条。 */
 static uint32_t s_dp_drop_outbox_bytes;
 static uint32_t s_dp_drop_enqueue_bytes;
@@ -530,65 +523,70 @@ static bool app_mqtt_dp_send(const uint8_t *data, size_t len)
     }
 }
 
+/* 定时发送和满包发送共用一个发送者。出锁后编码、入 outbox，
+ * 在此期间填满的下一包由当前发送者接着取，防止后包抢先或覆盖编码缓冲。 */
 static bool app_mqtt_dp_flush(void)
 {
     uint8_t buf[APP_MQTT_DP_AGG_BYTES];
-    size_t n;
+    bool ok = true;
 
     portENTER_CRITICAL(&s_dp_agg_mux);
-    n = s_dp_agg_len;
-    if (n > 0) {
-        memcpy(buf, s_dp_agg, n);
-        s_dp_agg_len = 0;
-    }
-    portEXIT_CRITICAL(&s_dp_agg_mux);
-    if (n == 0) {
+    if (s_dp_flushing || s_dp_agg_len == 0) {
+        portEXIT_CRITICAL(&s_dp_agg_mux);
         return true;
     }
-    {
-        bool ok = app_mqtt_dp_send(buf, n);
+    s_dp_flushing = true;
+    do {
+        size_t n = s_dp_agg_len;
+        memcpy(buf, s_dp_agg, n);
+        s_dp_agg_len = 0;
+        portEXIT_CRITICAL(&s_dp_agg_mux);
 
-        if (!ok) {
+        if (!app_mqtt_dp_send(buf, n)) {
+            ok = false;
             s_dp_flush_fail_bytes += (uint32_t)n;
             if ((s_dp_flush_fail_bytes % 2048u) < (uint32_t)n) {
                 ESP_LOGW(TAG, "dataplane flush failed (%uB), total=%uB",
                          (unsigned)n, (unsigned)s_dp_flush_fail_bytes);
             }
         }
-        return ok;
-    }
-}
-
-static bool app_mqtt_dataplane_write(const uint8_t *data, size_t len, void *ctx)
-{
-    bool ok = true;
-    size_t off = 0;
-
-    (void)ctx;
-    if (data == NULL || len == 0 || len > 0x7FFFFFFFu) {
-        return false;
-    }
-    while (off < len) {
-        size_t space;
-        size_t n;
-        bool full;
 
         portENTER_CRITICAL(&s_dp_agg_mux);
-        space = sizeof(s_dp_agg) - s_dp_agg_len;
-        n = len - off;
+    } while (s_dp_agg_len == sizeof(s_dp_agg));
+    s_dp_flushing = false;
+    portEXIT_CRITICAL(&s_dp_agg_mux);
+    return ok;
+}
+
+static size_t app_mqtt_dataplane_write(const uint8_t *data, size_t len, void *ctx)
+{
+    size_t off = 0;
+    (void)ctx;
+    if (data == NULL || len > DATA_PIPE_CHUNK_MAX) {
+        return 0;
+    }
+    while (off < len) {
+        portENTER_CRITICAL(&s_dp_agg_mux);
+        size_t space = sizeof(s_dp_agg) - s_dp_agg_len;
+        size_t n = len - off;
+        if (n > space && s_dp_flushing) {
+            /* 下一包也放不下时，立即返回，不阻塞另外两个目的端。 */
+            portEXIT_CRITICAL(&s_dp_agg_mux);
+            return off;
+        }
         if (n > space) {
             n = space;
         }
         memcpy(s_dp_agg + s_dp_agg_len, data + off, n);
         s_dp_agg_len += n;
-        off += n;
-        full = (s_dp_agg_len == sizeof(s_dp_agg));
+        bool full = s_dp_agg_len == sizeof(s_dp_agg);
         portEXIT_CRITICAL(&s_dp_agg_mux);
-        if (full) {
-            ok = app_mqtt_dp_flush() && ok;
+        if (full && !app_mqtt_dp_flush()) {
+            return off;
         }
+        off += n;
     }
-    return ok;
+    return off;
 }
 
 static void app_mqtt_dp_flush_task(void *arg)
@@ -612,30 +610,6 @@ static void app_mqtt_ensure_dp_flush_task(void)
         return;
     }
     s_started = true;
-}
-
-static void app_mqtt_request_initial_attributes(void)
-{
-    /* 1.3-57: 必须显式列出 sharedKeys。TB 对空对象 {} 的返回语义未定义
-     * (实测只回 client 组),离线期间改的共享属性重连后同步不到。
-     * 只取数据面 data;继电器/LED 只允许 RPC 控制。 */
-    const char *payload = "{\"sharedKeys\":\"data\"}";
-    char topic[64];
-    esp_mqtt_client_handle_t client;
-
-    if (!app_mqtt_connected_safe()) {
-        return;
-    }
-    if (!app_mqtt_is_thingsboard_backend()) {
-        return;
-    }
-    snprintf(topic, sizeof(topic), "v1/devices/me/attributes/request/%u",
-             (unsigned)(xTaskGetTickCount() & 0xFFFFU));
-    client = app_mqtt_client_safe();
-    if (client != NULL) {
-        esp_mqtt_client_publish(client, topic, payload, 0, 1, 0);
-    }
-    ESP_LOGI(TAG, "Requested initial attributes: %s", topic);
 }
 
 static void app_mqtt_publish_attributes(void)
@@ -1121,11 +1095,7 @@ static void app_mqtt_apply_command(const char *topic, const char *payload, int d
 }
 
 
-/* 1.3-57: TB 共享属性统一入口。两路来源:
- *   实时更新  v1/devices/me/attributes            → 扁平 JSON
- *   初始同步  v1/devices/me/attributes/response/<id> → {"client":{...},"shared":{...}}
- * 只处理数据面 data(base64 → data_pipe);继电器/LED 只允许 RPC 命令,
- * 共享属性中的 relay_on/led_on 已删除,避免平台同时存在两套控制入口。 */
+/* TB 实时属性的 data 是一次性字节流，连接建立时不请求历史快照。 */
 static void app_mqtt_apply_shared_attrs(const cJSON *shared, uint32_t generation)
 {
     const cJSON *data_item;
@@ -1486,7 +1456,9 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
         .msg_id = event->msg_id,
     };
     static uint32_t route_generation;
+    static bool retained;
     if (part.offset == 0 && part.topic_len > 0) {
+        retained = event->retain;
         route_generation = data_pipe_route_generation(DATA_PORT_MQTT);
     }
     app_mqtt_rx_result_t result = app_mqtt_rx_push(&s_rx, &part, s_rx_payload,
@@ -1505,12 +1477,11 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
     switch (app_mqtt_rx_route(s_rx.topic, app_mqtt_is_thingsboard_backend(),
                               s_data_down_topic)) {
     case APP_MQTT_ROUTE_ATTRIBUTES: {
-        cJSON *root = cJSON_ParseWithLength(s_rx_payload, part.total);
-        if (cJSON_IsObject(root)) {
-            /* Live attributes are flat; the initial reply wraps shared.data. */
-            const cJSON *shared = cJSON_GetObjectItemCaseSensitive(root, "shared");
-            app_mqtt_apply_shared_attrs(cJSON_IsObject(shared) ? shared : root, route_generation);
+        if (retained) {
+            break;
         }
+        cJSON *root = cJSON_ParseWithLength(s_rx_payload, part.total);
+        app_mqtt_apply_shared_attrs(root, route_generation);
         cJSON_Delete(root);
         break;
     }
@@ -1560,17 +1531,18 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
         }
         s_restart_backoff_step = 0;   /* 连上即复位退避 */
         esp_mqtt_client_subscribe(event->client, app_mqtt_rpc_topic(), 1);
-        esp_mqtt_client_subscribe(event->client, app_mqtt_shared_attr_response_topic(), 1);
         if (app_mqtt_is_thingsboard_backend()) {
             /* 方案 A:下行 = TB shared attributes 更新(同时解锁"属性即配置"通道) */
             esp_mqtt_client_subscribe(event->client, "v1/devices/me/attributes", 1);
-        } else if (s_data_down_topic[0] != '\0') {
-            esp_mqtt_client_subscribe(event->client, s_data_down_topic, 1);
+        } else {
+            esp_mqtt_client_subscribe(event->client, "iothub/attributes/response/+", 1);
+            if (s_data_down_topic[0] != '\0') {
+                esp_mqtt_client_subscribe(event->client, s_data_down_topic, 1);
+            }
         }
         app_mqtt_publish_attributes();
         app_mqtt_publish_state();
-        app_mqtt_request_initial_attributes();
-        ESP_LOGI(TAG, "MQTT connected: subscribed RPC + shared attrs, requested initial attrs");
+        ESP_LOGI(TAG, "MQTT connected: requested RPC and live data subscriptions");
         app_mqtt_schedule_boost();
         break;
     }

@@ -122,7 +122,8 @@ static void routes(void)
     for (int i = 0; i < 2; ++i) {
         assert(push(attrs[i], "{", 1, 0, 2, 3) == APP_MQTT_RX_MORE);
         assert(push(NULL, "}", 1, 1, 2, 3) == APP_MQTT_RX_COMPLETE);
-        assert(app_mqtt_rx_route(rx.topic, true, down) == APP_MQTT_ROUTE_ATTRIBUTES);
+        assert(app_mqtt_rx_route(rx.topic, true, down) ==
+               (i == 0 ? APP_MQTT_ROUTE_ATTRIBUTES : APP_MQTT_ROUTE_IGNORE));
         assert(app_mqtt_rx_route(rx.topic, false, down) == APP_MQTT_ROUTE_IGNORE);
     }
     assert(app_mqtt_rx_route("iothub/rpc", false, down) == APP_MQTT_ROUTE_RPC);

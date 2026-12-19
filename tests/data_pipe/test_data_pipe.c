@@ -113,7 +113,7 @@ static void append(stream_t *stream, const uint8_t *data, size_t n)
     stream->len += n;
 }
 
-static bool capture(const uint8_t *data, size_t n, void *ctx)
+static size_t capture(const uint8_t *data, size_t n, void *ctx)
 {
     unsigned dst = *(unsigned *)ctx;
     assert(n && n <= DATA_PIPE_CHUNK_MAX && stats().queue_depth == 16);
@@ -123,14 +123,14 @@ static bool capture(const uint8_t *data, size_t n, void *ctx)
             switch_at_uart = false;
             data_pipe_apply_routes(4, 0, 1);
             assert(!data_pipe_uart_dispatch_current());
-            return false;
+            return 0;
         }
     }
-    if ((int)dst == failed_dst) return false;
+    if ((int)dst == failed_dst) return 0;
     if (writes < 16) order[writes] = dst;
     writes++;
     append(&observed[dst], data, n);
-    return true;
+    return n;
 }
 
 static void *consume(void *arg)

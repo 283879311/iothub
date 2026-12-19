@@ -59,9 +59,8 @@ app_mqtt_route_t app_mqtt_rx_route(const char *topic, bool thingsboard,
                                    const char *data_down_topic)
 {
     if (thingsboard) {
-        static const char response[] = "v1/devices/me/attributes/response/";
-        if (strcmp(topic, "v1/devices/me/attributes") == 0 ||
-            strncmp(topic, response, sizeof(response) - 1) == 0) {
+        /* 初始快照可能仍是上次下发的串口指令。只路由实时属性事件。 */
+        if (strcmp(topic, "v1/devices/me/attributes") == 0) {
             return APP_MQTT_ROUTE_ATTRIBUTES;
         }
         if (strncmp(topic, APP_MQTT_TB_RPC_PREFIX, sizeof(APP_MQTT_TB_RPC_PREFIX) - 1) == 0) {

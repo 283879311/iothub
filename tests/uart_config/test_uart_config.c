@@ -2,59 +2,8 @@
  * Real config, v1 dispatch, UART initialization and status with mocked driver,
  * storage, publisher, reboot task and unrelated domains. No I/O or reboot.
  * Exit zero + PASS required. Only writes local build products. */
-#define _POSIX_C_SOURCE 200809L
-#include <assert.h>
-#include <pthread.h>
-#include <stdatomic.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "cmd_cfg_txn.h"
-#include "cmd_error.h"
-#include "cmd_net_adapter.h"
-#include "cmd_uart.h"
-#include "cmd_v1.h"
-#include "config_apply.h"
-#include "data_pipe.h"
-#include "esp_log.h"
-#include "freertos/task.h"
-#include "mqtt_rx.h"
-#include "state.h"
-#include "uart.h"
-#include "uart_internal.h"
+#include "host_fixture.h"
 
-static const char *TAG = "dp04";
-static pthread_mutex_t lock;
-app_config_t s_config;
-static app_config_t stored;
-static uart_config_t hw;
-static bool fail_save, fail_read, fail_install;
-static unsigned saves, installs, readers;
-static atomic_uint reboots;
-static _Thread_local bool published;
-static _Thread_local cJSON *reply;
-static _Thread_local char reply_topic[128];
-static int64_t s_last_cmd_ms;
-
-void host_log_sink(const char *tag, const char *fmt, ...) { (void)tag; (void)fmt; }
-const char *esp_err_to_name(esp_err_t e) { (void)e; return "mock"; }
-int64_t esp_timer_get_time(void) { static int64_t t; return t += 1000000; }
-void app_config_lock(void) { assert(!pthread_mutex_lock(&lock)); }
-void app_config_unlock(void) { assert(!pthread_mutex_unlock(&lock)); }
-esp_err_t app_config_save(const app_config_t *cfg)
-{
-    if (fail_save) return ESP_FAIL;
-    stored = *cfg;
-    saves++;
-    return ESP_OK;
-}
-void app_copy_string(char *out, size_t n, const char *s) { snprintf(out, n, "%s", s); }
-void app_io_get_state(app_io_state_t *io) { memset(io, 0, sizeof(*io)); }
-const char *app_io_source_name(app_io_source_t source) { (void)source; return "mock"; }
-void app_io_apply_policies_at_runtime(void) { abort(); }
-bool app_mqtt_schedule_restart_forced(void) { abort(); }
-void app_mqtt_clear_fatal(void) { abort(); }
-uint8_t app_network_mode_from_string(const char *s) { (void)s; abort(); }
 static unsigned route_updates;
 static uint32_t uart_route;
 void data_pipe_apply_routes(uint32_t a, uint32_t b, uint32_t c)
@@ -63,16 +12,7 @@ void data_pipe_apply_routes(uint32_t a, uint32_t b, uint32_t c)
     route_updates++;
     uart_route = a;
 }
-static void app_cmd_save_profile_from_params(const cJSON *p) { (void)p; }
 
-#define UNRELATED(name) bool name(const app_cmd_context_t *ctx, const cJSON *p, \
-    cJSON **resp, const char **err) { (void)ctx; (void)p; (void)resp; (void)err; abort(); }
-UNRELATED(app_cmd_net_tryconnect_adapter)
-UNRELATED(app_cmd_net_apply_adapter)
-UNRELATED(app_cmd_net_cancel_adapter)
-
-gpio_num_t app_uart_rx_gpio(void) { return UART_RX_GPIO; }
-gpio_num_t app_uart_tx_gpio(void) { return UART_TX_GPIO; }
 SemaphoreHandle_t xSemaphoreCreateRecursiveMutexStatic(StaticSemaphore_t *buf) { return buf; }
 int xSemaphoreTakeRecursive(SemaphoreHandle_t m, TickType_t ticks) { (void)m; (void)ticks; return 1; }
 int xSemaphoreGiveRecursive(SemaphoreHandle_t m) { (void)m; return 1; }
@@ -85,56 +25,12 @@ BaseType_t xTaskCreate(TaskFunction_t fn, const char *name, uint32_t stack, void
     *out = &readers;
     return pdPASS;
 }
-esp_err_t uart_param_config(int p, const uart_config_t *cfg)
-{
-    assert(p == UART_PORT);
-    hw = *cfg;
-    return ESP_OK;
-}
-esp_err_t uart_driver_delete(int p) { assert(p == UART_PORT); return ESP_OK; }
-esp_err_t uart_driver_install(int p, int rx, int tx, int n, void *q, int flags)
-{
-    assert(p == UART_PORT && rx && tx && !n && !q && flags);
-    installs++;
-    return fail_install ? ESP_FAIL : ESP_OK;
-}
-esp_err_t uart_set_pin(int p, int tx, int rx, int rts, int cts)
-{
-    assert(p == UART_PORT && tx == UART_TX_GPIO && rx == UART_RX_GPIO && rts == cts);
-    return ESP_OK;
-}
-esp_err_t uart_flush_input(int p) { assert(p == UART_PORT); return ESP_OK; }
+
 int uart_read_bytes(int p, void *buf, uint32_t n, uint32_t ticks)
 { (void)p; (void)buf; (void)n; (void)ticks; abort(); }
 bool data_pipe_feed(data_port_t p, const uint8_t *data, size_t n)
 { (void)p; (void)data; (void)n; abort(); }
-#define GETTER(name, type, field) esp_err_t name(int p, type *v) \
-    { assert(p == UART_PORT); *v = hw.field; return fail_read ? ESP_FAIL : ESP_OK; }
-GETTER(uart_get_baudrate, uint32_t, baud_rate)
-GETTER(uart_get_word_length, uart_word_length_t, data_bits)
-GETTER(uart_get_stop_bits, uart_stop_bits_t, stop_bits)
-GETTER(uart_get_parity, uart_parity_t, parity)
 
-static void app_mqtt_publish_command_response(const char *topic, cJSON *resp)
-{
-    assert(!reply);
-    /* Numeric v1 ids are Raw until serialization. Inspect the wire form. */
-    char *body = cJSON_PrintUnformatted(resp);
-    assert(body);
-    reply = cJSON_Parse(body);
-    cJSON_free(body);
-    snprintf(reply_topic, sizeof(reply_topic), "%s", topic);
-    published = true;
-}
-static void record_restart(const char *name)
-{
-    assert(published && name);
-    atomic_fetch_add(&reboots, 1);
-}
-#define xTaskCreateStatic(fn, name, ...) record_restart(name)
-#include "paths.inc"
-
-#define GET(obj, key) cJSON_GetObjectItemCaseSensitive(obj, key)
 static void rpc(const char *patch, bool tb, const char *error, bool reboot)
 {
     char body[512];

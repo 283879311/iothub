@@ -17,5 +17,5 @@ $(BUILD)/paths.inc: paths.py $(MAIN)/cmd.c $(MAIN)/mqtt.c $(MAIN)/ota.c $(MAIN)/
 	mkdir -p $(BUILD)
 	python3 paths.py > $@
 
-$(BUILD)/test_uart_config: $(SRC) $(BUILD)/paths.inc Makefile $(wildcard stub/*.h stub/*/*.h $(MAIN)/*.h)
+$(BUILD)/test_uart_config: $(SRC) host_fixture.h $(BUILD)/paths.inc Makefile $(wildcard stub/*.h stub/*/*.h $(MAIN)/*.h)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SRC) -Wl,--gc-sections -lm -o $@

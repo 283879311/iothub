@@ -517,14 +517,14 @@ esp_err_t app_uart_send_bytes(const uint8_t *data, size_t len, unsigned *bytes_s
     return app_uart_send_payload("plain", preview, data, len, bytes_sent, false);
 }
 
-bool app_uart_dataplane_write(const uint8_t *data, size_t len, void *ctx)
+size_t app_uart_dataplane_write(const uint8_t *data, size_t len, void *ctx)
 {
     unsigned sent = 0;
 
     (void)ctx;
     if (app_uart_send_bytes(data, len, &sent) != ESP_OK) {
-        return false;
+        return 0;
     }
-    return sent == (unsigned)len;
+    return sent;
 }
 

@@ -16,6 +16,13 @@ make -C tests/cmd_context run
 # MQTT 事件身份与错误分类
 make -C tests/mqtt_event_guard run
 
+# 三通道数据网关（依赖见下文）
+make -C tests/data_pipe run routes
+make -C tests/uart_config run
+make -C tests/gateway run
+python3 tests/data_pipe/test_routes_contract.py
+python3 tests/uart_config/test_contract.py
+
 # CMD-09 GPIO shared apply/toggle helper
 make -C tests/cmd_gpio run
 
@@ -58,3 +65,12 @@ python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd
 ```
 
 以上目录和 Makefile 均以当前仓库树为准。此页不再引用不存在的 `cmd_policy`、`cmd_cfg_txn`、`cmd_error` 测试目录。
+
+## DP-05 三通道 Host 联调
+
+从仓库根目录执行上述网关命令。需要 Linux、C11、pthread、GNU Make、timeout、Python 3 和 OpenSSL 开发库。默认使用已配置的 `managed_components/espressif__cjson/cJSON`，也可以指定 `CJSON_DIR` 为 cJSON 源码的绝对目录。仅生成本地测试产物，无需网络、串口或设备。
+
+- `tests/gateway` 使用生产配置事务、v1 改参分支、MQTT 分片和收发函数、BLE 通知分片、UART 收发任务及数据管道。通过 `paths.py` 提取依赖 SDK 的函数体，配置入口与 DP-04 共用测试环境。模拟 NVS、时钟、重启调度、无线和 UART 驱动。OpenSSL 代替 SDK 的 Base64 编解码，覆盖合法测试向量。
+- 对两种 MQTT 后端分别跑六个方向和 20、256、600 B 载荷，逐字节比对所选出口并确认其他出口为空。100 轮并发每路各发送 600 B，同时提交未变的串口参数。检查丢弃与恢复、回环断开、跨路由分片、历史属性、发送乱序、模拟启动加载和 UART 单读者。
+- 退出码为 0 且末行输出 `PASS DP-05 Host gateway integration` 才通过。标准输出给出队列峰值、字节计数和顺序。压力测试允许按预期拒收，恢复后不能混入旧字节。Host 无法证明实际链路、PUBACK、断电保持、物理串口或设备资源水位。
+- 可选检查使用 `ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 make -C tests/gateway run BUILD=build/asan EXTRA_FLAGS="-fsanitize=address,undefined -no-pie"`，不包含泄漏检测。

@@ -9,7 +9,7 @@
 - **命令协议**：仅接受 v1 envelope（`version=1.0`、`cmd/args`）；v0 `method/params` 不是兼容入口。
 - **认证**：BLE 登录后使用短时会话 token。当前链路未配对、未加密（SM_LVL=0）；应用层 token 不提供链路加密或设备身份认证。
 - **职责**：BLE 是本地管理与网络救援通道；不依赖 Wi-Fi/MQTT 在线。云端遥测、状态同步和受限 RPC 由 ThingsBoard MQTT 承担。
-- **数据通道**：DATA 经 `data_pipe` 路由，属于 best-effort 字节管道；没有应用层 ACK、序号、重传、帧重组或端到端背压保证。GATT 写成功不等于业务数据已送达。
+- **数据通道**：DATA 经 `data_pipe` 路由，属于 best-effort 字节管道；没有应用层 ACK、序号、重传、帧重组或端到端背压保证。GATT 写成功不等于业务数据已送达。出站按协商 MTU 分片。中途通知失败时，`data_pipe` 只将协议栈已接受的前缀计入 BLE 的 `tx`，其余字节计入 `dropped`，不自动重发。
 - **移除能力**：Web/HTTP 配置、SoftAP、Classic Bluetooth/SPP 不属于当前产品架构，不应作为固件 1.3 待启用功能。
 
 ## 2. 未完成事项与限制

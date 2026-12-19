@@ -259,13 +259,10 @@ static void data_pipe_task(void *arg)
             }
             data_pipe_port_t p = s_ports[dst];
             portEXIT_CRITICAL(&s_lock);
-            bool sent = p.write != NULL && p.write(data, n, p.ctx);
+            size_t sent = p.write != NULL ? p.write(data, n, p.ctx) : 0;
             portENTER_CRITICAL(&s_lock);
-            if (sent) {
-                s_stats.tx[dst] += n;
-            } else {
-                s_stats.dropped[dst] += n;
-            }
+            s_stats.tx[dst] += sent;
+            s_stats.dropped[dst] += n - sent;
             portEXIT_CRITICAL(&s_lock);
         }
     }
