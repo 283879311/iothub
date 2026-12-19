@@ -377,7 +377,8 @@ static esp_err_t cfg_validate_route_mask(const cJSON *value, const char *field,
                                          char *err, size_t err_size)
 {
     uint32_t mask = 0;
-    if (!cfg_coerce_uint(value, 0xFFFFFFFFu, &mask) || (mask & ~DATA_PORT_ALL_MASK) != 0) {
+    if (!cfg_coerce_uint(value, DATA_PORT_ALL_MASK, &mask) ||
+        (cJSON_IsNumber(value) && cJSON_GetNumberValue(value) != (double)mask)) {
         snprintf(err, err_size, "%s must be 0..0x%x", field, (unsigned)DATA_PORT_ALL_MASK);
         return ESP_ERR_INVALID_ARG;
     }

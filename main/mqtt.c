@@ -1121,7 +1121,7 @@ static void app_mqtt_apply_command(const char *topic, const char *payload, int d
  *   初始同步  v1/devices/me/attributes/response/<id> → {"client":{...},"shared":{...}}
  * 只处理数据面 data(base64 → data_pipe);继电器/LED 只允许 RPC 命令,
  * 共享属性中的 relay_on/led_on 已删除,避免平台同时存在两套控制入口。 */
-static void app_mqtt_apply_shared_attrs(const cJSON *shared)
+static void app_mqtt_apply_shared_attrs(const cJSON *shared, uint32_t generation)
 {
     const cJSON *data_item;
 
@@ -1137,7 +1137,7 @@ static void app_mqtt_apply_shared_attrs(const cJSON *shared)
 
         if (rc == 0 && olen > 0) {
             ESP_LOGI(TAG, "shared data -> pipe: %u bytes", (unsigned)olen);
-            data_pipe_feed(DATA_PORT_MQTT, s_down_decode_buf, olen);
+            data_pipe_feed_at(DATA_PORT_MQTT, s_down_decode_buf, olen, generation);
         } else {
             ESP_LOGW(TAG, "downlink base64 decode failed (rc=%d)", rc);
         }
@@ -1480,6 +1480,10 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
         .offset = event->current_data_offset, .total = event->total_data_len,
         .msg_id = event->msg_id,
     };
+    static uint32_t route_generation;
+    if (part.offset == 0 && part.topic_len > 0) {
+        route_generation = data_pipe_route_generation(DATA_PORT_MQTT);
+    }
     app_mqtt_rx_result_t result = app_mqtt_rx_push(&s_rx, &part, s_rx_payload,
                                                    sizeof(s_rx_payload));
     if (result == APP_MQTT_RX_DROP) {
@@ -1500,13 +1504,14 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
         if (cJSON_IsObject(root)) {
             /* Live attributes are flat; the initial reply wraps shared.data. */
             const cJSON *shared = cJSON_GetObjectItemCaseSensitive(root, "shared");
-            app_mqtt_apply_shared_attrs(cJSON_IsObject(shared) ? shared : root);
+            app_mqtt_apply_shared_attrs(cJSON_IsObject(shared) ? shared : root, route_generation);
         }
         cJSON_Delete(root);
         break;
     }
     case APP_MQTT_ROUTE_DATA:
-        (void)data_pipe_feed(DATA_PORT_MQTT, (const uint8_t *)s_rx_payload, part.total);
+        (void)data_pipe_feed_at(DATA_PORT_MQTT, (const uint8_t *)s_rx_payload, part.total,
+                                route_generation);
         break;
     case APP_MQTT_ROUTE_RPC:
         app_mqtt_apply_command(s_rx.topic, s_rx_payload, part.total);

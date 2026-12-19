@@ -28,6 +28,7 @@ static unsigned allocations, releases;
 static uint8_t message[DATA_PIPE_MQTT_MAX + 1], held[600];
 static unsigned ports[] = {UART, BLE, MQTT};
 static int failed_dst = -1;
+static bool switch_at_uart;
 static app_mem_level_t pressure;
 static unsigned delays;
 
@@ -97,7 +98,7 @@ static data_pipe_stats_t stats(void)
     data_pipe_stats_t s;
     data_pipe_get_stats(&s);
     for (int i = 0; i < DATA_PORT_MAX; i++)
-        assert(s.offered[i] == s.rx[i] + s.overrun[i] + s.no_mem[i]);
+        assert(s.offered[i] == s.rx[i] + s.overrun[i] + s.no_mem[i] + s.stale_input[i]);
     return s;
 }
 
@@ -116,6 +117,15 @@ static bool capture(const uint8_t *data, size_t n, void *ctx)
 {
     unsigned dst = *(unsigned *)ctx;
     assert(n && n <= DATA_PIPE_CHUNK_MAX && stats().queue_depth == 16);
+    if (dst == UART) {
+        assert(data_pipe_uart_dispatch_current());
+        if (switch_at_uart) {
+            switch_at_uart = false;
+            data_pipe_apply_routes(4, 0, 1);
+            assert(!data_pipe_uart_dispatch_current());
+            return false;
+        }
+    }
     if ((int)dst == failed_dst) return false;
     if (writes < 16) order[writes] = dst;
     writes++;
@@ -225,8 +235,10 @@ static void *slow_feed(void *arg)
     return NULL;
 }
 
-static void test_publication(void)
+static void test_publication(bool switch_mid_copy)
 {
+    paused = resume_copy = false;
+    data_pipe_stats_t before = stats();
     pthread_t writer;
     memcpy(held, message, sizeof(held));
     assert(!pthread_create(&writer, NULL, slow_feed, held));
@@ -240,11 +252,17 @@ static void test_publication(void)
     assert(!observed[MQTT].len && stats().queue_used[MQTT] == 4);
     assert(observed[BLE].len == 20 && observed[UART].len == 256);
     pthread_mutex_lock(&lock);
+    if (switch_mid_copy) data_pipe_set_loopback(false);
     resume_copy = true;
     pthread_cond_broadcast(&changed);
     pthread_mutex_unlock(&lock);
     assert(!pthread_join(writer, NULL));
     drain();
+    if (switch_mid_copy) {
+        assert(writes == 0 && stats().stale[MQTT] - before.stale[MQTT] == 620);
+        data_pipe_set_loopback(true);
+        return;
+    }
     assert(observed[MQTT].len == 620 && !memcmp(observed[MQTT].bytes, held, 600));
     assert(!memcmp(observed[MQTT].bytes + 600, message + 3, 20));
 }
@@ -313,6 +331,92 @@ static void test_concurrent(void)
     }
 }
 
+static void test_matrix(void)
+{
+    data_pipe_set_loopback(false);
+    for (unsigned combination = 0; combination < 64; combination++) {
+        unsigned mask[3] = {0}, bit = 1;
+        for (unsigned src = 0; src < 3; src++) {
+            for (unsigned dst = 0; dst < 3; dst++) {
+                if (src == dst) continue;
+                if (combination & bit) mask[src] |= 1u << dst;
+                bit <<= 1;
+            }
+        }
+        data_pipe_apply_routes(mask[UART], mask[BLE], mask[MQTT]);
+        data_pipe_routes_t r;
+        data_pipe_get_routes(&r);
+        bool exclusive = (mask[MQTT] & 1) && !(mask[BLE] & 1);
+        assert(!r.loopback && r.mqtt_exclusive == exclusive);
+        assert(data_pipe_uart_command_allowed() == !exclusive);
+        for (unsigned src = 0; src < 3; src++) {
+            assert(r.saved[src] == mask[src] && r.effective[src] == mask[src]);
+            assert(data_pipe_feed(src, message + src, 600));
+            drain();
+            for (unsigned dst = 0; dst < 3; dst++) {
+                size_t n = (mask[src] & (1u << dst)) ? 600 : 0;
+                assert(observed[dst].len == n);
+                assert(!memcmp(observed[dst].bytes, message + src, n));
+            }
+        }
+    }
+    puts("PASS 64 route combinations, 192 inputs and 576 destination checks");
+}
+
+static void test_session(void)
+{
+    data_pipe_apply_routes(2, 1, 0);
+    uint32_t session = data_pipe_ble_session();
+    assert(data_pipe_ble_loopback(true, session));
+    data_pipe_apply_routes(4, 0, 1);
+    data_pipe_routes_t r;
+    data_pipe_get_routes(&r);
+    assert(r.loopback && r.mqtt_exclusive && !data_pipe_uart_command_allowed());
+    assert(r.saved[UART] == 4 && r.saved[BLE] == 0 && r.saved[MQTT] == 1);
+    for (unsigned i = 0; i < 3; i++) assert(r.effective[i] == (1u << i));
+    assert(data_pipe_feed(UART, message, 20));
+    data_pipe_ble_disconnected();
+    assert(!data_pipe_ble_loopback(true, session));
+    data_pipe_get_routes(&r);
+    assert(!r.loopback && !memcmp(r.saved, r.effective, sizeof(r.saved)));
+    drain();
+    assert(writes == 0);
+    session = data_pipe_ble_session();
+    assert(data_pipe_ble_loopback(true, session));
+    data_pipe_apply_routes(6, 1, 1);
+    assert(data_pipe_ble_loopback(false, session));
+    assert(data_pipe_uart_command_allowed());
+    data_pipe_get_routes(&r);
+    assert(!r.loopback && r.effective[UART] == 6 && r.effective[BLE] == 1);
+}
+
+static void test_switch(void)
+{
+    /* A route change while the UART callback is waiting must also cancel
+     * the second fanout destination and all remaining chunks. */
+    data_pipe_apply_routes(4, 5, 1);
+    switch_at_uart = true;
+    assert(data_pipe_feed(BLE, message, 600));
+    drain();
+    assert(!switch_at_uart && !writes);
+    data_pipe_apply_routes(2, 1, 2);
+    uint32_t first = data_pipe_route_generation(MQTT);
+    data_pipe_stats_t before = stats();
+    assert(data_pipe_feed_at(MQTT, message, 4096, first));
+    assert(data_pipe_feed(UART, message, 256));
+    data_pipe_apply_routes(2, 0, 1);
+    assert(!data_pipe_feed_at(MQTT, message, 600, first));
+    data_pipe_apply_routes(2, 1, 2);  /* A -> B -> A still invalidates old data */
+    drain();
+    assert(writes == 1 && observed[BLE].len == 256);
+    assert(stats().stale[MQTT] - before.stale[MQTT] == 4096);
+    assert(stats().stale_input[MQTT] - before.stale_input[MQTT] == 600);
+    assert(data_pipe_feed(MQTT, message, 4096));
+    data_pipe_apply_routes(2, 1, 2);
+    drain();
+    assert(observed[BLE].len == 4096 && !memcmp(observed[BLE].bytes, message, 4096));
+}
+
 int main(void)
 {
     for (size_t i = 0; i < sizeof(message); i++) message[i] = (uint8_t)(i * 13 + i / 256);
@@ -325,9 +429,13 @@ int main(void)
     test_admission();
     test_isolation();
     test_long_mqtt();
-    test_publication();
+    test_publication(false);
+    test_publication(true);
     test_fanout();
     test_concurrent();
+    test_matrix();
+    test_session();
+    test_switch();
     puts("PASS data_pipe admission, isolation, MQTT, publication, fanout and concurrency");
     return 0;
 }

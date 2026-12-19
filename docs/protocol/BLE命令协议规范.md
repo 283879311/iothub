@@ -64,7 +64,7 @@
 | `device.status` | `{}` | 运行时长、复位原因、堆、BLE/MQTT、分区、网络摘要 |
 | `gpio.status` | `{}` | relay/led/input、io_seq、极性、上电策略、引脚 |
 | `uart.runtime` | `{}` | UART 帧/波特率/引脚/驱动/收发计数 |
-| `config.get` | `{"domains"?:["network","mqtt","bluetooth","uart","gpio","web"]}` | 脱敏配置 |
+| `config.get` | `{"domains"?:["network","mqtt","bluetooth","uart","gpio","web","datapipe"]}` | 脱敏配置 |
 | `io.get` | `{}` | IO + 网络摘要（旧 getStatus 语义） |
 
 ### 4.2 配置
@@ -86,6 +86,40 @@
 | `io.set` | `{"relay_on"?:bool,"led_on"?:bool}` |
 | `uart.send` | `{"encoding":"text"/"hex","data":"..."}`（仅 BLE） |
 | `data.loopback` | `{"enabled":bool}`（仅 BLE） |
+
+#### 上位机可配置的三通道数据路由（DP-03）
+
+BLE CMD 与 MQTT RPC 都可通过 `config.set` 设置路由。每行是一个来源，目的端 UART1、BLE、MQTT 的位值分别为 1、2、4，多个目的按位或。每项使用 0 到 7 的整数，0 关闭该来源的转发。六个跨端方向可独立勾选，已有自路由位保持兼容。原始数据不进入命令解析器。
+
+| 上位机示例 | `data_route_uart1` | `data_route_ble` | `data_route_mqtt` |
+|---|---:|---:|---:|
+| 原默认值 | 2 | 5 | 2 |
+| BLE 与 UART1 双向 | 2 | 1 | 0 |
+| MQTT 与 UART1 双向 | 4 | 0 | 1 |
+| UART1 同时上报两端 | 6 | 0 | 0 |
+| 三路双向 | 6 | 5 | 3 |
+| 关闭数据转发，保留管理 | 0 | 0 | 0 |
+
+例如将串口上行同时送到 BLE 和 MQTT，只接收 MQTT 下行。以下示例省略传输层认证信息。
+
+```json
+{"id":31,"version":"1.0","cmd":"config.set","args":{"patch":{"data_route_uart1":6,"data_route_ble":0,"data_route_mqtt":1}}}
+```
+
+用同一个 patch 提交要一起切换的字段，未提交项保持原值。校验失败或保存失败保留原配置。仅更改路由无需重启。配置成功后通过以下请求核对，省略 `domains` 时不增加响应字段。
+
+```json
+{"id":32,"version":"1.0","cmd":"config.get","args":{"domains":["datapipe"]}}
+```
+
+```json
+{"id":32,"ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":6,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":6,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+```
+
+- **独占**。保存值满足 `(data_route_mqtt & 1) != 0` 且 `(data_route_ble & 1) == 0` 时，`mqtt_exclusive` 为真。BLE 的 `uart.send` 被拒绝，`error.code` 为 `guard_rejected`。这条规则在回环期间同样有效。MQTT 仍不能调用 `uart.send`。
+- **兼容与回退**。已有位图无需迁移。使用上述独占组合且依赖 BLE 直写的旧客户端会受影响。需要恢复 BLE 直写时，先确认允许混合写入，再将 `data_route_ble` 的 UART1 位置 1，或取消 MQTT 到 UART1 的转发。两路均未选中时保留 BLE 命令直写能力。混合写入不保证工业帧互斥。
+- **回环**。仅 BLE 可临时启用。三路有效值为 1、2、4，各自回送。回环中更新路由只改变 `saved` 和独占判定。关闭或 BLE 断开后 `effective` 恢复到最新 `saved`，旧会话不能重新开启回环。
+- **切换**。有效位图变更只使相应来源积压的旧数据失效，包括复制中的块和跨切换的 MQTT 分片。已交给驱动或发送缓冲的字节不撤回。上位机需在工业帧边界切换，不能把配置成功视为对端收包确认。
 
 ### 4.4 网络
 

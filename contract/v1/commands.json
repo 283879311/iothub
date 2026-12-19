@@ -98,8 +98,26 @@
       "client_timeout_ms": 10000,
       "notes": "cancel 返回≠清理收敛：restore 窗口 2-6s 内新 tryconnect 可能得 wifi_config_offline（瞬态，重试）"
     },
-    "config.get": { "args": {}, "data": "配置对象（~1.1KB）", "client_timeout_ms": 30000 },
-    "config.set": { "args": "配置对象（域级）", "data": { "effect": "none|reboot", "changed": "array" }, "client_timeout_ms": 30000, "notes": "静态 IP 有效性（M2-01，2026-12-13）：sta_use_static=true 时必须提供 sta_static_ip/sta_static_gateway/sta_static_netmask；netmask 必须连续且前缀 /1–/30（/31、/32 不支持）；ip 与 gateway 必须同子网、互不相同、均为单播（排除 0.0.0.0/8、127.0.0.0/8、224.0.0.0/4、240.0.0.0/4）且非网络/广播地址；非法组合返回 invalid_config，不写配置、不触发应用。DNS 应用（M2-02）：静态模式下 sta_static_dns1/sta_static_dns2 为空表示该槽位不使用 DNS，应用时写入 0.0.0.0 清除、不残留旧值；非空按配置写入，写入失败使配置应用失败（阶段 static_set_dns）。切回 DHCP 时先清除静态 DNS 槽位（阶段 dhcpc_dns_clear）再由 DHCP 下发。注意 config.set 的空串仍按字段 empty_keeps 语义保持原值，不能用空串清除已保存的 DNS。" },
+    "config.get": {
+      "args": { "domains": "optional array of network, mqtt, bluetooth, uart, gpio, web, datapipe" },
+      "data": "配置对象，省略 domains 时维持原有域集合。仅显式请求 datapipe 时附加以下域。",
+      "datapipe": {
+        "saved": { "data_route_uart1": "uint 0..7", "data_route_ble": "uint 0..7", "data_route_mqtt": "uint 0..7" },
+        "effective": { "data_route_uart1": "uint 0..7", "data_route_ble": "uint 0..7", "data_route_mqtt": "uint 0..7" },
+        "loopback": "bool",
+        "mqtt_exclusive": "bool, saved MQTT→UART1 enabled and BLE→UART1 disabled"
+      },
+      "client_timeout_ms": 30000
+    },
+    "config.set": {
+      "args": { "patch": "required configuration object" },
+      "route_patch": {
+        "data_route_uart1": "optional uint 0..7",
+        "data_route_ble": "optional uint 0..7",
+        "data_route_mqtt": "optional uint 0..7"
+      },
+      "route_semantics": "BLE CMD 或 MQTT RPC。按来源设置目的位，UART1=1、BLE=2、MQTT=4。保留未提交字段。保存后即时生效，回环期间延至退出。受影响来源的旧排队数据丢弃，不转投新目标。",
+      "data": { "effect": "none|reboot", "changed": "array" }, "client_timeout_ms": 30000, "notes": "静态 IP 有效性（M2-01，2026-12-13）：sta_use_static=true 时必须提供 sta_static_ip/sta_static_gateway/sta_static_netmask；netmask 必须连续且前缀 /1–/30（/31、/32 不支持）；ip 与 gateway 必须同子网、互不相同、均为单播（排除 0.0.0.0/8、127.0.0.0/8、224.0.0.0/4、240.0.0.0/4）且非网络/广播地址；非法组合返回 invalid_config，不写配置、不触发应用。DNS 应用（M2-02）：静态模式下 sta_static_dns1/sta_static_dns2 为空表示该槽位不使用 DNS，应用时写入 0.0.0.0 清除、不残留旧值；非空按配置写入，写入失败使配置应用失败（阶段 static_set_dns）。切回 DHCP 时先清除静态 DNS 槽位（阶段 dhcpc_dns_clear）再由 DHCP 下发。注意 config.set 的空串仍按字段 empty_keeps 语义保持原值，不能用空串清除已保存的 DNS。" },
     "network.profile.list": { "args": {}, "client_timeout_ms": 15000 },
     "network.profile.delete": { "args": { "ssid": "string, required" }, "possible_errors": ["last_profile", "not_found"], "client_timeout_ms": 15000 },
     "io.get": {
@@ -123,6 +141,19 @@
       "possible_errors": ["params_required", "gpio_apply_failed"],
       "notes": "relay_on/led_on 至少给一个，否则 params_required"
     },
-    "data.loopback": { "args": { "enabled": "bool, required" }, "client_timeout_ms": 10000 }
+    "uart.send": {
+      "sources": ["BLE"],
+      "args": { "data": "string, required", "encoding": "text|hex, default text" },
+      "data": { "sent": "bytes" },
+      "possible_errors": ["guard_rejected", "invalid_argument", "internal_error"],
+      "notes": "DP-03：按保存位图判定 MQTT 独占，回环期间也拒绝 BLE 直写。双来源或两路均关闭时沿用原直写行为。"
+    },
+    "data.loopback": {
+      "sources": ["BLE"],
+      "args": { "enabled": "bool, required" },
+      "data": { "loopback": "bool" },
+      "client_timeout_ms": 10000,
+      "notes": "临时将三路各自回送，不落盘。主动关闭或 BLE 断连时恢复最新保存位图。"
+    }
   }
 }

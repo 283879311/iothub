@@ -44,7 +44,9 @@ typedef struct {
     uint32_t yielded;                /* 1.3-44:出站让渡延时次数(页面流/内存紧张时主动减速) */
     uint16_t queue_depth;            /* 队列容量(块) */
     uint16_t queue_high_water;       /* 队列最高占用(块,看要不要继续加深) */
-    uint32_t offered[DATA_PORT_MAX]; /* 有效输入字节 = rx + overrun + no_mem（按 32 位回绕） */
+    uint32_t offered[DATA_PORT_MAX]; /* 有效输入字节 = rx + overrun + no_mem + stale_input（按 32 位回绕） */
+    uint32_t stale[DATA_PORT_MAX];   /* 按来源计，路由切换后未继续转发的字节 */
+    uint32_t stale_input[DATA_PORT_MAX]; /* 分片尚未入队就已发生切换 */
     uint32_t no_mem[DATA_PORT_MAX];  /* MQTT 尾部分配失败，整条丢弃字节 */
     uint16_t queue_used[DATA_PORT_MAX]; /* 当前占用槽数，含预留 */
     uint16_t queue_peak[DATA_PORT_MAX]; /* 各来源占用峰值 */
@@ -54,6 +56,18 @@ esp_err_t data_pipe_init(void);
 esp_err_t data_pipe_register_port(data_port_t port, data_port_write_fn write, void *ctx);
 void data_pipe_set_route(data_port_t from, uint32_t dest_mask);
 
+typedef struct {
+    uint32_t saved[DATA_PORT_MAX];
+    uint32_t effective[DATA_PORT_MAX];
+    bool loopback;
+    bool mqtt_exclusive;
+} data_pipe_routes_t;
+
+/* 一次读出三路快照。独占按已保存的 BLE/MQTT → UART1 位判定。 */
+void data_pipe_get_routes(data_pipe_routes_t *out);
+bool data_pipe_uart_command_allowed(void);
+bool data_pipe_uart_dispatch_current(void);
+
 /* NVS 路由落位(1.3-07):设置"持久路由"并立即生效(回环开启时仅存档) */
 void data_pipe_apply_routes(uint32_t uart1_mask, uint32_t ble_mask, uint32_t mqtt_mask);
 
@@ -62,6 +76,13 @@ void data_pipe_apply_routes(uint32_t uart1_mask, uint32_t ble_mask, uint32_t mqt
  * 运行期生效、不落 NVS(重启即恢复,不影响产品行为)。 */
 void data_pipe_set_loopback(bool on);
 bool data_pipe_loopback(void);
+uint32_t data_pipe_ble_session(void);
+bool data_pipe_ble_loopback(bool on, uint32_t session);
+void data_pipe_ble_disconnected(void);
+
+/* 分片输入在首片捕获路由版本，避免重组期间发生切换后误投。 */
+uint32_t data_pipe_route_generation(data_port_t port);
+bool data_pipe_feed_at(data_port_t port, const uint8_t *data, size_t len, uint32_t generation);
 
 /* 入站:任务上下文。true 只表示全部入队，false 不会留下部分数据。 */
 bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len);

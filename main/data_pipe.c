@@ -21,6 +21,7 @@ static const char *TAG = "data_pipe";
 typedef struct {
     uint16_t len;       /* 队头为 0 表示生产者还在复制，不可读 */
     uint16_t offset;
+    uint32_t generation;
     uint8_t data[DATA_PIPE_CHUNK_MAX];
 } data_pipe_slot_t;
 
@@ -36,6 +37,7 @@ typedef struct {
     void *ctx;
     uint32_t route_mask;
     uint32_t configured_mask;
+    uint32_t generation;
 } data_pipe_port_t;
 
 static data_pipe_slot_t s_slots[TOTAL_SLOTS];
@@ -51,6 +53,16 @@ static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 static bool s_enabled;
 static bool s_loopback;
 static data_pipe_stats_t s_stats;
+static uint32_t s_ble_session;
+
+typedef struct {
+    unsigned src;
+    uint32_t generation;
+    uint32_t mask;
+} dispatch_t;
+
+/* 唯一出站任务同步调用 UART 回调，拿到 UART 锁后可再检查一次。 */
+static dispatch_t s_uart_dispatch;
 
 static void record_depth_locked(data_port_t port)
 {
@@ -66,9 +78,17 @@ static void record_depth_locked(data_port_t port)
     }
 }
 
+uint32_t data_pipe_route_generation(data_port_t port)
+{
+    portENTER_CRITICAL(&s_lock);
+    uint32_t generation = (unsigned)port < DATA_PORT_MAX ? s_ports[port].generation : 0;
+    portEXIT_CRITICAL(&s_lock);
+    return generation;
+}
+
 /* 先在锁内为整条输入占位。消费者只看队头，先完成的后续消息不能越过它。
  * 入队复制、长消息的按需分配、唤醒和端口 IO 均在锁外。 */
-bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len)
+static bool feed(data_port_t port, const uint8_t *data, size_t len, const uint32_t *expected)
 {
     if ((unsigned)port >= DATA_PORT_MAX || data == NULL || len == 0) {
         return false;
@@ -81,6 +101,13 @@ bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len)
     portENTER_CRITICAL(&s_lock);
     TaskHandle_t worker = s_worker;
     if (!s_enabled || worker == NULL) {
+        portEXIT_CRITICAL(&s_lock);
+        return false;
+    }
+    uint32_t generation = s_ports[port].generation;
+    if (expected && *expected != generation) {
+        s_stats.offered[port] += (uint32_t)len;
+        s_stats.stale_input[port] += (uint32_t)len;
         portEXIT_CRITICAL(&s_lock);
         return false;
     }
@@ -121,6 +148,7 @@ bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len)
         size_t n = left < DATA_PIPE_CHUNK_MAX ? left : DATA_PIPE_CHUNK_MAX;
         memcpy(slot->data, data + offset, n);
         slot->offset = 0;
+        slot->generation = generation;
         if (i != 0) {
             slot->len = (uint16_t)(i + 1 == blocks ? left : n);
         }
@@ -138,8 +166,18 @@ bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len)
     return true;
 }
 
+bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len)
+{
+    return feed(port, data, len, NULL);
+}
+
+bool data_pipe_feed_at(data_port_t port, const uint8_t *data, size_t len, uint32_t generation)
+{
+    return feed(port, data, len, &generation);
+}
+
 /* 单消费者。每次最多复制 256 B，下一次从下一个来源开始找。 */
-static size_t take_next(uint8_t *data, uint32_t *route)
+static size_t take_next(uint8_t *data, dispatch_t *route)
 {
     static unsigned next;
     uint8_t *retired = NULL;
@@ -170,7 +208,11 @@ static size_t take_next(uint8_t *data, uint32_t *route)
             q->used--;
             record_depth_locked(src);
         }
-        *route = s_ports[src].route_mask;
+        *route = (dispatch_t){src, slot->generation, s_ports[src].route_mask};
+        if (slot->generation != s_ports[src].generation) {
+            s_stats.stale[src] += n;
+            route->mask = 0;
+        }
         next = (src + 1) % DATA_PORT_MAX;
         break;
     }
@@ -186,11 +228,14 @@ static void data_pipe_task(void *arg)
     uint8_t data[DATA_PIPE_CHUNK_MAX];
     (void)arg;
     for (;;) {
-        uint32_t route;
+        dispatch_t route;
         size_t n = take_next(data, &route);
         if (n == 0) {
             /* 先查队列，再等通知。空检查与等待之间的入队通知也会保留。 */
             ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+            continue;
+        }
+        if (!route.mask) {
             continue;
         }
         if (app_mem_level() == APP_MEM_CRITICAL) {
@@ -200,10 +245,18 @@ static void data_pipe_task(void *arg)
             portEXIT_CRITICAL(&s_lock);
         }
         for (unsigned dst = 0; dst < DATA_PORT_MAX; ++dst) {
-            if ((route & DATA_PORT_MASK(dst)) == 0) {
+            if ((route.mask & DATA_PORT_MASK(dst)) == 0) {
                 continue;
             }
             portENTER_CRITICAL(&s_lock);
+            if (s_ports[route.src].generation != route.generation) {
+                s_stats.stale[route.src] += n;
+                portEXIT_CRITICAL(&s_lock);
+                break;
+            }
+            if (dst == DATA_PORT_UART1) {
+                s_uart_dispatch = route;
+            }
             data_pipe_port_t p = s_ports[dst];
             portEXIT_CRITICAL(&s_lock);
             bool sent = p.write != NULL && p.write(data, n, p.ctx);
@@ -259,11 +312,54 @@ bool data_pipe_port_registered(data_port_t port)
     return ok;
 }
 
+static void set_effective_locked(unsigned src, uint32_t mask)
+{
+    if (s_ports[src].route_mask != mask) {
+        s_ports[src].route_mask = mask;
+        s_ports[src].generation++;
+    }
+}
+
+static bool mqtt_exclusive_locked(void)
+{
+    const uint32_t uart = DATA_PORT_MASK(DATA_PORT_UART1);
+    return (s_ports[DATA_PORT_MQTT].configured_mask & uart) &&
+           !(s_ports[DATA_PORT_BLE].configured_mask & uart);
+}
+
+bool data_pipe_uart_command_allowed(void)
+{
+    portENTER_CRITICAL(&s_lock);
+    bool allowed = !mqtt_exclusive_locked();
+    portEXIT_CRITICAL(&s_lock);
+    return allowed;
+}
+
+bool data_pipe_uart_dispatch_current(void)
+{
+    portENTER_CRITICAL(&s_lock);
+    bool current = s_uart_dispatch.generation == s_ports[s_uart_dispatch.src].generation;
+    portEXIT_CRITICAL(&s_lock);
+    return current;
+}
+
+void data_pipe_get_routes(data_pipe_routes_t *out)
+{
+    portENTER_CRITICAL(&s_lock);
+    for (unsigned i = 0; i < DATA_PORT_MAX; ++i) {
+        out->saved[i] = s_ports[i].configured_mask;
+        out->effective[i] = s_ports[i].route_mask;
+    }
+    out->loopback = s_loopback;
+    out->mqtt_exclusive = mqtt_exclusive_locked();
+    portEXIT_CRITICAL(&s_lock);
+}
+
 void data_pipe_set_route(data_port_t from, uint32_t dest_mask)
 {
     if ((unsigned)from < DATA_PORT_MAX) {
         portENTER_CRITICAL(&s_lock);
-        s_ports[from].route_mask = dest_mask & DATA_PORT_ALL_MASK;
+        set_effective_locked(from, dest_mask & DATA_PORT_ALL_MASK);
         portEXIT_CRITICAL(&s_lock);
     }
 }
@@ -276,7 +372,7 @@ void data_pipe_apply_routes(uint32_t uart1_mask, uint32_t ble_mask, uint32_t mqt
     for (unsigned i = 0; i < DATA_PORT_MAX; ++i) {
         s_ports[i].configured_mask = masks[i];
         if (!s_loopback) {
-            s_ports[i].route_mask = s_ports[i].configured_mask;
+            set_effective_locked(i, masks[i]);
         }
     }
     bool loopback = s_loopback;
@@ -286,15 +382,48 @@ void data_pipe_apply_routes(uint32_t uart1_mask, uint32_t ble_mask, uint32_t mqt
              (unsigned long)masks[DATA_PORT_MQTT], (int)loopback);
 }
 
+static void loopback_locked(bool on)
+{
+    s_loopback = on;
+    for (unsigned i = 0; i < DATA_PORT_MAX; ++i) {
+        set_effective_locked(i, on ? DATA_PORT_MASK(i) : s_ports[i].configured_mask);
+    }
+}
+
 void data_pipe_set_loopback(bool on)
 {
     portENTER_CRITICAL(&s_lock);
-    s_loopback = on;
-    for (unsigned i = 0; i < DATA_PORT_MAX; ++i) {
-        s_ports[i].route_mask = on ? DATA_PORT_MASK(i) : s_ports[i].configured_mask;
+    loopback_locked(on);
+    portEXIT_CRITICAL(&s_lock);
+}
+
+uint32_t data_pipe_ble_session(void)
+{
+    portENTER_CRITICAL(&s_lock);
+    uint32_t session = s_ble_session;
+    portEXIT_CRITICAL(&s_lock);
+    return session;
+}
+
+bool data_pipe_ble_loopback(bool on, uint32_t session)
+{
+    portENTER_CRITICAL(&s_lock);
+    bool current = session == s_ble_session;
+    if (current) {
+        loopback_locked(on);
     }
     portEXIT_CRITICAL(&s_lock);
-    ESP_LOGW(TAG, "loopback %s (uart1->uart1, ble->ble, mqtt->mqtt)", on ? "ON" : "OFF");
+    return current;
+}
+
+void data_pipe_ble_disconnected(void)
+{
+    portENTER_CRITICAL(&s_lock);
+    s_ble_session++;
+    if (s_loopback) {
+        loopback_locked(false);
+    }
+    portEXIT_CRITICAL(&s_lock);
 }
 
 bool data_pipe_loopback(void)

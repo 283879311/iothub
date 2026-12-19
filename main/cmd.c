@@ -29,7 +29,7 @@
 #include "config.h"
 #include "config_apply.h"
 #include "constants.h"
-#include "data_pipe.h"
+#include "cmd_data_routes.h"
 #include "esp_app_desc.h"
 #include "esp_random.h"
 #include "esp_timer.h"
@@ -58,7 +58,7 @@ static app_operation_owner_t app_cmd_operation_owner(app_cmd_source_t source)
 extern app_config_t s_config;
 
 static const char *const k_config_domains[] = {
-    "network", "mqtt", "bluetooth", "uart", "gpio", "web",
+    "network", "mqtt", "bluetooth", "uart", "gpio", "web", "datapipe",
 };
 
 /* 契约 v1.1(Phase 1):终态 stages 快照缓存(按 op id,4 槽环形,与 operation 槽数一致)。
@@ -1653,7 +1653,7 @@ static bool app_cmd_domain_known(const char *name)
     return false;
 }
 
-/* config.get domains 过滤:domains 省略表示全部;未知域名由调用方先拒绝 */
+/* 省略 domains 时沿用原有域合集；datapipe 仅在显式请求时返回。 */
 static bool app_cmd_domain_wanted(const cJSON *domains, const char *name)
 {
     const cJSON *item = NULL;
@@ -1687,6 +1687,15 @@ static cJSON *app_cmd_build_get_config(const cJSON *domains)
         return NULL;
     }
 
+    if (domains != NULL && app_cmd_domain_wanted(domains, "datapipe")) {
+        if (!app_cmd_add_datapipe(root)) {
+            cJSON_Delete(root);
+            return NULL;
+        }
+        if (cJSON_GetArraySize(domains) == 1) {
+            return root;
+        }
+    }
     sec = cJSON_AddObjectToObject(root, "network");
     if (sec != NULL) {
         cJSON_AddStringToObject(sec, "net_mode", app_network_mode_to_string(cfg.net_mode));
@@ -2408,54 +2417,9 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                 }
             }
         } else if (strcmp(m, "uart.send") == 0) {
-            const cJSON *enc_item = cJSON_IsObject(params)
-                                        ? cJSON_GetObjectItemCaseSensitive(params, "encoding")
-                                        : NULL;
-            const cJSON *data_item = cJSON_IsObject(params)
-                                         ? cJSON_GetObjectItemCaseSensitive(params, "data")
-                                         : NULL;
-            const char *encoding = cJSON_IsString(enc_item) ? enc_item->valuestring : "text";
-            unsigned sent = 0;
-            esp_err_t uart_err;
-
-            if (source == APP_CMD_SOURCE_MQTT) {
-                err = "guard_rejected";
-            } else if (!cJSON_IsString(data_item) || data_item->valuestring == NULL) {
-                err = "params_required";
-            } else {
-                uart_err = app_uart_send_data(encoding, data_item->valuestring, &sent);
-                if (uart_err != ESP_OK) {
-                    err = "uart_send_failed";
-                } else {
-                    resp = cJSON_CreateObject();
-                    if (resp == NULL) {
-                        err = "out_of_memory";
-                    } else {
-                        cJSON_AddNumberToObject(resp, "sent", (double)sent);
-                    }
-                }
-            }
+            err = app_cmd_uart_send(ctx, params, &resp);
         } else if (strcmp(m, "data.loopback") == 0) {
-            const cJSON *enabled_item = cJSON_IsObject(params)
-                                            ? cJSON_GetObjectItemCaseSensitive(params, "enabled")
-                                            : NULL;
-            bool enabled;
-
-            if (source == APP_CMD_SOURCE_MQTT) {
-                err = "guard_rejected";
-            } else if (!cJSON_IsBool(enabled_item) && !cJSON_IsNumber(enabled_item)) {
-                err = "params_required";
-            } else {
-                enabled = cJSON_IsBool(enabled_item) ? cJSON_IsTrue(enabled_item)
-                                                      : (enabled_item->valueint != 0);
-                data_pipe_set_loopback(enabled);
-                resp = cJSON_CreateObject();
-                if (resp == NULL) {
-                    err = "out_of_memory";
-                } else {
-                    cJSON_AddBoolToObject(resp, "loopback", enabled);
-                }
-            }
+            err = app_cmd_data_loopback(ctx, params, &resp);
         } else if (strcmp(m, "network.status") == 0) {
             resp = app_cmd_build_network_status();
             if (resp == NULL) {

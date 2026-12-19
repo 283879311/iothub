@@ -293,7 +293,7 @@ static bool app_uart_prepare_payload(const char *data, const char *encoding,
 
 static esp_err_t app_uart_send_payload(const char *encoding, const char *data,
                                        const uint8_t *payload, size_t payload_len,
-                                       unsigned *bytes_sent)
+                                       unsigned *bytes_sent, bool command)
 {
     int written;
 
@@ -302,6 +302,11 @@ static esp_err_t app_uart_send_payload(const char *encoding, const char *data,
     }
     if (!app_uart_lock(pdMS_TO_TICKS(200))) {
         return ESP_ERR_TIMEOUT;
+    }
+    /* 等待串口锁时路由可能切换，交给驱动前再判一次。 */
+    if (command ? !data_pipe_uart_command_allowed() : !data_pipe_uart_dispatch_current()) {
+        app_uart_unlock();
+        return ESP_ERR_NOT_ALLOWED;
     }
     /* 1.3-76:TX ring 余量不足时直接返回可重试错误,不阻塞 data_pipe 任务。
      * 官方 UART 文档:tx_buffer_size>0 时 write 只负责拷入 ring,ISR 搬 FIFO;
@@ -480,7 +485,7 @@ esp_err_t app_uart_send_data(const char *encoding, const char *data, unsigned *b
 
     return app_uart_send_payload(encoding != NULL ? encoding : "plain",
                                  data != NULL ? data : "",
-                                 payload, payload_len, bytes_sent);
+                                 payload, payload_len, bytes_sent, true);
 }
 
 /* ---------------------------------------------------------------------------
@@ -500,7 +505,7 @@ esp_err_t app_uart_send_bytes(const uint8_t *data, size_t len, unsigned *bytes_s
     memcpy(preview, data, preview_len);
     preview[preview_len] = '\0';
 
-    return app_uart_send_payload("plain", preview, data, len, bytes_sent);
+    return app_uart_send_payload("plain", preview, data, len, bytes_sent, false);
 }
 
 bool app_uart_dataplane_write(const uint8_t *data, size_t len, void *ctx)
