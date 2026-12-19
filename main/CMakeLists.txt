@@ -20,7 +20,7 @@ endif()
 # cleanup_obligation.c is a host-test model; exclude it from firmware until a
 # production cleanup integration and ownership/serialization design exists.
 idf_component_register(
-    SRCS "main.c" "auth.c" "auth_token.c" "ble_cmd.c" "bootstrap.c" "bt.c" "bt_gatts_nimble.c" "cmd.c" "cmd_context.c" "cmd_gpio.c" "cmd_policy.c" "cmd_cfg_txn.c" "cmd_v1.c" "cmd_v1_id.c" "cmd_v1_id_json.c" "cmd_net_job.c" "cmd_error.c" "common.c" "config.c" "config_apply.c" "cfg_ipv4.c" "data_pipe.c" "diag.c" "identity.c" "ip_conflict.c" "mem_guard.c" "mqtt.c" "mqtt_event.c" "netcheck.c" "netcheck_policy.c" "operation.c" "operation_state.c" "ota.c" "prov_pin.c" "sta_dns_plan.c" "state.c" "transport_ble.c" "uart.c" "wifi.c" "wifi_op_owner.c"
+    SRCS "main.c" "auth.c" "auth_token.c" "ble_cmd.c" "bootstrap.c" "bt.c" "bt_gatts_nimble.c" "cmd.c" "cmd_context.c" "cmd_gpio.c" "cmd_policy.c" "cmd_cfg_txn.c" "cmd_v1.c" "cmd_v1_id.c" "cmd_v1_id_json.c" "cmd_net_job.c" "cmd_error.c" "common.c" "config.c" "config_apply.c" "cfg_ipv4.c" "data_pipe.c" "diag.c" "identity.c" "ip_conflict.c" "mem_guard.c" "mqtt.c" "mqtt_event.c" "mqtt_rx.c" "netcheck.c" "netcheck_policy.c" "operation.c" "operation_state.c" "ota.c" "prov_pin.c" "sta_dns_plan.c" "state.c" "transport_ble.c" "uart.c" "wifi.c" "wifi_op_owner.c"
     INCLUDE_DIRS "."
     REQUIRES
         app_update

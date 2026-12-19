@@ -36,6 +36,7 @@
 #include "mem_guard.h"
 #include "mqtt.h"
 #include "mqtt_event.h"
+#include "mqtt_rx.h"
 #include "ota.h"
 #include "state.h"
 #include "uart.h"
@@ -280,9 +281,9 @@ static const char *app_mqtt_telemetry_topic(void)
 static const char *app_mqtt_rpc_topic(void)
 {
     if (app_mqtt_is_thingsboard_backend()) {
-        return "v1/devices/me/rpc/request/+";
+        return APP_MQTT_TB_RPC_PREFIX "+";
     }
-    return "iothub/rpc";
+    return APP_MQTT_CUSTOM_RPC;
 }
 
 static const char *app_mqtt_attributes_topic(void)
@@ -991,8 +992,8 @@ static cJSON *app_mqtt_execute_v1(const cJSON *root, const app_cmd_v1_id_t *id)
 
 static void app_mqtt_apply_command(const char *topic, const char *payload, int data_len)
 {
-    const char *rpc_prefix = "v1/devices/me/rpc/request/";
-    const char *custom_rpc_topic = "iothub/rpc";
+    const char *rpc_prefix = APP_MQTT_TB_RPC_PREFIX;
+    const char *custom_rpc_topic = APP_MQTT_CUSTOM_RPC;
     bool is_rpc = (topic != NULL && strncmp(topic, rpc_prefix, strlen(rpc_prefix)) == 0);
     bool is_custom_rpc = (topic != NULL && strcmp(topic, custom_rpc_topic) == 0);
     bool wants_response = is_rpc || is_custom_rpc;
@@ -1141,19 +1142,6 @@ static void app_mqtt_apply_shared_attrs(const cJSON *shared)
             ESP_LOGW(TAG, "downlink base64 decode failed (rc=%d)", rc);
         }
     }
-}
-
-static bool app_mqtt_topic_is_tb_attributes(const char *topic, int topic_len)
-{
-    static const char exact[] = "v1/devices/me/attributes";
-    static const char prefix[] = "v1/devices/me/attributes/response/";
-
-    if (topic_len == (int)(sizeof(exact) - 1) &&
-        strncmp(topic, exact, sizeof(exact) - 1) == 0) {
-        return true;
-    }
-    return topic_len >= (int)(sizeof(prefix) - 1) &&
-           strncmp(topic, prefix, sizeof(prefix) - 1) == 0;
 }
 
 static void app_mqtt_republish_boost_task(void *arg)
@@ -1471,12 +1459,66 @@ static app_mqtt_event_error_type_t app_mqtt_map_error_type(esp_mqtt_error_type_t
     }
 }
 
+/* DP-01: only the active client's serialized callbacks touch this state.
+ * Reuse the former event payload buffer; don't hold M during dispatch. */
+static app_mqtt_rx_t s_rx;
+static char s_rx_payload[APP_JSON_BUFFER_SIZE + 1]; /* 4096 bytes + terminator */
+
+static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
+{
+    app_mqtt_lock();
+    bool current = s_mqtt.connected && event != NULL &&
+                   app_mqtt_event_is_current(event->client, s_mqtt.client);
+    app_mqtt_unlock();
+    if (!current) {
+        return;
+    }
+
+    const app_mqtt_fragment_t part = {
+        .topic = event->topic, .topic_len = event->topic_len,
+        .data = event->data, .data_len = event->data_len,
+        .offset = event->current_data_offset, .total = event->total_data_len,
+        .msg_id = event->msg_id,
+    };
+    app_mqtt_rx_result_t result = app_mqtt_rx_push(&s_rx, &part, s_rx_payload,
+                                                   sizeof(s_rx_payload));
+    if (result == APP_MQTT_RX_DROP) {
+        if (part.offset == 0) {
+            ESP_LOGW(TAG, "MQTT RX rejected: total=%d topic_len=%d",
+                     part.total, part.topic_len);
+        }
+        return;
+    }
+    if (result != APP_MQTT_RX_COMPLETE) {
+        return;
+    }
+
+    switch (app_mqtt_rx_route(s_rx.topic, app_mqtt_is_thingsboard_backend(),
+                              s_data_down_topic)) {
+    case APP_MQTT_ROUTE_ATTRIBUTES: {
+        cJSON *root = cJSON_ParseWithLength(s_rx_payload, part.total);
+        if (cJSON_IsObject(root)) {
+            /* Live attributes are flat; the initial reply wraps shared.data. */
+            const cJSON *shared = cJSON_GetObjectItemCaseSensitive(root, "shared");
+            app_mqtt_apply_shared_attrs(cJSON_IsObject(shared) ? shared : root);
+        }
+        cJSON_Delete(root);
+        break;
+    }
+    case APP_MQTT_ROUTE_DATA:
+        (void)data_pipe_feed(DATA_PORT_MQTT, (const uint8_t *)s_rx_payload, part.total);
+        break;
+    case APP_MQTT_ROUTE_RPC:
+        app_mqtt_apply_command(s_rx.topic, s_rx_payload, part.total);
+        break;
+    case APP_MQTT_ROUTE_IGNORE:
+        break;
+    }
+}
+
 static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
 {
     esp_mqtt_event_handle_t event = event_data;
-    char topic[96];
-    static char payload[APP_JSON_BUFFER_SIZE];
-    int copy_len;
 
     (void)handler_args;
     (void)base;
@@ -1490,6 +1532,7 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
             event != NULL ? (const void *)event->client : NULL,
             (const void *)s_mqtt.client);
         if (is_current_client) {
+            app_mqtt_rx_reset(&s_rx);
             s_mqtt_connecting = false;
             s_mqtt.connected = true;
             s_mqtt.fatal_error = false;
@@ -1532,6 +1575,7 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
             event != NULL ? (const void *)event->client : NULL,
             (const void *)s_mqtt.client);
         if (is_current_client) {
+            app_mqtt_rx_reset(&s_rx);
             s_mqtt_connecting = false;
             s_mqtt.connected = false;
             app_copy_string(s_mqtt.last_error, sizeof(s_mqtt.last_error), "disconnected");
@@ -1561,51 +1605,7 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
         app_mqtt_unlock();
         break;
     case MQTT_EVENT_DATA:
-        copy_len = event->topic_len < (int)sizeof(topic) - 1 ? event->topic_len : (int)sizeof(topic) - 1;
-        memcpy(topic, event->topic, copy_len);
-        topic[copy_len] = '\0';
-        copy_len = event->data_len < (int)sizeof(payload) - 1 ? event->data_len : (int)sizeof(payload) - 1;
-        memcpy(payload, event->data, copy_len);
-        payload[copy_len] = '\0';
-        {
-            int preview_cap = strstr(topic, "attributes") != NULL ? 256 : 96;
-
-            if (event->data_len < preview_cap) {
-                preview_cap = event->data_len;
-            }
-            ESP_LOGI(TAG, "MQTT RX topic='%s' len=%d data_preview='%.*s'",
-                     topic, event->data_len, preview_cap, payload);
-        }
-        /* 数据/配置下行(1.3-07 方案 A,1.3-57 补初始同步):
-         * TB: v1/devices/me/attributes = 共享属性变更(扁平 JSON);
-         *     v1/devices/me/attributes/response/<id> = 初始同步应答
-         *     ({"client":{...},"shared":{...}})。只取 shared.data(base64)
-         *     喂管道;GPIO 控制只走 RPC,已不再接受共享属性 relay_on/led_on。
-         * custom: iothub/{mac}/data/down 原始字节。命令帧永不进管道。 */
-        if (app_mqtt_is_thingsboard_backend() &&
-            app_mqtt_topic_is_tb_attributes(topic, event->topic_len)) {
-            cJSON *root = cJSON_ParseWithLength(payload, copy_len);
-
-            if (cJSON_IsObject(root)) {
-                const cJSON *wrapped = cJSON_GetObjectItemCaseSensitive(root, "shared");
-
-                /* 实时更新是扁平对象;初始应答多包一层 shared */
-                app_mqtt_apply_shared_attrs(cJSON_IsObject(wrapped) ? wrapped : root);
-            }
-            if (root != NULL) {
-                cJSON_Delete(root);
-            }
-            break;
-        }
-        if (s_data_down_topic[0] != '\0' &&
-            event->topic_len == (int)strlen(s_data_down_topic) &&
-            strncmp(topic, s_data_down_topic, (size_t)event->topic_len) == 0) {
-            if (event->data_len > 0) {
-                data_pipe_feed(DATA_PORT_MQTT, (const uint8_t *)event->data, (size_t)event->data_len);
-            }
-            break;
-        }
-        app_mqtt_apply_command(topic, payload, event->data_len);
+        app_mqtt_receive_data(event);
         break;
     case MQTT_EVENT_SUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED: msg_id=%d", event->msg_id);
