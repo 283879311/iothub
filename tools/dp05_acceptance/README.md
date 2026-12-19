@@ -60,3 +60,39 @@ python3 tools/dp05_acceptance/phase_g_restore.py
 - UART 回环/单向测试曾观察到主机端偶发 0 B/41 B（设备 `tx_sequence` 已递增到 64 B）；干净复跑通过，根因未定位。复跑时保留 `uart.runtime` 计数以便判断。
 - 本目录脚本是验收执行脚本的脱敏参数化副本，已做语法检查；改动后请先在非设备路径检查，再按授权执行。
 - 真实设备结果与证据见 `docs/dp05-device-acceptance` 报告及 `evidence/dp05-device-acceptance` 证据分支。
+
+## 第二轮追加（2026-12-19 晚，候选镜像 1.3-ae607a1f / build_sha 3eda2ed64）
+
+第二轮在 `fix/dp05-dhcp-dns-20261219 @ ae607a1f` 镜像上执行，新增 MQTT/ThingsBoard 验证脚本。运行前除上文基础变量外，还需按需注入：
+
+| 变量 | 用途 |
+|---|---|
+| `IOTHUB_STA_MAC` | 设备 STA MAC 的 12 位大写十六进制（用于构造 `iothub/{MAC}/data/{up,down}` 主题；本地环境注入，不入库） |
+| `IOTHUB_CUSTOM_HOST/PORT` | 自定义 MQTT broker（默认端口 1883） |
+| `IOTHUB_TB_HOST/PORT/UUID` | ThingsBoard broker 与设备 UUID（默认端口 21883） |
+| `IOTHUB_TB_TOKEN` | ThingsBoard 设备访问令牌（本地注入；必须使用设备当前真实 token，测试结束恢复） |
+| `IOTHUB_TB_API_KEY` / `IOTHUB_TB_BASE` | ThingsBoard REST API 管理员凭据与基础 URL（本地注入） |
+| `IOTHUB_DEMO_HOST/PORT/TOKEN` | 可选 ThingsBoard demo DNS 探测 |
+| `DP05_OBSERVE_SECONDS` | 在线观察秒数（默认 600） |
+
+新增脚本：
+
+| 脚本 | 覆盖 |
+|---|---|
+| `r2lib.py` | MQTT paho 客户端封装、ThingsBoard REST 封装、BLE 会话刷新辅助 |
+| `phase_b_full.py` | 六向 20/256/600 B ×10、1024/2048/4096 B 扩展、B01-7..12 矩阵、MQTT `iothub/rpc` 改路由 |
+| `phase_c_mqtt_uart.py` | MQTT RPC 修改 UART 参数 C01-2/4/6、重启重连、saved/active 与 MQTT↔UART 双向数据 |
+| `phase_d1_custom.py` / `phase_d1_custom_part2.py` | 自定义 MQTT 上下行尺寸、二进制透明、RPC/数据隔离、MQTT RPC 改路由 |
+| `phase_d2_thingsboard.py` / `f08_reconnect.py` | ThingsBoard 共享属性下行、telemetry 上行、历史属性忽略、重连后实时数据；RPC v1 经 TB REST 包装的边界记录 |
+| `phase_e1_concurrency.py` | 两组环形路由三路并发 50 轮/组、1800 B/轮、管理命令穿插 |
+| `phase_e2_congestion.py` | BLE/UART/MQTT 短时加压、收发差异、堆、管理延迟、恢复 |
+| `phase_f_retests.py` / `phase_f_retry.py` | F01/F02/F05/F07 复验（F02 BLE 隔离、F07 等待聚合 flush） |
+| `restore_verify.py` | 恢复原 MQTT/UART/路由/回环并核验（静态网络字段需对照预录快照人工核对） |
+| `observe_online.py` | 10 分钟在线观察（BLE 状态采样 + ThingsBoard telemetry 心跳时间戳） |
+| `demo_dns_probe.py` | 可选 demo.thingsboard.io DNS/连接探测并恢复原 TB |
+
+注意（第二轮实测，详见证据分支）：
+
+- `MQTT→UART` 4096 B 与 `UART→MQTT` 4096 B 在当前镜像存在数据丢弃/损坏（UART TX ring 反压丢弃 + MQTT 聚合 flush 重叠时 `app_mqtt_dataplane_write` 返回 `off=0`）；脚本按原始结果记录，不做自动重试或掩盖。
+- BLE 连接约 40 秒（连接参数更新过程超时，reason `0x222`）断开；脚本使用周期重连（Holder/maybe）；更长会话需先处理该问题。
+- 本目录脚本为脱敏参数化副本，仅通过 `py_compile` 语法检查；实际执行日志/结果见证据分支。
