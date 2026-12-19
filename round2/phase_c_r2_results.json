@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "name": "C01-2",
+      "entry": "mqtt",
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 12601,
+      "post_uptime_ms": 2681,
+      "mqtt_reconnected": true,
+      "uart_config": {
+        "uart_baudrate": 19200,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "none",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-4",
+      "entry": "mqtt",
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 21040,
+      "post_uptime_ms": 2670,
+      "mqtt_reconnected": true,
+      "uart_config": {
+        "uart_baudrate": 57600,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "odd",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-6",
+      "entry": "mqtt",
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 20083,
+      "post_uptime_ms": 2724,
+      "mqtt_reconnected": true,
+      "uart_config": {
+        "uart_baudrate": 19200,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 2,
+        "uart_parity_mode": "none",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-restore",
+      "entry": "mqtt",
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 20880,
+      "post_uptime_ms": 2720,
+      "mqtt_reconnected": true,
+      "uart_config": {
+        "uart_baudrate": 115200,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "none",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data_ok": true,
+      "serial_error": null
+    }
+  ],
+  "restore_check": {
+    "event": "C_restore_check",
+    "datapipe": {
+      "saved": {
+        "data_route_uart1": 2,
+        "data_route_ble": 5,
+        "data_route_mqtt": 2
+      },
+      "effective": {
+        "data_route_uart1": 2,
+        "data_route_ble": 5,
+        "data_route_mqtt": 2
+      },
+      "loopback": false,
+      "mqtt_exclusive": false
+    },
+    "ok": true,
+    "ts": "2026-12-19T23:39:05+0800"
+  },
+  "note": "MQTT remote UART configuration via custom iothub/rpc; C01-2 19200 8N1, C01-4 57600 8O1, C01-6 19200 8N2; C01-restore 115200 8N1 via MQTT RPC; bidirectional 64B MQTT<->UART data verified per case."
+}

@@ -1,0 +1,657 @@
+{
+  "summary": {
+    "event": "observation_summary",
+    "duration_s": 600,
+    "tb_polls": 40,
+    "tb_all_200": true,
+    "tb_latest_first_ms": 1797695348354,
+    "tb_latest_last_ms": 1797695938390,
+    "tb_ts_monotonic": true,
+    "tb_max_gap_ms": 20074,
+    "tb_continuous_ok": true,
+    "ble_samples": 10,
+    "ble_all_ok": true,
+    "ble_uptime_monotonic": true,
+    "reset_reasons": [
+      "software"
+    ],
+    "mqtt_connected_all": true,
+    "network_connected_all": true,
+    "ok": true,
+    "ts": "2026-12-19T23:59:09+0800"
+  },
+  "tb_polls": [
+    {
+      "event": "tb_poll",
+      "elapsed_s": 0.0,
+      "status": 200,
+      "latest_ts_ms": 1797695348354,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:49:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 15.1,
+      "status": 200,
+      "latest_ts_ms": 1797695358308,
+      "key": "active",
+      "ts_age_s": 6.8,
+      "ts": "2026-12-19T23:49:25+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 30.0,
+      "status": 200,
+      "latest_ts_ms": 1797695378365,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:49:40+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 45.0,
+      "status": 200,
+      "latest_ts_ms": 1797695388307,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:49:54+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 60.0,
+      "status": 200,
+      "latest_ts_ms": 1797695408370,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:50:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 75.0,
+      "status": 200,
+      "latest_ts_ms": 1797695418309,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:50:24+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 90.0,
+      "status": 200,
+      "latest_ts_ms": 1797695438380,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:50:39+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 105.0,
+      "status": 200,
+      "latest_ts_ms": 1797695448319,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:50:54+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 120.0,
+      "status": 200,
+      "latest_ts_ms": 1797695468369,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:51:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 135.1,
+      "status": 200,
+      "latest_ts_ms": 1797695478310,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:51:25+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 150.0,
+      "status": 200,
+      "latest_ts_ms": 1797695498372,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:51:39+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 165.0,
+      "status": 200,
+      "latest_ts_ms": 1797695508315,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:51:54+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 180.0,
+      "status": 200,
+      "latest_ts_ms": 1797695528379,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:52:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 200.1,
+      "status": 200,
+      "latest_ts_ms": 1797695548336,
+      "key": "active",
+      "ts_age_s": 1.7,
+      "ts": "2026-12-19T23:52:30+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 210.0,
+      "status": 200,
+      "latest_ts_ms": 1797695558384,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:52:39+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 225.0,
+      "status": 200,
+      "latest_ts_ms": 1797695568321,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:52:54+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 240.0,
+      "status": 200,
+      "latest_ts_ms": 1797695588382,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:53:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 255.0,
+      "status": 200,
+      "latest_ts_ms": 1797695598323,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:53:24+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 270.0,
+      "status": 200,
+      "latest_ts_ms": 1797695618321,
+      "key": "active",
+      "ts_age_s": 1.7,
+      "ts": "2026-12-19T23:53:39+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 285.0,
+      "status": 200,
+      "latest_ts_ms": 1797695628327,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:53:54+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 300.0,
+      "status": 200,
+      "latest_ts_ms": 1797695648323,
+      "key": "active",
+      "ts_age_s": 1.7,
+      "ts": "2026-12-19T23:54:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 315.0,
+      "status": 200,
+      "latest_ts_ms": 1797695658327,
+      "key": "active",
+      "ts_age_s": 6.6,
+      "ts": "2026-12-19T23:54:24+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 330.1,
+      "status": 200,
+      "latest_ts_ms": 1797695678395,
+      "key": "active",
+      "ts_age_s": 1.7,
+      "ts": "2026-12-19T23:54:40+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 345.0,
+      "status": 200,
+      "latest_ts_ms": 1797695688332,
+      "key": "active",
+      "ts_age_s": 6.6,
+      "ts": "2026-12-19T23:54:54+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 360.0,
+      "status": 200,
+      "latest_ts_ms": 1797695708400,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:55:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 375.0,
+      "status": 200,
+      "latest_ts_ms": 1797695718336,
+      "key": "active",
+      "ts_age_s": 6.6,
+      "ts": "2026-12-19T23:55:24+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 395.1,
+      "status": 200,
+      "latest_ts_ms": 1797695738399,
+      "key": "active",
+      "ts_age_s": 6.6,
+      "ts": "2026-12-19T23:55:45+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 405.0,
+      "status": 200,
+      "latest_ts_ms": 1797695748341,
+      "key": "active",
+      "ts_age_s": 6.6,
+      "ts": "2026-12-19T23:55:54+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 420.0,
+      "status": 200,
+      "latest_ts_ms": 1797695768405,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:56:10+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 435.0,
+      "status": 200,
+      "latest_ts_ms": 1797695778343,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:56:25+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 450.0,
+      "status": 200,
+      "latest_ts_ms": 1797695798400,
+      "key": "active",
+      "ts_age_s": 1.9,
+      "ts": "2026-12-19T23:56:40+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 465.0,
+      "status": 200,
+      "latest_ts_ms": 1797695808347,
+      "key": "active",
+      "ts_age_s": 6.6,
+      "ts": "2026-12-19T23:56:54+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 480.0,
+      "status": 200,
+      "latest_ts_ms": 1797695828418,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:57:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 495.0,
+      "status": 200,
+      "latest_ts_ms": 1797695838361,
+      "key": "active",
+      "ts_age_s": 6.6,
+      "ts": "2026-12-19T23:57:24+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 510.0,
+      "status": 200,
+      "latest_ts_ms": 1797695858414,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:57:39+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 525.1,
+      "status": 200,
+      "latest_ts_ms": 1797695868362,
+      "key": "active",
+      "ts_age_s": 6.7,
+      "ts": "2026-12-19T23:57:55+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 540.0,
+      "status": 200,
+      "latest_ts_ms": 1797695888411,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:58:09+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 555.0,
+      "status": 200,
+      "latest_ts_ms": 1797695898356,
+      "key": "active",
+      "ts_age_s": 6.6,
+      "ts": "2026-12-19T23:58:24+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 570.0,
+      "status": 200,
+      "latest_ts_ms": 1797695918430,
+      "key": "active",
+      "ts_age_s": 1.5,
+      "ts": "2026-12-19T23:58:39+0800"
+    },
+    {
+      "event": "tb_poll",
+      "elapsed_s": 590.1,
+      "status": 200,
+      "latest_ts_ms": 1797695938390,
+      "key": "active",
+      "ts_age_s": 1.6,
+      "ts": "2026-12-19T23:59:00+0800"
+    }
+  ],
+  "ble_samples": [
+    {
+      "ok": true,
+      "uptime_ms": 628982,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41256,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 5.0,
+      "ts": "2026-12-19T23:49:14+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 694272,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 70.0,
+      "ts": "2026-12-19T23:50:19+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 759430,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 135.0,
+      "ts": "2026-12-19T23:51:24+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 824319,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 200.0,
+      "ts": "2026-12-19T23:52:29+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 889350,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 265.0,
+      "ts": "2026-12-19T23:53:34+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 954365,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 330.0,
+      "ts": "2026-12-19T23:54:39+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 1019390,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 395.0,
+      "ts": "2026-12-19T23:55:44+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 1084414,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 460.0,
+      "ts": "2026-12-19T23:56:49+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 1149570,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 525.0,
+      "ts": "2026-12-19T23:57:54+0800"
+    },
+    {
+      "ok": true,
+      "uptime_ms": 1214374,
+      "reset_reason": "software",
+      "heap": {
+        "free": 41436,
+        "min_free": 32148,
+        "largest": 34816,
+        "internal_largest": 34816
+      },
+      "mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "network": {
+        "sta_connected": true,
+        "sta_has_ip": true,
+        "mqtt_connected": true,
+        "cfg_state": "dhcp"
+      },
+      "event": "ble_sample",
+      "elapsed_s": 590.0,
+      "ts": "2026-12-19T23:58:59+0800"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "E01": {
+    "result": "FAIL",
+    "ringA": {
+      "event": "ring_summary",
+      "ring": "E01A_UART-BLE-MQTT",
+      "route": [
+        2,
+        4,
+        1
+      ],
+      "rounds_requested": 50,
+      "rounds_sent": null,
+      "total_sent_bytes": 54000,
+      "total_got_bytes": 54224,
+      "failures": 1,
+      "route_still_active": true,
+      "elapsed_s": 51.88,
+      "admin_cmds": 5,
+      "admin_all_ok": true,
+      "admin_max_latency_ms": 761.6,
+      "rounds_completed": null,
+      "ts": "2026-12-19T23:41:34+0800"
+    },
+    "ringB": {
+      "event": "ring_summary",
+      "ring": "E01B_UART-MQTT-BLE",
+      "route": [
+        4,
+        1,
+        2
+      ],
+      "rounds_requested": 50,
+      "rounds_sent": null,
+      "total_sent_bytes": 90000,
+      "total_got_bytes": 90000,
+      "failures": 0,
+      "route_still_active": true,
+      "elapsed_s": 41.4,
+      "admin_cmds": 10,
+      "admin_all_ok": true,
+      "admin_max_latency_ms": 738.1,
+      "rounds_completed": 50,
+      "ts": "2026-12-19T23:42:21+0800"
+    },
+    "failure": {
+      "event": "round",
+      "ring": "E01A_UART-BLE-MQTT",
+      "route": [
+        2,
+        4,
+        1
+      ],
+      "round": 29,
+      "ok": false,
+      "elapsed_s": 1.705,
+      "sent": {
+        "uart": "73c7325161f2bf73f9809789b1fe7e25872b108c1cf66c58e85ccc0017491bf9",
+        "ble": "25a69dc7b3d9106fab9c1f39b1ef41ae26948cea78864e64b64f65a9d284baa1",
+        "mqtt": "b54bf91bc671f56ae7f63894681d88df3bc859c7a7fdf8bf0a9d9344b152429d"
+      },
+      "got": {
+        "ble": {
+          "len": 600,
+          "sha256": "73c7325161f2bf73f9809789b1fe7e25872b108c1cf66c58e85ccc0017491bf9"
+        },
+        "uart": {
+          "len": 600,
+          "sha256": "b54bf91bc671f56ae7f63894681d88df3bc859c7a7fdf8bf0a9d9344b152429d"
+        },
+        "mqtt": {
+          "len": 824,
+          "sha256": "3176a0689a1d94d859ecc5f85fdc20dafba86e5f0f07a7f8e0b4656216a099c3"
+        }
+      },
+      "matches": {
+        "ble": true,
+        "uart": true,
+        "mqtt": false
+      },
+      "ts": "2026-12-19T23:41:33+0800"
+    },
+    "note": "E01A stopped at round 29 failure (MQTT up got 824B vs 600B expected, hash mismatch); E01B completed 50/50 PASS. Overall 80 rounds completed of 100 requested due failure; target 0 loss/order/cross not met."
+  },
+  "E02": {
+    "result": "PASS_WITH_ALLOWED_DROPS",
+    "records": [
+      {
+        "event": "E02",
+        "channel": "ble",
+        "route": [
+          0,
+          1,
+          0
+        ],
+        "sent_chunks": 40,
+        "sent_bytes": 8000,
+        "send_elapsed_s": 0.013,
+        "send_rate_Bps": 631529.6,
+        "write_error": null,
+        "received_bytes": 3600,
+        "difference_bytes": 4400,
+        "received_head_sha256": "6d2e2ab36ac60fa51aa223954469aa9097667dc06cee1a8ad9c37f2c4eab4574",
+        "recovery_ok": true,
+        "recovery_got": 256,
+        "queue_peak_drop": "NOT_COVERED (v1 API has no data_pipe stats)",
+        "heap_before": {
+          "free": 41940,
+          "min_free": 35416,
+          "largest": 36864,
+          "internal_largest": 36864
+        },
+        "heap_during": {
+          "free": 41940,
+          "min_free": 35416,
+          "largest": 36864,
+          "internal_largest": 36864
+        },
+        "heap_after": {
+          "free": 41924,
+          "min_free": 35416,
+          "largest": 36864,
+          "internal_largest": 36864
+        },
+        "admin_cmd_during_ms": 878.9,
+        "uptime_before": 229072,
+        "uptime_after": 231284,
+        "no_reboot": true,
+        "mqtt_connected_after": true,
+        "ts": "2026-12-19T23:42:34+0800"
+      },
+      {
+        "event": "E02",
+        "channel": "uart",
+        "route": [
+          2,
+          0,
+          0
+        ],
+        "sent_bytes": 8192,
+        "send_elapsed_s": 1.211,
+        "send_rate_Bps": 6762.6,
+        "received_bytes": 7409,
+        "difference_bytes": 783,
+        "received_head_sha256": "485911aedbfe446fcd06c5a626956e6c69a82a20d801d7169cd3964783c018ab",
+        "recovery_ok": true,
+        "recovery_got": 256,
+        "queue_peak_drop": "NOT_COVERED (v1 API has no data_pipe stats)",
+        "heap_before": {
+          "free": 41940,
+          "min_free": 35416,
+          "largest": 36864,
+          "internal_largest": 36864
+        },
+        "heap_during": {
+          "free": 41940,
+          "min_free": 35416,
+          "largest": 36864,
+          "internal_largest": 36864
+        },
+        "heap_after": {
+          "free": 39720,
+          "min_free": 35416,
+          "largest": 36864,
+          "internal_largest": 36864
+        },
+        "admin_cmd_during_ms": 1211.3,
+        "uptime_before": 237811,
+        "uptime_after": 240195,
+        "no_reboot": true,
+        "mqtt_connected_after": true,
+        "ts": "2026-12-19T23:42:43+0800"
+      },
+      {
+        "event": "E02",
+        "channel": "mqtt",
+        "route": [
+          0,
+          0,
+          1
+        ],
+        "sent_bytes": 20480,
+        "send_elapsed_s": 1.526,
+        "send_rate_Bps": 13417.1,
+        "received_bytes": 17152,
+        "difference_bytes": 3328,
+        "received_head_sha256": "b9635e4cd757b49f4a44f2be7b2f1beed2621d2ff65ba25e6c44e41279269096",
+        "recovery_ok": true,
+        "recovery_got": 256,
+        "queue_peak_drop": "NOT_COVERED (v1 API has no data_pipe stats)",
+        "heap_before": {
+          "free": 41940,
+          "min_free": 33840,
+          "largest": 36864,
+          "internal_largest": 36864
+        },
+        "heap_during": {
+          "free": 38716,
+          "min_free": 33840,
+          "largest": 32768,
+          "internal_largest": 32768
+        },
+        "heap_after": {
+          "free": 41924,
+          "min_free": 32148,
+          "largest": 36864,
+          "internal_largest": 36864
+        },
+        "admin_cmd_during_ms": 1024.9,
+        "uptime_before": 247300,
+        "uptime_after": 250628,
+        "no_reboot": true,
+        "mqtt_connected_after": true,
+        "ts": "2026-12-19T23:42:54+0800"
+      }
+    ],
+    "queue_peak_drop": "NOT_COVERED (v1 API exposes no data_pipe queue/drop counters)",
+    "note": "Each channel recovered; admin device.status responses succeeded during load; no reboot; heap before/after recorded."
+  }
+}

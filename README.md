@@ -19,9 +19,9 @@
 | F | 重点缺陷复验 | PARTIAL（F03/F04 PASS，F09 由 C01 覆盖；F05 仅部分观察；F06/F10 NOT_COVERED；F01/F02/F07/F08 BLOCKED） |
 | G | 原配置恢复及在线观察 | PARTIAL（配置恢复并核验 PASS；10 分钟在线观察 BLOCKED） |
 
-阻断原因：指定 DP-05 提交基于 `bab82b4e`，未包含已在 `main` 的 `e9c42d85`（M2-02 DHCP DNS 清除回归修复）。本机日志复现 `apply_failed stage=dhcpc_dns_clear err=ESP_ERR_ESP_NETIF_INVALID_PARAMS`，随后 `net_config_state=offline_pending_config`、`wifi stopped, BLE rescue only`，MQTT 为 `waiting_sta_ip`。
+阻断原因：指定 DP-05 提交基于 `bab82b4e`，未包含 `e9c42d85`（M2-02 DHCP DNS 清除回归修复）。**更正（2026-12-19）：`e9c42d85` 当时尚未合入 `main`；`main` 仍为 `bab82b4e`，该修复位于独立分支 `fix/m2-02-dns-clear-regression-20261213`，本轮已按要求推送为 `fix/dp05-dhcp-dns-20261219`。**本机日志复现 `apply_failed stage=dhcpc_dns_clear err=ESP_ERR_ESP_NETIF_INVALID_PARAMS`，随后 `net_config_state=offline_pending_config`、`wifi stopped, BLE rescue only`，MQTT 为 `waiting_sta_ip`。
 
-已在隔离工作区仅 cherry-pick `e9c42d85` 构建候选镜像（`1.3-ae607a1f` / `build_sha 3eda2ed64` / BIN SHA-256 `59bb4a29…`），**未烧录**，等待授权确认。
+已在隔离工作区仅 cherry-pick `e9c42d85` 构建候选镜像（`1.3-ae607a1f` / `build_sha 3eda2ed64` / BIN SHA-256 `59bb4a29…`）；第一轮时未烧录。**第二轮已获授权并部署该镜像，结果见 `round2/`。**
 
 ## 文件
 
@@ -40,3 +40,10 @@
 | `SHA256SUMS` | 本目录文件 SHA-256 |
 
 原始本地证据（含串口原始日志与脱敏前配置）保存在执行主机 `/tmp/dp05-test/evidence/`，未推送；本包为其脱敏汇总。
+
+## 第二轮验收（2026-12-19 晚，追加）
+
+- 部署：`fix/dp05-dhcp-dns-20261219 @ ae607a1f`（`1.3-ae607a1f` / `build_sha 3eda2ed64` / BIN SHA-256 `59bb4a29…`），保留 NVS，仅写 `0x10000`。
+- 结果：A 启动/C DHCP/MQTT 等通过；B 六向 20/256/600×10 PASS，但扩展 4096 B 暴露 UART TX 丢弃与 MQTT 聚合重叠缺陷；D 自定义 MQTT 与 ThingsBoard 共享属性/遥测通过，ThingsBoard RPC v1 经标准 REST 包装不可用；E01A 第 29 轮并发失败、E01B 50/50 PASS；E02 拥塞恢复通过；F01 UART 4096 失败、F02/F05/F07/F08 复测通过（细节见报告）；G 原配置恢复通过，10 分钟在线观察见 `round2/phase_g_r2_observation.json`。
+- 第一轮失败记录（本目录根文件）保持保留；第二轮证据全部位于 `round2/`，包含 `firmware_r2_manifest.json`、`result_summary.json`、各阶段结果与 `SHA256SUMS`。
+- 更正：第一轮 `observation_ble_conn_timeout.txt` 中的约 14.6 s 观察与脚本关闭过程相关；第二轮复现确认 BLE 连接在约 **40.0 s**（连接参数更新过程超时，reason `0x222`）断开，详见 `round2/ble_40s_timeout_observation.txt`。

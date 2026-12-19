@@ -36,6 +36,6 @@
     "bin_size_bytes": 1181824,
     "bin_sha256": "59bb4a29d0ada3f051f365bbad308e6a1c309b4c9b3ead02aeb95e3079883c5c",
     "build_warnings_errors": 0,
-    "note": "Only e9c42d85 (M2-02 DHCP DNS clear fix, already on main) cherry-picked onto DP-05 commit in isolated worktree; contract/v1/commands.json DNS note conflict resolved minimally. No production source changes in original workspace; candidate not flashed."
+    "note": "Only e9c42d85 (M2-02 DHCP DNS clear fix, on independent fix/m2-02-dns-clear-regression-20261213 branch; NOT merged to main, which remained bab82b4e as of 2026-12-19) cherry-picked onto DP-05 commit in isolated worktree; contract/v1/commands.json DNS note conflict resolved minimally. No production source changes in original workspace; candidate not flashed in round 1 (flashed in round 2 after authorization)."
   }
 }

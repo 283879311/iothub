@@ -1,0 +1,23 @@
+{
+  "round": 2,
+  "date": "2026-12-19",
+  "device_id": "IotHub-C8E4",
+  "previous_firmware": "1.3-bab82b4e-dirty / build_sha 93bb8365f",
+  "deployed_source_commit": "ae607a1ffdff50f2bf6cc646704c36a05be1ec00",
+  "base_commit": "3f7e9f55295d5a257fb9d16c674dc2b374ddc4e5",
+  "cherry_picked_fix_commit": "e9c42d8560f620f712ed0c56108618fee99e7061",
+  "fix_branch": "fix/dp05-dhcp-dns-20261219",
+  "main_tip_at_run": "bab82b4ea99d0b94f0c77c76eca7b2ff7a514f94",
+  "correction": "e9c42d85 is on independent fix branch fix/m2-02-dns-clear-regression-20261213 (pushed as fix/dp05-dhcp-dns-20261219); it is NOT merged into main at time of run (main=bab82b4e).",
+  "firmware_version": "1.3-ae607a1f",
+  "build_sha": "3eda2ed64",
+  "elf_sha256": "3eda2ed64d370dc65f121d494c024167b253a0dd09d6a0a359dcb4edf8d1ed6c",
+  "bin_size_bytes": 1181824,
+  "bin_sha256": "59bb4a29d0ada3f051f365bbad308e6a1c309b4c9b3ead02aeb95e3079883c5c",
+  "flash_address": "0x00010000",
+  "partition": "ota_0 (0x10000 size 0x1E0000, valid)",
+  "nvs_preserved": true,
+  "full_flash_erase": false,
+  "verified_pre_flash": "device IotHub-C8E4, MAC tail C8E4, running 1.3-bab82b4e-dirty/93bb8365f, candidate hash matched",
+  "boot_check": "PASS: 1.3-ae607a1f/3eda2ed64, DHCP apply ok (no dhcpc_dns_clear), got IP, netcheck stage=mqtt, MQTT connected TB 21883, 70s capture no reset/Guru/WDT"
+}

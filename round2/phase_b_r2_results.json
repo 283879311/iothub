@@ -1,0 +1,268 @@
+{
+  "scope": "Round 2 on 1.3-ae607a1f/3eda2ed64; MQTT custom broker 139.9.93.245:1883",
+  "six_directions_20_256_600_x10": {
+    "UART->BLE": true,
+    "BLE->UART": true,
+    "UART->MQTT": true,
+    "MQTT->UART": true,
+    "BLE->MQTT": true,
+    "MQTT->BLE": true,
+    "rounds": 180,
+    "all_pass": true
+  },
+  "extended_1024_2048_4096": {
+    "BLE->MQTT": {
+      "1024": "PASS 3/3",
+      "2048": "PASS 2/2",
+      "4096": "PASS 2/2"
+    },
+    "MQTT->BLE": {
+      "1024": "PASS 3/3",
+      "2048": "PASS 2/2",
+      "4096": "PASS 2/2"
+    },
+    "UART->MQTT": {
+      "1024": "PASS 3/3",
+      "2048": "PASS 2/2",
+      "4096": "FAIL 1/2 (last 256B missing/corrupt; repeated debug 6/10 fail first_diff=3840)"
+    },
+    "MQTT->UART": {
+      "1024": "PASS 3/3",
+      "2048": "FAIL first B02E attempt (1792/2048); debug retest 5/5 PASS",
+      "4096": "FAIL 5/5 (received 2560-3072 of 4096; data_pipe UART TX ring backpressure drops chunks)"
+    }
+  },
+  "matrix_b01_7_to_12": {
+    "B01-7": true,
+    "B01-8": true,
+    "B01-9": true,
+    "B01-10": true,
+    "B01-11": true,
+    "B01-12": true,
+    "note": "64B per source sequential; selected dests exact, unselected 0B; config readback saved/effective/mqtt_exclusive verified"
+  },
+  "mqtt_rpc_route_change": "PASS: iothub/rpc config.set routes (2,1,0) via 1 response; config.get matches; data path BLE->UART and UART->BLE works",
+  "route_config_checks": {
+    "count": 17,
+    "all_ok": true
+  },
+  "groups": [
+    {
+      "test": "B02-U2B",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-U2B",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-U2B",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-B2U",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-B2U",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-B2U",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-U2M",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-U2M",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-U2M",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-M2U",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-M2U",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-M2U",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-B2M",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-B2M",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-B2M",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-M2B",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-M2B",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02-M2B",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10
+    },
+    {
+      "test": "B02E-U2M",
+      "size": 1024,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B02E-U2M",
+      "size": 2048,
+      "rounds": 2,
+      "passed": 2
+    },
+    {
+      "test": "B02E-U2M",
+      "size": 4096,
+      "rounds": 2,
+      "passed": 1
+    },
+    {
+      "test": "B02E-M2U",
+      "size": 1024,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B02E-M2U",
+      "size": 2048,
+      "rounds": 1,
+      "passed": 0
+    },
+    {
+      "test": "B02E-B2M",
+      "size": 1024,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B02E-B2M",
+      "size": 2048,
+      "rounds": 2,
+      "passed": 2
+    },
+    {
+      "test": "B02E-B2M",
+      "size": 4096,
+      "rounds": 2,
+      "passed": 2
+    },
+    {
+      "test": "B02E-M2B",
+      "size": 1024,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B02E-M2B",
+      "size": 2048,
+      "rounds": 2,
+      "passed": 2
+    },
+    {
+      "test": "B02E-M2B",
+      "size": 4096,
+      "rounds": 2,
+      "passed": 2
+    },
+    {
+      "test": "B01-7",
+      "size": 64,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B01-8",
+      "size": 64,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B01-9",
+      "size": 64,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B01-10",
+      "size": 64,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B01-11",
+      "size": 64,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B01-12",
+      "size": 64,
+      "rounds": 3,
+      "passed": 3
+    },
+    {
+      "test": "B01-RPC-ROUTE",
+      "size": 64,
+      "rounds": 1,
+      "passed": 1
+    }
+  ],
+  "failed_attempt_note": "Initial long single-session attempts hit BLE disconnection at ~40s after connect (conn param update timeout, reason=0x222); see ble_40s_timeout_observation.txt; test rerun used BLE session refresh (19 reconnects)."
+}

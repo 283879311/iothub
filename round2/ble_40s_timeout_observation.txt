@@ -1,0 +1,5 @@
+BLE 40s connection timeout observation (round 2, sanitized):
+- During long single BLE sessions the link consistently disconnected ~40.0 s after connect.
+- Serial excerpt around disconnect: 'conn params policy: itvl=45ms lat=0 sup=420ms -> out of policy, requesting update'; at disconnect 'central disconnected (reason=0x222)'.
+- Interpretation: NimBLE connection parameter update procedure timeout (40s) induced by host default supervision timeout 420ms being below firmware policy 4000ms; 0x222 is reported on disconnect. Exact host/firmware remediation deferred (no production source modified).
+- Workaround used in round 2: refresh BLE session before 40s (B: 19 reconnects; C/D/E/F: periodic reconnect).

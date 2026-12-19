@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-19",
+  "round": 2,
+  "device": "IotHub-C8E4",
+  "firmware": "1.3-ae607a1f",
+  "build_sha": "3eda2ed64",
+  "source_commit": "ae607a1ffdff50f2bf6cc646704c36a05be1ec00",
+  "base_commit": "3f7e9f55295d5a257fb9d16c674dc2b374ddc4e5",
+  "fix_branch": "fix/dp05-dhcp-dns-20261219",
+  "main_tip": "bab82b4ea99d0b94f0c77c76eca7b2ff7a514f94",
+  "correction": "e9c42d85 was NOT merged to main; it exists on fix/m2-02-dns-clear-regression-20261213 (pushed as fix/dp05-dhcp-dns-20261219). Candidate ae607a1f includes it.",
+  "stages": {
+    "A": "PASS (candidate flashed; identity 1.3-ae607a1f/3eda2ed64; DHCP/Wi-Fi/MQTT TB 21883 connected; 70s clean; UART/routes preserved)",
+    "B": "PARTIAL/FAIL (six directions 20/256/600 x10 PASS 180 rounds; B01-7..12 and MQTT RPC route PASS; ext BLE<->MQTT 1024/2048/4096 PASS; MQTT->UART 4096 FAIL; UART->MQTT 4096 intermittent FAIL)",
+    "C": "PASS (C01-2/4/6 via MQTT RPC and restore via MQTT RPC; saved/active/data all pass)",
+    "D": "PARTIAL (custom down 600/1024/2048 PASS & 4096 FAIL; up 20..2048 PASS & 4096 FAIL; binary/RPC separation/RPC route PASS; TB live shared data 128/600 PASS, telemetry up PASS, historical ignored PASS; TB RPC config NOT_COVERED)",
+    "E": "FAIL/PARTIAL (E01A failed round29 MQTT up 824 vs 600B; E01B 50/50 PASS; E02 congestion drop/recover PASS with queue counters NOT_COVERED)",
+    "F": "PARTIAL/FAIL (F01 BLE PASS/UART FAIL; F02 BLE retest PASS; F05 criterion PASS; F07 retest PASS; F08 PASS; F06/F10 NOT_COVERED; F09 covered)",
+    "G": "RESTORE PASS; 10-min observation PENDING/see observation summary"
+  },
+  "defects": [
+    "D1: data_pipe->UART TX backpressure drops 256B chunks for >2048B messages (MQTT->UART 4096 truncated; impacts D01/F01/B02E/F05 old target).",
+    "D2: MQTT data-plane aggregation overlap drops/corrupts 256B blocks on UART->MQTT continuous streams (U2M 4096 fail 6/10; E01A round29 824B vs 600B). Source path: app_mqtt_dataplane_write returns off=0 when s_dp_flushing and space<len; independent of UART TX issue.",
+    "D3: BLE connection drops ~40s after connect due NimBLE conn-param-update timeout (reason 0x222, host default sup=420ms vs firmware policy >=4000ms).",
+    "D4: TB standard REST RPC wrapper cannot deliver raw v1 envelope (HTTP 500 without method; method/params rejected unsupported_version); TB RPC config not verified via authorized interfaces."
+  ],
+  "restore": "PASS: TB selfhost:21883 with original token restored, UART 115200 8N1, routes 2/5/2, loopback false, mqtt_exclusive false, network config selected unchanged; TB shared test attrs deleted.",
+  "observation": {
+    "event": "observation_summary",
+    "duration_s": 600,
+    "tb_polls": 40,
+    "tb_all_200": true,
+    "tb_latest_first_ms": 1797695348354,
+    "tb_latest_last_ms": 1797695938390,
+    "tb_ts_monotonic": true,
+    "tb_max_gap_ms": 20074,
+    "tb_continuous_ok": true,
+    "ble_samples": 10,
+    "ble_all_ok": true,
+    "ble_uptime_monotonic": true,
+    "reset_reasons": [
+      "software"
+    ],
+    "mqtt_connected_all": true,
+    "network_connected_all": true,
+    "ok": true,
+    "ts": "2026-12-19T23:59:09+0800"
+  }
+}

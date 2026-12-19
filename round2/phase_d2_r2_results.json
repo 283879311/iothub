@@ -1,0 +1,229 @@
+{
+  "thingsboard_live_shared_data_down": {
+    "128": true,
+    "600": true
+  },
+  "thingsboard_telemetry_data_up": true,
+  "historical_shared_attribute_ignored_on_connect": true,
+  "f08_reconnect_historical_ignored": true,
+  "f08_reconnect_live_after_reconnect": true,
+  "tb_rpc_config": "NOT_COVERED: ThingsBoard REST raw v1 body -> HTTP 500 (method missing); standard method/params -> device returns unsupported_version (v1-only firmware rejects v0 wrapper); no authorized raw-v1 server injection path on real TB.",
+  "demo_thingsboard_dns_probe": {
+    "connected": false,
+    "detail": "device resolved/attempted demo.thingsboard.io:1883; transport connect failed 32774 (host TCP 1883 also unreachable); original TB 21883 restored and connected"
+  },
+  "cleanup": {
+    "shared_data_delete": 200,
+    "shared_probe_delete": 200,
+    "shared_after": []
+  },
+  "events": [
+    {
+      "event": "tb_connected",
+      "ok": true,
+      "config_mask": {
+        "mqtt_backend": "tb_selfhost",
+        "mqtt_host": "<redacted-host>",
+        "mqtt_port": 21883,
+        "mqtt_use_tls": false,
+        "mqtt_token_set": true,
+        "connected": true,
+        "publish_count": 53,
+        "outbox": 0,
+        "last_error": ""
+      },
+      "status_mqtt": {
+        "connected": true,
+        "connecting": false,
+        "last_error": "",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "ts": "2026-12-19T23:46:53+0800"
+    },
+    {
+      "event": "historical_not_forwarded",
+      "bytes": 0,
+      "ok": true,
+      "ts": "2026-12-19T23:46:57+0800"
+    },
+    {
+      "event": "tb_live_down",
+      "size": 128,
+      "api_status": 200,
+      "ok": true,
+      "sent_sha256": "5671a9db2bec72ea9a95748589f204db76e8eb62617c8b0f0533356d283c3186",
+      "got_sha256": "5671a9db2bec72ea9a95748589f204db76e8eb62617c8b0f0533356d283c3186",
+      "got_len": 128,
+      "extra": 0,
+      "ts": "2026-12-19T23:46:58+0800"
+    },
+    {
+      "event": "tb_live_down",
+      "size": 600,
+      "api_status": 200,
+      "ok": true,
+      "sent_sha256": "3711eff65a30f4e4175ea0d6a22e4b16a2f7721acb5aea2154441ef8a50b1ca8",
+      "got_sha256": "3711eff65a30f4e4175ea0d6a22e4b16a2f7721acb5aea2154441ef8a50b1ca8",
+      "got_len": 600,
+      "extra": 0,
+      "ts": "2026-12-19T23:46:58+0800"
+    },
+    {
+      "event": "tb_telemetry_up",
+      "api_status": 200,
+      "start_ms": 1797695218837,
+      "payload_len": 128,
+      "payload_sha256": "ad1e2a6ba870dcc5d317c36d127f512f37cd2e0e792db08951b3d3b7d0708625",
+      "found": {
+        "ts": 1797695221587,
+        "value": "AP8NCkVMRU1FVFJZLVVQfAD/DQp5ClNg9VJt2uSw0/BSmBBllWTqANJYpbIsi6y/YNzXo5jedB8s+ife/SLUEEEaLIY+2UgGeirmNo0f5Y+tEb0JoC18r0Lz1x7CteTu2O/sW5U+xNF3bFIB3WPGwdSCqc/XgO5SdFAjXao+PBo="
+      },
+      "ok": true,
+      "query_count": 1,
+      "ts": "2026-12-19T23:47:02+0800"
+    },
+    {
+      "event": "tb_rpc_raw_v1",
+      "status": 500,
+      "body": "{'status': 500, 'message': 'Cannot invoke \"com.fasterxml.jackson.databind.JsonNode.asText()\" because the return value of \"com.fasterxml.jackson.databind.JsonNode.get(String)\" is null', 'errorCode': 2, 'timestamp': 1797695223079, 'subscriptionErrorCode': None, 'subscriptionEntry': None, 'subscriptionValue': None}",
+      "ts": "2026-12-19T23:47:03+0800"
+    },
+    {
+      "event": "tb_rpc_method_params",
+      "status": 200,
+      "body": "{'success': False, 'error': 'unsupported_version'}",
+      "ts": "2026-12-19T23:47:03+0800"
+    },
+    {
+      "event": "hist_ignored",
+      "ok": true,
+      "bytes": 0,
+      "tb_connected": true,
+      "ts": "2026-12-19T23:47:50+0800"
+    },
+    {
+      "event": "live_forwarded",
+      "ok": true,
+      "api_status": 200,
+      "got_len": 128,
+      "sent_sha256": "e8c9c66e04b1c223bef934f5be9995e20721b18862ab42cb3f6473f138e5df64",
+      "got_sha256": "e8c9c66e04b1c223bef934f5be9995e20721b18862ab42cb3f6473f138e5df64",
+      "extra": 0,
+      "ts": "2026-12-19T23:47:51+0800"
+    },
+    {
+      "event": "summary",
+      "hist_ok": true,
+      "live_ok": true,
+      "cleanup": 200,
+      "mqtt": {
+        "mqtt_backend": "tb_selfhost",
+        "mqtt_host": "<redacted-host>",
+        "mqtt_port": 21883,
+        "mqtt_use_tls": false,
+        "mqtt_token_set": true,
+        "connected": true,
+        "publish_count": 66,
+        "outbox": 0,
+        "last_error": ""
+      },
+      "mqtt_connected": true,
+      "ok": true,
+      "ts": "2026-12-19T23:47:54+0800"
+    },
+    {
+      "event": "demo_connect",
+      "request_host": "demo.thingsboard.io",
+      "request_port": 1883,
+      "response": {
+        "id": 1,
+        "ok": true,
+        "data": {
+          "success": true,
+          "changed": [
+            "mqtt_backend",
+            "mqtt_host",
+            "mqtt_port",
+            "mqtt_token"
+          ],
+          "effect": "subsys",
+          "relay_on": false,
+          "led_on": true,
+          "input_active": false,
+          "io_seq": 6,
+          "io_source": "input",
+          "saved": true,
+          "applied": true,
+          "restart_required": false,
+          "rollback": "none"
+        }
+      },
+      "ok": false,
+      "config_mask": {
+        "mqtt_backend": "tb_cloud",
+        "mqtt_host": "<redacted-host>",
+        "mqtt_port": 1883,
+        "mqtt_use_tls": false,
+        "mqtt_token_set": true,
+        "connected": false,
+        "publish_count": 68,
+        "outbox": 0,
+        "last_error": "connecting"
+      },
+      "status_mqtt": {
+        "connected": false,
+        "connecting": false,
+        "last_error": "disconnected",
+        "outbox": 0,
+        "telemetry_shed": 0
+      },
+      "ts": "2026-12-19T23:48:25+0800"
+    },
+    {
+      "event": "restore_tb",
+      "ok": true,
+      "response": {
+        "id": 12,
+        "ok": true,
+        "data": {
+          "success": true,
+          "changed": [
+            "mqtt_backend",
+            "mqtt_host",
+            "mqtt_port",
+            "mqtt_token"
+          ],
+          "effect": "subsys",
+          "relay_on": false,
+          "led_on": true,
+          "input_active": false,
+          "io_seq": 6,
+          "io_source": "input",
+          "saved": true,
+          "applied": true,
+          "restart_required": false,
+          "rollback": "none"
+        }
+      },
+      "config_mask": {
+        "mqtt_backend": "tb_selfhost",
+        "mqtt_host": "<redacted-host>",
+        "mqtt_port": 21883,
+        "mqtt_use_tls": false,
+        "mqtt_token_set": true,
+        "connected": true,
+        "publish_count": 70,
+        "outbox": 0,
+        "last_error": ""
+      },
+      "ts": "2026-12-19T23:48:39+0800"
+    },
+    {
+      "event": "summary",
+      "demo_connected": false,
+      "restored_tb": true,
+      "ts": "2026-12-19T23:48:41+0800"
+    }
+  ]
+}
