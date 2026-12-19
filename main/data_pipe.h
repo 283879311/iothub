@@ -11,10 +11,10 @@
  * (P1-11/1.3-94:UART1 入站读取任务见 uart.c app_uart1_rx_task,三边双向自本版起成立)
  *
  * 设计约束(与官方/既有规则一致):
- *   - 任意上下文可调 data_pipe_feed():只做"拷贝 + 入队",绝不阻塞
+ *   - 任务上下文调用 data_pipe_feed()，不等待队列空间，不在 ISR 调用
  *     (GATT 回调禁止耗时操作;UART 单读者任务也不能被拖住)
  *   - 唯一的出站执行者是 data_pipe 任务:按路由位图把字节写到对端端口
- *   - 有界静态队列:满了就丢弃并计数(数据面允许丢帧,不允许撕裂/错位)
+ *   - 分源静态队列，一次 feed 整条入队或整条拒绝。出站仍按块尽力转发
  *   - 命令帧永不进管道(BLE 行重组器/MQTT RPC 各自拦截,见 1.3-31/1.3-32)
  * ========================================================================== */
 
@@ -31,18 +31,23 @@ typedef enum {
 /* 单块上限(GATT 单次写入的落地容量必须 ≥ 本值,否则大帧在 BLE 写这一层被
  * 静默拒绝 —— bt_gatts.c 用 _Static_assert 钉死这个跨模块不变量,1.3-46) */
 #define DATA_PIPE_CHUNK_MAX   256
+#define DATA_PIPE_MQTT_MAX   4096  /* DP-01 自定义下行，超出 4 槽的尾部按需分配 */
 
 /* 端口出站函数:返回 false 表示未送出(未注册/未连接/拥塞),计入 dropped */
 typedef bool (*data_port_write_fn)(const uint8_t *data, size_t len, void *ctx);
 
 typedef struct {
-    uint32_t rx[DATA_PORT_MAX];      /* 各端口入站字节 */
+    uint32_t rx[DATA_PORT_MAX];      /* 成功入队字节 */
     uint32_t tx[DATA_PORT_MAX];      /* 各端口出站字节 */
     uint32_t dropped[DATA_PORT_MAX]; /* 各端口出站未送出(未就绪/未连接) */
-    uint32_t overrun[DATA_PORT_MAX]; /* 各端口入站队列满丢弃 */
+    uint32_t overrun[DATA_PORT_MAX]; /* 超过容量或队列满，按整条字节计 */
     uint32_t yielded;                /* 1.3-44:出站让渡延时次数(页面流/内存紧张时主动减速) */
     uint16_t queue_depth;            /* 队列容量(块) */
     uint16_t queue_high_water;       /* 队列最高占用(块,看要不要继续加深) */
+    uint32_t offered[DATA_PORT_MAX]; /* 有效输入字节 = rx + overrun + no_mem（按 32 位回绕） */
+    uint32_t no_mem[DATA_PORT_MAX];  /* MQTT 尾部分配失败，整条丢弃字节 */
+    uint16_t queue_used[DATA_PORT_MAX]; /* 当前占用槽数，含预留 */
+    uint16_t queue_peak[DATA_PORT_MAX]; /* 各来源占用峰值 */
 } data_pipe_stats_t;
 
 esp_err_t data_pipe_init(void);
@@ -58,7 +63,7 @@ void data_pipe_apply_routes(uint32_t uart1_mask, uint32_t ble_mask, uint32_t mqt
 void data_pipe_set_loopback(bool on);
 bool data_pipe_loopback(void);
 
-/* 入站:任意上下文可调用(只入队)。返回 false = 被丢弃(未启用/队列满/参数错) */
+/* 入站:任务上下文。true 只表示全部入队，false 不会留下部分数据。 */
 bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len);
 
 void data_pipe_set_enabled(bool on);
