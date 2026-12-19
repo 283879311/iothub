@@ -10,6 +10,14 @@
 #include "constants.h"
 #include "freertos/FreeRTOS.h"
 
+typedef struct {
+    uint32_t baudrate;
+    uint8_t data_bits;
+    uint8_t stop_bits;
+    uart_parity_t parity;
+} app_uart_params_t;
+
+app_uart_params_t app_uart_saved_params(void);
 void app_uart_init(void);
 void app_uart_reset_runtime_state(void);
 void app_uart_build_frame(char *buffer, size_t buffer_size,
@@ -26,6 +34,8 @@ bool app_uart_dataplane_write(const uint8_t *data, size_t len, void *ctx);
  * 驱动状态、收发序号、最近发送摘要/错误。与 apply 重配置互斥。 */
 typedef struct {
     bool driver_installed;
+    bool active_valid;
+    app_uart_params_t active;
     uint32_t rx_sequence;
     uint32_t tx_sequence;
     uint32_t last_bytes_sent;

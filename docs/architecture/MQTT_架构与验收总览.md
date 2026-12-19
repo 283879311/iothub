@@ -57,6 +57,10 @@
 - `{mac}` 与 client_id 使用同一 STA MAC；主题按设备隔离，不等同于租户隔离。
 - 本节记录的是**实现事实**；对外字段、错误码与权限仍以 `contract/v1/` 为准。两者不一致时先登记差异，不在本文单方修改。
 
+### 4.2 UART1 远程配置
+
+ThingsBoard 的 `v1/devices/me/rpc/request/<id>` 和自定义 `iothub/rpc` 均通过 v1 `config.set` 改参。串口参数变更并保存后，先尝试向 `v1/devices/me/rpc/response/<id>` 或 `iothub/rpc/resp` 发布回复，再安排延迟重启。事件任务不等待 PUBACK。若响应丢失，重连后先读取保存值和驱动值。原始数据主题和共享属性不作为改参入口，MQTT 仍不能调用 `uart.send`。参见[上位机协议](../protocol/BLE命令协议规范.md)第 4.3 节。
+
 ## 5. 仍需保留的风险与证据
 
 - **F2 stop 位来源：UNKNOWN**。现有 R-NET 证据未闭合 stop 位完整来源链；不能推断为已定位缺陷或当前必然复现。后续取证需单独授权。

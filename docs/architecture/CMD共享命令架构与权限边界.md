@@ -61,8 +61,8 @@
 
 ### MQTT
 
-- MQTT RPC 上下文由已建立的 ThingsBoard 设备连接提供，命令执行仍走 v1 注册表和策略层。
-- `config.set` 对 MQTT 来源拒绝网络、MQTT、蓝牙、UART、管理员认证等本地/身份相关配置域；GPIO 和路由位图仍可由 MQTT 配置。显式请求 `config.get` 的 `datapipe` 域可读回保存值、有效值、回环与独占状态。
+- MQTT RPC 上下文由已建立的 ThingsBoard 或自定义 MQTT 连接提供，命令执行仍走 v1 注册表和策略层。
+- `config.set` 对 MQTT 来源拒绝网络、MQTT、蓝牙和管理员认证域。GPIO、路由位图和 UART1 串口参数允许远程配置。串口参数改变并保存后，命令层返回重启标志，传输层尝试回复后安排整机重启。显式请求 `config.get` 的 `datapipe` 域可读回保存值、有效值、回环与独占状态。
 - `auth.admin.set`、`provisioning.pin.set`、`uart.send`、`data.loopback` 等本地维护命令不允许 MQTT 来源。保存位图只允许 MQTT 向 UART1 转发时，BLE 的 `uart.send` 同样被拒绝。BLE 断连清除临时回环并恢复最新保存路由。
 - 网络事务命令的 MQTT 支持由 `APP_CMD_MQTT_NET_TXN_ENABLE` 控制；当前 `main/cmd_policy.h` 在未由构建参数覆盖时将宏默认定义为 `1`；`main/CMakeLists.txt` 另有仅供测试构建使用的显式定义选项。默认源码策略因此允许 MQTT 发起网络事务，但实际镜像仍应以其编译宏/ `device.info` 构建变体为准。MQTT 只能操作其自身拥有的 operation，不能接管 BLE operation。
 - MQTT 的网络试连受理路径会先完成响应投递协调，再进入可能导致链路中断的 Wi-Fi 操作；不得把“命令已接受”误解为“网络切换已完成”。
@@ -94,7 +94,7 @@ operation 查询对 MQTT/HTTP 按 owner 隔离；BLE 本地 token 可按现行�
 
 本轮源码对照发现以下差异，登记为后续契约审查项；本次文档迁移不修正代码或 Contract：
 
-- `cmd_v1.c` 生产注册表为 26 项，而 `contract/v1/commands.json` 当前列出的命令集合并未覆盖全部注册命令；源码独有命令包括 `gpio.status`、`uart.runtime`、`io.get`、`io.set`、`led.set`、`led.toggle`、`relay.set`、`relay.toggle`、`network.reconnect`、`auth.admin.set`、`provisioning.pin.set`。
+- `cmd_v1.c` 生产注册表为 26 项，而 `contract/v1/commands.json` 当前列出的命令集合并未覆盖全部注册命令；源码独有命令包括 `gpio.status`、`io.get`、`io.set`、`led.set`、`led.toggle`、`relay.set`、`relay.toggle`、`network.reconnect`、`auth.admin.set`、`provisioning.pin.set`。
 - `contract/v1/commands.json` 的 firmware baseline 为 `1.3-9e1d6c5 / build_sha 8cc566bd0 (2026-11-10)`；`contract/v1/errors.json` 为 `1.3-2ef2a38 / build_sha 98f2465cb (2026-11-10)`。二者均为 `1.1-draft`，基线彼此不一致，不能直接作为已统一的固件基线声明。
 - BLE 协议规范说明了当前 BLE v1 wire 入口；MQTT 透传 v1 payload 的实际命令覆盖和逐命令设备验收，不能仅由注册表存在推导为已通过。
 - MQTT 网络事务构建开关当前为 ON，但该构建事实不替代 MQTT 真实链路、断连响应投递和 operation owner 的设备回归证据。

@@ -40,7 +40,7 @@
 #include "operation.h"
 #include "prov_pin.h"
 #include "state.h"
-#include "uart.h"
+#include "cmd_uart.h"
 #include "wifi.h"
 
 static const char *TAG = "cmd";
@@ -1352,51 +1352,6 @@ static cJSON *app_cmd_build_gpio_status(void)
     return root;
 }
 
-static cJSON *app_cmd_build_uart_runtime(void)
-{
-    app_uart_status_t st;
-    cJSON *root;
-    uint32_t baudrate;
-    uint8_t data_bits;
-    uint8_t stop_bits;
-    uint8_t parity;
-    char frame[16] = "";
-    bool runtime_ok;
-
-    runtime_ok = app_uart_get_status(&st);
-    app_config_lock();
-    baudrate = s_config.uart_baudrate;
-    data_bits = s_config.uart_data_bits;
-    stop_bits = s_config.uart_stop_bits;
-    parity = s_config.uart_parity_mode;
-    app_config_unlock();
-    app_uart_build_frame(frame, sizeof(frame), data_bits, (uart_parity_t)parity, stop_bits);
-
-    root = cJSON_CreateObject();
-    if (root == NULL) {
-        return NULL;
-    }
-    cJSON_AddBoolToObject(root, "runtime_available", runtime_ok);
-    cJSON_AddNumberToObject(root, "baudrate", (double)baudrate);
-    cJSON_AddNumberToObject(root, "data_bits", (double)data_bits);
-    cJSON_AddNumberToObject(root, "stop_bits", (double)stop_bits);
-    cJSON_AddNumberToObject(root, "parity", (double)parity);
-    cJSON_AddStringToObject(root, "frame", frame);
-    cJSON_AddNumberToObject(root, "rx_pin", (double)UART_RX_GPIO);
-    cJSON_AddNumberToObject(root, "tx_pin", (double)UART_TX_GPIO);
-    if (runtime_ok) {
-        cJSON_AddBoolToObject(root, "driver_installed", st.driver_installed);
-        cJSON_AddNumberToObject(root, "rx_sequence", (double)st.rx_sequence);
-        cJSON_AddNumberToObject(root, "tx_sequence", (double)st.tx_sequence);
-        cJSON_AddNumberToObject(root, "last_bytes_sent", (double)st.last_bytes_sent);
-        cJSON_AddNumberToObject(root, "last_send_at_ms", (double)st.last_send_at_ms);
-        cJSON_AddStringToObject(root, "last_apply_error", st.last_apply_error);
-        cJSON_AddStringToObject(root, "last_tx_encoding", st.last_tx_encoding);
-        cJSON_AddStringToObject(root, "last_tx_preview", st.last_tx_preview);
-    }
-    return root;
-}
-
 /* 运行镜像长度（device.status.partition.used/free 用）。
  * esp_image_get_metadata 只解析分段头、不做 SHA 校验，比 esp_image_verify 便宜；
  * 结果进程内缓存，避免每次 status 都读 flash。返回 0 = 取不到（字段省略）。 */
@@ -1572,10 +1527,7 @@ static bool app_cmd_patch_allowed(app_cmd_source_t source, const cJSON *params)
 #else
     const cJSON *item = NULL;
 
-    /* HTTP(配置页)和 BLE(本地配网)允许改网络/MQTT/BT/UART/管理员字段;
-     * MQTT 下发默认禁止这些本地/身份相关域,避免远端改错 host/token、
-     * 改 Wi-Fi、改 UART/BT 或替换管理员用户名后把自己锁在门外。
-     * 注意:GPIO 控制和 data_route 仍按现有产品策略允许 MQTT。 */
+    /* MQTT 可配置 UART1 和数据路由。网络、MQTT、蓝牙和管理员域保持原限制。 */
     if (source != APP_CMD_SOURCE_MQTT) {
         return true;
     }
@@ -1587,8 +1539,7 @@ static bool app_cmd_patch_allowed(app_cmd_source_t source, const cJSON *params)
 
         if (f != NULL &&
             (f->domain == CFG_DOMAIN_NET || f->domain == CFG_DOMAIN_MQTT ||
-             f->domain == CFG_DOMAIN_BT || f->domain == CFG_DOMAIN_UART ||
-             f->domain == CFG_DOMAIN_AUTH)) {
+             f->domain == CFG_DOMAIN_BT || f->domain == CFG_DOMAIN_AUTH)) {
             ESP_LOGW(TAG, "remote patch rejected (guard): field '%s' domain=%d",
                      item->string, (int)f->domain);
             return false;
@@ -1676,7 +1627,6 @@ static cJSON *app_cmd_build_get_config(const cJSON *domains)
     app_config_t cfg;
     cJSON *root;
     cJSON *sec;
-    const char *parity;
 
     app_config_lock();
     cfg = s_config;
@@ -1769,17 +1719,9 @@ static cJSON *app_cmd_build_get_config(const cJSON *domains)
         }
     }
 
-    sec = cJSON_AddObjectToObject(root, "uart");
-    if (sec != NULL) {
-        parity = (cfg.uart_parity_mode == UART_PARITY_EVEN) ? "even"
-               : (cfg.uart_parity_mode == UART_PARITY_ODD) ? "odd"
-               : "none";
-        cJSON_AddNumberToObject(sec, "uart_baudrate", (double)cfg.uart_baudrate);
-        cJSON_AddNumberToObject(sec, "uart_data_bits", (double)cfg.uart_data_bits);
-        cJSON_AddNumberToObject(sec, "uart_stop_bits", (double)cfg.uart_stop_bits);
-        cJSON_AddStringToObject(sec, "uart_parity_mode", parity);
-        cJSON_AddNumberToObject(sec, "uart_rx_gpio", (double)app_uart_rx_gpio());
-        cJSON_AddNumberToObject(sec, "uart_tx_gpio", (double)app_uart_tx_gpio());
+    if (app_cmd_domain_wanted(domains, "uart") && !app_cmd_add_uart_config(root, &cfg)) {
+        cJSON_Delete(root);
+        return NULL;
     }
 
     sec = cJSON_AddObjectToObject(root, "gpio");
@@ -2131,7 +2073,8 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                 if (app_cmd_run_patch(params, &changed_list, &effect, &err)) {
                     changed_any = (changed_list != NULL && cJSON_GetArraySize(changed_list) > 0);
                     app_cmd_save_profile_from_params(params);
-                    if (changed_any && effect == CFG_EFFECT_REBOOT) {
+                    /* effect 只在字段确实变化且保存成功后返回，不依赖可选的 changed 数组。 */
+                    if (effect == CFG_EFFECT_REBOOT) {
                         reboot_after_response = true;
                     }
                     resp = app_cmd_build_success(changed_list, effect);

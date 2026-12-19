@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -185,14 +186,13 @@ void app_reboot_task(void *arg)
 #define APP_OTA_REBOOT_STACK_BYTES 4096
 static StaticTask_t s_reboot_task_buf;
 static StackType_t s_reboot_stack[APP_OTA_REBOOT_STACK_BYTES];
-static bool s_reboot_pending = false;
+static atomic_bool s_reboot_pending = false;
 
 void app_reboot_schedule(const char *task_name)
 {
-    if (s_reboot_pending) {
+    if (atomic_exchange(&s_reboot_pending, true)) {
         return;   /* 已有重启在途,esp_restart 不会回来 */
     }
-    s_reboot_pending = true;
     (void)xTaskCreateStatic(app_reboot_task, task_name, APP_OTA_REBOOT_STACK_BYTES,
                             NULL, 5, s_reboot_stack, &s_reboot_task_buf);
 }

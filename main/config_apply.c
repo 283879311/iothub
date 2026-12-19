@@ -327,11 +327,24 @@ static esp_err_t cfg_validate_bt_role(const cJSON *value, const char *field,
     return ESP_OK;
 }
 
+/* 串口参数不能截断小数。保留十进制字符串输入，便于上位机表单回写。 */
+static bool cfg_uart_uint(const cJSON *value, uint32_t max, uint32_t *out)
+{
+    if (cJSON_IsString(value)) {
+        const char *text = cJSON_GetStringValue(value);
+        if (!text || text[strspn(text, "0123456789")] != '\0') {
+            return false;
+        }
+    }
+    return cfg_coerce_uint(value, max, out) &&
+           (!cJSON_IsNumber(value) || cJSON_GetNumberValue(value) == (double)*out);
+}
+
 static esp_err_t cfg_validate_uart_baudrate(const cJSON *value, const char *field,
                                             char *err, size_t err_size)
 {
     uint32_t baud = 0;
-    if (!cfg_coerce_uint(value, 4000000u, &baud) || baud == 0) {
+    if (!cfg_uart_uint(value, 4000000u, &baud) || baud == 0) {
         snprintf(err, err_size, "%s must be 1..4000000", field);
         return ESP_ERR_INVALID_ARG;
     }
@@ -342,7 +355,7 @@ static esp_err_t cfg_validate_uart_data_bits(const cJSON *value, const char *fie
                                              char *err, size_t err_size)
 {
     uint32_t bits = 0;
-    if (!cfg_coerce_uint(value, 255, &bits) || bits < 5 || bits > 8) {
+    if (!cfg_uart_uint(value, 255, &bits) || bits < 5 || bits > 8) {
         snprintf(err, err_size, "%s must be 5..8", field);
         return ESP_ERR_INVALID_ARG;
     }
@@ -353,23 +366,50 @@ static esp_err_t cfg_validate_uart_stop_bits(const cJSON *value, const char *fie
                                              char *err, size_t err_size)
 {
     uint32_t bits = 0;
-    if (!cfg_coerce_uint(value, 255, &bits) || bits < 1 || bits > 2) {
+    if (!cfg_uart_uint(value, 255, &bits) || bits < 1 || bits > 2) {
         snprintf(err, err_size, "%s must be 1..2", field);
         return ESP_ERR_INVALID_ARG;
     }
     return ESP_OK;
 }
 
+static bool cfg_uart_parity(const cJSON *value, uint8_t *out)
+{
+    const char *name = cJSON_GetStringValue(value);
+    uint32_t mode;
+    if (name && strcmp(name, "none") == 0) {
+        mode = UART_PARITY_DISABLE;
+    } else if (name && strcmp(name, "even") == 0) {
+        mode = UART_PARITY_EVEN;
+    } else if (name && strcmp(name, "odd") == 0) {
+        mode = UART_PARITY_ODD;
+    } else if (!cfg_uart_uint(value, 3, &mode) ||
+               (mode != UART_PARITY_DISABLE && mode != UART_PARITY_EVEN && mode != UART_PARITY_ODD)) {
+        return false;
+    }
+    *out = (uint8_t)mode;
+    return true;
+}
+
 static esp_err_t cfg_validate_uart_parity(const cJSON *value, const char *field,
                                           char *err, size_t err_size)
 {
-    uint32_t parity = 0xFFu;
-    if (!cfg_coerce_uint(value, 255, &parity) ||
-        (parity != UART_PARITY_DISABLE && parity != UART_PARITY_EVEN && parity != UART_PARITY_ODD)) {
-        snprintf(err, err_size, "%s must be 0(none)/2(even)/3(odd)", field);
+    uint8_t mode;
+    if (!cfg_uart_parity(value, &mode)) {
+        snprintf(err, err_size, "%s must be none/0, even/2 or odd/3", field);
         return ESP_ERR_INVALID_ARG;
     }
     return ESP_OK;
+}
+
+static bool cfg_special_uart_parity(app_config_t *dst, const cJSON *value)
+{
+    uint8_t mode;
+    if (!cfg_uart_parity(value, &mode) || dst->uart_parity_mode == mode) {
+        return false;
+    }
+    dst->uart_parity_mode = mode;
+    return true;
 }
 
 /* 数据面路由掩码:只允许已定义端口位(UART1=1/BLE=2/MQTT=4 的组合,0=不转发) */
@@ -523,15 +563,16 @@ static const cfg_field_t s_fields[] = {
      .domain = CFG_DOMAIN_NET, .effect = CFG_EFFECT_REBOOT, .empty_keeps = true,
      .validate = cfg_validate_ipv4},
 
-    /* ---------- UART:子系统重配(B4 接线) ---------- */
+    /* ---------- UART:保存后由命令入口安排重启，启动时应用 ---------- */
     {.field = "uart_baudrate", .type = CFG_T_U32, .offset = CFG_OFF(uart_baudrate),
-     .domain = CFG_DOMAIN_UART, .effect = CFG_EFFECT_SUBSYS, .validate = cfg_validate_uart_baudrate},
+     .domain = CFG_DOMAIN_UART, .effect = CFG_EFFECT_REBOOT, .validate = cfg_validate_uart_baudrate},
     {.field = "uart_data_bits", .type = CFG_T_U8, .offset = CFG_OFF(uart_data_bits),
-     .domain = CFG_DOMAIN_UART, .effect = CFG_EFFECT_SUBSYS, .validate = cfg_validate_uart_data_bits},
+     .domain = CFG_DOMAIN_UART, .effect = CFG_EFFECT_REBOOT, .validate = cfg_validate_uart_data_bits},
     {.field = "uart_stop_bits", .type = CFG_T_U8, .offset = CFG_OFF(uart_stop_bits),
-     .domain = CFG_DOMAIN_UART, .effect = CFG_EFFECT_SUBSYS, .validate = cfg_validate_uart_stop_bits},
+     .domain = CFG_DOMAIN_UART, .effect = CFG_EFFECT_REBOOT, .validate = cfg_validate_uart_stop_bits},
     {.field = "uart_parity_mode", .type = CFG_T_U8, .offset = CFG_OFF(uart_parity_mode),
-     .domain = CFG_DOMAIN_UART, .effect = CFG_EFFECT_SUBSYS, .validate = cfg_validate_uart_parity},
+     .domain = CFG_DOMAIN_UART, .effect = CFG_EFFECT_REBOOT, .validate = cfg_validate_uart_parity,
+     .special = cfg_special_uart_parity},
 
     /* ---------- 蓝牙:角色(v8 权威字段)重启生效(B6 接线) ---------- */
     {.field = "bt_role", .type = CFG_T_U8, .offset = CFG_OFF(bt_role),
@@ -684,10 +725,11 @@ bool config_apply_domain_wired(cfg_domain_t domain)
     case CFG_DOMAIN_MQTT:
     case CFG_DOMAIN_NET: /* B3:网络为重启生效,仅落盘 */
     case CFG_DOMAIN_AUTH: /* B6:仅用户名走字段表(口令是盐+SHA256 的专用接口) */
+    case CFG_DOMAIN_UART:
     case CFG_DOMAIN_DATAPIPE: /* 1.3-07:数据面路由,立即生效 */
         return true;
     default:
-        return false; /* UART 待 B4 评审结论(结论:不迁移) */
+        return false;
     }
 }
 
@@ -709,8 +751,9 @@ esp_err_t config_apply_domain_apply(cfg_domain_t domain)
         app_mqtt_clear_fatal();
         return app_mqtt_schedule_restart_forced() ? ESP_OK : ESP_FAIL;
 
+    case CFG_DOMAIN_UART:
     case CFG_DOMAIN_BT:
-        /* 重启生效:角色/设备名已落盘,运行时动作由重启完成(避免热重配,见第 21 项) */
+        /* 配置已落盘，启动时加载。运行中不重建 UART 驱动或 RX 任务。 */
         return ESP_OK;
 
     case CFG_DOMAIN_NET:
@@ -1087,7 +1130,7 @@ void config_apply_init(void)
         }
     }
 
-    ESP_LOGI(TAG, "config_apply ready: %u fields, %u problem(s); wired domains: gpio/mqtt/net/bt/web_auth/datapipe",
+    ESP_LOGI(TAG, "config_apply ready: %u fields, %u problem(s); wired domains: gpio/mqtt/net/bt/web_auth/datapipe/uart",
              (unsigned)CFG_FIELD_COUNT, problems);
 }
 

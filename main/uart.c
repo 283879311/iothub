@@ -86,9 +86,29 @@ static void app_uart_set_apply_error(const char *error_key)
                     error_key != NULL ? error_key : "uart_apply_failed");
 }
 
-static const char *app_uart_get_apply_error(void)
+/* 只在驱动已安装且持有 UART 锁时读取。ESP-IDF 的停止位枚举不等于位数。 */
+static bool read_driver_params(app_uart_params_t *params)
 {
-    return s_uart.last_apply_error[0] != '\0' ? s_uart.last_apply_error : "uart_apply_failed";
+    uart_word_length_t bits;
+    uart_stop_bits_t stop;
+    if (uart_get_baudrate(UART_PORT, &params->baudrate) != ESP_OK ||
+        uart_get_word_length(UART_PORT, &bits) != ESP_OK ||
+        uart_get_stop_bits(UART_PORT, &stop) != ESP_OK ||
+        uart_get_parity(UART_PORT, &params->parity) != ESP_OK) {
+        return false;
+    }
+    switch (bits) {
+    case UART_DATA_5_BITS: params->data_bits = 5; break;
+    case UART_DATA_6_BITS: params->data_bits = 6; break;
+    case UART_DATA_7_BITS: params->data_bits = 7; break;
+    case UART_DATA_8_BITS: params->data_bits = 8; break;
+    default: return false;
+    }
+    if (stop != UART_STOP_BITS_1 && stop != UART_STOP_BITS_2) {
+        return false;
+    }
+    params->stop_bits = stop == UART_STOP_BITS_2 ? 2 : 1;
+    return true;
 }
 
 /* 只读快照:在 uart 锁内取,避免与 apply 的 driver delete/install 并发。 */
@@ -102,6 +122,7 @@ bool app_uart_get_status(app_uart_status_t *out)
         return false;
     }
     out->driver_installed = s_uart.driver_installed;
+    out->active_valid = out->driver_installed && read_driver_params(&out->active);
     out->rx_sequence = s_uart.rx_sequence;
     out->tx_sequence = s_uart.tx_sequence;
     out->last_bytes_sent = s_uart.last_bytes_sent;
@@ -180,29 +201,6 @@ void app_uart_unlock(void)
 {
     if (s_uart_op_mutex != NULL) {
         xSemaphoreGiveRecursive(s_uart_op_mutex);
-    }
-}
-
-static bool app_uart_data_bits_valid(uint8_t data_bits)
-{
-    return data_bits >= 5 && data_bits <= 8;
-}
-
-static bool app_uart_stop_bits_valid(uint8_t stop_bits)
-{
-    return stop_bits == 1 || stop_bits == 2;
-}
-
-static const char *app_uart_parity_to_string(uart_parity_t parity)
-{
-    switch (parity) {
-    case UART_PARITY_EVEN:
-        return "even";
-    case UART_PARITY_ODD:
-        return "odd";
-    case UART_PARITY_DISABLE:
-    default:
-        return "none";
     }
 }
 
@@ -454,7 +452,7 @@ static esp_err_t app_uart_apply_config_values(uint32_t baudrate, uint8_t data_bi
 
         s_uart.driver_installed = true;
         app_uart_set_apply_error("");
-            uart_flush_input(UART_PORT);
+        uart_flush_input(UART_PORT);
         app_uart1_rx_task_start_once();
         app_uart_unlock();
         return ESP_OK;
@@ -464,12 +462,23 @@ static esp_err_t app_uart_apply_config_values(uint32_t baudrate, uint8_t data_bi
     return err;
 }
 
+app_uart_params_t app_uart_saved_params(void)
+{
+    app_config_lock();
+    app_uart_params_t params = {
+        .baudrate = s_config.uart_baudrate,
+        .data_bits = s_config.uart_data_bits,
+        .stop_bits = s_config.uart_stop_bits,
+        .parity = (uart_parity_t)s_config.uart_parity_mode,
+    };
+    app_config_unlock();
+    return params;
+}
+
 esp_err_t app_uart_apply_config(void)
 {
-    return app_uart_apply_config_values(s_config.uart_baudrate,
-                                        s_config.uart_data_bits,
-                                        (uart_parity_t)s_config.uart_parity_mode,
-                                        s_config.uart_stop_bits);
+    app_uart_params_t saved = app_uart_saved_params();
+    return app_uart_apply_config_values(saved.baudrate, saved.data_bits, saved.parity, saved.stop_bits);
 }
 
 esp_err_t app_uart_send_data(const char *encoding, const char *data, unsigned *bytes_sent)

@@ -960,13 +960,13 @@ static cJSON *app_mqtt_v1_ok(const app_cmd_v1_id_t *id, cJSON *result)
 
 /* MQTT v1 adapter: shared registry; transport keeps only framing/auth.
  * id 已在校验/限频/版本判断中统一使用,这里不再从 root 重新提取。 */
-static cJSON *app_mqtt_execute_v1(const cJSON *root, const app_cmd_v1_id_t *id)
+static cJSON *app_mqtt_execute_v1(const cJSON *root, const app_cmd_v1_id_t *id,
+                                   app_cmd_result_t *out)
 {
     const cJSON *cmd_item = cJSON_GetObjectItemCaseSensitive(root, "cmd");
     const cJSON *args_item = cJSON_GetObjectItemCaseSensitive(root, "args");
     const char *cmd;
     app_cmd_context_t ctx = app_cmd_ctx_entry(APP_CMD_SOURCE_MQTT);
-    app_cmd_result_t out = {0};
     cJSON *result = NULL;
     const char *err = NULL;
 
@@ -983,7 +983,7 @@ static cJSON *app_mqtt_execute_v1(const cJSON *root, const app_cmd_v1_id_t *id)
                                                                          : "unknown_command",
                                  cmd);
     }
-    if (!app_cmd_v1_execute(&ctx, cmd, args_item, &result, &out, &err)) {
+    if (!app_cmd_v1_execute(&ctx, cmd, args_item, &result, out, &err)) {
         cJSON_Delete(result);
         return app_mqtt_v1_error(id, app_cmd_v1_error_code(err), err);
     }
@@ -1099,17 +1099,22 @@ static void app_mqtt_apply_command(const char *topic, const char *payload, int d
 
     if (v1_envelope) {
         cJSON *v1resp;
+        app_cmd_result_t out = {0};
 
         if (strcmp(version_item->valuestring, "1.0") != 0) {
             v1resp = app_mqtt_v1_error(&id, "unsupported_version", version_item->valuestring);
         } else {
-            v1resp = app_mqtt_execute_v1(root, &id);
+            v1resp = app_mqtt_execute_v1(root, &id, &out);
         }
         if (wants_response && v1resp != NULL) {
             app_mqtt_publish_command_response(response_topic, v1resp);
         }
         cJSON_Delete(v1resp);
         cJSON_Delete(root);
+        /* 保存已经完成。先尝试发布回复，不能在 MQTT 事件任务中等待自己的 PUBACK。 */
+        if (out.reboot_after_response) {
+            app_reboot_schedule("mqtt_cmd_reboot");
+        }
         return;
     }
 

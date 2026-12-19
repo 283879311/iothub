@@ -63,7 +63,7 @@
 | `device.info` | `{}` | 型号、固件、device_id、`protocol_versions:["1.0"]`、`build_variant`、security |
 | `device.status` | `{}` | 运行时长、复位原因、堆、BLE/MQTT、分区、网络摘要 |
 | `gpio.status` | `{}` | relay/led/input、io_seq、极性、上电策略、引脚 |
-| `uart.runtime` | `{}` | UART 帧/波特率/引脚/驱动/收发计数 |
+| `uart.runtime` | `{}` | UART 保存值、驱动值 `active`、引脚及收发计数 |
 | `config.get` | `{"domains"?:["network","mqtt","bluetooth","uart","gpio","web","datapipe"]}` | 脱敏配置 |
 | `io.get` | `{}` | IO + 网络摘要（旧 getStatus 语义） |
 
@@ -75,7 +75,7 @@
 
 - BLE v1 静态 IP：`patch` 内 `sta_use_static`/`sta_static_ip`/gateway/netmask/dns1/dns2；`effect:"reboot"` 时响应后重启。
 - `network`/`mqtt`/`bluetooth`/`uart`/`web` 域按 `config_apply` 校验；未知字段忽略。
-- MQTT v1 `config.set` 仅允许非 net/MQTT/BT/UART/admin 域。
+- MQTT v1 `config.set` 可改 UART、路由和 GPIO。混入网络、MQTT、蓝牙或管理员认证域时整次返回 `forbidden`。
 
 ### 4.3 IO / UART / 数据面
 
@@ -86,6 +86,50 @@
 | `io.set` | `{"relay_on"?:bool,"led_on"?:bool}` |
 | `uart.send` | `{"encoding":"text"/"hex","data":"..."}`（仅 BLE） |
 | `data.loopback` | `{"enabled":bool}`（仅 BLE） |
+
+#### 上位机配置 UART1 串口参数（DP-04）
+
+BLE CMD 和 MQTT RPC 共用以下 v1 请求。先保存原参数，暂停工业数据转发业务，再提交需要修改的字段。设备重启期间通信会中断。
+
+```json
+{"id":40,"version":"1.0","cmd":"config.get","args":{"domains":["uart"]}}
+```
+
+从 `data.uart` 读取保存值。`uart_rx_gpio` 和 `uart_tx_gpio` 只读。下表四个字段均可单独修改，省略的字段保持原值。整数也可用纯十进制数字串。
+
+| 字段 | 可写值 | 回读示例 |
+|---|---|---|
+| `uart_baudrate` | 1 到 4000000 的整数，实际速率受硬件分频影响 | `9600` |
+| `uart_data_bits` | 5、6、7、8 | `8` |
+| `uart_parity_mode` | `none`、`even`、`odd`，也接受对应的 0、2、3 | `"even"` |
+| `uart_stop_bits` | 1、2 | `1` |
+
+例如，设置为 9600 8E1。
+
+```json
+{"id":41,"version":"1.0","cmd":"config.set","args":{"patch":{"uart_baudrate":9600,"uart_data_bits":8,"uart_stop_bits":1,"uart_parity_mode":"even"}}}
+```
+
+- **有变化**。保存成功后，`data.effect="reboot"`、`saved=true`、`applied=false`、`restart_required=true`。设备先尝试回复，再安排约 1.5 秒后整机重启。并发更新共享重启任务，以启动时最后保存的配置为准。回复送达和 MQTT PUBACK 均无保证。
+- **无变化**。仅提交与保存值相同的串口参数时，`effect="none"`、`saved=true`、`applied=true`、`restart_required=false`。不会重复写盘或另排重启。这组标志仅描述本次提交。
+- **混合提交**。路由遵循 DP-03 的生效时序，串口保持原参数直至重启。若需协调切换，先改串口，重连核对后再开通新路由。
+- **失败**。串口参数非法返回 `invalid_argument`，配置事务占用返回 `busy`，存储失败返回 `storage_failed`。以上失败不提交部分字段，也不为本次请求安排重启。
+
+重连后再次读取 `config.get` 的 `uart` 域，并查询驱动。超时或断链时先回读，不自动重发写请求。
+
+```json
+{"id":42,"version":"1.0","cmd":"uart.runtime","args":{}}
+```
+
+`data` 顶层的 `baudrate`、`data_bits`、`stop_bits`、`parity`、`frame` 仍为保存值。`data.active` 使用相同字段描述驱动读数，示例如下。
+
+```json
+{"baudrate":9600,"data_bits":8,"stop_bits":1,"parity":2,"frame":"8E1"}
+```
+
+实际波特率可能略有偏差。驱动未安装、状态不可用或读取失败时 `active=null`，应检查 `runtime_available`、`driver_installed` 和 `last_apply_error`，不能据保存值判定配置已生效。
+
+**兼容与回退**。沿用 v1 外壳和原存储结构，旧配置无需迁移。旧固件可能拒绝改参，缺少 `active` 的响应无法验证驱动。升级后旧客户端发送含 UART 差异的全量配置可能触发重启，建议只提交用户改动。回退时写回原四项，待重启后核对保存值和驱动值，再恢复业务。
 
 #### 上位机可配置的三通道数据路由（DP-03）
 
