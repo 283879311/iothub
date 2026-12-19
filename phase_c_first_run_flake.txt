@@ -1,0 +1,23 @@
+C01-1 set: OK {"id": 2, "ok": true, "data": {"success": true, "changed": ["uart_baudrate"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}}
+C01-1 => FAIL rebooted True rt True ok data False cfg_err None
+C01-2 set: OK {"id": 2, "ok": true, "data": {"success": true, "changed": ["uart_baudrate"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}}
+C01-2 => PASS rebooted True rt True ok data True cfg_err None
+C01-3 set: OK {"id": 2, "ok": true, "data": {"success": true, "changed": ["uart_baudrate", "uart_parity_mode"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}}
+C01-3 => PASS rebooted True rt True ok data True cfg_err None
+C01-4 set: OK {"id": 2, "ok": true, "data": {"success": true, "changed": ["uart_baudrate", "uart_parity_mode"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}}
+C01-4 => PASS rebooted True rt True ok data True cfg_err None
+C01-5 set: OK {"id": 2, "ok": true, "data": {"success": true, "changed": ["uart_baudrate", "uart_data_bits", "uart_parity_mode"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}}
+C01-5 => PASS rebooted True rt True ok data True cfg_err None
+C01-6 set: OK {"id": 2, "ok": true, "data": {"success": true, "changed": ["uart_baudrate", "uart_data_bits", "uart_stop_bits", "uart_parity_mode"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}}
+C01-6 => PASS rebooted True rt True ok data True cfg_err None
+C01-7 set: OK {"id": 2, "ok": true, "data": {"success": true, "changed": ["uart_baudrate", "uart_stop_bits"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}}
+C01-7 => PASS rebooted True rt True ok data True cfg_err None
+C02 baud_zero => PASS code invalid_argument
+C02 data_bits_9 => PASS code invalid_argument
+C02 stop_bits_3 => PASS code invalid_argument
+C02 parity_unsupported => PASS code invalid_argument
+C02 baud_fraction => PASS code invalid_argument
+C02 mixed_route_uart_bad => PASS code invalid_argument
+C02 no reboot: PASS 13055 -> 30835
+C02 duplicate same config: PASS {"id": 24, "ok": true, "data": {"success": true, "changed": [], "effect": "none", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": true, "restart_required": false, "rollback": "none"}}
+SUMMARY {"C01-1": false, "C01-2": true, "C01-3": true, "C01-4": true, "C01-5": true, "C01-6": true, "C01-7": true, "C02": true}

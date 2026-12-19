@@ -1,0 +1,667 @@
+{
+  "scope": "C01 formats verified via BLE; MQTT entry for C01-2/4/6 BLOCKED",
+  "c01_cases": [
+    {
+      "name": "C01-1",
+      "entry_expected": "ble",
+      "entry_actual": "ble",
+      "mqtt_entry": null,
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 505569,
+      "post_uptime_ms": 2790,
+      "pre_reset_reason": "software",
+      "post_reset_reason": "software",
+      "config_set_data": {
+        "effect": "reboot",
+        "saved": true,
+        "applied": false,
+        "restart_required": true,
+        "changed": [
+          "uart_baudrate"
+        ]
+      },
+      "device_info": {
+        "model": "iothub",
+        "firmware": "1.3-bab82b4e-dirty",
+        "build_sha": "93bb8365f",
+        "device_id": "IotHub-C8E4"
+      },
+      "uart_config": {
+        "uart_baudrate": 9600,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "none",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "uart_runtime": {
+        "runtime_available": true,
+        "baudrate": 9600,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": 0,
+        "frame": "8N1",
+        "active": {
+          "baudrate": 9600,
+          "data_bits": 8,
+          "stop_bits": 1,
+          "parity": 0,
+          "frame": "8N1"
+        },
+        "driver_installed": true,
+        "last_apply_error": ""
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data": {
+        "u2b": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "24b0b5df3ca355b29deef421fd24b05088a0f71abfa608bfb437c4da3bc96096",
+          "got_sha256": "24b0b5df3ca355b29deef421fd24b05088a0f71abfa608bfb437c4da3bc96096",
+          "extra_uart": 0
+        },
+        "b2u": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "f973eba4f69e5caf16bfaad3d8a1e686b4814220ed81485f23d92540f26185f3",
+          "got_sha256": "f973eba4f69e5caf16bfaad3d8a1e686b4814220ed81485f23d92540f26185f3",
+          "extra_ble": 0
+        }
+      },
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-2",
+      "entry_expected": "mqtt",
+      "entry_actual": "ble",
+      "mqtt_entry": "BLOCKED",
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 11562,
+      "post_uptime_ms": 2571,
+      "pre_reset_reason": "software",
+      "post_reset_reason": "software",
+      "config_set_data": {
+        "effect": "reboot",
+        "saved": true,
+        "applied": false,
+        "restart_required": true,
+        "changed": [
+          "uart_baudrate"
+        ]
+      },
+      "device_info": {
+        "model": "iothub",
+        "firmware": "1.3-bab82b4e-dirty",
+        "build_sha": "93bb8365f",
+        "device_id": "IotHub-C8E4"
+      },
+      "uart_config": {
+        "uart_baudrate": 19200,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "none",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "uart_runtime": {
+        "runtime_available": true,
+        "baudrate": 19200,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": 0,
+        "frame": "8N1",
+        "active": {
+          "baudrate": 19200,
+          "data_bits": 8,
+          "stop_bits": 1,
+          "parity": 0,
+          "frame": "8N1"
+        },
+        "driver_installed": true,
+        "last_apply_error": ""
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data": {
+        "u2b": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "a669b133fabea50bbe44a5edbdb6f744d1e060c4955295a42e5d1c85119e1ee0",
+          "got_sha256": "a669b133fabea50bbe44a5edbdb6f744d1e060c4955295a42e5d1c85119e1ee0",
+          "extra_uart": 0
+        },
+        "b2u": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "55536c06030a576d4089317b1006889c03b47c1dd6ca7d8297b3aefd7facdae2",
+          "got_sha256": "55536c06030a576d4089317b1006889c03b47c1dd6ca7d8297b3aefd7facdae2",
+          "extra_ble": 0
+        }
+      },
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-3",
+      "entry_expected": "ble",
+      "entry_actual": "ble",
+      "mqtt_entry": null,
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 11841,
+      "post_uptime_ms": 2580,
+      "pre_reset_reason": "software",
+      "post_reset_reason": "software",
+      "config_set_data": {
+        "effect": "reboot",
+        "saved": true,
+        "applied": false,
+        "restart_required": true,
+        "changed": [
+          "uart_baudrate",
+          "uart_parity_mode"
+        ]
+      },
+      "device_info": {
+        "model": "iothub",
+        "firmware": "1.3-bab82b4e-dirty",
+        "build_sha": "93bb8365f",
+        "device_id": "IotHub-C8E4"
+      },
+      "uart_config": {
+        "uart_baudrate": 38400,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "even",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "uart_runtime": {
+        "runtime_available": true,
+        "baudrate": 38400,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": 2,
+        "frame": "8E1",
+        "active": {
+          "baudrate": 38400,
+          "data_bits": 8,
+          "stop_bits": 1,
+          "parity": 2,
+          "frame": "8E1"
+        },
+        "driver_installed": true,
+        "last_apply_error": ""
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data": {
+        "u2b": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "b6986fe9bd3bbd990e7f64482b2133d39280ff0c6b92c81a7ce27aeacb516fa1",
+          "got_sha256": "b6986fe9bd3bbd990e7f64482b2133d39280ff0c6b92c81a7ce27aeacb516fa1",
+          "extra_uart": 0
+        },
+        "b2u": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "ed94e2e9c2a2f79fb007345b8c0b892b74412f05b7e951fd31f609e460dba7bc",
+          "got_sha256": "ed94e2e9c2a2f79fb007345b8c0b892b74412f05b7e951fd31f609e460dba7bc",
+          "extra_ble": 0
+        }
+      },
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-4",
+      "entry_expected": "mqtt",
+      "entry_actual": "ble",
+      "mqtt_entry": "BLOCKED",
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 11401,
+      "post_uptime_ms": 2612,
+      "pre_reset_reason": "software",
+      "post_reset_reason": "software",
+      "config_set_data": {
+        "effect": "reboot",
+        "saved": true,
+        "applied": false,
+        "restart_required": true,
+        "changed": [
+          "uart_baudrate",
+          "uart_parity_mode"
+        ]
+      },
+      "device_info": {
+        "model": "iothub",
+        "firmware": "1.3-bab82b4e-dirty",
+        "build_sha": "93bb8365f",
+        "device_id": "IotHub-C8E4"
+      },
+      "uart_config": {
+        "uart_baudrate": 57600,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "odd",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "uart_runtime": {
+        "runtime_available": true,
+        "baudrate": 57600,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": 3,
+        "frame": "8O1",
+        "active": {
+          "baudrate": 57600,
+          "data_bits": 8,
+          "stop_bits": 1,
+          "parity": 3,
+          "frame": "8O1"
+        },
+        "driver_installed": true,
+        "last_apply_error": ""
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data": {
+        "u2b": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "3c337ac6a0c5591c260093027afcdbb92b87dc58704fe656a13be845c4b6fb0c",
+          "got_sha256": "3c337ac6a0c5591c260093027afcdbb92b87dc58704fe656a13be845c4b6fb0c",
+          "extra_uart": 0
+        },
+        "b2u": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "bb70c0488f0c410758bb779514244eda0ea582cc6b0ed57842df230872195a95",
+          "got_sha256": "bb70c0488f0c410758bb779514244eda0ea582cc6b0ed57842df230872195a95",
+          "extra_ble": 0
+        }
+      },
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-5",
+      "entry_expected": "ble",
+      "entry_actual": "ble",
+      "mqtt_entry": null,
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 11792,
+      "post_uptime_ms": 2658,
+      "pre_reset_reason": "software",
+      "post_reset_reason": "software",
+      "config_set_data": {
+        "effect": "reboot",
+        "saved": true,
+        "applied": false,
+        "restart_required": true,
+        "changed": [
+          "uart_baudrate",
+          "uart_data_bits",
+          "uart_parity_mode"
+        ]
+      },
+      "device_info": {
+        "model": "iothub",
+        "firmware": "1.3-bab82b4e-dirty",
+        "build_sha": "93bb8365f",
+        "device_id": "IotHub-C8E4"
+      },
+      "uart_config": {
+        "uart_baudrate": 9600,
+        "uart_data_bits": 7,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "even",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "uart_runtime": {
+        "runtime_available": true,
+        "baudrate": 9600,
+        "data_bits": 7,
+        "stop_bits": 1,
+        "parity": 2,
+        "frame": "7E1",
+        "active": {
+          "baudrate": 9600,
+          "data_bits": 7,
+          "stop_bits": 1,
+          "parity": 2,
+          "frame": "7E1"
+        },
+        "driver_installed": true,
+        "last_apply_error": ""
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data": {
+        "u2b": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "58552b9b1d3370c719f5f586094306848fb46687aa3b797fa7797ab31c720e82",
+          "got_sha256": "58552b9b1d3370c719f5f586094306848fb46687aa3b797fa7797ab31c720e82",
+          "extra_uart": 0
+        },
+        "b2u": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "5f66bbe2989912a76bab1634a5d37e2dcca2b4bd016abee00a86755d1d98ea4e",
+          "got_sha256": "5f66bbe2989912a76bab1634a5d37e2dcca2b4bd016abee00a86755d1d98ea4e",
+          "extra_ble": 0
+        }
+      },
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-6",
+      "entry_expected": "mqtt",
+      "entry_actual": "ble",
+      "mqtt_entry": "BLOCKED",
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 11798,
+      "post_uptime_ms": 2749,
+      "pre_reset_reason": "software",
+      "post_reset_reason": "software",
+      "config_set_data": {
+        "effect": "reboot",
+        "saved": true,
+        "applied": false,
+        "restart_required": true,
+        "changed": [
+          "uart_baudrate",
+          "uart_data_bits",
+          "uart_stop_bits",
+          "uart_parity_mode"
+        ]
+      },
+      "device_info": {
+        "model": "iothub",
+        "firmware": "1.3-bab82b4e-dirty",
+        "build_sha": "93bb8365f",
+        "device_id": "IotHub-C8E4"
+      },
+      "uart_config": {
+        "uart_baudrate": 19200,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 2,
+        "uart_parity_mode": "none",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "uart_runtime": {
+        "runtime_available": true,
+        "baudrate": 19200,
+        "data_bits": 8,
+        "stop_bits": 2,
+        "parity": 0,
+        "frame": "8N2",
+        "active": {
+          "baudrate": 19200,
+          "data_bits": 8,
+          "stop_bits": 2,
+          "parity": 0,
+          "frame": "8N2"
+        },
+        "driver_installed": true,
+        "last_apply_error": ""
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data": {
+        "u2b": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "a5b7cf55502dec0df9ef7f2bc576f52b1e9ff099f5573ecb8d61b98b99647e66",
+          "got_sha256": "a5b7cf55502dec0df9ef7f2bc576f52b1e9ff099f5573ecb8d61b98b99647e66",
+          "extra_uart": 0
+        },
+        "b2u": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "6201fcab6b264a7cfef431f65552f2310902507d95d891ba93882ccde4319569",
+          "got_sha256": "6201fcab6b264a7cfef431f65552f2310902507d95d891ba93882ccde4319569",
+          "extra_ble": 0
+        }
+      },
+      "data_ok": true,
+      "serial_error": null
+    },
+    {
+      "name": "C01-7",
+      "entry_expected": "ble",
+      "entry_actual": "ble",
+      "mqtt_entry": null,
+      "ok": true,
+      "set_ok": true,
+      "rebooted": true,
+      "pre_uptime_ms": 11569,
+      "post_uptime_ms": 2673,
+      "pre_reset_reason": "software",
+      "post_reset_reason": "software",
+      "config_set_data": {
+        "effect": "reboot",
+        "saved": true,
+        "applied": false,
+        "restart_required": true,
+        "changed": [
+          "uart_baudrate",
+          "uart_stop_bits"
+        ]
+      },
+      "device_info": {
+        "model": "iothub",
+        "firmware": "1.3-bab82b4e-dirty",
+        "build_sha": "93bb8365f",
+        "device_id": "IotHub-C8E4"
+      },
+      "uart_config": {
+        "uart_baudrate": 115200,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "none",
+        "uart_rx_gpio": 18,
+        "uart_tx_gpio": 17
+      },
+      "uart_runtime": {
+        "runtime_available": true,
+        "baudrate": 115200,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": 0,
+        "frame": "8N1",
+        "active": {
+          "baudrate": 115201,
+          "data_bits": 8,
+          "stop_bits": 1,
+          "parity": 0,
+          "frame": "8N1"
+        },
+        "driver_installed": true,
+        "last_apply_error": ""
+      },
+      "active_match": true,
+      "active_reason": "ok",
+      "rt_ok": true,
+      "data": {
+        "u2b": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "034c2344d89d2ac388f0e17b256a156bb12380550ca2f1d3bd262792da475ce7",
+          "got_sha256": "034c2344d89d2ac388f0e17b256a156bb12380550ca2f1d3bd262792da475ce7",
+          "extra_uart": 0
+        },
+        "b2u": {
+          "ok": true,
+          "sent_len": 64,
+          "got_len": 64,
+          "sent_sha256": "99b2548c9e246f59d970040db720bb6177626d5d9cc37b395ed6269d34a3112c",
+          "got_sha256": "99b2548c9e246f59d970040db720bb6177626d5d9cc37b395ed6269d34a3112c",
+          "extra_ble": 0
+        }
+      },
+      "data_ok": true,
+      "serial_error": null
+    }
+  ],
+  "c01_retest": [
+    {
+      "name": "C01-1-retest",
+      "ok": true,
+      "data_ok": true,
+      "rebooted": true,
+      "rt_ok": true
+    }
+  ],
+  "c02_invalid": {
+    "C02_case_1": {
+      "name": "baud_zero",
+      "patch": {
+        "uart_baudrate": 0
+      },
+      "error_code": "invalid_argument",
+      "config_unchanged": true,
+      "datapipe_unchanged": true,
+      "ok": true,
+      "response_error": {
+        "code": "invalid_argument",
+        "message": "invalid_config"
+      }
+    },
+    "C02_case_2": {
+      "name": "data_bits_9",
+      "patch": {
+        "uart_data_bits": 9
+      },
+      "error_code": "invalid_argument",
+      "config_unchanged": true,
+      "datapipe_unchanged": true,
+      "ok": true,
+      "response_error": {
+        "code": "invalid_argument",
+        "message": "invalid_config"
+      }
+    },
+    "C02_case_3": {
+      "name": "stop_bits_3",
+      "patch": {
+        "uart_stop_bits": 3
+      },
+      "error_code": "invalid_argument",
+      "config_unchanged": true,
+      "datapipe_unchanged": true,
+      "ok": true,
+      "response_error": {
+        "code": "invalid_argument",
+        "message": "invalid_config"
+      }
+    },
+    "C02_case_4": {
+      "name": "parity_unsupported",
+      "patch": {
+        "uart_parity_mode": "mark"
+      },
+      "error_code": "invalid_argument",
+      "config_unchanged": true,
+      "datapipe_unchanged": true,
+      "ok": true,
+      "response_error": {
+        "code": "invalid_argument",
+        "message": "invalid_config"
+      }
+    },
+    "C02_case_5": {
+      "name": "baud_fraction",
+      "patch": {
+        "uart_baudrate": 9600.5
+      },
+      "error_code": "invalid_argument",
+      "config_unchanged": true,
+      "datapipe_unchanged": true,
+      "ok": true,
+      "response_error": {
+        "code": "invalid_argument",
+        "message": "invalid_config"
+      }
+    },
+    "C02_case_6": {
+      "name": "mixed_route_uart_bad",
+      "patch": {
+        "data_route_uart1": 6,
+        "data_route_ble": 0,
+        "data_route_mqtt": 1,
+        "uart_baudrate": 0
+      },
+      "error_code": "invalid_argument",
+      "config_unchanged": true,
+      "datapipe_unchanged": true,
+      "ok": true,
+      "response_error": {
+        "code": "invalid_argument",
+        "message": "invalid_config"
+      }
+    },
+    "C02_no_reboot": {
+      "up0": 13019,
+      "up1": 30710,
+      "connected": true,
+      "ok": true
+    },
+    "C02_duplicate": {
+      "patch": {
+        "uart_baudrate": 115200,
+        "uart_data_bits": 8,
+        "uart_stop_bits": 1,
+        "uart_parity_mode": "none"
+      },
+      "duplicate_ok": true,
+      "no_reboot_ok": true,
+      "up2": 31519,
+      "up3": 35709,
+      "ok": true
+    }
+  },
+  "all_c01_local_ok": true,
+  "notes": [
+    "First C01-1 run (before rerun) had data_ok=false (B2U 0B) and was retested successfully; see phase_c_first_run_flake.txt.",
+    "C01-2/4/6 were requested via BLE as supplementary because MQTT was offline; MQTT-entry validation remains BLOCKED."
+  ]
+}

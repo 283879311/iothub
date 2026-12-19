@@ -1,0 +1,223 @@
+{
+  "scope": "BLE/UART local ports only; MQTT-dependent directions BLOCKED (Wi-Fi offline)",
+  "rounds_total": 152,
+  "rounds_passed": 152,
+  "groups": [
+    {
+      "test": "B01-1_U2B",
+      "direction": "u2b",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-1_U2B",
+      "direction": "u2b",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-1_U2B",
+      "direction": "u2b",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-2_B2U",
+      "direction": "b2u",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-2_B2U",
+      "direction": "b2u",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-2_B2U",
+      "direction": "b2u",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-7_U2B",
+      "direction": "u2b",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-7_B2U",
+      "direction": "b2u",
+      "size": 20,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-7_U2B",
+      "direction": "u2b",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-7_B2U",
+      "direction": "b2u",
+      "size": 256,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-7_U2B",
+      "direction": "u2b",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B01-7_B2U",
+      "direction": "b2u",
+      "size": 600,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B02_U2B",
+      "direction": "u2b",
+      "size": 1024,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": true,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B02_U2B",
+      "direction": "u2b",
+      "size": 2048,
+      "rounds": 3,
+      "passed": 3,
+      "segmented_any": true,
+      "sent_shas_unique": 3
+    },
+    {
+      "test": "B02_U2B",
+      "direction": "u2b",
+      "size": 4096,
+      "rounds": 3,
+      "passed": 3,
+      "segmented_any": true,
+      "sent_shas_unique": 2
+    },
+    {
+      "test": "B02_B2U",
+      "direction": "b2u",
+      "size": 1024,
+      "rounds": 10,
+      "passed": 10,
+      "segmented_any": false,
+      "sent_shas_unique": 10
+    },
+    {
+      "test": "B02_B2U",
+      "direction": "b2u",
+      "size": 2048,
+      "rounds": 3,
+      "passed": 3,
+      "segmented_any": false,
+      "sent_shas_unique": 3
+    },
+    {
+      "test": "B02_B2U",
+      "direction": "b2u",
+      "size": 4096,
+      "rounds": 3,
+      "passed": 3,
+      "segmented_any": false,
+      "sent_shas_unique": 2
+    }
+  ],
+  "non_selected_checks": [
+    {
+      "event": "non_selected",
+      "test": "B01-1",
+      "source": "BLE",
+      "ble_bytes": 0,
+      "uart_bytes": 0,
+      "ok": true,
+      "ts": "2026-12-19T22:33:16+0800"
+    },
+    {
+      "event": "non_selected",
+      "test": "B01-2",
+      "source": "UART",
+      "ble_bytes": 0,
+      "uart_bytes": 0,
+      "ok": true,
+      "ts": "2026-12-19T22:33:48+0800"
+    }
+  ],
+  "all_off": [
+    {
+      "event": "all_off",
+      "test": "B01-12",
+      "ble_from_u": 0,
+      "uart_echo": 0,
+      "ble_from_b": 0,
+      "uart_from_b": 0,
+      "ok": true,
+      "ts": "2026-12-19T22:34:42+0800"
+    }
+  ],
+  "route_config_checks": {
+    "count": 23,
+    "all_ok": true,
+    "all_effect_none": true
+  },
+  "blocked_items": [
+    "B01-3 UART1->MQTT",
+    "B01-4 MQTT->UART1",
+    "B01-5 BLE->MQTT",
+    "B01-6 MQTT->BLE",
+    "B01-8 UART1<->MQTT",
+    "B01-9 BLE<->MQTT",
+    "B01-10 UART1->BLE+MQTT",
+    "B01-11 three-way",
+    "B02 4096 via MQTT custom downlink",
+    "route change via MQTT RPC"
+  ],
+  "notes": [
+    "U2B 1024/2048/4096 sent in 256B segments with 30ms gaps per task allowance.",
+    "B2U 1024/2048/4096 sent in <=240B GATT writes.",
+    "Non-selected port checks observed 0 bytes."
+  ]
+}

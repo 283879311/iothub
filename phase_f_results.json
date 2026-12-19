@@ -1,0 +1,291 @@
+{
+  "F01": "BLOCKED (MQTT offline)",
+  "F02": "BLOCKED (MQTT offline)",
+  "F03": {
+    "result": "PASS",
+    "criterion": "BLE disconnect during loopback restores latest saved routes",
+    "clean_iterations": [
+      {
+        "event": "F03_iter",
+        "iter": 0,
+        "loop_set": true,
+        "ble_self_loop": true,
+        "uart_self_loop_attempts": [
+          {
+            "attempt": 0,
+            "got_len": 64,
+            "match": true
+          }
+        ],
+        "uart_self_loop": true,
+        "restored": true,
+        "b2u_after_restore": true,
+        "u2b_after_restore": true,
+        "pass_condition_ok": true,
+        "all_ok_including_uart_loop": true,
+        "ts": "2026-12-19T22:47:34+0800"
+      },
+      {
+        "event": "F03_iter",
+        "iter": 1,
+        "loop_set": true,
+        "ble_self_loop": true,
+        "uart_self_loop_attempts": [
+          {
+            "attempt": 0,
+            "got_len": 64,
+            "match": true
+          }
+        ],
+        "uart_self_loop": true,
+        "restored": true,
+        "b2u_after_restore": true,
+        "u2b_after_restore": true,
+        "pass_condition_ok": true,
+        "all_ok_including_uart_loop": true,
+        "ts": "2026-12-19T22:47:47+0800"
+      },
+      {
+        "event": "F03_iter",
+        "iter": 2,
+        "loop_set": true,
+        "ble_self_loop": true,
+        "uart_self_loop_attempts": [
+          {
+            "attempt": 0,
+            "got_len": 64,
+            "match": true
+          }
+        ],
+        "uart_self_loop": true,
+        "restored": true,
+        "b2u_after_restore": true,
+        "u2b_after_restore": true,
+        "pass_condition_ok": true,
+        "all_ok_including_uart_loop": true,
+        "ts": "2026-12-19T22:48:00+0800"
+      }
+    ],
+    "clean_summary": [
+      {
+        "event": "summary",
+        "pass_condition_all": true,
+        "uart_self_loop_successes": 3,
+        "iterations": 3,
+        "ts": "2026-12-19T22:48:01+0800"
+      }
+    ],
+    "initial_run": [
+      {
+        "event": "F03_self_loop",
+        "ble_ok": true,
+        "uart_ok": true,
+        "ble_sent": 64,
+        "ble_got": 64,
+        "uart_sent": 64,
+        "uart_got": 64,
+        "ts": "2026-12-19T22:41:54+0800"
+      },
+      {
+        "event": "F03_after_disconnect",
+        "datapipe": {
+          "saved": {
+            "data_route_uart1": 2,
+            "data_route_ble": 5,
+            "data_route_mqtt": 2
+          },
+          "effective": {
+            "data_route_uart1": 2,
+            "data_route_ble": 5,
+            "data_route_mqtt": 2
+          },
+          "loopback": false,
+          "mqtt_exclusive": false
+        },
+        "restored": true,
+        "ts": "2026-12-19T22:41:59+0800"
+      },
+      {
+        "event": "F03_routes_after_restore",
+        "b2u_ok": true,
+        "u2b_ok": true,
+        "b2u_got": 64,
+        "u2b_got": 64,
+        "ts": "2026-12-19T22:42:00+0800"
+      },
+      {
+        "event": "F03_result",
+        "loop_set": true,
+        "ble_self_loop": true,
+        "uart_self_loop": true,
+        "restored": true,
+        "b2u_ok": true,
+        "u2b_ok": true,
+        "ok": true,
+        "ts": "2026-12-19T22:42:02+0800"
+      }
+    ],
+    "retest_anomaly": [
+      {
+        "event": "F03_self_loop",
+        "ble_ok": true,
+        "uart_ok": false,
+        "ble_sent": 64,
+        "ble_got": 64,
+        "uart_sent": 64,
+        "uart_got": 0,
+        "ts": "2026-12-19T22:42:34+0800"
+      },
+      {
+        "event": "F03_result",
+        "loop_set": true,
+        "ble_self_loop": true,
+        "uart_self_loop": false,
+        "restored": true,
+        "b2u_ok": true,
+        "u2b_ok": true,
+        "ok": false,
+        "ts": "2026-12-19T22:42:41+0800"
+      },
+      {
+        "event": "F03_self_loop",
+        "ble_ok": true,
+        "uart_ok": true,
+        "ble_sent": 64,
+        "ble_got": 64,
+        "uart_sent": 64,
+        "uart_got": 64,
+        "ts": "2026-12-19T22:42:47+0800"
+      },
+      {
+        "event": "F03_result",
+        "loop_set": true,
+        "ble_self_loop": true,
+        "uart_self_loop": true,
+        "restored": true,
+        "b2u_ok": true,
+        "u2b_ok": true,
+        "ok": true,
+        "ts": "2026-12-19T22:42:54+0800"
+      }
+    ],
+    "note": "UART self-loop echo intermittently returned 0 bytes in some attempts while device tx_sequence/last_bytes_sent advanced (64B written); clean acceptance run 3/3 passed. See phase_f_anomaly_note.txt."
+  },
+  "F04": {
+    "result": "PASS",
+    "records": [
+      {
+        "event": "F04_guard",
+        "response": {
+          "id": 4,
+          "ok": false,
+          "error": {
+            "code": "guard_rejected",
+            "message": "uart_mqtt_exclusive"
+          }
+        },
+        "error_code": "guard_rejected",
+        "uart_bytes": 0,
+        "ok": true,
+        "ts": "2026-12-19T22:42:08+0800"
+      },
+      {
+        "event": "F04_guard_loopback",
+        "response": {
+          "id": 6,
+          "ok": false,
+          "error": {
+            "code": "guard_rejected",
+            "message": "uart_mqtt_exclusive"
+          }
+        },
+        "error_code": "guard_rejected",
+        "uart_bytes": 0,
+        "ok": true,
+        "ts": "2026-12-19T22:42:11+0800"
+      },
+      {
+        "event": "F04_direct_after_restore",
+        "response": {
+          "id": 10,
+          "ok": true,
+          "data": {
+            "sent": 4
+          }
+        },
+        "uart_bytes": 4,
+        "uart_hex": "aa550102",
+        "ok": true,
+        "ts": "2026-12-19T22:42:14+0800"
+      },
+      {
+        "event": "F04_result",
+        "exclusive": true,
+        "guard_rejected": true,
+        "guard_in_loopback": true,
+        "direct_after_restore": true,
+        "ok": true,
+        "ts": "2026-12-19T22:42:16+0800"
+      }
+    ]
+  },
+  "F05": {
+    "result": "PARTIAL/NOT_COVERED",
+    "records": [
+      {
+        "event": "F05_switch",
+        "send_len": 2048,
+        "switch_delay_s": 1.349,
+        "ble_received_len": 2048,
+        "ble_received_is_prefix": true,
+        "uart_received_len": 0,
+        "datapipe": {
+          "saved": {
+            "data_route_uart1": 0,
+            "data_route_ble": 1,
+            "data_route_mqtt": 0
+          },
+          "effective": {
+            "data_route_uart1": 0,
+            "data_route_ble": 1,
+            "data_route_mqtt": 0
+          },
+          "loopback": false,
+          "mqtt_exclusive": false
+        },
+        "response": {
+          "id": 3,
+          "ok": true,
+          "data": {
+            "success": true,
+            "changed": [
+              "data_route_uart1",
+              "data_route_ble"
+            ],
+            "effect": "none",
+            "relay_on": false,
+            "led_on": true,
+            "input_active": false,
+            "io_seq": 0,
+            "io_source": "boot",
+            "saved": true,
+            "applied": true,
+            "restart_required": false,
+            "rollback": "none"
+          }
+        },
+        "ok": true,
+        "ts": "2026-12-19T22:42:24+0800"
+      }
+    ],
+    "note": "Post-switch new target UART received 0 bytes, but switch completed after all 2048B had already been delivered to old target BLE (switch_delay ~1.3s), so old-backlog condition was not established."
+  },
+  "F06": "NOT_COVERED (v1 API exposes no data_pipe partial-notify statistics)",
+  "F07": "BLOCKED (MQTT offline)",
+  "F08": "BLOCKED (MQTT offline)",
+  "F09": {
+    "result": "PASS",
+    "note": "Covered by C01: saved config vs uart.runtime.active matched after reboot for 7 parameter sets (2x8N1? formats listed in phase_c_results)."
+  },
+  "F10": "NOT_COVERED (no controlled power-cycle mechanism on this host; software reboot is not power removal)"
+}

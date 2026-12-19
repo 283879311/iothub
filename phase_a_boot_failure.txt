@@ -1,0 +1,23 @@
+I (564) app_init: App version:      1.3-bab82b4e-dirty
+I (574) app_init: ELF file SHA256:  93bb8365f...
+I (1331) wifi: apply_begin mode=dhcp source=boot
+I (1341) wifi: apply_cfg: ssid='<redacted>' pwd_len=<redacted> threshold=2(WPA) pmf(capable=1,required=0) scan=0
+I (1341) wifi: apply_cfg: STA-only sta_pwd_len=<redacted> static=0
+E (1351) wifi: set dns MAIN failed: ESP_ERR_ESP_NETIF_INVALID_PARAMS
+E (1361) wifi: apply_cfg: clear static dns failed: ESP_ERR_ESP_NETIF_INVALID_PARAMS
+W (1361) wifi: gate_set by apply failure stage=dhcpc_dns_clear
+E (1371) wifi: apply_failed stage=dhcpc_dns_clear err=ESP_ERR_ESP_NETIF_INVALID_PARAMS mode=dhcp attempt=1
+W (1381) wifi: recover action=dhcp_rescue begin
+I (1381) wifi: apply_cfg: ssid='<redacted>' pwd_len=<redacted> threshold=2(WPA) pmf(capable=1,required=0) scan=0
+I (1391) wifi: apply_cfg: STA-only sta_pwd_len=<redacted> static=0
+E (1401) wifi: set dns MAIN failed: ESP_ERR_ESP_NETIF_INVALID_PARAMS
+E (1401) wifi: apply_cfg: clear static dns failed: ESP_ERR_ESP_NETIF_INVALID_PARAMS
+E (1411) wifi: apply_failed stage=dhcpc_dns_clear err=ESP_ERR_ESP_NETIF_INVALID_PARAMS mode=dhcp attempt=2
+W (1421) wifi: recover action=dhcp_rescue result=fail err=ESP_ERR_ESP_NETIF_INVALID_PARAMS
+I (1431) wifi: offline_gate_set
+I (1431) wifi: wifi_stop_begin
+I (1431) wifi: wifi_stop_end err=none
+I (1441) wifi: net_config_state=offline_pending_config
+E (1441) wifi: offline_pending_config: wifi stopped, BLE rescue only
+I (1491) uart: uart1 rx reader started (inbound -> data_pipe, chunk=256)
+I (1491) data_pipe: data pipe ready (chunk=256, uart=8 ble=4 mqtt=4)

@@ -1,0 +1,7 @@
+BLE connection parameter update timeout observation (sanitized, 2026-12-19):
+
+I (778271) bt_gatts: conn params policy: itvl=45ms lat=0 sup=420ms -> out of policy, requesting update
+I (792891) app_bt: conn params: status=531 int=45ms latency=0 timeout=420ms
+W (792891) bt_gatts: central disconnected (reason=0x213)
+
+Impact: BLE link dropped ~14.6s after connect during a long single-session run. Data-path tests were run in short BLE sessions with direct reconnect. Exact ownership (host controller/BlueZ vs firmware policy) not isolated in this run.

@@ -1,0 +1,41 @@
+{
+  "device_id": "IotHub-C8E4",
+  "ble_name": "IotHubBLE-C8E4",
+  "device_mac": "<redacted>",
+  "flash_port": "/dev/ttyUSB0 (CP2102 USB-UART)",
+  "uart_test_port": "/dev/ttyUSB1 (CH340 USB-UART)",
+  "uart_pins": {
+    "tx": 17,
+    "rx": 18
+  },
+  "target_source_commit": "3f7e9f55295d5a257fb9d16c674dc2b374ddc4e5",
+  "target_source_tree": "a345c1211ef90263ebd12dc0b50d1f289460edeb",
+  "data_pipe_plan_commit": "1d4d2ad0dffc51507d3b6be8bc10ae64a9eccf18",
+  "firmware_version": "1.3-bab82b4e-dirty",
+  "build_sha": "93bb8365f",
+  "elf_sha256": "93bb8365f3907235426f1035f360bbad1a60388d86da09f439f04085abf19c70",
+  "bin_size_bytes": 1182016,
+  "bin_sha256": "2124e66b2b6c8910c8d3f278c6b42106fb4ee90f3dead5d2df879c552d4f9ca8",
+  "flash_address": "0x00010000",
+  "partition": "ota_0 (0x10000 size 0x1E0000, ota_state=valid)",
+  "nvs_preserved": true,
+  "full_flash_erase": false,
+  "pre_firmware": {
+    "version": "1.3-e9c42d85",
+    "build_sha": "4168354ba"
+  },
+  "boot_check_60s": "FAIL: wifi apply_failed stage=dhcpc_dns_clear err=ESP_ERR_ESP_NETIF_INVALID_PARAMS; net_config_state=offline_pending_config; mqtt waiting_sta_ip; BLE rescue available",
+  "candidate_fix_build": {
+    "status": "BUILT_NOT_FLASHED_AWAITING_AUTHORIZATION",
+    "base_commit": "3f7e9f55295d5a257fb9d16c674dc2b374ddc4e5",
+    "cherry_picked_commit": "e9c42d8560f620f712ed0c56108618fee99e7061",
+    "source_commit_local": "ae607a1ffdff50f2bf6cc646704c36a05be1ec00",
+    "firmware_version": "1.3-ae607a1f",
+    "build_sha": "3eda2ed64",
+    "elf_sha256": "3eda2ed64d370dc65f121d494c024167b253a0dd09d6a0a359dcb4edf8d1ed6c",
+    "bin_size_bytes": 1181824,
+    "bin_sha256": "59bb4a29d0ada3f051f365bbad308e6a1c309b4c9b3ead02aeb95e3079883c5c",
+    "build_warnings_errors": 0,
+    "note": "Only e9c42d85 (M2-02 DHCP DNS clear fix, already on main) cherry-picked onto DP-05 commit in isolated worktree; contract/v1/commands.json DNS note conflict resolved minimally. No production source changes in original workspace; candidate not flashed."
+  }
+}

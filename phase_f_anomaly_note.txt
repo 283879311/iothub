@@ -1,0 +1,6 @@
+Observed intermittent UART TX loss on host adapter (not isolated):
+
+- C01-1 first run (2026-12-19): B2U direction returned 0B (data_ok=false); immediate retest and phase C rerun passed both directions.
+- F03 uart self-loop: phase_f_retest 1 of 2 failed with uart_got=0; clean F03 run 3/3 passed.
+- Stress observation (same session, debug): 64B UART self-loop failed 3/8 iterations (got 0B, 0B, 41B); device uart.runtime showed tx_sequence incremented and last_bytes_sent=64 with matching payload preview on each failure. Another 12-iteration run passed 12/12.
+- Device counters indicate firmware accepted 64B into UART TX path; host CH340/USB path or timing is a candidate. Root cause not isolated; flagged for follow-up.

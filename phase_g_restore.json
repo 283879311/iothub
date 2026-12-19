@@ -1,0 +1,153 @@
+{
+  "event": "final_verify",
+  "ts": "2026-12-19T22:51:21+0800",
+  "device_info": {
+    "id": 5,
+    "ok": true,
+    "data": {
+      "model": "iothub",
+      "firmware": "1.3-bab82b4e-dirty",
+      "build_sha": "93bb8365f",
+      "device_id": "IotHub-C8E4",
+      "build_variant": "mqtt_net_txn=on",
+      "protocol_versions": [
+        "1.0"
+      ],
+      "security": {
+        "link_encrypted": false,
+        "bonded": false,
+        "l2_ready": false,
+        "sensitive_writes_allowed": false
+      }
+    }
+  },
+  "restore_uart_set": null,
+  "loop_off": null,
+  "route_set": {
+    "id": 4,
+    "ok": true,
+    "data": {
+      "success": true,
+      "changed": [
+        "data_route_ble",
+        "data_route_mqtt"
+      ],
+      "effect": "none",
+      "relay_on": false,
+      "led_on": false,
+      "input_active": false,
+      "io_seq": 3,
+      "io_source": "input",
+      "saved": true,
+      "applied": true,
+      "restart_required": false,
+      "rollback": "none"
+    }
+  },
+  "mqtt_config": {
+    "mqtt_backend": "tb_selfhost",
+    "mqtt_host": "<redacted-host>",
+    "mqtt_port": 21883,
+    "mqtt_use_tls": false,
+    "mqtt_token_set": true,
+    "connected": false,
+    "publish_count": 0,
+    "outbox": 0,
+    "last_error": "waiting_sta_ip"
+  },
+  "mqtt_ok": true,
+  "uart_config": {
+    "uart_baudrate": 115200,
+    "uart_data_bits": 8,
+    "uart_stop_bits": 1,
+    "uart_parity_mode": "none",
+    "uart_rx_gpio": 18,
+    "uart_tx_gpio": 17
+  },
+  "uart_ok": true,
+  "datapipe": {
+    "saved": {
+      "data_route_uart1": 2,
+      "data_route_ble": 5,
+      "data_route_mqtt": 2
+    },
+    "effective": {
+      "data_route_uart1": 2,
+      "data_route_ble": 5,
+      "data_route_mqtt": 2
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+  },
+  "routes_ok": true,
+  "uart_runtime": {
+    "runtime_available": true,
+    "baudrate": 115200,
+    "data_bits": 8,
+    "stop_bits": 1,
+    "parity": 0,
+    "frame": "8N1",
+    "rx_pin": 18,
+    "tx_pin": 17,
+    "active": {
+      "baudrate": 115201,
+      "data_bits": 8,
+      "stop_bits": 1,
+      "parity": 0,
+      "frame": "8N1"
+    },
+    "driver_installed": true,
+    "rx_sequence": 0,
+    "tx_sequence": 1,
+    "last_bytes_sent": 64,
+    "last_send_at_ms": 6943,
+    "last_apply_error": "",
+    "last_tx_encoding": "plain",
+    "last_tx_preview": "\\x00\\xFF\\x0D\\x0A7|B2U|\\x00\\xFF\\x0D\\x0A\\xFB\\x98\\xCE\\x19\\x99\\xC5H\\x0C\\xD0\\x9F\\x1A\\xA4@#\\xF1\\x99\\xA5\\xF6E\\xC3\\x11;U\\x03\\x97\\x8A\\xB2\\x99\\xF0\\x9BH\\x17\\x89]Q\\xF7\\x16\\xAAoe\\xB7\\x8FB\\x8A\\x18\\x92\\xA3"
+  },
+  "runtime_ok": true,
+  "active_match_reason": "ok",
+  "network_config_selected_ok": true,
+  "network_config_selected": {
+    "net_mode": "sta",
+    "sta_use_static": false,
+    "sta_connected": false,
+    "sta_has_ip": false,
+    "cfg_state": null
+  },
+  "device_mqtt": {
+    "connected": false,
+    "connecting": false,
+    "last_error": "waiting_sta_ip",
+    "outbox": 0,
+    "telemetry_shed": 0
+  },
+  "device_network": {
+    "sta_connected": false,
+    "sta_has_ip": false,
+    "cfg_state": "offline_pending_config",
+    "mqtt_connected": false,
+    "sta_ssid": "<redacted>"
+  },
+  "partition": {
+    "label": "ota_0",
+    "address": 65536,
+    "size": 1966080,
+    "used": 1182016,
+    "free": 784064,
+    "flash_total": 4194304,
+    "ota_state": "valid"
+  },
+  "uptime_ms": 53701,
+  "reset_reason": "software",
+  "overall_restore_ok": true,
+  "mqtt_restore_verified": {
+    "mqtt_backend": "tb_selfhost",
+    "mqtt_host": "139.9.93.245",
+    "mqtt_port": 21883,
+    "mqtt_use_tls": false,
+    "mqtt_token_set": true,
+    "verified": true
+  },
+  "online_observation_10min": "BLOCKED: Wi-Fi offline due to firmware boot defect (offline_pending_config)"
+}

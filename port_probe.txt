@@ -1,0 +1,7 @@
+Device/port mapping probe (2026-12-19, read-only)
+
+/dev/ttyUSB0: CP2102 USB-UART Bridge (VID 10c4 PID ea60), pci-0000:00:14.0-usb-0:2:1.0
+/dev/ttyUSB1: CH340 USB Serial (VID 1a86 PID 7523), pci-0000:00:14.0-usb-0:1:1.0
+fuser -v /dev/ttyUSB0 /dev/ttyUSB1: no processes
+flash_id: ESP32, 4MB flash
+Device MAC: <redacted> (tail C8E4 matches device_id IotHub-C8E4)

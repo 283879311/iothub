@@ -1,0 +1,50 @@
+{
+  "report_date": "2026-12-19",
+  "device": "IotHub-C8E4",
+  "firmware": "1.3-bab82b4e-dirty",
+  "build_sha": "93bb8365f",
+  "source_commit": "3f7e9f55295d5a257fb9d16c674dc2b374ddc4e5",
+  "stages": {
+    "A": {
+      "result": "PARTIAL",
+      "detail": "A01 identity PASS; A02 pre-config saved PASS; A03 app flash/identity/NVS revision PASS but 60s boot check FAIL: DHCP Wi-Fi apply fails at dhcpc_dns_clear, offline_pending_config, MQTT waiting_sta_ip"
+    },
+    "B": {
+      "result": "PARTIAL",
+      "detail": "BLE/UART local routes B01-1/B01-2/B01-7/B01-12 and B02 20..4096B PASS (152 rounds, 0 mismatch, non-selected 0B); MQTT directions and MQTT RPC route config BLOCKED"
+    },
+    "C": {
+      "result": "PARTIAL",
+      "detail": "C01 7 formats saved/active/data PASS via BLE (C01-2/4/6 MQTT entry BLOCKED); C02 invalid params and duplicate config PASS; initial C01-1 flake passed on retest/rerun"
+    },
+    "D": {
+      "result": "BLOCKED",
+      "detail": "Wi-Fi/MQTT offline due to A03 firmware regression (specified commit lacks e9c42d85)"
+    },
+    "E": {
+      "result": "BLOCKED",
+      "detail": "Requires MQTT channel"
+    },
+    "F": {
+      "result": "PARTIAL",
+      "detail": "F03 PASS (3/3 clean), F04 PASS, F05 PARTIAL (backlog not established), F09 covered by C01; F06/F10 NOT_COVERED; F01/F02/F07/F08 BLOCKED"
+    },
+    "G": {
+      "result": "PARTIAL",
+      "detail": "Original UART/routes/MQTT/loopback restored and verified PASS; 10-minute online observation BLOCKED (Wi-Fi offline)"
+    }
+  },
+  "blocker": {
+    "component": "DP-05 test/dp05-gateway-20261219 @ 3f7e9f55 (tree matches a345c121...)",
+    "symptom": "Boot: wifi apply_failed stage=dhcpc_dns_clear err=ESP_ERR_ESP_NETIF_INVALID_PARAMS; net_config_state=offline_pending_config; wifi stopped, BLE rescue only; MQTT waiting_sta_ip",
+    "cause": "DP-05 branch is based on bab82b4e and does not include e9c42d85 (M2-02 DHCP DNS clear fix already on main; documented in firmware 1.3 baseline 2026-12-13 correction).",
+    "impact": "All MQTT-dependent phases D/E and F01/F02/F07/F08 and G online observation cannot run; device remains BLE-reachable and config restored.",
+    "candidate_fix": "Isolated build of ae607a1f (3f7e9f55 + cherry-pick e9c42d85) built successfully (1.3-ae607a1f, build_sha 3eda2ed64, BIN SHA-256 59bb4a29..., 1,181,824B, 0 warnings/errors). Not flashed; requires confirmation per task authorization."
+  },
+  "observations": [
+    "BLE central connection drops ~8-15s after connect with NimBLE conn-update status=531/disconnect 0x213 on this host; tests used short BLE sessions and direct reconnect workaround.",
+    "Intermittent host-side UART TX loss observed (device tx_sequence advanced 64B, host received 0/41B); clean runs pass; root cause not isolated (see phase_f_anomaly_note.txt)."
+  ],
+  "restore": "Original MQTT (tb_selfhost:21883, TLS off, token set), UART 115200 8N1, routes saved/effective 2/5/2, loopback false; uart.runtime.active matches saved (115201 measured). Device left on specified image, Wi-Fi offline due to blocker; no candidate flashed.",
+  "candidate_flashed": false
+}
