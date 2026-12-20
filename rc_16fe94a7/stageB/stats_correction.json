@@ -1,0 +1,98 @@
+{
+ "event": "stats_post_correction",
+ "reason": "inherited round11 stage script sampled latest diagnostic snapshot dev_ms=181732 before final counters dev_ms=211762 were present and kept an outdated expected value (8192 instead of 24576 per pipe for 6 directions x3 rounds); corrected from same-boot continuous serial log.",
+ "stats_pre_dev_ms": 121672,
+ "corrected_post_dev_ms": 211762,
+ "delta": {
+  "0": {
+   "rx": 24576,
+   "peak": 6,
+   "overrun": 0,
+   "tx": 24576,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 211752,
+    "rx": 24576,
+    "peak": 6,
+    "overrun": 0,
+    "tx": 24576,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw_line": "I (211752) diag: pipe[0] rx=24576 peak=6 overrun=0 tx=24576 drop=0 busy_timeout=0"
+   }
+  },
+  "1": {
+   "rx": 24576,
+   "peak": 1,
+   "overrun": 0,
+   "tx": 24576,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 211762,
+    "rx": 24576,
+    "peak": 1,
+    "overrun": 0,
+    "tx": 24576,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw_line": "I (211762) diag: pipe[1] rx=24576 peak=1 overrun=0 tx=24576 drop=0 busy_timeout=0"
+   }
+  },
+  "2": {
+   "rx": 24576,
+   "peak": 4,
+   "overrun": 0,
+   "tx": 24576,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 211762,
+    "rx": 24576,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 24576,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw_line": "I (211762) diag: pipe[2] rx=24576 peak=4 overrun=0 tx=24576 drop=0 busy_timeout=0"
+   }
+  },
+  "puback": {
+   "dp_enq_bytes": 24576,
+   "dp_fail_bytes": 0,
+   "raw": {
+    "dev_ms": 223072,
+    "dp_enq_bytes": 24576,
+    "dp_fail_bytes": 0,
+    "raw_line": "I (223072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=30696 total_published=27 dp_enq_bytes=24576 dp_fail_bytes=0"
+   }
+  }
+ },
+ "expected": {
+  "0": {
+   "rx": 24576,
+   "tx": 24576
+  },
+  "1": {
+   "rx": 24576,
+   "tx": 24576
+  },
+  "2": {
+   "rx": 24576,
+   "tx": 24576
+  },
+  "puback": {
+   "dp_enq_bytes": 24576,
+   "dp_fail_bytes": 0
+  }
+ },
+ "checks": {
+  "0": true,
+  "1": true,
+  "2": true,
+  "puback": true
+ },
+ "stats_ok": true,
+ "note": "All 18/18 application byte rounds passed, including fixed R0/R1 SHA; corrected counters match 24576 per pipe rx/tx, dp_enq=24576, dp_fail=0, all overrun/drop/busy_timeout deltas zero. Harness stats sampling bug only; no device re-execution needed."
+}

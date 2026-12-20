@@ -1,0 +1,14 @@
+{
+ "event": "observation_serial_scan",
+ "obs_mark": 197645,
+ "obs_end_file_size": 233707,
+ "observed_duration_s": 601.293,
+ "boot_marker_count": 0,
+ "ble_central_disconnect_count": 0,
+ "mqtt_disconnect_count": 0,
+ "network_disconnect_count": 0,
+ "boot_lines": [],
+ "ble_disconnect_lines": [],
+ "mqtt_disconnect_lines": [],
+ "network_disconnect_lines": []
+}

@@ -1,0 +1,5 @@
+IDF_PATH        = /home/tc/.espressif/v6.0.3/esp-idf
+ESP_IDF_VERSION = 6.0.3
+IDF_TOOLS_PATH  = /home/tc/.espressif
+BUILD_DIR       = /tmp/dp07c-main-20261220/build
+ESP-IDF v6.0.3-707-gdac489c6718

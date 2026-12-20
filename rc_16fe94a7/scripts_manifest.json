@@ -1,0 +1,77 @@
+{
+ "scripts": {
+  "dp07a_baseline.py": {
+   "sha256": "a0bad39b16e84bc6a54904de34df1e21a2800b000e71da56b0b113f076d01452",
+   "bytes": 2227
+  },
+  "dp07a_lib.py": {
+   "sha256": "ca520fb87245c204c95ae89249d8d0e45ba1fbaa68693d5336f365d0afa874cd",
+   "bytes": 8987
+  },
+  "rc_postflash_verify.py": {
+   "sha256": "44a2cd74c33bc5c4ef12cd93a6ac9a19284a6b51aae7a7ea94240d9bea75d4cb",
+   "bytes": 7846
+  },
+  "rc_preflash_baseline.py": {
+   "sha256": "af4bce658b4b2c99239ab4c5e7419a28e2600f686bd63ccf3b795cbc92ddd4cc",
+   "bytes": 4230
+  },
+  "round10_baseline.py": {
+   "sha256": "66263c240f629002bae5976d0676f438774c1966bdd115f97c1191059039014b",
+   "bytes": 3674
+  },
+  "stageA_sixdir_r11.py": {
+   "sha256": "739362c85d55d523b7eaf4ea89aaf3fa577ff46f5d67ec631bcb9a96a319c5e2",
+   "bytes": 35445
+  },
+  "stageB_cr03_r11.py": {
+   "sha256": "478d37b3e025ff81c96b173df8485581a0dbed9e6759a88f3043974970e52fdc",
+   "bytes": 32424
+  },
+  "stageB_sixdir_rc.py": {
+   "sha256": "559afb9cf26a76d5d3f0fa395952ee9a0a7612e8de8efc390be319dd849f2e50",
+   "bytes": 35437
+  },
+  "stageC1_f05_f06_r11.py": {
+   "sha256": "d3908f3ceaec5cc117b25aa05b4fd52f6316c5bf3c11a4bd8d1fa36179bb37dc",
+   "bytes": 57887
+  },
+  "stageC_concurrency_rc.py": {
+   "sha256": "9b1801afe8522b567caefa5979f30b4019624c95a2a460bd29ef031108892e85",
+   "bytes": 31818
+  },
+  "stageC_cr01_r11.py": {
+   "sha256": "6328ff31084e72504138335a881634045983cd79cff524e049565460e3220689",
+   "bytes": 39410
+  },
+  "stageC_f06_r11.py": {
+   "sha256": "c5228169c03ed269f71175c7f6dd2fcc38bdd5829583668bd8924f4e2903cb7d",
+   "bytes": 35177
+  },
+  "stageD_concurrency_r11.py": {
+   "sha256": "57de376d830dcad8d7c70f5c7f314971e5831079511b16f3064210715ff79cb2",
+   "bytes": 31797
+  },
+  "stageD_e01b_r11.py": {
+   "sha256": "386ade3b255382aa7b74071d4845a33e7a404a59219d7c5cc6fbc24a481bb569",
+   "bytes": 30782
+  },
+  "stageD_tb_uart_rc.py": {
+   "sha256": "7c87f6b477f44861af00fc928f560b89a01c44b982ff60e8fcd0538db9702774",
+   "bytes": 23859
+  },
+  "stageE_observe_rc.py": {
+   "sha256": "93949d46bb3cf835e67e644371059c0fbee036bd2b0c1ac4d88f3ac828d1f7f7",
+   "bytes": 15815
+  },
+  "stageE_tb_uart_r11.py": {
+   "sha256": "38be3cd2637c16d12dc40e697a62d41a8af3c9e1e3b3f5f316ae76447c4ce124",
+   "bytes": 44671
+  },
+  "stageF_observe_r11.py": {
+   "sha256": "e697288fc7a722ed5a40af95ff643da40b11254e397565b3948bc0e3353c0cf2",
+   "bytes": 15823
+  }
+ },
+ "note": "RC scripts copied independently from test/dp05-device-acceptance tools/dp05_acceptance/round11 (050d40ce) and adapted to main@16fe94a7/1cb358125 and /tmp/dp07c-rc-20261220; env.sh and raw state/baseline.json excluded."
+}

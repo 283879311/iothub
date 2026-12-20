@@ -1,0 +1,6 @@
+=== [13] make -C tests/operation_host falsify ===
+make: 进入目录“/tmp/dp07c-main-20261220/tests/operation_host”
+./check_falsifiable.sh
+[FALSIFY] OK：变异体（expiring 闸置空，共 2 处）在 A1 失败，测试可区分缺陷行为
+make: 离开目录“/tmp/dp07c-main-20261220/tests/operation_host”
+RC=0

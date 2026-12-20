@@ -1,0 +1,1 @@
+{"ok": true, "identity_old_ok": true, "routes_ok": true, "uart_ok": true, "uart_runtime_ok": true, "mqtt_ok": true, "net_ok": true, "attrs_ok": true, "uptime_ms": 3689245, "reset_reason": "software", "build_sha": "9a7f2504c", "firmware": "1.3-c0c212ba-dirty"}

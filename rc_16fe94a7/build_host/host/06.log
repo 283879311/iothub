@@ -1,0 +1,9 @@
+=== [6] make -C tests/uart_config run ===
+make: 进入目录“/tmp/dp07c-main-20261220/tests/uart_config”
+mkdir -p build
+python3 paths.py > build/paths.inc
+cc -Istub -I../data_pipe/stub -include ../data_pipe/stub/sdkconfig.h -I../../main -I../netcheck/lifecycle/stub -I../operation_host/stub -I../../managed_components/espressif__cjson/cJSON -Ibuild -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -ffunction-sections -fdata-sections  test_uart_config.c ../../managed_components/espressif__cjson/cJSON/cJSON.c ../../main/config_apply.c ../../main/cfg_ipv4.c ../../main/cmd_cfg_txn.c ../../main/cmd_context.c ../../main/cmd_policy.c ../../main/cmd_v1.c ../../main/cmd_v1_id.c ../../main/cmd_v1_id_json.c ../../main/cmd_error.c ../../main/cmd_uart.c ../../main/uart.c -Wl,--gc-sections -lm -o build/test_uart_config
+timeout 30 build/test_uart_config
+PASS DP-04 BLE, TB/custom RPC, persistence, runtime, invalid patches and 100 concurrent pairs
+make: 离开目录“/tmp/dp07c-main-20261220/tests/uart_config”
+RC=0

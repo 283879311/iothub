@@ -1,0 +1,43 @@
+Executing action: size
+Running ninja in directory /tmp/dp07c-main-20261220/build
+Executing "ninja all"...
+[1/4] cd /tmp/dp07c-main-20261220/build && /home/tc/.espressif/python/v6.0.3/venv/bin/python /home/tc/esp/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /tmp/dp07c-main-20261220/build/partition_table/partition-table.bin /tmp/dp07c-main-20261220/build/iothub.bin
+iothub.bin binary size 0x121250 bytes. Smallest app partition is 0x1e0000 bytes. 0xbedb0 bytes (40%) free.
+[2/4] Performing build step for 'bootloader'
+[1/1] cd /tmp/dp07c-main-20261220/build/bootloader && /home/tc/.espressif/python/v6.0.3/venv/bin/python /home/tc/esp/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x1000 /tmp/dp07c-main-20261220/build/bootloader/bootloader.bin
+Bootloader binary size 0x65c0 bytes. 0xa40 bytes (9%) free.
+[3/4] No install step for 'bootloader'
+[4/4] Completed 'bootloader'
+Running ninja in directory /tmp/dp07c-main-20261220/build
+Executing "ninja size"...
+[0/1] cd /tmp/dp07c-main-20261220/build && /usr/bin/cmake -D "IDF_SIZE_TOOL=/home/tc/.espressif/python/v6.0.3/venv/bin/python;-m;esp_idf_size" -D MAP_FILE=/tmp/dp07c-main-20261220/build/iothub.map -D OUTPUT_JSON= -P /home/tc/esp/esp-idf/tools/cmake/run_size_tool.cmake
+                           Memory Type Usage Summary                            
+┏━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Memory            ┃              ┃          ┃                ┃               ┃
+┃ Type/Section      ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
+┡━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ Flash Code        │       823348 │          │                │               │
+│    .text          │       823348 │          │                │               │
+│ Flash Data        │       216376 │          │                │               │
+│    .rodata        │       216104 │          │                │               │
+│    .appdesc       │          256 │          │                │               │
+│    .tdata         │           16 │          │                │               │
+│ IRAM              │       118995 │    90.79 │          12077 │        131072 │
+│    .text          │       117967 │     90.0 │                │               │
+│    .vectors       │         1028 │     0.78 │                │               │
+│ DRAM              │        89901 │    72.16 │          34679 │        124580 │
+│    .bss           │        64440 │    51.73 │                │               │
+│    .data          │        25461 │    20.44 │                │               │
+│ RTC SLOW          │           64 │     0.78 │           8128 │          8192 │
+│    .force_slow    │           40 │     0.49 │                │               │
+│    .rtc_slow_rese │           24 │     0.29 │                │               │
+│ rved              │              │          │                │               │
+└───────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 1184220 bytes (.bin may be padded larger)
+Note: The reported total sizes may be smaller than those in the technical 
+reference manual due to reserved memory and application configuration. The total
+flash size available for the application is not included by default, as it 
+cannot be reliably determined due to the presence of other data like the 
+bootloader, partition table, and application partition size. The total external 
+RAM size is not included either, because the amount of RAM connected to the chip
+is detected at boot and is not known during the build.

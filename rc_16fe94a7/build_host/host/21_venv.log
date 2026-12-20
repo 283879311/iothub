@@ -1,0 +1,378 @@
+[A] 串口协作锁三态（真实 flock，按串口唯一）
+  PASS  A1 端口锁被持有 → RUNNING
+  PASS  A2 锁空闲 → COOPERATING_CAPTURE_STOPPED
+  PASS  A2 不声称端口已空闲（port_free_proven=False）
+  PASS  A3 锁文件缺失 → COOPERATING_CAPTURE_STOPPED
+  PASS  A4 pidfile 不可解析 → UNKNOWN
+  PASS  A5 锁空闲但 pid 存活 → RUNNING
+  PASS  A6 无 log_path → UNKNOWN
+  PASS  A7 注入未知原因 → UNKNOWN
+  PASS  A8 同串口不同日志路径 → RUNNING（锁按串口而非日志）
+  PASS  A8 该路径的日志锁并不存在（判定不依赖日志锁）
+  PASS  A8 释放后 → COOPERATING_CAPTURE_STOPPED
+  PASS  A9 端口锁被占 → capture 拒绝启动（rc=3，未开串口）
+  PASS  A9 锁空闲 → capture 可取锁（rc=0）
+[B] read_mac_flow 授权与恢复语义（注入 fake，不碰真实串口）
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [STOP] 缺操作者声明（无外部工具占用该串口）——不得读 MAC
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  B0 无操作者声明 → read_mac 0 次且 ok=False
+  PASS  B0 仍重启录制（采集已停必须恢复）
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_b1（acquired）
+  [ok] read_mac=<redacted-mac>
+  [ok] 恢复 app：ran
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [ok] MAC 记录已写出：/tmp/s6_gate_test__fpho5rt/b1.json
+  PASS  B1 正常 → ok/记录/证据/端口锁
+  PASS  B1 证据可被消费端校验通过
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_b11（acquired）
+  [ok] read_mac=<redacted-mac>
+  [ok] 恢复 app：ran
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [ok] MAC 记录已写出：/tmp/s6_gate_test__fpho5rt/ev_new_b11/nested/mac_record.json
+  PASS  B11 证据目录尚不存在 → 记录与证据均写出且 ok
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_b12a（acquired）
+  [ok] read_mac=<redacted-mac>
+  [ok] 恢复 app：ran
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [ok] MAC 记录已写出：/tmp/s6_gate_test__fpho5rt/ev_b12/r.json
+  [FAIL] 证据目录已存在且含旧产物 ['mac_read_flow.final.json', 'mac_read_flow.json']
+  PASS  B12 同一证据目录二次调用 → 拒绝且 read_mac 0 次
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_b13（acquired）
+  [ok] read_mac=<redacted-mac>
+  [ok] 恢复 app：ran
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [ok] MAC 记录已写出：/tmp/s6_gate_test__fpho5rt/ev_b13/r.json
+  PASS  B13 prepared=True + 空目录 → 正常
+  [FAIL] evidence_dir_prepared=True 但目录不存在或已有旧产物
+  PASS  B14 prepared=True 但已有旧产物 → 拒绝且 read_mac 0 次
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_b2（acquired）
+  [ERR] read_mac:RuntimeError:boom
+  [ok] 恢复 app：ran
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  B2 read 异常 → 仍恢复且证据落盘
+  PASS  B2 异常后端口锁已释放
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_b3（acquired）
+  [ok] read_mac=<redacted-mac>
+  [ERR] run_app:RuntimeError:boom
+  [FAIL] 恢复 app：exception
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  B3 run 异常 → 仍重启录制
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_b4（acquired）
+  [FAIL] read_mac=<redacted-mac>（期望 <redacted-mac>）
+  [ok] 恢复 app：ran
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  B4 MAC 不符 → 恢复但 ok=False
+  [FAIL] 停录制后状态=UNKNOWN cmd=True port_lock={'reason': 'test'} msg=
+  [STOP] 无法确认协作采集状态——不得读 MAC
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  B7 UNKNOWN → read_mac 0 次、不取端口锁、不重启录制
+  [FAIL] 停录制后状态=RUNNING cmd=True port_lock={'reason': 'test'} msg=
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  B8 RUNNING → read_mac 0 次且 ok=False
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [FAIL] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_b10（held_by_other）
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  B10 端口锁被占 → read_mac 0 次且 ok=False
+  PASS  B10 仍重启录制（不让采集停在已停状态）
+  [FAIL] evidence_dir 必填（恢复证据是成功条件）
+  PASS  B5 evidence_dir 缺失 → 拒绝
+  [FAIL] 证据目录创建失败（PermissionError）
+  PASS  B6 证据写入失败 → ok=False
+[C] 锚点 / MAC 记录严格校验
+  PASS  C1 合法锚点 → 通过
+  PASS  C 锚点 空对象 → 拒绝
+  PASS  C 锚点 version=True → 拒绝
+  PASS  C 锚点 version=2 → 拒绝
+  PASS  C 锚点 mac_ok=False → 拒绝
+  PASS  C 锚点 mac 伪造 → 拒绝
+  PASS  C 锚点 时间非数值 → 拒绝
+  PASS  C 锚点 时间 NaN → 拒绝
+  PASS  C 锚点 时间 +Inf → 拒绝
+  PASS  C 锚点 时间 -Inf → 拒绝
+  PASS  C 锚点 时间 bool → 拒绝
+  PASS  C 锚点 过期 → 拒绝
+  PASS  C 锚点 端口不符 → 拒绝
+  PASS  C 锚点 目录不符 → 拒绝
+  PASS  C10 合法记录 → 通过
+  PASS  C 记录 version=True → 拒绝
+  PASS  C 记录 时间非数值 → 拒绝
+  PASS  C 记录 时间 NaN → 拒绝
+  PASS  C 记录 时间 +Inf → 拒绝
+  PASS  C 记录 时间 -Inf → 拒绝
+  PASS  C 记录 mac 不符 → 拒绝
+  PASS  C 记录 端口不符 → 拒绝
+  PASS  C 记录 缺字段 → 拒绝
+[D] 最终证据消费端校验（唯一关联本轮）
+  PASS  D1 全字段匹配 → 通过
+  PASS  D2 run_id 不符 → 拒绝
+  PASS  D3 端口不符 → 拒绝
+  PASS  D4 MAC 不符 → 拒绝
+  PASS  D5 旧终态证据（旧 run_id/旧时间）→ 拒绝
+  PASS  D6 恢复字段异常 restore_unknown → 拒绝
+  PASS  D6 恢复字段异常 run_fail → 拒绝
+  PASS  D6 恢复字段异常 restart_fail → 拒绝
+  PASS  D6 恢复字段异常 no_boot → 拒绝
+  PASS  D6 恢复字段异常 no_record → 拒绝
+  PASS  D7 授权/写入字段异常 no_lock → 拒绝
+  PASS  D7 授权/写入字段异常 no_attest → 拒绝
+  PASS  D7 授权/写入字段异常 fake_free → 拒绝
+  PASS  D7 授权/写入字段异常 errors → 拒绝
+  PASS  D7 授权/写入字段异常 write_fail → 拒绝
+  PASS  D7 授权/写入字段异常 stop_running → 拒绝
+  PASS  D8 最终证据缺失 → 拒绝
+  PASS  D8 最终证据不可解析 → 拒绝
+  PASS  D9 声明/锁路径/时间异常 note_empty → 拒绝
+  PASS  D9 声明/锁路径/时间异常 note_missing → 拒绝
+  PASS  D9 声明/锁路径/时间异常 lock_path → 拒绝
+  PASS  D9 声明/锁路径/时间异常 no_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 bad_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 stale_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 nan_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 inf_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 neg_inf_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 bool_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 str_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 future_at_unix → 拒绝
+  PASS  D9 声明/锁路径/时间异常 just_over_240 → 拒绝
+  PASS  D10 expected_lock_path 不符 → 拒绝
+[F] 恢复路径：FI 不可启动时的门禁放宽与烧录互斥
+  PASS  F1 正常模式全满足 → 无否决
+  PASS  F2 正常模式：链/日志不满足 → 硬否决
+  PASS  F3 恢复模式：不满足项全部转软记录，不否决
+  [info] require_chain=False（恢复模式）：录制链仅记录，不作放行条件
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_f4（acquired）
+  [ok] read_mac=<redacted-mac>
+  [ok] 恢复 app：ran
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [ok] MAC 记录已写出：/tmp/s6_gate_test__fpho5rt/f4.json
+  PASS  F4 恢复模式：链不完整仍读 MAC（互斥由端口锁保证）
+  [FAIL] 录制链不完整——不停录制、不读 MAC
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  F5 正常模式：链不完整 → 不读 MAC、不取锁
+  PASS  F6 flash_frozen.sh 在 esptool 之前取端口锁并拒绝占用
+[G] rollback_gate 恢复模式接线（fake flow 写真实最终证据，不碰串口）
+[info] 边界：协作锁只证明**本仓库采集**是否运行；串口无外部持有者由操作者声明（软件无法证明，port_free_proven=false）
+  [ok]   端口必须为 /dev/ttyUSB1（/dev/ttyUSB1）
+  [ok]   锚点可解析：/tmp/s6_gate_test__fpho5rt/anchor.json
+  [ok]   锚点严格校验
+  [ok]   回滚 BIN sha256（f5a5fd42d16a2030…）
+  [FAIL] 录制链 script_ok
+  [FAIL] 录制链 port_arg_ok
+  [FAIL] 录制链 log_arg_ok
+  [FAIL] 录制链 fd_holds_port
+  [FAIL] 录制链 fd_holds_log
+  [FAIL] 录制链 running
+  [FAIL] 日志新鲜 age=9999s
+  [FAIL] 日志 boot 标记
+  [info] dmesg：none（补充，不否决）
+
+[STOP] 回滚门禁未通过（8 项）——禁止写入，恢复失败 STOP
+       · 录制链 script_ok
+       · 录制链 port_arg_ok
+       · 录制链 log_arg_ok
+       · 录制链 fd_holds_port
+       · 录制链 fd_holds_log
+       · 录制链 running
+       · 日志新鲜 age=9999s
+       · 日志 boot 标记
+  PASS  G1 正常模式链不合格 → rc=1 且不读 MAC
+[info] 边界：协作锁只证明**本仓库采集**是否运行；串口无外部持有者由操作者声明（软件无法证明，port_free_proven=false）
+[info] 恢复模式：录制链/日志新鲜度/boot 证据**不参与否决**（FI 可能无法启动）；仍强制端口/锚点/BIN sha/端口锁/操作者声明/证据写入
+  [ok]   端口必须为 /dev/ttyUSB1（/dev/ttyUSB1）
+  [ok]   锚点可解析：/tmp/s6_gate_test__fpho5rt/anchor.json
+  [ok]   锚点严格校验
+  [ok]   回滚 BIN sha256（f5a5fd42d16a2030…）
+  [info] 录制链 script_ok（恢复模式：不否决）
+  [info] 录制链 port_arg_ok（恢复模式：不否决）
+  [info] 录制链 log_arg_ok（恢复模式：不否决）
+  [info] 录制链 fd_holds_port（恢复模式：不否决）
+  [info] 录制链 fd_holds_log（恢复模式：不否决）
+  [info] 录制链 running（恢复模式：不否决）
+  [info] 日志新鲜 age=9999s（恢复模式：不否决）
+  [info] 日志 boot 标记（恢复模式：不否决）
+  [ok]   MAC 读取 + 恢复流程（stop→lock→mac→run→start→new boot）
+  [ok]   最终证据唯一属于本轮（run_id=20261220_221502_e645b5ef）
+  [ok]   MAC==65D8（<redacted-mac>）
+  [ok]   MAC==锚点（<redacted-mac>）
+  [info] dmesg：none（补充，不否决）
+
+[OK] 回滚门禁通过（MAC+锚点+录制链+日志+BIN）
+     已恢复：芯片回到 app、录制已重启（restore 结果见 gate 证据 JSON）
+     若随后要烧录：再停录制（记计划内 gap）→ flash_frozen.sh → 重启录制
+  PASS  G2 恢复模式 → rc=0 且 require_chain/strict_restore 放宽、仅 new_boot 免检
+[info] 边界：协作锁只证明**本仓库采集**是否运行；串口无外部持有者由操作者声明（软件无法证明，port_free_proven=false）
+[info] 恢复模式：录制链/日志新鲜度/boot 证据**不参与否决**（FI 可能无法启动）；仍强制端口/锚点/BIN sha/端口锁/操作者声明/证据写入
+  [ok]   端口必须为 /dev/ttyUSB1（/dev/ttyUSB1）
+  [ok]   锚点可解析：/tmp/s6_gate_test__fpho5rt/anchor.json
+  [ok]   锚点严格校验
+  [ok]   回滚 BIN sha256（f5a5fd42d16a2030…）
+  [info] 录制链 script_ok（恢复模式：不否决）
+  [info] 录制链 port_arg_ok（恢复模式：不否决）
+  [info] 录制链 log_arg_ok（恢复模式：不否决）
+  [info] 录制链 fd_holds_port（恢复模式：不否决）
+  [info] 录制链 fd_holds_log（恢复模式：不否决）
+  [info] 录制链 running（恢复模式：不否决）
+  [info] 日志新鲜 age=9999s（恢复模式：不否决）
+  [info] 日志 boot 标记（恢复模式：不否决）
+  [ok]   MAC 读取 + 恢复流程（stop→lock→mac→run→start→new boot）
+  [info] 最终证据：run_app_ok 非 True
+  [FAIL] 最终证据唯一属于本轮（run_id=20261220_221502_4228da97）
+  [ok]   MAC==65D8（<redacted-mac>）
+  [ok]   MAC==锚点（<redacted-mac>）
+  [info] dmesg：none（补充，不否决）
+
+[STOP] 回滚门禁未通过（1 项）——禁止写入，恢复失败 STOP
+       · 最终证据唯一属于本轮（run_id=20261220_221502_4228da97）
+  PASS  G3 恢复模式但 run_app_ok=False → rc=1（恢复字段照查）
+[info] 边界：协作锁只证明**本仓库采集**是否运行；串口无外部持有者由操作者声明（软件无法证明，port_free_proven=false）
+[info] 恢复模式：录制链/日志新鲜度/boot 证据**不参与否决**（FI 可能无法启动）；仍强制端口/锚点/BIN sha/端口锁/操作者声明/证据写入
+  [ok]   端口必须为 /dev/ttyUSB1（/dev/ttyUSB1）
+  [ok]   锚点可解析：/tmp/s6_gate_test__fpho5rt/anchor.json
+  [ok]   锚点严格校验
+  [ok]   回滚 BIN sha256（f5a5fd42d16a2030…）
+  [info] 录制链检查异常（OSError: boom）（恢复模式：仅记录）
+  [info] 日志检查异常（OSError: boom）（恢复模式：仅记录）
+  [info] 录制链 script_ok（恢复模式：不否决）
+  [info] 录制链 port_arg_ok（恢复模式：不否决）
+  [info] 录制链 log_arg_ok（恢复模式：不否决）
+  [info] 录制链 fd_holds_port（恢复模式：不否决）
+  [info] 录制链 fd_holds_log（恢复模式：不否决）
+  [info] 录制链 running（恢复模式：不否决）
+  [info] 日志新鲜 age=Nones（恢复模式：不否决）
+  [info] 日志 boot 标记（恢复模式：不否决）
+  [ok]   MAC 读取 + 恢复流程（stop→lock→mac→run→start→new boot）
+  [ok]   最终证据唯一属于本轮（run_id=20261220_221502_c0ff1b51）
+  [ok]   MAC==65D8（<redacted-mac>）
+  [ok]   MAC==锚点（<redacted-mac>）
+  [info] dmesg：none（补充，不否决）
+
+[OK] 回滚门禁通过（MAC+锚点+录制链+日志+BIN）
+     已恢复：芯片回到 app、录制已重启（restore 结果见 gate 证据 JSON）
+     若随后要烧录：再停录制（记计划内 gap）→ flash_frozen.sh → 重启录制
+  PASS  G4 恢复模式检查异常 → rc=0 且仍调用 read_mac_flow
+[info] 边界：协作锁只证明**本仓库采集**是否运行；串口无外部持有者由操作者声明（软件无法证明，port_free_proven=false）
+  [ok]   端口必须为 /dev/ttyUSB1（/dev/ttyUSB1）
+  [ok]   锚点可解析：/tmp/s6_gate_test__fpho5rt/anchor.json
+  [ok]   锚点严格校验
+  [ok]   回滚 BIN sha256（f5a5fd42d16a2030…）
+  [FAIL] 录制链检查异常（OSError: boom）
+  [FAIL] 日志检查异常（OSError: boom）
+  [FAIL] 录制链 script_ok
+  [FAIL] 录制链 port_arg_ok
+  [FAIL] 录制链 log_arg_ok
+  [FAIL] 录制链 fd_holds_port
+  [FAIL] 录制链 fd_holds_log
+  [FAIL] 录制链 running
+  [FAIL] 日志新鲜 age=Nones
+  [FAIL] 日志 boot 标记
+  [info] dmesg：none（补充，不否决）
+
+[STOP] 回滚门禁未通过（10 项）——禁止写入，恢复失败 STOP
+       · 录制链检查异常（OSError: boom）
+       · 日志检查异常（OSError: boom）
+       · 录制链 script_ok
+       · 录制链 port_arg_ok
+       · 录制链 log_arg_ok
+       · 录制链 fd_holds_port
+       · 录制链 fd_holds_log
+       · 录制链 running
+       · 日志新鲜 age=Nones
+       · 日志 boot 标记
+  PASS  G5 正常模式检查异常 → rc=1 且不读 MAC
+[H] 录制链检查异常：正常模式 vs 恢复模式
+  [info] chain_check:OSError:boom（恢复模式：仅记录）
+  [info] require_chain=False（恢复模式）：录制链仅记录，不作放行条件
+  [ok] 停录制后状态=COOPERATING_CAPTURE_STOPPED cmd=True port_lock={'reason': 'test'} msg=
+  [info] 该状态只表示**协作采集已停**，不证明串口无外部持有者
+  [ok] 端口锁 /tmp/s6_gate_test__fpho5rt/lk_h1（acquired）
+  [ok] read_mac=<redacted-mac>
+  [ok] 恢复 app：ran
+  [ok] 重启录制：
+  [info] strict_restore=False：跳过新 boot 证据等待
+  [ok] MAC 记录已写出：/tmp/s6_gate_test__fpho5rt/h1.json
+  PASS  H1 恢复模式：链检查异常 → ok=True，errors 空、diagnostics 有记录
+  [ERR] chain_check:OSError:boom
+  [FAIL] 录制链不完整——不停录制、不读 MAC
+  [STOP] 设备/录制状态不可确认（见 mac_read_flow.json），不得继续
+  PASS  H2 正常模式：链检查异常 → ok=False 且写入 errors
+[I] capture_guard：烧录失败/中断后必须恢复采集
+  PASS  I1 命令未停采集 → rc=0、无需重启、状态仍 RUNNING
+  PASS  I2 停采集后失败 → 采集被恢复、rc=3 保留
+  PASS  I3 采集无法恢复（命令 rc=0）→ rc=90 且 result=recovery_failed
+  PASS  I6 命令 rc=3 且恢复失败 → rc=90（恢复失败优先于命令 rc）
+  PASS  I4 stop 报失败但已停 → 仍恢复采集、rc=5 保留
+  PASS  I7 证据写入失败 → rc=91
+  PASS  I8 TERM 中断后仍恢复采集（rc=143，result=restored）
+  PASS  I9 锁被非采集进程持有 → rc=92、命令未执行、不判恢复
+  PASS  I10 进入状态 STOPPED → rc=92、命令未执行
+  PASS  I13 前置失败且证据写入被权限拒绝 → rc=92 且报告 EVIDENCE FAILED
+  PASS  I11 锁目录不可写 → UNKNOWN
+  PASS  I12 锁文件不存在 → 创建并取得成功 → COOPERATING_STOPPED
+  PASS  I5 门禁失败 → 脚本 rc=1 且未进入烧录阶段
+[J] s6_identity_capture：单次会话、禁用重连、快照门禁
+  PASS  J1 读命令禁用重试与重连（retries=0 / allow_reconnect=False）
+  PASS  J2 链路异常 → 上抛且只尝试 1 次（无自动重连）
+  PASS  J3 断开计数为实际调用
+  PASS  J4 六维全过、gap 维度因未真等而 False、总判 False
+  PASS  J4 证据含快照前后与真实计数
+  PASS  J4 login 以 login_retries=0 建立会话
+  PASS  J5 前置快照非 idle → SnapshotError（不采集）
+  PASS  J6 后置快照有活动操作 → SnapshotError
+  PASS  J7 响应 ok!=true → 立即失败
+  PASS  J10 快照 缺字段 → 判脏
+  PASS  J10 快照 null → 判脏
+  PASS  J10 快照 空对象 → 判脏
+  PASS  J10 快照 空字符串 → 判脏
+  PASS  J10 快照 none 字符串 → 判脏
+  PASS  J10 快照 true → 判脏
+  PASS  J10 快照 活动对象 → 判脏
+  PASS  J10 严格 false → 判干净
+  PASS  J11 build_sha 不在快照白名单 → SnapshotError
+  PASS  J12 登录失败 → connect=1/disconnect=1
+  PASS  J14 证据计数在 close() 后回写（0→1）且带语义说明
+  PASS  J8 固件无 diag.snapshot → rc=6 且不连接设备
+  PASS  J9 --gap-s NaN → rc=2
+  PASS  J9 --gap-s Inf → rc=2
+  PASS  J9 --gap-s 偏小 → rc=2
+[E] 证据目录全新性（read / rollback_gate 共用同一函数）
+  PASS  E1 全新目录 → 原子创建成功
+  PASS  E2 同一目录再次准备 → 拒绝（防复用与并发竞争）
+  PASS  E3 含旧产物目录 → 拒绝并列出产物
+  PASS  E4 预先存在的空目录 → 仍拒绝（目录必须由工具创建）
+  PASS  E5 空路径 → 拒绝
+
+s6_gate: 141 passed, 0 failed

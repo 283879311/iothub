@@ -1,0 +1,19 @@
+A11 u2b R 0 ok True dst BLE target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 0 write 4096
+A11 u2b R 1 ok True dst BLE target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 0 write 4096
+A11 u2b R 2 ok True dst BLE target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 0 write 4096
+A11 b2u R 0 ok True dst UART1 target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 133 write 4096
+A11 b2u R 1 ok True dst UART1 target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 136 write 4096
+A11 b2u R 2 ok True dst UART1 target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 135 write 4096
+A11 u2m R 0 ok True dst MQTT target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 16 uartsegs 0 write 4096
+A11 u2m R 1 ok True dst MQTT target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 16 uartsegs 0 write 4096
+A11 u2m R 2 ok True dst MQTT target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 16 uartsegs 0 write 4096
+A11 m2u R 0 ok True dst UART1 target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 128 write 4096
+A11 m2u R 1 ok True dst UART1 target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 122 write 4096
+A11 m2u R 2 ok True dst UART1 target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 124 write 4096
+A11 b2m R 0 ok True dst MQTT target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 17 uartsegs 0 write 4096
+A11 b2m R 1 ok True dst MQTT target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 17 uartsegs 0 write 4096
+A11 b2m R 2 ok True dst MQTT target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 18 uartsegs 0 write 4096
+A11 m2b R 0 ok True dst BLE target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 0 write 4096
+A11 m2b R 1 ok True dst BLE target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 0 write 4096
+A11 m2b R 2 ok True dst BLE target 4096 fd None cb_fd None tail 0 unsel 0 0 0 mqmsgs 0 uartsegs 0 write 4096
+SUMMARY {"overall_ok": false, "rounds_ok": 18, "stats_ok": false, "failed": true}

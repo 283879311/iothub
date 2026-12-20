@@ -1,0 +1,7 @@
+=== [15] make -C tests/wifi_owner run ===
+make: 进入目录“/tmp/dp07c-main-20261220/tests/wifi_owner”
+cc -I. -I../../main -std=c11 -O2 -g -Wall -Wextra -Werror -o wifi_owner_test test_wifi_owner.c ../../main/wifi_op_owner.c
+./wifi_owner_test
+wifi_owner: 59 passed, 0 failed
+make: 离开目录“/tmp/dp07c-main-20261220/tests/wifi_owner”
+RC=0

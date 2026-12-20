@@ -1,0 +1,46 @@
+=== [1] make -C tests/token_store run ===
+RC=0
+=== [2] make -C tests/token_store audit ===
+RC=0
+=== [3] make -C tests/cmd_context run ===
+RC=0
+=== [4] make -C tests/mqtt_event_guard run ===
+RC=0
+=== [5] make -C tests/data_pipe run routes ===
+RC=0
+=== [6] make -C tests/uart_config run ===
+RC=0
+=== [7] make -C tests/gateway run ===
+RC=0
+=== [8] python3 tests/data_pipe/test_routes_contract.py ===
+RC=0
+=== [9] python3 tests/uart_config/test_contract.py ===
+RC=0
+=== [10] make -C tests/cmd_gpio run ===
+RC=0
+=== [11] make -C tests/cmd_net_job run ===
+RC=0
+=== [12] make -C tests/operation_host run ===
+RC=0
+=== [13] make -C tests/operation_host falsify ===
+RC=0
+=== [14] make -C tests/c15_hook run ===
+RC=0
+=== [15] make -C tests/wifi_owner run ===
+RC=0
+=== [16] make -C tests/cleanup_obligation run ===
+RC=0
+=== [17] make -C tests/netcheck run ===
+RC=0
+=== [18] make -C tests/config_validate run ===
+RC=0
+=== [19] make -C tests/sta_dns_plan run ===
+RC=0
+=== [20] make -C tests/ip_conflict run ===
+RC=0
+=== [21] python3 tests/s6_gate/test_gate.py ===
+RC=1
+=== [22] python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd.c ===
+RC=0
+=== [23] /home/tc/esp/workspace/iothub/.venv-bleak/bin/python tools/ble_p0/check_v1_only.py ===
+RC=0

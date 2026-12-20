@@ -1,0 +1,1 @@
+{"ok": true, "identity_ok": true, "config_preserved": true, "startup_checks": 9, "all_checks_ok": true, "final_identity": true, "final_config": true, "uptime_start": 22424, "uptime_final": 80974, "reset_start": "poweron", "reset_final": "poweron", "bin_sha256": "4e8ddc4fd9fd4e24369fb8c69be34e9da14e23cd67e9f4fbd3b5b862274d5d3a"}

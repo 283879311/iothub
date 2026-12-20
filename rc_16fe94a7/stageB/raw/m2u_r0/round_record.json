@@ -1,0 +1,1143 @@
+{
+ "event": "round",
+ "direction": "m2u",
+ "src": "MQTT",
+ "dst": "UART1",
+ "round": 0,
+ "route": [
+  0,
+  0,
+  1
+ ],
+ "mtu": 256,
+ "ble_write_chunk": 240,
+ "ok": true,
+ "sent_len": 4096,
+ "sent_sha256": "ec1a35e114f5736885dc785e7b57be07c371fa0357d9f22eef7aa5e572ebc2e9",
+ "expected_sha256": null,
+ "write": {
+  "type": "mqtt_down",
+  "t_before_ns": 351775244751678,
+  "t_after_write_ns": 351775330411609,
+  "elapsed_ns": 85659931,
+  "input_len": 4096,
+  "return_len": 4096,
+  "actual_write_len": 4096,
+  "publish_count": 1,
+  "mid": 2
+ },
+ "write_error": null,
+ "t_start_ns": 351775244747726,
+ "reached_rel_ns": 649741349,
+ "take_rel_ns": 1652037433,
+ "timeout": false,
+ "pre_ok": true,
+ "target_got_len": 4096,
+ "target_got_sha256": "ec1a35e114f5736885dc785e7b57be07c371fa0357d9f22eef7aa5e572ebc2e9",
+ "target_tail_len": 0,
+ "target_tail_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "target_tail_concat_len": 0,
+ "application_compare_frame": {
+  "source": "uart_got",
+  "len": 4096,
+  "sha256": "ec1a35e114f5736885dc785e7b57be07c371fa0357d9f22eef7aa5e572ebc2e9"
+ },
+ "target_vs_sent": {
+  "a_len": 4096,
+  "b_len": 4096,
+  "length_equal": true,
+  "a_sha256": "ec1a35e114f5736885dc785e7b57be07c371fa0357d9f22eef7aa5e572ebc2e9",
+  "b_sha256": "ec1a35e114f5736885dc785e7b57be07c371fa0357d9f22eef7aa5e572ebc2e9",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 4096,
+  "common_suffix_len": 4096,
+  "first_diff_context16": null
+ },
+ "callback_concat_len": 4096,
+ "callback_concat_sha256": "ec1a35e114f5736885dc785e7b57be07c371fa0357d9f22eef7aa5e572ebc2e9",
+ "callback_concat_vs_target": {
+  "a_len": 4096,
+  "b_len": 4096,
+  "length_equal": true,
+  "a_sha256": "ec1a35e114f5736885dc785e7b57be07c371fa0357d9f22eef7aa5e572ebc2e9",
+  "b_sha256": "ec1a35e114f5736885dc785e7b57be07c371fa0357d9f22eef7aa5e572ebc2e9",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 4096,
+  "common_suffix_len": 4096,
+  "first_diff_context16": null
+ },
+ "target_tail_vs_concat": {
+  "a_len": 0,
+  "b_len": 0,
+  "length_equal": true,
+  "a_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "b_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 0,
+  "common_suffix_len": 0,
+  "first_diff_context16": null
+ },
+ "unselected_uart_len": 0,
+ "unselected_ble_len": 0,
+ "unselected_mqtt_len": 0,
+ "unselected_ok": true,
+ "ble_got_len": 0,
+ "ble_callback_concat_len": 0,
+ "ble_tail_len": 0,
+ "ble_tail_concat_len": 0,
+ "mqtt_got_len": 0,
+ "mqtt_tail_len": 0,
+ "mqtt_got_msg_count": 0,
+ "mqtt_tail_msg_count": 0,
+ "mqtt_retained_round": [],
+ "mqtt_other_round_count": 0,
+ "uart_got_len": 4096,
+ "uart_tail_len": 0,
+ "uart_round_len": 4096,
+ "uart_segment_count": 128,
+ "uart_capture_errors": [],
+ "ble_notification_count": 0,
+ "ble_notifications": [],
+ "mqtt_messages": [],
+ "uart_read_segments": [
+  {
+   "uint_index": 0,
+   "global_off": 12288,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 296983973,
+   "sha16": "bff17068acff4e4e"
+  },
+  {
+   "uint_index": 1,
+   "global_off": 12320,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 298203901,
+   "sha16": "49795f8d36ca279f"
+  },
+  {
+   "uint_index": 2,
+   "global_off": 12352,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 300683838,
+   "sha16": "f85ed9dc9d2ace1c"
+  },
+  {
+   "uint_index": 3,
+   "global_off": 12384,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 304384474,
+   "sha16": "794d1442ce3f907b"
+  },
+  {
+   "uint_index": 4,
+   "global_off": 12416,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 306599761,
+   "sha16": "cc3d3c00152b0d92"
+  },
+  {
+   "uint_index": 5,
+   "global_off": 12448,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 310157418,
+   "sha16": "6d57225b6ee77894"
+  },
+  {
+   "uint_index": 6,
+   "global_off": 12480,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 312489234,
+   "sha16": "ee5eac32efd40b70"
+  },
+  {
+   "uint_index": 7,
+   "global_off": 12512,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 314954203,
+   "sha16": "9de34bb80c1490a9"
+  },
+  {
+   "uint_index": 8,
+   "global_off": 12544,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 317350186,
+   "sha16": "9cb8bc9e935a6c24"
+  },
+  {
+   "uint_index": 9,
+   "global_off": 12576,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 321101581,
+   "sha16": "4785636b4db78dfa"
+  },
+  {
+   "uint_index": 10,
+   "global_off": 12608,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 323503895,
+   "sha16": "e09010069eb045e0"
+  },
+  {
+   "uint_index": 11,
+   "global_off": 12640,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 326770109,
+   "sha16": "cf284d1cb1ab98e8"
+  },
+  {
+   "uint_index": 12,
+   "global_off": 12672,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 329267192,
+   "sha16": "ff2a6b4d002466f7"
+  },
+  {
+   "uint_index": 13,
+   "global_off": 12704,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 332820439,
+   "sha16": "9a9650f1bd846ad5"
+  },
+  {
+   "uint_index": 14,
+   "global_off": 12736,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 334170219,
+   "sha16": "fcf589983e93bff6"
+  },
+  {
+   "uint_index": 15,
+   "global_off": 12768,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 336891940,
+   "sha16": "26b592ee622c7774"
+  },
+  {
+   "uint_index": 16,
+   "global_off": 12800,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 340304481,
+   "sha16": "5e4e3b4721019936"
+  },
+  {
+   "uint_index": 17,
+   "global_off": 12832,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 343555297,
+   "sha16": "6bbac5bb988acc5e"
+  },
+  {
+   "uint_index": 18,
+   "global_off": 12864,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 345786220,
+   "sha16": "a9b0b82cb249867f"
+  },
+  {
+   "uint_index": 19,
+   "global_off": 12896,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 347970166,
+   "sha16": "4f39198afe0f8eb8"
+  },
+  {
+   "uint_index": 20,
+   "global_off": 12928,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 350663456,
+   "sha16": "56a5f00785a5f998"
+  },
+  {
+   "uint_index": 21,
+   "global_off": 12960,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 354036336,
+   "sha16": "8ccc5f944257e322"
+  },
+  {
+   "uint_index": 22,
+   "global_off": 12992,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 356583002,
+   "sha16": "893046bfb853462d"
+  },
+  {
+   "uint_index": 23,
+   "global_off": 13024,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 358994645,
+   "sha16": "721b4c01cd3e37bb"
+  },
+  {
+   "uint_index": 24,
+   "global_off": 13056,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 361740677,
+   "sha16": "9c9e78612f464718"
+  },
+  {
+   "uint_index": 25,
+   "global_off": 13088,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 365901966,
+   "sha16": "3f343b560a95f572"
+  },
+  {
+   "uint_index": 26,
+   "global_off": 13120,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 368884773,
+   "sha16": "d3a3d280c1e8225b"
+  },
+  {
+   "uint_index": 27,
+   "global_off": 13152,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 371183323,
+   "sha16": "3dc548dc0689fd61"
+  },
+  {
+   "uint_index": 28,
+   "global_off": 13184,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 373390311,
+   "sha16": "b220c991c4f0a78b"
+  },
+  {
+   "uint_index": 29,
+   "global_off": 13216,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 376101445,
+   "sha16": "1fc5862ecf9f8f7d"
+  },
+  {
+   "uint_index": 30,
+   "global_off": 13248,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 379162021,
+   "sha16": "9ddbee526400da0b"
+  },
+  {
+   "uint_index": 31,
+   "global_off": 13280,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 382100751,
+   "sha16": "ddd6cb9ee5e6295c"
+  },
+  {
+   "uint_index": 32,
+   "global_off": 13312,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 384451007,
+   "sha16": "e4bc7ae542899ab6"
+  },
+  {
+   "uint_index": 33,
+   "global_off": 13344,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 387840446,
+   "sha16": "3afaeb7506a41696"
+  },
+  {
+   "uint_index": 34,
+   "global_off": 13376,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 390285989,
+   "sha16": "1ebde213985f6ee8"
+  },
+  {
+   "uint_index": 35,
+   "global_off": 13408,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 392495812,
+   "sha16": "f587a688f59a3a69"
+  },
+  {
+   "uint_index": 36,
+   "global_off": 13440,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 395780593,
+   "sha16": "65c65f7a4e9a875b"
+  },
+  {
+   "uint_index": 37,
+   "global_off": 13472,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 398069819,
+   "sha16": "a3b31bcd4506ed17"
+  },
+  {
+   "uint_index": 38,
+   "global_off": 13504,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 401284921,
+   "sha16": "ceb10b64921dd2d7"
+  },
+  {
+   "uint_index": 39,
+   "global_off": 13536,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 404840323,
+   "sha16": "6f6619025f4ec69c"
+  },
+  {
+   "uint_index": 40,
+   "global_off": 13568,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 408046956,
+   "sha16": "b1a9cb6fb3e56223"
+  },
+  {
+   "uint_index": 41,
+   "global_off": 13600,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 410592196,
+   "sha16": "522dc58e8c2f8fdd"
+  },
+  {
+   "uint_index": 42,
+   "global_off": 13632,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 412299799,
+   "sha16": "d66f9b155a54044c"
+  },
+  {
+   "uint_index": 43,
+   "global_off": 13664,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 414667611,
+   "sha16": "6055fc6407bdf77c"
+  },
+  {
+   "uint_index": 44,
+   "global_off": 13696,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 418188795,
+   "sha16": "95d80fa89b37e3ce"
+  },
+  {
+   "uint_index": 45,
+   "global_off": 13728,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 420726864,
+   "sha16": "afb5b790af115453"
+  },
+  {
+   "uint_index": 46,
+   "global_off": 13760,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 423599553,
+   "sha16": "e8033d5df62f0d8d"
+  },
+  {
+   "uint_index": 47,
+   "global_off": 13792,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 425993724,
+   "sha16": "455bce34f15328a2"
+  },
+  {
+   "uint_index": 48,
+   "global_off": 13824,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 428522886,
+   "sha16": "9b408e896dd10f5c"
+  },
+  {
+   "uint_index": 49,
+   "global_off": 13856,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 432390829,
+   "sha16": "70283aad18b0f111"
+  },
+  {
+   "uint_index": 50,
+   "global_off": 13888,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 434725264,
+   "sha16": "2a8456413d432467"
+  },
+  {
+   "uint_index": 51,
+   "global_off": 13920,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 436924506,
+   "sha16": "84065b8f913843b4"
+  },
+  {
+   "uint_index": 52,
+   "global_off": 13952,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 440221915,
+   "sha16": "eef3b3a9d4edb69f"
+  },
+  {
+   "uint_index": 53,
+   "global_off": 13984,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 442858281,
+   "sha16": "ee255cd4709a4c11"
+  },
+  {
+   "uint_index": 54,
+   "global_off": 14016,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 445066587,
+   "sha16": "324bd98e85ed0a5d"
+  },
+  {
+   "uint_index": 55,
+   "global_off": 14048,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 449615344,
+   "sha16": "8ee5c4e7cda79c9a"
+  },
+  {
+   "uint_index": 56,
+   "global_off": 14080,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 450872814,
+   "sha16": "49e51226479852c7"
+  },
+  {
+   "uint_index": 57,
+   "global_off": 14112,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 454298667,
+   "sha16": "a7ccbec9386037ca"
+  },
+  {
+   "uint_index": 58,
+   "global_off": 14144,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 456544462,
+   "sha16": "47013f63318e1c8c"
+  },
+  {
+   "uint_index": 59,
+   "global_off": 14176,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 459023207,
+   "sha16": "a85fbfe92031ebd5"
+  },
+  {
+   "uint_index": 60,
+   "global_off": 14208,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 463693088,
+   "sha16": "58596c0fc86c32e1"
+  },
+  {
+   "uint_index": 61,
+   "global_off": 14240,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 464840391,
+   "sha16": "a31b0bafaea93363"
+  },
+  {
+   "uint_index": 62,
+   "global_off": 14272,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 467753169,
+   "sha16": "8f1e0e8bf8070909"
+  },
+  {
+   "uint_index": 63,
+   "global_off": 14304,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 471322600,
+   "sha16": "2bbf8fbd1764cd02"
+  },
+  {
+   "uint_index": 64,
+   "global_off": 14336,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 474120961,
+   "sha16": "c9ed5af73866e9ba"
+  },
+  {
+   "uint_index": 65,
+   "global_off": 14368,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 477591934,
+   "sha16": "184195df9920e2f9"
+  },
+  {
+   "uint_index": 66,
+   "global_off": 14400,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 478944653,
+   "sha16": "a6a4185b78a82e7b"
+  },
+  {
+   "uint_index": 67,
+   "global_off": 14432,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 481198152,
+   "sha16": "f6e2d6e70585311c"
+  },
+  {
+   "uint_index": 68,
+   "global_off": 14464,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 484674838,
+   "sha16": "14ecd3a718702a32"
+  },
+  {
+   "uint_index": 69,
+   "global_off": 14496,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 487125402,
+   "sha16": "529c50480b20261f"
+  },
+  {
+   "uint_index": 70,
+   "global_off": 14528,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 490135848,
+   "sha16": "68996d9ee80d39b5"
+  },
+  {
+   "uint_index": 71,
+   "global_off": 14560,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 492632370,
+   "sha16": "9a4be610bc903e64"
+  },
+  {
+   "uint_index": 72,
+   "global_off": 14592,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 495512849,
+   "sha16": "9d5b80f41e3a9059"
+  },
+  {
+   "uint_index": 73,
+   "global_off": 14624,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 499798810,
+   "sha16": "4ecb2e65ae058b97"
+  },
+  {
+   "uint_index": 74,
+   "global_off": 14656,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 500931490,
+   "sha16": "b9e532a3e8cedad3"
+  },
+  {
+   "uint_index": 75,
+   "global_off": 14688,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 504447381,
+   "sha16": "67b940d6736e5e8d"
+  },
+  {
+   "uint_index": 76,
+   "global_off": 14720,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 506639962,
+   "sha16": "aaf29c0d46a08a13"
+  },
+  {
+   "uint_index": 77,
+   "global_off": 14752,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 509184840,
+   "sha16": "ce60b5b3170b986a"
+  },
+  {
+   "uint_index": 78,
+   "global_off": 14784,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 512067885,
+   "sha16": "ab558dd40d6c2800"
+  },
+  {
+   "uint_index": 79,
+   "global_off": 14816,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 515866471,
+   "sha16": "75809b854528716e"
+  },
+  {
+   "uint_index": 80,
+   "global_off": 14848,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 518324325,
+   "sha16": "ec7904b322ffd41a"
+  },
+  {
+   "uint_index": 81,
+   "global_off": 14880,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 520912362,
+   "sha16": "0c1abe5644db787e"
+  },
+  {
+   "uint_index": 82,
+   "global_off": 14912,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 523182690,
+   "sha16": "02a4729efcd00be9"
+  },
+  {
+   "uint_index": 83,
+   "global_off": 14944,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 526156555,
+   "sha16": "d8feae7be4ddd637"
+  },
+  {
+   "uint_index": 84,
+   "global_off": 14976,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 528448327,
+   "sha16": "03a7b3b459717572"
+  },
+  {
+   "uint_index": 85,
+   "global_off": 15008,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 531953895,
+   "sha16": "f90ea9e9963b9c75"
+  },
+  {
+   "uint_index": 86,
+   "global_off": 15040,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 534142090,
+   "sha16": "8b119d02919e56d0"
+  },
+  {
+   "uint_index": 87,
+   "global_off": 15072,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 537394160,
+   "sha16": "1200a4b38dc75989"
+  },
+  {
+   "uint_index": 88,
+   "global_off": 15104,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 539959569,
+   "sha16": "b32276f3ed4b6f47"
+  },
+  {
+   "uint_index": 89,
+   "global_off": 15136,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 542918858,
+   "sha16": "2be482a590dd80d1"
+  },
+  {
+   "uint_index": 90,
+   "global_off": 15168,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 545311256,
+   "sha16": "b2d4b406b83434f7"
+  },
+  {
+   "uint_index": 91,
+   "global_off": 15200,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 549082088,
+   "sha16": "1b9dc5ce5c9692f3"
+  },
+  {
+   "uint_index": 92,
+   "global_off": 15232,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 551790378,
+   "sha16": "043b459522f5c05b"
+  },
+  {
+   "uint_index": 93,
+   "global_off": 15264,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 553993810,
+   "sha16": "080a5f4c0a3e991b"
+  },
+  {
+   "uint_index": 94,
+   "global_off": 15296,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 556198016,
+   "sha16": "770c94b860af0b4c"
+  },
+  {
+   "uint_index": 95,
+   "global_off": 15328,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 559603128,
+   "sha16": "e77ab39a75017902"
+  },
+  {
+   "uint_index": 96,
+   "global_off": 15360,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 561804460,
+   "sha16": "0831b643dbea7224"
+  },
+  {
+   "uint_index": 97,
+   "global_off": 15392,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 565741552,
+   "sha16": "38ceec832410d870"
+  },
+  {
+   "uint_index": 98,
+   "global_off": 15424,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 567962685,
+   "sha16": "e74efc835874d1cf"
+  },
+  {
+   "uint_index": 99,
+   "global_off": 15456,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 570186783,
+   "sha16": "b82c3b14a36f20c9"
+  },
+  {
+   "uint_index": 100,
+   "global_off": 15488,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 573162846,
+   "sha16": "c688e6fbd58ac1a9"
+  },
+  {
+   "uint_index": 101,
+   "global_off": 15520,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 578031093,
+   "sha16": "1586218b33e8cba8"
+  },
+  {
+   "uint_index": 102,
+   "global_off": 15552,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 579973031,
+   "sha16": "4a98de150523eb0f"
+  },
+  {
+   "uint_index": 103,
+   "global_off": 15584,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 581163179,
+   "sha16": "fdcfdca8ea5fc7e4"
+  },
+  {
+   "uint_index": 104,
+   "global_off": 15616,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 584496668,
+   "sha16": "33ebea8a5f159daa"
+  },
+  {
+   "uint_index": 105,
+   "global_off": 15648,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 587146713,
+   "sha16": "262acac11cfc4c07"
+  },
+  {
+   "uint_index": 106,
+   "global_off": 15680,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 590368116,
+   "sha16": "c23cdfa9cdbc740d"
+  },
+  {
+   "uint_index": 107,
+   "global_off": 15712,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 593991964,
+   "sha16": "dae059903c1a3d7b"
+  },
+  {
+   "uint_index": 108,
+   "global_off": 15744,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 596249084,
+   "sha16": "4d0a6ded4a9ae599"
+  },
+  {
+   "uint_index": 109,
+   "global_off": 15776,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 598534008,
+   "sha16": "f3ac472bb713a94e"
+  },
+  {
+   "uint_index": 110,
+   "global_off": 15808,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 600749801,
+   "sha16": "0356f45d2335866c"
+  },
+  {
+   "uint_index": 111,
+   "global_off": 15840,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 603384373,
+   "sha16": "fe4622aa9352fe40"
+  },
+  {
+   "uint_index": 112,
+   "global_off": 15872,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 606305674,
+   "sha16": "ad1f5149f4838631"
+  },
+  {
+   "uint_index": 113,
+   "global_off": 15904,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 610848283,
+   "sha16": "7122b0e24a3387b5"
+  },
+  {
+   "uint_index": 114,
+   "global_off": 15936,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 611969141,
+   "sha16": "0f46df2aaf0443b6"
+  },
+  {
+   "uint_index": 115,
+   "global_off": 15968,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 614711713,
+   "sha16": "e6f903430ad589fc"
+  },
+  {
+   "uint_index": 116,
+   "global_off": 16000,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 618195644,
+   "sha16": "2df05a0860ab77d1"
+  },
+  {
+   "uint_index": 117,
+   "global_off": 16032,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 620402667,
+   "sha16": "e9d9619a5236df66"
+  },
+  {
+   "uint_index": 118,
+   "global_off": 16064,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 622864135,
+   "sha16": "6bafa02bedd3baef"
+  },
+  {
+   "uint_index": 119,
+   "global_off": 16096,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 626166931,
+   "sha16": "df7d64e1e926e9d2"
+  },
+  {
+   "uint_index": 120,
+   "global_off": 16128,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 628435224,
+   "sha16": "b0651bfe1c480d23"
+  },
+  {
+   "uint_index": 121,
+   "global_off": 16160,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 632364763,
+   "sha16": "afb1ce3a6f2eb2e2"
+  },
+  {
+   "uint_index": 122,
+   "global_off": 16192,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 634552066,
+   "sha16": "452cfcb39a1f65f4"
+  },
+  {
+   "uint_index": 123,
+   "global_off": 16224,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 636981452,
+   "sha16": "f5119d7e55d25a9d"
+  },
+  {
+   "uint_index": 124,
+   "global_off": 16256,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 640497626,
+   "sha16": "1dc413e5d83c77ef"
+  },
+  {
+   "uint_index": 125,
+   "global_off": 16288,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 643161492,
+   "sha16": "05baff089a7f4387"
+  },
+  {
+   "uint_index": 126,
+   "global_off": 16320,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 645393621,
+   "sha16": "8f2bd4e9567888ea"
+  },
+  {
+   "uint_index": 127,
+   "global_off": 16352,
+   "slice_off": 0,
+   "len": 32,
+   "rel_ns": 648784614,
+   "sha16": "2a86bc18228e385d"
+  }
+ ],
+ "raw_dir": "/tmp/dp07c-rc-20261220/evidence/stageB_raw/m2u_r0",
+ "ble_connected": true,
+ "mqtt_connected": true,
+ "ble_conn_gen": 1,
+ "ble_sub_gen": 1,
+ "mqtt_conn_gen": 1
+}

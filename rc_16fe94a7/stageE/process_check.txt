@@ -1,0 +1,7 @@
+time=2026-12-20T22:44:54+0800
+serial_logger_processes=0
+rc_harness_processes=0
+residual_process_lines=0
+serial_rc_log_size=238986
+serial_rc_log_sha256=0d7cc4640ae7d9fd6a4e45ce64a14327a9ccc1e99f8fbb84e63aeee1a61bb2a6
+note=Stage E complete; continuous serial capture stopped; no residual test harness processes; full raw serial log not committed (contains sensitive console lines); filtered events are in serial/serial_events.txt.

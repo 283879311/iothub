@@ -1,0 +1,38 @@
+=== [7] make -C tests/gateway run ===
+make: 进入目录“/tmp/dp07c-main-20261220/tests/gateway”
+mkdir -p build
+python3 ../uart_config/paths.py > build/paths.inc
+mkdir -p build
+python3 paths.py > build/transport.inc
+cc -Istub -I../uart_config -I../uart_config/stub -I../data_pipe/stub -include ../data_pipe/stub/sdkconfig.h -I../../main -I../netcheck/lifecycle/stub -I../operation_host/stub -I../../managed_components/espressif__cjson/cJSON -Ibuild -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -ffunction-sections -fdata-sections  test_gateway.c ../../managed_components/espressif__cjson/cJSON/cJSON.c ../../main/config_apply.c ../../main/cfg_ipv4.c ../../main/cmd_cfg_txn.c ../../main/cmd_context.c ../../main/cmd_policy.c ../../main/cmd_v1.c ../../main/cmd_v1_id.c ../../main/cmd_v1_id_json.c ../../main/cmd_error.c ../../main/cmd_uart.c ../../main/uart.c ../../main/cmd_data_routes.c ../../main/transport_ble.c ../../main/mqtt_rx.c ../../main/mqtt_event.c ../../main/data_pipe.c -Wl,--gc-sections -lcrypto -lm -o build/test_gateway
+timeout 40 build/test_gateway
+PASS 36 paths (6 directions x 20/256/600 B x 2 backends), including silent destinations
+PASS 10 x 4096 B each way, transient UART ring and MQTT outbox pressure
+BLE ENOMEM at notify 31: 4096/4096 B
+BLE ENOMEM at notify 32: 4096/4096 B
+PASS 30x4096 MQTT -> BLE+UART, no repeated prefix or fan-out
+PASS 30x4096 UART -> BLE with CMD replies under simulated pool pressure
+PASS disconnect, DATA unsubscribe, reused handle and A-B-A drop old tail
+PASS allocation/append/notify pressure, tick wrap and 3 B timeout
+PASS BLE preserves block boundaries across sources while UART and MQTT progress
+PASS UART 8192 B overload, bounded admission, CMD and clean recovery
+PASS UART 120 B short reads, 4096 B BLE, timed tail and partial cutovers
+PASS MQTT fragments across BLE subscription and connection changes, UART intact
+PASS UART read, ring backlog and first fresh data across route changes
+PASS DP-07B SDK stall, local bidirectional progress and session change
+PASS DP-07B 300/1200/2400 baud 4096 B, 8E2 deadline and 115200 restore
+PASS held A-B-A generation, independent output and no replay of UART short write
+PASS simultaneous UART/MQTT pressure, both recovery orders, no duplicate fan-out
+PASS -2 rollback, terminal failure, timer pressure and reconnect
+notify: accepted 20 B, tx delta 20, drop delta 236
+initial attribute snapshot -> UART 0 B
+PASS route change: 600 B mid-assembly rejected, 256 B queued retired; BLE and MQTT recovery
+PASS congestion: BLE/MQTT rejected 20/600 B, peak slots 8/4/4
+PASS congested outbox and UART TX, unaffected fan-out and clean recovery
+PASS 100 three-source bursts + control, 180000 B matched with no loss
+PASS mock startup reload, 9600 8E1, UART/MQTT both directions, single UART reader
+PASS 256+224+120 timer overlap, no local duplicate, repeated inputs preserved
+PASS 256+224+120 timer overlap, no local duplicate, repeated inputs preserved
+PASS DP-05 Host gateway integration
+make: 离开目录“/tmp/dp07c-main-20261220/tests/gateway”
+RC=0

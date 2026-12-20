@@ -1,0 +1,186 @@
+{
+ "date": "2026-12-20",
+ "round": "RC smoke main@16fe94a7",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-16fe94a7",
+ "build_sha": "1cb358125",
+ "acceptance_conclusion": "正式候选 main@16fe94a7 RC 真机冒烟验收通过。",
+ "result_flags": {
+  "A_flash_identity_70s": "PASS",
+  "B_sixdir_4096_18rounds": "PASS",
+  "C_E01A_E01B_10rounds": "PASS",
+  "D_TB_route_uart": "PASS",
+  "E_restore_600s_observe": "PASS",
+  "F10_power_loss": "NOT_COVERED"
+ },
+ "stage_A_flash": {
+  "ok": true,
+  "preflash_identity": {
+   "id": 1,
+   "ok": true,
+   "data": {
+    "model": "iothub",
+    "firmware": "1.3-c0c212ba-dirty",
+    "build_sha": "9a7f2504c",
+    "device_id": "IotHub-C8E4",
+    "build_variant": "mqtt_net_txn=on",
+    "protocol_versions": [
+     "1.0"
+    ],
+    "security": {
+     "link_encrypted": false,
+     "bonded": false,
+     "l2_ready": false,
+     "sensitive_writes_allowed": false
+    }
+   }
+  },
+  "preflash_ok": true,
+  "flash_app_only": {
+   "offset": "0x10000",
+   "bin_size": 1184336,
+   "bin_sha256": "4e8ddc4f...",
+   "hash_verified": true,
+   "nvs_bootloader_partition_preserved": true
+  },
+  "nvs_preserved_ok": true,
+  "new_identity_ok": true,
+  "startup_70s_ok": true,
+  "startup_checks": 9,
+  "uptime_start_ms": 22424,
+  "uptime_final_ms": 80974,
+  "reset_reason_start": "poweron",
+  "reset_reason_final": "poweron",
+  "note": "仅写应用分区 0x10000；NVS/bootloader/partition-table/otadata 未写；串口 logger 首次启动路径错误后已修正并用于后续阶段，Stage A 70s 启动通过 BLE 身份/状态/配置/TB 持续检查验证。"
+ },
+ "stage_B_sixdir": {
+  "ok": true,
+  "rounds_ok": 18,
+  "rounds_total": 18,
+  "total_target_bytes": 73728,
+  "fixed_R0_R1_sha_ok": {
+   "0": true,
+   "1": true
+  },
+  "stats_correction_ok": true,
+  "stats_correction_note": "继承的 round11 脚本 stats_post 采样点与期望值仍是 round11 外部修正前版本；用同一启动段 continuous serial 快照修正，18/18 字节轮次均通过，未重跑设备。",
+  "raw_files": 360
+ },
+ "stage_C_concurrency": {
+  "ok": true,
+  "E01A": {
+   "ok": true,
+   "rounds_completed": 10,
+   "total_sent_bytes": 18000,
+   "total_got_bytes": 18000,
+   "admin_cmds": 2,
+   "admin_max_latency_ms": 712.47,
+   "stats_ok": true
+  },
+  "E01B": {
+   "ok": true,
+   "rounds_completed": 10,
+   "total_sent_bytes": 18000,
+   "total_got_bytes": 18000,
+   "admin_cmds": 2,
+   "admin_max_latency_ms": 706.48,
+   "stats_ok": true
+  },
+  "combined_bytes": 36000,
+  "attempt1_note": "首次运行 E01A 前5轮通过，管理检查因脚本副本残留旧 build_sha 9a7f2504c 误判失败；修正为 1cb358125 与每环2次管理查询后重新完整执行并通过；原始记录归档 attempts/。",
+  "raw_files": 280
+ },
+ "stage_D_tb_uart": {
+  "ok": true,
+  "tb_route_query_ok": true,
+  "tb_uart_runtime_ok": true,
+  "tb_device_info_ok": true,
+  "reboot_19200": {
+   "ok": true,
+   "uptime_before": 410541,
+   "uptime_after": 12188,
+   "reply_before_reboot": true,
+   "boot_markers": 3,
+   "cfg_ok": true,
+   "rt_ok": true,
+   "tb_readback_ok": true
+  },
+  "reboot_115200": {
+   "ok": true,
+   "uptime_before": 15702,
+   "uptime_after": 11940,
+   "reply_before_reboot": true,
+   "boot_markers": 3,
+   "cfg_ok": true,
+   "rt_ok": true,
+   "mqtt_ok": true,
+   "network_ok": true,
+   "shared_attrs_empty": true,
+   "tb_readback_ok": true
+  },
+  "final_cleanup": {
+   "uart_frame_ok": true,
+   "routes": {
+    "data_route_uart1": 2,
+    "data_route_ble": 5,
+    "data_route_mqtt": 2
+   },
+   "mqtt_match": true,
+   "network_match": true
+  },
+  "raw_files": 2
+ },
+ "stage_E_observe": {
+  "ok": true,
+  "observation": {
+   "duration_s": 601.293,
+   "telemetry_checks": 40,
+   "telemetry_ok": 40,
+   "ble_checks": 10,
+   "ble_ok": 10,
+   "serial_boot_markers": 0,
+   "serial_ble_disconnects": 0,
+   "serial_mqtt_disconnects": 0,
+   "serial_network_disconnects": 0
+  },
+  "final_readback": {
+   "overall_ok": true,
+   "id_ok": true,
+   "no_reboot": true,
+   "uart_ok": true,
+   "routes_ok": true,
+   "mqtt_match_baseline": true,
+   "network_match_baseline": true,
+   "shared_attrs_empty": true,
+   "telemetry_final": {
+    "http_status": 200,
+    "latest_ts_ms": 1797777876082,
+    "age_s": 3.26,
+    "points": 14,
+    "query_elapsed_ms": 85.6
+   }
+  },
+  "raw_files": 4
+ },
+ "deviations_and_notes": [
+  "本轮按授权只执行正式候选 A–E 冒烟，不重复十一轮全部项目，不改源码/R-01~R-03。",
+  "Stage A：仅写应用分区 0x10000；串口 logger 首次启动因路径拼写未运行，随后修正并用于 B–E；70s 启动检查通过 BLE 身份/状态/配置/TB 在线持续 9 次检查。",
+  "Stage B：18/18 字节通过（首两轮 R0/R1 固定 SHA），设备计数由连续串口同启动段快照补充核对；脚本 stats 采样问题未重跑设备。",
+  "Stage C：E01A/B 各 10/10、各 18000 B（合计 36000 B）、各 2 次管理查询；首次尝试因脚本旧 build_sha 检查误判已归档并重跑通过。",
+  "Stage D：TB 路由查询与 115200→19200→115200，两次回复均先于重启，重启后镜像/保存值/active/路由/TB 回读一致。",
+  "Stage E：600s 在线观察 40/40 TB 遥测、10/10 BLE 状态，无重启/断链，最终独立回读通过；F10 断电保持未覆盖。"
+ ],
+ "final_device_state": {
+  "image": "1.3-16fe94a7",
+  "build_sha": "1cb358125",
+  "routes": [
+   2,
+   5,
+   2
+  ],
+  "uart": "115200 8N1",
+  "mqtt": "tb_selfhost:21883 online",
+  "shared_attrs_empty": true,
+  "overall_ok": true
+ }
+}

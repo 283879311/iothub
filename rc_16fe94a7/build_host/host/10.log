@@ -1,0 +1,14 @@
+=== [10] make -C tests/cmd_gpio run ===
+make: 进入目录“/tmp/dp07c-main-20261220/tests/cmd_gpio”
+cc -Istub -I../operation_host/stub -I../../main -std=c11 -O2 -g -Wall -Wextra -Werror -o cmd_gpio_test test_cmd_gpio.c ../../main/cmd_gpio.c
+./cmd_gpio_test
+APPLY_RELAY=PASS
+APPLY_BOTH_PARTIAL_CHANGE=PASS
+APPLY_NO_CHANGE=PASS
+APPLY_ERROR_CLEARS_CHANGED=PASS
+TOGGLE_RELAY=PASS
+TOGGLE_LED=PASS
+TOGGLE_ERROR=PASS
+RESULT: PASS (0 failures)
+make: 离开目录“/tmp/dp07c-main-20261220/tests/cmd_gpio”
+RC=0

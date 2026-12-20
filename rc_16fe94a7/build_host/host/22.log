@@ -1,0 +1,7 @@
+=== [22] python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd.c ===
+  OK    main/auth_token.c
+  OK    main/ble_cmd.c
+  OK    main/cmd.c
+
+3 个文件:3 通过 / 0 失败
+RC=0

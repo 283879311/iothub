@@ -1,0 +1,4 @@
+TB_QUERIES {'cfg': True, 'rt': True, 'info': True}
+REBOOT19200 True up 410541 -> 12188 frame True ok reply_before True tb_read True
+REBOOT115200 True up 15702 -> 11940 frame True ok reply_before True tb_read True mqtt/net True True
+SUMMARY {"overall_ok": true, "tb_queries": {"cfg": true, "rt": true, "info": true}, "reboot19200": true, "reboot115200": true, "final": true}
