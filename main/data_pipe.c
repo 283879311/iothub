@@ -22,6 +22,7 @@ typedef struct {
     uint16_t len;       /* 队头为 0 表示生产者还在复制，不可读 */
     uint16_t offset;
     uint32_t generation;
+    uint32_t ble_epoch;  /* 入队时的 DATA 订阅，含长消息尾部 */
     uint8_t data[DATA_PIPE_CHUNK_MAX];
 } data_pipe_slot_t;
 
@@ -54,6 +55,7 @@ static bool s_enabled;
 static bool s_loopback;
 static data_pipe_stats_t s_stats;
 static uint32_t s_ble_session;
+static uint32_t s_ble_tx_epoch;
 
 typedef struct {
     unsigned src;
@@ -105,6 +107,7 @@ static bool feed(data_port_t port, const uint8_t *data, size_t len, const uint32
         return false;
     }
     uint32_t generation = s_ports[port].generation;
+    uint32_t ble_epoch = s_ble_tx_epoch;
     if (expected && *expected != generation) {
         s_stats.offered[port] += (uint32_t)len;
         s_stats.stale_input[port] += (uint32_t)len;
@@ -149,6 +152,7 @@ static bool feed(data_port_t port, const uint8_t *data, size_t len, const uint32
         memcpy(slot->data, data + offset, n);
         slot->offset = 0;
         slot->generation = generation;
+        slot->ble_epoch = ble_epoch;
         if (i != 0) {
             slot->len = (uint16_t)(i + 1 == blocks ? left : n);
         }
@@ -183,6 +187,9 @@ typedef struct {
     size_t len;
     dispatch_t route;
     TickType_t since;
+    uint32_t ble_epoch;
+    uint16_t ble_offset;
+    bool ble_waited;
 } pending_t;
 
 static bool peek_block(unsigned src, pending_t *block)
@@ -198,6 +205,9 @@ static bool peek_block(unsigned src, pending_t *block)
     block->len = left < DATA_PIPE_CHUNK_MAX ? left : DATA_PIPE_CHUNK_MAX;
     block->data = slot->offset == 0 ? slot->data :
                   s_mqtt_tail + (slot->offset - DATA_PIPE_CHUNK_MAX);
+    block->ble_epoch = slot->ble_epoch;
+    block->ble_offset = 0;
+    block->ble_waited = false;
     block->route = (dispatch_t){src, slot->generation, s_ports[src].route_mask};
     if (slot->generation != s_ports[src].generation) {
         s_stats.stale[src] += block->len;
@@ -208,8 +218,71 @@ static bool peek_block(unsigned src, pending_t *block)
     return true;
 }
 
+/* 同一时刻只允许一个来源续发未完成的 BLE 块。其他目的端照常调度。
+ * 指针只在唯一的 data_pipe 任务和它同步调用的 BLE 回调中使用。 */
+static pending_t *s_ble_owner;
+
+bool data_pipe_ble_dispatch_current(void)
+{
+    const pending_t *b = s_ble_owner;
+    portENTER_CRITICAL(&s_lock);
+    bool current = b && b->ble_epoch == s_ble_tx_epoch &&
+                   b->route.generation == s_ports[b->route.src].generation;
+    portEXIT_CRITICAL(&s_lock);
+    return current;
+}
+
+void data_pipe_ble_tx_changed(void)
+{
+    portENTER_CRITICAL(&s_lock);
+    s_ble_tx_epoch++;
+    portEXIT_CRITICAL(&s_lock);
+}
+
+/* BLE 的一次成功写入对应一条通知。只有尚未提交的后缀可以再试。
+ * 临时让路保留队头及偏移，超时、断链或硬错误只结算剩余字节。 */
+static bool dispatch_ble(pending_t *block, const data_pipe_port_t *port)
+{
+    if (s_ble_owner && s_ble_owner != block) return false;
+    s_ble_owner = block;
+    for (;;) {
+        size_t left = block->len - block->ble_offset;
+        size_t sent = 0;
+        if (port->write && data_pipe_ble_dispatch_current()) {
+            sent = port->write(block->data + block->ble_offset, left, port->ctx);
+        }
+        bool busy = sent == DATA_PIPE_WRITE_BUSY;
+        TickType_t elapsed = xTaskGetTickCount() - block->since;
+        portENTER_CRITICAL(&s_lock);
+        if (busy && !block->ble_waited) {
+            block->ble_waited = true;
+            s_stats.ble_deferred++;
+            if (block->ble_offset) s_stats.ble_partial++;
+        }
+        if (busy && elapsed < pdMS_TO_TICKS(DATA_PIPE_BUSY_MS)) {
+            portEXIT_CRITICAL(&s_lock);
+            return false;
+        }
+        if (busy || !sent) {
+            if (busy) s_stats.busy_timeout[DATA_PORT_BLE] += left;
+            s_stats.dropped[DATA_PORT_BLE] += left;
+        } else {
+            s_stats.tx[DATA_PORT_BLE] += sent;
+            block->ble_offset += sent;
+            if (sent == left && block->ble_waited) s_stats.ble_resumed++;
+        }
+        portEXIT_CRITICAL(&s_lock);
+        if (busy || sent == 0 || sent == left) {
+            s_ble_owner = NULL;
+            return true;
+        }
+    }
+}
+
 static void release_block(pending_t *block)
 {
+    /* 路由切换可以在下一次 BLE 回调之前直接淘汰整个队头。 */
+    if (s_ble_owner == block) s_ble_owner = NULL;
     unsigned src = block->route.src;
     data_pipe_queue_t *q = &s_queues[src];
     uint8_t *retired = NULL;
@@ -240,7 +313,9 @@ static void dispatch_block(pending_t *block)
         if (!(route->mask & bit)) continue;
         portENTER_CRITICAL(&s_lock);
         if (s_ports[route->src].generation != route->generation) {
-            s_stats.stale[route->src] += block->len;
+            /* 仅 BLE 未完成时，已经提交的通知前缀不能再计作过期。 */
+            size_t done = route->mask == DATA_PORT_MASK(DATA_PORT_BLE) ? block->ble_offset : 0;
+            s_stats.stale[route->src] += block->len - done;
             route->mask = 0;
             portEXIT_CRITICAL(&s_lock);
             return;
@@ -249,6 +324,10 @@ static void dispatch_block(pending_t *block)
         data_pipe_port_t p = s_ports[dst];
         portEXIT_CRITICAL(&s_lock);
 
+        if (dst == DATA_PORT_BLE) {
+            if (dispatch_ble(block, &p)) route->mask &= ~bit;
+            continue;
+        }
         size_t sent = p.write ? p.write(block->data, block->len, p.ctx) : 0;
         bool busy = sent == DATA_PIPE_WRITE_BUSY;
         if (busy) {
@@ -449,6 +528,7 @@ void data_pipe_ble_disconnected(void)
 {
     portENTER_CRITICAL(&s_lock);
     s_ble_session++;
+    s_ble_tx_epoch++;
     if (s_loopback) {
         loopback_locked(false);
     }

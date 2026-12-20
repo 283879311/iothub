@@ -33,7 +33,8 @@ typedef enum {
 #define DATA_PIPE_CHUNK_MAX   256
 #define DATA_PIPE_MQTT_MAX   4096  /* DP-01 自定义下行，超出 4 槽的尾部按需分配 */
 
-/* 返回接受字节数 0..len，短写和 0 均为终态。仅当确定整块未受理且可稍后
+/* UART/MQTT 短写为终态。BLE 每次最多提交一条通知，正数推进偏移。
+ * 各端口返回 0 均为终态。仅当确定本次调用没有受理任何字节且可稍后
  * 重试时才能返回 BUSY。计入本地缓冲不代表对端已收到。 */
 #define DATA_PIPE_WRITE_BUSY SIZE_MAX
 #define DATA_PIPE_BUSY_MS 2000u  /* 单块等待，不占用新的队列或任务 */
@@ -44,6 +45,9 @@ typedef struct {
     uint32_t tx[DATA_PORT_MAX];      /* 各端口接受的字节（含已交给聚合缓冲的字节） */
     uint32_t dropped[DATA_PORT_MAX]; /* 端口未接受的字节，含部分发送的剩余字节 */
     uint32_t busy_timeout[DATA_PORT_MAX]; /* dropped 中因持续暂忙放弃的字节 */
+    uint32_t ble_deferred; /* 因暂忙保留过的 BLE 块数 */
+    uint32_t ble_partial;  /* 其中已有前缀成功的块数 */
+    uint32_t ble_resumed;  /* 暂忙后完成的块数 */
     uint32_t overrun[DATA_PORT_MAX]; /* 超过容量或队列满，按整条字节计 */
     uint32_t yielded;                /* 1.3-44:出站让渡延时次数(页面流/内存紧张时主动减速) */
     uint16_t queue_depth;            /* 队列容量(块) */
@@ -83,6 +87,8 @@ bool data_pipe_loopback(void);
 uint32_t data_pipe_ble_session(void);
 bool data_pipe_ble_loopback(bool on, uint32_t session);
 void data_pipe_ble_disconnected(void);
+void data_pipe_ble_tx_changed(void); /* DATA 订阅变更，与 CMD 会话独立 */
+bool data_pipe_ble_dispatch_current(void); /* 仅供同步发送回调在提交前复核 */
 
 /* 分片输入在首片捕获路由版本，避免重组期间发生切换后误投。 */
 uint32_t data_pipe_route_generation(data_port_t port);

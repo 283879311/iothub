@@ -116,18 +116,7 @@ int uart_write_bytes(int port, const void *data, size_t n)
     return (int)n;
 }
 
-static bool s_connected = true, s_data_subscribed = true;
-static uint16_t s_mtu = 23, s_tx_val_handle = 1;
-static int notify_budget = -1;
-esp_err_t app_ble_gatts_start(void) { return ESP_OK; }
-static bool app_ble_gatts_notify_chunk(uint16_t handle, const uint8_t *data, size_t n)
-{
-    assert(handle == s_tx_val_handle && n <= (size_t)s_mtu - 3);
-    if (!notify_budget) return false;
-    if (notify_budget > 0) notify_budget--;
-    capture(BLE, data, n);
-    return true;
-}
+#include "nimble_mock.h"
 
 typedef void *esp_mqtt_client_handle_t;
 typedef struct {

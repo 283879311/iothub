@@ -13,7 +13,8 @@ def emit(source, start, end):
 
 
 emit(ble, "#define NUS_NOTIFY_CHUNK_CAP", "\n")
-emit(ble, "size_t app_ble_gatts_notify(", "int app_ble_gatts_cmd_notify(")
+emit(ble, "void app_ble_gatts_nimble_on_subscribe(", "void app_ble_gatts_nimble_on_mtu(")
+emit(ble, "static bool ble_data_should_yield(", "bool app_ble_gatts_connected(")
 emit(mqtt, "static char s_data_up_topic", "static void app_mqtt_build_data_topics")
 emit(mqtt, "#define APP_MQTT_DP_AGG_BYTES", "static void app_mqtt_dp_flush_task(")
 emit(mqtt, "static void app_mqtt_apply_shared_attrs(", "static void app_mqtt_republish_boost_task(")

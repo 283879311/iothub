@@ -29,7 +29,8 @@ esp_err_t app_ble_gatts_start(void);
 /* 清空连接/MTU/拥塞状态(拆栈时调用) */
 void app_ble_gatts_reset(void);
 
-/* TX 特征发送(notify,按协商 MTU 分片);返回协议栈实际接受的前缀字节数 */
+/* data_pipe 同步回调，每次至多一条通知。正数为已提交长度，
+ * DATA_PIPE_WRITE_BUSY 表示本次未提交且可稍后再试，0 表示终止。 */
 size_t app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx);
 
 /* CMD TX 特征发送(命令回包,按协商 MTU 分片)。

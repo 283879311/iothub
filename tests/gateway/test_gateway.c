@@ -384,6 +384,7 @@ static void boot_restore(void)
 }
 
 #include "test_tx.h"
+#include "test_ble_tx.h"
 
 int main(void)
 {
@@ -399,6 +400,7 @@ int main(void)
         long_uplink();
     }
     puts("PASS 10 x 4096 B each way, transient UART ring and MQTT outbox pressure");
+    test_ble_tx();
     held_route();
     staggered_fanout();
     enqueue_boundaries();

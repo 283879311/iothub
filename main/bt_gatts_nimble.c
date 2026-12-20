@@ -11,6 +11,7 @@
  *   - 服务注册必须在 host 任务 on_sync 里做(ble_gatts_add_svcs 依赖宿主已同步)
  * 硬约束不变:回调内只 memcpy+入队,发送在 data_pipe 任务里完成。
  * ============================================================================ */
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -25,6 +26,7 @@
 #include "host/ble_hs.h"
 #include "host/ble_gatt.h"
 #include "os/os_mbuf.h"
+#include "os/os_error.h"
 
 #include "ble_cmd.h"
 #include "bt.h"
@@ -56,16 +58,16 @@ static const ble_uuid128_t nus_cmd_tx_uuid = BLE_UUID128_INIT(
 _Static_assert(NUS_RX_VALUE_MAX >= DATA_PIPE_CHUNK_MAX,
                "RX 属性值容量必须 ≥ 数据面单块上限,否则大帧在 GATT 写层被拒");
 
-/* notify 分片防御上限:msys 池 24×256B,单包超过 512B 时强制降片 */
+/* 每条通知同时受 ATT MTU 与本地分片上限约束。 */
 #define NUS_NOTIFY_CHUNK_CAP 512
 
 static uint16_t s_rx_val_handle;
 static uint16_t s_tx_val_handle;
 static uint16_t s_cmd_rx_val_handle;
 static uint16_t s_cmd_tx_val_handle;
-static uint16_t s_conn_handle = BLE_HS_CONN_HANDLE_NONE;
-static uint16_t s_mtu = 23;
-static bool s_connected = false;
+static _Atomic uint16_t s_conn_handle = BLE_HS_CONN_HANDLE_NONE;
+static _Atomic uint16_t s_mtu = 23;
+static _Atomic bool s_connected = false;
 /* DEF-BLE-001:最近一次 GATT 写的毫秒时间戳(0=本次连接从未写入)。
  * 用于区分"对端僵尸链路"(链路在但长时间无应用层流量)与"正常静默"。 */
 static volatile uint32_t s_last_rx_ms = 0;
@@ -85,7 +87,7 @@ static volatile bool s_term_pending = false;
  * 还连着→不广播→手机永远扫不到),最后靠手机侧主动断开才恢复。客户端
  * 逃生口(重启蓝牙按钮)只覆盖"客户端还活着"的场景,不能作为唯一出路。 */
 #define APP_BLE_IDLE_TERMINATE_SUBSCRIBED_S 300
-static bool s_data_subscribed = false;
+static _Atomic bool s_data_subscribed = false;
 static bool s_cmd_subscribed = false;
 static bool s_cmd_rx_unsub_warned = false;
 static bool s_reg_pending = false;
@@ -336,9 +338,13 @@ void app_ble_gatts_nimble_on_subscribe(uint16_t conn_handle, uint16_t attr_handl
 {
     bool on = (cur_notify != 0);
 
-    (void)conn_handle;
+    if (!s_connected || conn_handle != s_conn_handle) return;
     if (attr_handle == s_tx_val_handle) {
-        s_data_subscribed = on;
+        if (on != s_data_subscribed) {
+            s_data_subscribed = false;
+            data_pipe_ble_tx_changed();
+            s_data_subscribed = on;
+        }
         ESP_LOGI(TAG, "data TX subscribe %s (handle=%u)", on ? "on" : "off",
                  (unsigned)attr_handle);
     } else if (attr_handle == s_cmd_tx_val_handle) {
@@ -392,62 +398,64 @@ void app_ble_gatts_reset(void)
     s_cmd_rx_unsub_warned = false;
     s_conn_handle = BLE_HS_CONN_HANDLE_NONE;
     s_mtu = 23;
+    data_pipe_ble_tx_changed();
     s_reg_pending = false;
 }
 
-static bool app_ble_gatts_notify_chunk(uint16_t val_handle, const uint8_t *data, size_t len)
+/* MSYS 按申请长度选池，合计空闲不代表小包池有余量。以较小池容量
+ * 限制已用总数，给命令收发、ATT 头和分片留出余量。计数是瞬时快照，
+ * 真正分配或提交仍可能返回 ENOMEM。CMD 通知不受 DATA 水位限制。 */
+static bool ble_data_should_yield(void)
 {
-    struct os_mbuf *om;
-    int rc;
+    const int a = CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT;
+    const int b = CONFIG_BT_NIMBLE_MSYS_2_BLOCK_COUNT;
+    const int smaller = a && b ? (a < b ? a : b) : a + b;
+    const int reserve = 6;
+    return smaller > reserve && os_msys_count() - os_msys_num_free() >= smaller - reserve;
+}
 
-    if (!s_connected || val_handle == 0) {
-        return false;
+static int app_ble_gatts_notify_chunk(uint16_t val_handle, const uint8_t *data, size_t len)
+{
+    uint16_t conn = s_conn_handle;
+    if (!s_connected || val_handle == 0 || conn == BLE_HS_CONN_HANDLE_NONE) {
+        return BLE_HS_ENOTCONN;
     }
-    om = os_msys_get_pkthdr((uint16_t)len, 0);
-    if (om == NULL) {
-        ESP_LOGW(TAG, "msys out of mbufs (len=%u)", (unsigned)len);
-        return false;
-    }
-    rc = os_mbuf_append(om, data, (uint16_t)len);
+    struct os_mbuf *om = os_msys_get_pkthdr((uint16_t)len, 0);
+    if (!om) return BLE_HS_ENOMEM;
+    int rc = os_mbuf_append(om, data, (uint16_t)len);
     if (rc != 0) {
         os_mbuf_free_chain(om);
-        return false;
+        return rc == OS_ENOMEM ? BLE_HS_ENOMEM : BLE_HS_EINVAL;
     }
-    rc = ble_gatts_notify_custom(s_conn_handle, val_handle, om);
-    if (rc != 0) {
+    if (val_handle == s_tx_val_handle &&
+        (!s_data_subscribed || conn != s_conn_handle || !data_pipe_ble_dispatch_current())) {
+        os_mbuf_free_chain(om);
+        return BLE_HS_ENOTCONN;
+    }
+    /* 进入 NimBLE 后无论返回值如何，om 都已移交。下次尝试重新构造。 */
+    rc = ble_gatts_notify_custom(conn, val_handle, om);
+    if (rc == 0) {
+        s_last_tx_ms = (uint32_t)(esp_timer_get_time() / 1000);
+    } else if (rc != BLE_HS_ENOMEM) {
         ESP_LOGW(TAG, "notify failed: rc=0x%x", (unsigned)rc);
-        return false;
     }
-    s_last_tx_ms = (uint32_t)(esp_timer_get_time() / 1000);   /* P2:双向活跃戳 */
-    return true;
+    return rc;
 }
 
 size_t app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx)
 {
-    size_t offset = 0;
-    uint16_t chunk;
-
     (void)ctx;
-    if (!s_connected || !s_data_subscribed || s_tx_val_handle == 0 ||
-        data == NULL || len == 0) {
+    if (!s_connected || !s_data_subscribed || !s_tx_val_handle || !data || !len) {
         return 0;
     }
-    chunk = (s_mtu > 3) ? (uint16_t)(s_mtu - 3) : 20;
-    if (chunk > NUS_NOTIFY_CHUNK_CAP) {
-        chunk = NUS_NOTIFY_CHUNK_CAP;
-    }
-    while (offset < len) {
-        size_t n = len - offset;
-
-        if (n > chunk) {
-            n = chunk;
-        }
-        if (!app_ble_gatts_notify_chunk(s_tx_val_handle, data + offset, n)) {
-            break;
-        }
-        offset += n;
-    }
-    return offset;
+    if (ble_data_should_yield()) return DATA_PIPE_WRITE_BUSY;
+    uint16_t mtu = s_mtu;
+    size_t n = mtu > 3 ? mtu - 3 : 20;
+    if (n > NUS_NOTIFY_CHUNK_CAP) n = NUS_NOTIFY_CHUNK_CAP;
+    if (n > len) n = len;
+    int rc = app_ble_gatts_notify_chunk(s_tx_val_handle, data, n);
+    if (rc == BLE_HS_ENOMEM) return DATA_PIPE_WRITE_BUSY;
+    return rc == 0 ? n : 0;
 }
 
 int app_ble_gatts_cmd_notify(const uint8_t *data, size_t len)
@@ -469,7 +477,7 @@ int app_ble_gatts_cmd_notify(const uint8_t *data, size_t len)
         if (n > chunk) {
             n = chunk;
         }
-        if (!app_ble_gatts_notify_chunk(s_cmd_tx_val_handle, data + offset, n)) {
+        if (app_ble_gatts_notify_chunk(s_cmd_tx_val_handle, data + offset, n) != 0) {
             return (int)offset;
         }
         offset += n;
