@@ -1,0 +1,10 @@
+pre mqtt {'mqtt_backend': 'custom', 'mqtt_host': '<redacted-host>', 'mqtt_port': 1883, 'mqtt_use_tls': False, 'mqtt_token_set': False, 'connected': True, 'publish_count': 32, 'outbox': 0, 'last_error': ''} routes {'data_route_uart1': 2, 'data_route_ble': 5, 'data_route_mqtt': 2} shared [] uptime 298706
+historical set http 200 stored 200 ['data']
+restore TB set True {"id": 4, "ok": true, "data": {"success": true, "changed": ["mqtt_backend", "mqtt_port", "mqtt_token"], "effect": "subsys", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": true, "restart_required": false, "rollback": "none"}}
+TB reconnect True mqtt {'mqtt_backend': 'tb_selfhost', 'mqtt_host': '<redacted-host>', 'mqtt_port': 21883, 'mqtt_use_tls': False, 'mqtt_token_set': True, 'connected': True, 'publish_count': 33, 'outbox': 0, 'last_error': ''}
+historical ignored True bytes 0 notifs 0
+live forwarded True http 200 len 96 notifs 1
+cleanup 200 200 [] extra 0
+final TB state id True mqtt_conn True mq_match True uart_match True rt True routes True net True no_reboot True bootmarkers 0 uptime 298706 -> 309956
+TB wrapper after restore True suffix 25
+TB raw v1 platform attempt 500 {'status': 500, 'message': 'Cannot invoke "com.fasterxml.jackson.databind.JsonNode.asText()" because the return value of "com.fasterxml.jackson.databind.JsonNod

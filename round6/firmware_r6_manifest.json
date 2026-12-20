@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-ae607a1f-dirty",
+ "build_sha": "7c370682c",
+ "source_base": "第五轮 15930a89a 对应本地源码（git HEAD ae607a1ffdff50f2bf6cc646704c36a05be1ec00，本地未提交 DP-05/06 增量；DP-07 仅 main/mqtt.c 生产源码增量）",
+ "source_patch": [
+  "DP-07-on-15930a89a.patch"
+ ],
+ "isolated_build_root": "/tmp/dp07-r6/fw（独立构建目录，拷贝自第五轮源码后应用 DP-07 改动；未改原工作区）",
+ "production_source_hashes": {
+  "main/mqtt.c": "f2bc78d58ef4849ee5aeb1d85aa42277172d4d5c467750b24df390e60020c94d",
+  "contract/v1/commands.json": "0c42290283c97814e0451e6d85acb6545181d5a6f567b7d25a068035258760b1",
+  "sdkconfig": "5b0ead29c5f6b2f0862cca22649a88a2f3eddbd4c3e9f41e405fdc2da7034cdc"
+ },
+ "production_source_matches_delivered": true,
+ "git_metadata_note": "隔离构建目录初版移除 .git 时生成版本串 1.3-unknown；补回同一 git 元数据后重建，最终烧录并验收的镜像版本串为 1.3-ae607a1f-dirty（未运行设备功能测试于旧 1.3-unknown 镜像）。",
+ "esp_idf": "v6.0.3-707-gdac489c6718",
+ "compiler": "xtensa-esp32-elf-gcc 15.2.0_20251204",
+ "compile_time": "Dec 20 2026 14:47:29",
+ "build_command": "source /home/tc/esp/esp-idf/export.sh; idf.py -B build reconfigure; idf.py -B build build",
+ "bin_size": 1183552,
+ "bin_sha256": "5c14bee23a83d2e92869d9b4742ce445508bf78e0f1bd7378af7ec8668274145",
+ "elf_size": 11661896,
+ "elf_sha256": "7c370682cc7a548b9cd82ebb3666bfd5e8e92f1de486fea39d4f20b651cf16f8",
+ "build_sha_source": "ELF SHA-256 前缀 7c370682c",
+ "partition": {
+  "label": "ota_0",
+  "address": 65536,
+  "size": 1966080,
+  "used": 1183552,
+  "ota_state": "valid"
+ },
+ "flash": {
+  "port": "/dev/ttyUSB0 (CP2102, 10c4:ea60, ID_PATH=pci-0000:00:14.0-usb-0:2:1.0)",
+  "offset": "0x10000",
+  "mode": "app-only preserve NVS/partition/bootloader/other partitions",
+  "write_bytes": 1183552,
+  "verified": true
+ },
+ "boot_verify": {
+  "app_version": "1.3-ae607a1f-dirty",
+  "elf_sha256_prefix": "7c370682c",
+  "mqtt_connected": true,
+  "errors": []
+ },
+ "host_tests": {
+  "dp07_rpc": "PASS DP-07 Host ThingsBoard RPC wrapper",
+  "regression_sections": [
+   "cmd_context",
+   "config_validate",
+   "data_pipe",
+   "uart_config",
+   "gateway",
+   "mqtt_event_guard",
+   "mqtt_restart_guard",
+   "sta_dns_plan",
+   "contracts"
+  ],
+  "regression_result": "PASS (rc=0)"
+ }
+}

@@ -1,0 +1,9 @@
+route_set_2_1_2 http 200 ok True id_ok True suffix 13 ms 525.9
+route set_ok True routes_ok True datapipe {'saved': {'data_route_uart1': 2, 'data_route_ble': 1, 'data_route_mqtt': 2}, 'effective': {'data_route_uart1': 2, 'data_route_ble': 1, 'data_route_mqtt': 2}, 'loopback': False, 'mqtt_exclusive': False} tb_read_ok True
+U2B True len 64 notifs 1 extra_u 0
+B2U True len 64 extra_u 0 extra_b 0
+M2B True len 96 notifs 1 extra_u 0 http 200
+cleanup shared 200 200 [] extra 0 0
+route_restore_2_5_2 http 200 ok True id_ok True suffix 15 ms 318.1
+restore True {'saved': {'data_route_uart1': 2, 'data_route_ble': 5, 'data_route_mqtt': 2}, 'effective': {'data_route_uart1': 2, 'data_route_ble': 5, 'data_route_mqtt': 2}, 'loopback': False, 'mqtt_exclusive': False}
+SUMMARY no_reboot True uptime 240369 -> 251754 reset poweron poweron boots 0

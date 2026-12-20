@@ -1,0 +1,12 @@
+custom broker preflight ok suback [1] [1]
+BLE v1 ok True
+switch custom True resp {"id": 6, "ok": true, "data": {"success": true, "changed": ["mqtt_backend", "mqtt_port", "token_clear"], "effect": "subsys", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": true, "restart_required": false, "rollback": "none"}} mqtt {'mqtt_backend': 'custom', 'mqtt_host': '<redacted-host>', 'mqtt_port': 1883, 'mqtt_use_tls': False, 'mqtt_token_set': False, 'connected': True, 'publish_count': 9, 'outbox': 0, 'last_error': ''}
+custom native rpc True {"id": "dp07-custom-rpc-1", "ok": true, "data": {"datapipe": {"saved": {"data_route_uart1": 2, "data_route_ble": 5, "data_route_mqtt": 2}, "effective": {"data_route_uart1": 2, "data_route_ble": 5, "data_route_mqtt": 2}, "loopback": false, "mqtt_exclusive": false}}}
+custom wrapper reject True {'success': False, 'error': 'unsupported_version'}
+4096 u2b True 4096 None 32
+4096 b2u True 4096 None extra 0 0
+4096 u2m True 4096 4096 17 None extra 0 0
+4096 m2u True 4096 None extra 0 0
+4096 b2m True 4096 4096 17 None extra 0 0
+4096 m2b True 4096 None 32
+SUMMARY custom overall True routes_restored True no_reboot True device_left_on custom

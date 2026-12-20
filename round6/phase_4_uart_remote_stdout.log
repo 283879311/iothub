@@ -1,0 +1,11 @@
+pre uptime 26731 reset software uart 115200 8 none 1 routes {'data_route_uart1': 2, 'data_route_ble': 5, 'data_route_mqtt': 2}
+set19200 http 200 fields_ok True {"id": "dp07-3", "ok": true, "data": {"success": true, "changed": ["uart_baudrate"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}} ms 524.4
+after reboot up 26731 -> 11086 reset software -> software reconn attempts 1 reply_before_boot True cfg_ok True rt_ok True ok mqtt True
+TB readback after reboot True suffix 21
+bytes19200 {'u2b': {'ok': True, 'sent_len': 128, 'got_len': 128, 'sent_sha256': 'c0242fa382c92d7f3018ec23cf080446597b299a18fde6290b44f3c771cfbd20', 'got_sha256': 'c0242fa382c92d7f3018ec23cf080446597b299a18fde6290b44f3c771cfbd20', 'extra_uart': 0, 'first_diff': None}, 'b2u': {'ok': True, 'sent_len': 128, 'got_len': 128, 'sent_sha256': 'ea53e2450057df42ae88887dec237ad83dc4da8c73d2b436e1ceb733f2f2fa09', 'got_sha256': 'ea53e2450057df42ae88887dec237ad83dc4da8c73d2b436e1ceb733f2f2fa09', 'extra_uart': 0, 'extra_ble': 0, 'first_diff': None}}
+dup True no_reboot True up 18337 -> 22656 boot_markers 0
+restore set True {"id": "dp07-restore-115200", "ok": true, "data": {"success": true, "changed": ["uart_baudrate"], "effect": "reboot", "relay_on": false, "led_on": true, "input_active": false, "io_seq": 0, "io_source": "boot", "saved": true, "applied": false, "restart_required": true, "rollback": "none", "operation_type": "reboot"}}
+post restore up 23828 -> 10804 reset software cfg_match True rt_ok True ok routes True mqtt/network match True True
+TB readback restored True
+bytes restored {'u2b': {'ok': True, 'sent_len': 128, 'got_len': 128, 'sent_sha256': '9ac0460871450d4d476e304bfe897501cf7964f2dbc31a731fde976056863596', 'got_sha256': '9ac0460871450d4d476e304bfe897501cf7964f2dbc31a731fde976056863596', 'extra_uart': 0, 'first_diff': None}, 'b2u': {'ok': True, 'sent_len': 128, 'got_len': 128, 'sent_sha256': '11d9f7a5caa62f6e0677df8501ec827f89e5f1a7bdb0645a19784369872fa70f', 'got_sha256': '11d9f7a5caa62f6e0677df8501ec827f89e5f1a7bdb0645a19784369872fa70f', 'extra_uart': 0, 'extra_ble': 0, 'first_diff': None}}
+SUMMARY uart restored True runtime True routes True connected True

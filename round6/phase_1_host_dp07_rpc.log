@@ -1,0 +1,2 @@
+timeout 30 build/test_dp07_rpc
+PASS DP-07 Host ThingsBoard RPC wrapper

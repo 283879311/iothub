@@ -1,0 +1,821 @@
+I (89332) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=39975 total_published=10 dp_enq_bytes=0
+I (91642) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (91652) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91662) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91662) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (93132) mqtt: rpc resp -> v1/devices/me/rpc/response/5: {"id":"dp07-1","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_baudrate":11
+I (93222) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50153 total_published=10 dp_enq_bytes=0
+I (99262) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34464 total_published=11 dp_enq_bytes=0
+I (109232) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=54332 total_published=12 dp_enq_bytes=0
+I (119232) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15308 total_published=13 dp_enq_bytes=0
+I (121672) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (121682) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121692) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121692) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (129272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25461 total_published=14 dp_enq_bytes=0
+I (139242) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23873 total_published=15 dp_enq_bytes=0
+I (149272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=44724 total_published=16 dp_enq_bytes=0
+I (151702) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (151712) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151722) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151722) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (155282) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (155282) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (159272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=21277 total_published=17 dp_enq_bytes=0
+I (161842) mqtt: rpc resp -> v1/devices/me/rpc/response/6: {"id":"dp07-read-info","ok":true,"data":{"model":"iothub","firmware":"1.3-ae607a1f-dirty","build_sha":"7c370682c","device_id":"IotHub-C8E4","build_variant":"mqtt_net_txn=on","protocol_versions":["1.0"],"security":{"link_encrypted":false,"bonded":false,"l2_
+I (161972) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3891 total_published=17 dp_enq_bytes=0
+W (165042) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=9760
+I (169312) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45367 total_published=18 dp_enq_bytes=0
+I (175892) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (175892) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (179272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57914 total_published=19 dp_enq_bytes=0
+I (181412) mqtt: rpc resp -> v1/devices/me/rpc/response/7: {"id":"dp07-read-info","ok":true,"data":{"model":"iothub","firmware":"1.3-ae607a1f-dirty","build_sha":"7c370682c","device_id":"IotHub-C8E4","build_variant":"mqtt_net_txn=on","protocol_versions":["1.0"],"security":{"link_encrypted":false,"bonded":false,"l2_
+I (181542) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=783 total_published=19 dp_enq_bytes=0
+I (181732) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (181742) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181752) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181752) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (182532) mqtt: rpc resp -> v1/devices/me/rpc/response/8: {"id":"dp07-read-config","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_ba
+I (182662) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40070 total_published=19 dp_enq_bytes=0
+I (183652) mqtt: rpc resp -> v1/devices/me/rpc/response/9: {"id":"dp07-read-uart","ok":true,"data":{"runtime_available":true,"baudrate":115200,"data_bits":8,"stop_bits":1,"parity":0,"frame":"8N1","rx_pin":18,"tx_pin":17,"active":{"baudrate":115201,"data_bits":8,"stop_bits":1,"parity":0,"frame":"8N1"},"driver_insta
+I (183742) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46767 total_published=19 dp_enq_bytes=0
+W (188042) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=12152
+I (189282) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40031 total_published=20 dp_enq_bytes=0
+I (199252) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=32383 total_published=21 dp_enq_bytes=0
+I (207212) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (207212) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (209342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=37638 total_published=22 dp_enq_bytes=0
+I (211652) data_pipe: routes applied: uart1=0x2 ble=0x1 mqtt=0x2 (loopback=0)
+I (211652) mqtt: rpc resp -> v1/devices/me/rpc/response/10: {"id":72,"ok":true,"data":{"success":true,"changed":["data_route_ble"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollback":"none"}}
+I (211802) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=1778 total_published=22 dp_enq_bytes=0
+I (211812) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (211822) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211822) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211832) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (213452) mqtt: rpc resp -> v1/devices/me/rpc/response/11: {"id":"dp07-route-read","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":1,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":1,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (213552) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33041 total_published=22 dp_enq_bytes=0
+W (219042) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=11837
+I (219282) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63561 total_published=23 dp_enq_bytes=0
+I (229242) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=60150 total_published=24 dp_enq_bytes=0
+I (229642) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (229642) mqtt: rpc resp -> v1/devices/me/rpc/response/12: {"id":"dp07-route-restore-pre","ok":true,"data":{"success":true,"changed":["data_route_ble"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollback":"
+I (229762) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58296 total_published=24 dp_enq_bytes=0
+I (230432) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (230432) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+W (236002) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5579
+I (238222) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (238222) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (239282) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25673 total_published=25 dp_enq_bytes=0
+I (241842) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (241852) diag: pipe[0] rx=64 peak=1 overrun=0 tx=64 drop=0 busy_timeout=0
+I (241862) diag: pipe[1] rx=64 peak=1 overrun=0 tx=160 drop=0 busy_timeout=0
+I (241862) diag: pipe[2] rx=96 peak=1 overrun=0 tx=0 drop=0 busy_timeout=0
+I (242952) data_pipe: routes applied: uart1=0x2 ble=0x1 mqtt=0x2 (loopback=0)
+I (242952) mqtt: rpc resp -> v1/devices/me/rpc/response/13: {"id":72,"ok":true,"data":{"success":true,"changed":["data_route_ble"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollback":"none"}}
+I (243082) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=12491 total_published=25 dp_enq_bytes=0
+I (244682) mqtt: rpc resp -> v1/devices/me/rpc/response/14: {"id":"dp07-route-read","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":1,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":1,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (244782) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46183 total_published=25 dp_enq_bytes=0
+I (248072) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (248072) mqtt: rpc resp -> v1/devices/me/rpc/response/15: {"id":"dp07-route-restore","ok":true,"data":{"success":true,"changed":["data_route_ble"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollback":"none
+I (248262) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=26910 total_published=25 dp_enq_bytes=0
+I (249282) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59002 total_published=26 dp_enq_bytes=0
+W (255042) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=16824
+I (259252) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=31256 total_published=27 dp_enq_bytes=0
+I (269282) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=61403 total_published=28 dp_enq_bytes=0
+I (271882) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (271892) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (271902) diag: pipe[1] rx=128 peak=1 overrun=0 tx=320 drop=0 busy_timeout=0
+I (271902) diag: pipe[2] rx=192 peak=1 overrun=0 tx=0 drop=0 busy_timeout=0
+I (279282) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=8894 total_published=29 dp_enq_bytes=0
+I (289012) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (289012) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (289262) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=6928 total_published=30 dp_enq_bytes=0
+I (295842) mqtt: rpc resp -> v1/devices/me/rpc/response/16: {"id":"dp07-3","ok":true,"data":{"success":true,"changed":["uart_baudrate"],"effect":"reboot","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":false,"restart_required":true,"rollback":"none","operatio
+I (295912) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45728 total_published=30 dp_enq_bytes=0
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (565) app_init: App version:      1.3-ae607a1f-dirty
+I (570) app_init: Compile time:     Dec 20 2026 14:47:29
+I (575) app_init: ELF file SHA256:  7c370682c...
+I (752) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1392) wifi: net_config_state=dhcp
+I (1512) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (1512) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1622) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1622) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (9132) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8502ms from boot, 3231ms from connected)
+I (9662) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (9672) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34939 total_published=1 dp_enq_bytes=0
+I (9762) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45489 total_published=1 dp_enq_bytes=0
+I (12782) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=26383 total_published=2 dp_enq_bytes=0
+I (12882) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52818 total_published=2 dp_enq_bytes=0
+I (15212) mqtt: rpc resp -> v1/devices/me/rpc/response/17: {"id":"dp07-19200-read","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_bau
+I (15342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13910 total_published=2 dp_enq_bytes=0
+I (17452) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43358 total_published=2 dp_enq_bytes=128
+I (17562) mqtt: rpc resp -> v1/devices/me/rpc/response/18: {"id":"dp07-dup","ok":true,"data":{"success":true,"changed":[],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollback":"none"}}
+I (17652) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=48574 total_published=2 dp_enq_bytes=128
+I (19292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3831 total_published=3 dp_enq_bytes=128
+I (23712) mqtt: rpc resp -> v1/devices/me/rpc/response/19: {"id":"dp07-restore-115200","ok":true,"data":{"success":true,"changed":["uart_baudrate"],"effect":"reboot","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":false,"restart_required":true,"rollback":"no
+I (23902) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=1035 total_published=3 dp_enq_bytes=128
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (565) app_init: App version:      1.3-ae607a1f-dirty
+I (570) app_init: Compile time:     Dec 20 2026 14:47:29
+I (575) app_init: ELF file SHA256:  7c370682c...
+I (752) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1422) wifi: net_config_state=dhcp
+I (1542) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (1532) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1542) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1562) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1552) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (1562) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (9092) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8456ms from boot, 3186ms from connected)
+I (9622) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (9642) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27014 total_published=1 dp_enq_bytes=0
+I (9722) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=38497 total_published=1 dp_enq_bytes=0
+I (12742) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45468 total_published=2 dp_enq_bytes=0
+I (12842) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23654 total_published=2 dp_enq_bytes=0
+W (17192) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=15658
+I (19182) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=44433 total_published=3 dp_enq_bytes=0
+I (24662) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (24662) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (29222) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17467 total_published=4 dp_enq_bytes=0
+I (30532) mqtt: rpc resp -> v1/devices/me/rpc/response/20: {"id":"dp07-3","ok":true,"data":{"success":true,"changed":["uart_baudrate"],"effect":"reboot","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":false,"restart_required":true,"rollback":"none","operatio
+I (30652) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=31053 total_published=4 dp_enq_bytes=0
+I (31582) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (31592) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31592) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31602) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (565) app_init: App version:      1.3-ae607a1f-dirty
+I (570) app_init: Compile time:     Dec 20 2026 14:47:29
+I (575) app_init: ELF file SHA256:  7c370682c...
+I (752) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1392) wifi: net_config_state=dhcp
+I (1512) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (1512) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1642) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1642) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (9082) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8446ms from boot, 3206ms from connected)
+I (9622) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (9632) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=62317 total_published=1 dp_enq_bytes=0
+I (9722) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17493 total_published=1 dp_enq_bytes=0
+I (12792) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34483 total_published=2 dp_enq_bytes=0
+I (12832) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13698 total_published=2 dp_enq_bytes=0
+I (15472) mqtt: rpc resp -> v1/devices/me/rpc/response/21: {"id":"dp07-19200-read","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_bau
+I (15602) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43364 total_published=2 dp_enq_bytes=0
+I (17712) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=21517 total_published=2 dp_enq_bytes=128
+I (17812) mqtt: rpc resp -> v1/devices/me/rpc/response/22: {"id":"dp07-dup","ok":true,"data":{"success":true,"changed":[],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollback":"none"}}
+I (17922) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18455 total_published=2 dp_enq_bytes=128
+I (17922) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=26760 total_published=2 dp_enq_bytes=128
+I (19182) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=55094 total_published=3 dp_enq_bytes=128
+I (25512) mqtt: rpc resp -> v1/devices/me/rpc/response/23: {"id":"dp07-restore-115200","ok":true,"data":{"success":true,"changed":["uart_baudrate"],"effect":"reboot","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":false,"restart_required":true,"rollback":"no
+I (25692) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=62956 total_published=3 dp_enq_bytes=128
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (565) app_init: App version:      1.3-ae607a1f-dirty
+I (570) app_init: Compile time:     Dec 20 2026 14:47:29
+I (575) app_init: ELF file SHA256:  7c370682c...
+I (752) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1392) wifi: net_config_state=dhcp
+I (1512) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (1512) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1542) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1552) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (9072) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8437ms from boot, 3200ms from connected)
+I (9602) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (9622) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=42941 total_published=1 dp_enq_bytes=0
+I (9702) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40159 total_published=1 dp_enq_bytes=0
+I (12722) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=41649 total_published=1 dp_enq_bytes=0
+I (12822) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29153 total_published=2 dp_enq_bytes=0
+I (15352) mqtt: rpc resp -> v1/devices/me/rpc/response/24: {"id":"dp07-restored-read","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_
+I (15452) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=41116 total_published=2 dp_enq_bytes=0
+I (17532) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=55390 total_published=2 dp_enq_bytes=128
+I (17632) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47225 total_published=2 dp_enq_bytes=128
+I (19172) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49504 total_published=3 dp_enq_bytes=128
+W (20932) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=19389
+I (29202) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=21215 total_published=4 dp_enq_bytes=128
+I (31542) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (31552) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (31552) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (31562) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (39202) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13612 total_published=5 dp_enq_bytes=128
+I (49172) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13427 total_published=6 dp_enq_bytes=128
+I (59212) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58340 total_published=7 dp_enq_bytes=128
+I (61572) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (61582) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (61592) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (61592) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (69142) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46027 total_published=8 dp_enq_bytes=128
+I (69442) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (69442) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (77502) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (77512) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22800 total_published=9 dp_enq_bytes=128
+I (77602) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=65377 total_published=9 dp_enq_bytes=128
+I (79652) mqtt: rpc resp -> iothub/rpc/resp: {"id":"dp07-custom-rpc-1","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (79752) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33563 total_published=9 dp_enq_bytes=128
+I (80262) mqtt: rpc resp -> iothub/rpc/resp: {"success":false,"error":"unsupported_version"}
+I (80372) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=56863 total_published=9 dp_enq_bytes=128
+I (80612) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40733 total_published=9 dp_enq_bytes=128
+I (80712) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=19441 total_published=10 dp_enq_bytes=128
+I (81472) data_pipe: routes applied: uart1=0x2 ble=0x1 mqtt=0x0 (loopback=0)
+I (85792) data_pipe: routes applied: uart1=0x0 ble=0x1 mqtt=0x0 (loopback=0)
+I (87022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25067 total_published=11 dp_enq_bytes=128
+I (91102) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (91622) diag: ble_tx blocks deferred=7 partial=0 resumed=7
+I (91632) diag: pipe[0] rx=4224 peak=6 overrun=0 tx=4224 drop=0 busy_timeout=0
+I (91642) diag: pipe[1] rx=4224 peak=1 overrun=0 tx=4224 drop=0 busy_timeout=0
+I (91642) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (93162) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=65033 total_published=11 dp_enq_bytes=3896
+I (93272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25390 total_published=11 dp_enq_bytes=4152
+I (93362) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50849 total_published=11 dp_enq_bytes=4224
+I (93412) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=38616 total_published=11 dp_enq_bytes=4224
+I (93512) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15757 total_published=11 dp_enq_bytes=4224
+I (93612) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50381 total_published=11 dp_enq_bytes=4224
+I (93712) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57978 total_published=11 dp_enq_bytes=4224
+I (93812) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=9748 total_published=11 dp_enq_bytes=4224
+I (93922) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22498 total_published=11 dp_enq_bytes=4224
+I (94022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28079 total_published=11 dp_enq_bytes=4224
+I (94122) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=319 total_published=11 dp_enq_bytes=4224
+I (94192) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=16562 total_published=11 dp_enq_bytes=4224
+I (94292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50008 total_published=11 dp_enq_bytes=4224
+I (94392) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=647 total_published=11 dp_enq_bytes=4224
+I (94492) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33344 total_published=11 dp_enq_bytes=4224
+I (94592) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49471 total_published=11 dp_enq_bytes=4224
+I (94702) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43862 total_published=11 dp_enq_bytes=4224
+I (96322) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (96982) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57215 total_published=12 dp_enq_bytes=4224
+I (99562) data_pipe: routes applied: uart1=0x0 ble=0x4 mqtt=0x0 (loopback=0)
+I (102072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14640 total_published=12 dp_enq_bytes=5680
+I (102172) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13610 total_published=12 dp_enq_bytes=5904
+I (102272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28939 total_published=12 dp_enq_bytes=5904
+I (102382) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7631 total_published=12 dp_enq_bytes=6144
+I (102482) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63716 total_published=12 dp_enq_bytes=6144
+I (102522) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=26827 total_published=12 dp_enq_bytes=6144
+I (102622) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13515 total_published=12 dp_enq_bytes=6384
+I (102722) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45101 total_published=12 dp_enq_bytes=6384
+I (102822) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=1503 total_published=12 dp_enq_bytes=6384
+I (103912) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=55164 total_published=12 dp_enq_bytes=8064
+I (104022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3997 total_published=12 dp_enq_bytes=8320
+I (104122) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46994 total_published=12 dp_enq_bytes=8320
+I (104222) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=11096 total_published=12 dp_enq_bytes=8320
+I (104332) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=35522 total_published=12 dp_enq_bytes=8320
+I (104432) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=9607 total_published=12 dp_enq_bytes=8320
+I (104532) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=12507 total_published=12 dp_enq_bytes=8320
+I (104582) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=19894 total_published=12 dp_enq_bytes=8320
+I (106132) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (107022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=35936 total_published=13 dp_enq_bytes=8320
+I (111352) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (116912) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=47470
+I (117022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=12857 total_published=14 dp_enq_bytes=8320
+I (121652) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (121662) diag: pipe[0] rx=8320 peak=6 overrun=0 tx=8320 drop=0 busy_timeout=0
+I (121672) diag: pipe[1] rx=8320 peak=1 overrun=0 tx=8320 drop=0 busy_timeout=0
+I (121672) diag: pipe[2] rx=8192 peak=4 overrun=0 tx=8320 drop=0 busy_timeout=0
+I (124022) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (124022) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (127002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33262 total_published=15 dp_enq_bytes=8320
+W (128882) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=4857
+I (129242) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (129242) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (131732) data_pipe: routes applied: uart1=0x2 ble=0x4 mqtt=0x1 (loopback=0)
+I (132932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7302 total_published=15 dp_enq_bytes=8800
+I (133032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=5892 total_published=15 dp_enq_bytes=8800
+I (134122) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=37296 total_published=15 dp_enq_bytes=8920
+I (135392) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=117 total_published=15 dp_enq_bytes=9520
+I (135552) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=8041 total_published=15 dp_enq_bytes=9520
+I (135662) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15667 total_published=15 dp_enq_bytes=9520
+I (136932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50086 total_published=15 dp_enq_bytes=10120
+I (137032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23720 total_published=16 dp_enq_bytes=10120
+I (137102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=4565 total_published=16 dp_enq_bytes=10120
+I (137192) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20800 total_published=16 dp_enq_bytes=10120
+I (137542) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49846 total_published=16 dp_enq_bytes=10360
+I (138622) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53675 total_published=16 dp_enq_bytes=10720
+I (138732) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34164 total_published=16 dp_enq_bytes=10720
+I (140002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20081 total_published=16 dp_enq_bytes=11320
+I (140102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=32799 total_published=16 dp_enq_bytes=11320
+I (140202) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52283 total_published=16 dp_enq_bytes=11320
+I (141292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=2616 total_published=16 dp_enq_bytes=11800
+I (141392) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28752 total_published=16 dp_enq_bytes=11800
+I (142452) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=37323 total_published=16 dp_enq_bytes=11920
+I (143792) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=51903 total_published=16 dp_enq_bytes=12520
+I (143892) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29047 total_published=16 dp_enq_bytes=12520
+I (143982) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=60974 total_published=16 dp_enq_bytes=12520
+I (145282) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28060 total_published=16 dp_enq_bytes=13120
+I (145382) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59153 total_published=16 dp_enq_bytes=13120
+I (145492) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27784 total_published=16 dp_enq_bytes=13120
+I (146752) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58607 total_published=16 dp_enq_bytes=13720
+I (146852) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24804 total_published=16 dp_enq_bytes=13720
+I (146962) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=9177 total_published=16 dp_enq_bytes=13720
+I (147132) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29491 total_published=17 dp_enq_bytes=13720
+I (148292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=44344 total_published=17 dp_enq_bytes=14320
+I (148392) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17353 total_published=17 dp_enq_bytes=14320
+I (148492) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18447 total_published=17 dp_enq_bytes=14320
+I (149522) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3231 total_published=17 dp_enq_bytes=14800
+I (149622) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=64740 total_published=17 dp_enq_bytes=14800
+I (150702) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53649 total_published=17 dp_enq_bytes=14920
+I (151682) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (151692) diag: pipe[0] rx=14920 peak=6 overrun=0 tx=14920 drop=0 busy_timeout=0
+I (151702) diag: pipe[1] rx=14920 peak=1 overrun=0 tx=14920 drop=0 busy_timeout=0
+I (151702) diag: pipe[2] rx=14792 peak=4 overrun=0 tx=14920 drop=0 busy_timeout=0
+W (152912) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=23673
+I (153452) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (153452) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (155932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7602 total_published=17 dp_enq_bytes=15520
+I (156032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14369 total_published=17 dp_enq_bytes=15520
+I (156082) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15886 total_published=17 dp_enq_bytes=15520
+I (157102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=42431 total_published=18 dp_enq_bytes=16120
+I (157262) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=37343 total_published=18 dp_enq_bytes=16120
+I (157362) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63571 total_published=18 dp_enq_bytes=16120
+I (157472) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=38478 total_published=18 dp_enq_bytes=16120
+I (158732) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25863 total_published=18 dp_enq_bytes=16720
+I (158852) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=41692 total_published=18 dp_enq_bytes=16720
+I (158942) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=31399 total_published=18 dp_enq_bytes=16720
+I (160232) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=37110 total_published=18 dp_enq_bytes=17320
+I (160332) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15351 total_published=18 dp_enq_bytes=17320
+I (160442) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34400 total_published=18 dp_enq_bytes=17320
+I (161502) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59367 total_published=18 dp_enq_bytes=17800
+I (161602) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7472 total_published=18 dp_enq_bytes=17800
+I (162692) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47944 total_published=18 dp_enq_bytes=17920
+I (163962) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=12279 total_published=18 dp_enq_bytes=18520
+I (164062) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59039 total_published=18 dp_enq_bytes=18520
+I (164162) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22990 total_published=18 dp_enq_bytes=18520
+I (165462) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23031 total_published=18 dp_enq_bytes=19120
+I (165562) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23688 total_published=18 dp_enq_bytes=19120
+I (165662) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3746 total_published=18 dp_enq_bytes=19120
+I (166932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=30627 total_published=18 dp_enq_bytes=19720
+I (167022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3932 total_published=18 dp_enq_bytes=19720
+I (167102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24017 total_published=19 dp_enq_bytes=19720
+I (167192) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20507 total_published=19 dp_enq_bytes=19720
+I (168352) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50397 total_published=19 dp_enq_bytes=20320
+I (168462) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40587 total_published=19 dp_enq_bytes=20320
+I (168572) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=9031 total_published=19 dp_enq_bytes=20320
+I (169492) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58191 total_published=19 dp_enq_bytes=20800
+I (169652) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=38961 total_published=19 dp_enq_bytes=20800
+I (170712) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15724 total_published=19 dp_enq_bytes=20920
+I (171192) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=37933 total_published=19 dp_enq_bytes=21160
+I (172312) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7526 total_published=19 dp_enq_bytes=21520
+I (172422) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=62022 total_published=19 dp_enq_bytes=21520
+I (173692) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=26375 total_published=19 dp_enq_bytes=22120
+I (173792) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40455 total_published=19 dp_enq_bytes=22120
+I (173892) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=65027 total_published=19 dp_enq_bytes=22120
+I (174302) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50321 total_published=19 dp_enq_bytes=22600
+I (174472) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20373 total_published=19 dp_enq_bytes=22600
+I (175532) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40286 total_published=19 dp_enq_bytes=22720
+I (177172) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=19408 total_published=20 dp_enq_bytes=22720
+W (177932) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=24477
+I (178432) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (178432) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (179992) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=61723 total_published=20 dp_enq_bytes=23216
+I (180102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34380 total_published=20 dp_enq_bytes=23320
+I (180142) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18422 total_published=20 dp_enq_bytes=23320
+I (181222) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57268 total_published=20 dp_enq_bytes=23800
+I (181332) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53455 total_published=20 dp_enq_bytes=23920
+I (181432) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=36129 total_published=20 dp_enq_bytes=23920
+I (181712) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (181722) diag: pipe[0] rx=24520 peak=6 overrun=0 tx=24520 drop=0 busy_timeout=0
+I (181732) diag: pipe[1] rx=24400 peak=1 overrun=0 tx=24520 drop=0 busy_timeout=0
+I (181732) diag: pipe[2] rx=24392 peak=4 overrun=0 tx=24400 drop=0 busy_timeout=0
+I (182692) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27546 total_published=20 dp_enq_bytes=24520
+I (182802) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23404 total_published=20 dp_enq_bytes=24520
+I (182892) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29866 total_published=20 dp_enq_bytes=24520
+I (184192) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20977 total_published=20 dp_enq_bytes=25120
+I (184292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46718 total_published=20 dp_enq_bytes=25120
+I (184402) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47779 total_published=20 dp_enq_bytes=25120
+I (185672) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=39403 total_published=20 dp_enq_bytes=25720
+I (185772) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=38518 total_published=20 dp_enq_bytes=25720
+I (185932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=62112 total_published=20 dp_enq_bytes=25720
+I (187162) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52339 total_published=21 dp_enq_bytes=26320
+I (187202) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28503 total_published=21 dp_enq_bytes=26320
+I (187302) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18341 total_published=21 dp_enq_bytes=26320
+I (187372) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53180 total_published=21 dp_enq_bytes=26320
+I (188502) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22971 total_published=21 dp_enq_bytes=26800
+I (188602) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=30025 total_published=21 dp_enq_bytes=26920
+I (188702) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=30240 total_published=21 dp_enq_bytes=26920
+I (189932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33675 total_published=21 dp_enq_bytes=27520
+I (190032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22212 total_published=21 dp_enq_bytes=27520
+I (190132) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7063 total_published=21 dp_enq_bytes=27520
+I (191362) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14091 total_published=21 dp_enq_bytes=28120
+I (191462) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14542 total_published=21 dp_enq_bytes=28120
+I (191562) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13612 total_published=21 dp_enq_bytes=28120
+I (191982) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=6588 total_published=21 dp_enq_bytes=28360
+I (193042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53882 total_published=21 dp_enq_bytes=28720
+I (193212) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52007 total_published=21 dp_enq_bytes=28720
+I (194472) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=39160 total_published=21 dp_enq_bytes=29320
+I (194582) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24898 total_published=21 dp_enq_bytes=29320
+I (194742) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57354 total_published=21 dp_enq_bytes=29320
+I (196692) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=64171 total_published=21 dp_enq_bytes=29920
+I (196792) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=6845 total_published=21 dp_enq_bytes=29920
+I (196892) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57607 total_published=21 dp_enq_bytes=29920
+I (197242) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=44394 total_published=22 dp_enq_bytes=30176
+I (197342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20898 total_published=22 dp_enq_bytes=30400
+I (197432) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24679 total_published=22 dp_enq_bytes=30400
+I (198532) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40210 total_published=22 dp_enq_bytes=30520
+I (198882) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=56483 total_published=22 dp_enq_bytes=31000
+I (198982) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45038 total_published=22 dp_enq_bytes=31000
+I (200072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29105 total_published=22 dp_enq_bytes=31120
+W (202902) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=24477
+I (203402) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (203402) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (205902) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27649 total_published=22 dp_enq_bytes=31720
+I (206002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34036 total_published=22 dp_enq_bytes=31720
+I (206112) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=4399 total_published=22 dp_enq_bytes=31720
+I (207272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=26673 total_published=23 dp_enq_bytes=32320
+I (207442) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43871 total_published=23 dp_enq_bytes=32320
+I (207492) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=16847 total_published=23 dp_enq_bytes=32320
+I (207572) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=35036 total_published=23 dp_enq_bytes=32320
+I (209592) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34632 total_published=23 dp_enq_bytes=32920
+I (209692) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=222 total_published=23 dp_enq_bytes=32920
+I (209792) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=30015 total_published=23 dp_enq_bytes=32920
+I (211062) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=26508 total_published=23 dp_enq_bytes=33520
+I (211162) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22901 total_published=23 dp_enq_bytes=33520
+I (211232) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29293 total_published=23 dp_enq_bytes=33520
+I (211742) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (211752) diag: pipe[0] rx=34120 peak=6 overrun=0 tx=34120 drop=0 busy_timeout=0
+I (211762) diag: pipe[1] rx=34120 peak=1 overrun=0 tx=34120 drop=0 busy_timeout=0
+I (211762) diag: pipe[2] rx=33992 peak=4 overrun=0 tx=34120 drop=0 busy_timeout=0
+I (212492) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17411 total_published=23 dp_enq_bytes=34120
+I (212592) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=604 total_published=23 dp_enq_bytes=34120
+I (212702) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=561 total_published=23 dp_enq_bytes=34120
+I (213992) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=9053 total_published=23 dp_enq_bytes=34720
+I (214102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47499 total_published=23 dp_enq_bytes=34720
+I (214202) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=51371 total_published=23 dp_enq_bytes=34720
+I (215532) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14365 total_published=23 dp_enq_bytes=35320
+I (215632) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29368 total_published=23 dp_enq_bytes=35320
+I (215732) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=225 total_published=23 dp_enq_bytes=35320
+I (217372) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=56786 total_published=24 dp_enq_bytes=35920
+I (217482) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34325 total_published=24 dp_enq_bytes=35920
+I (217572) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45971 total_published=24 dp_enq_bytes=35920
+I (217692) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=4569 total_published=24 dp_enq_bytes=35920
+I (218942) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50967 total_published=24 dp_enq_bytes=36520
+I (219042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=32192 total_published=24 dp_enq_bytes=36520
+I (219112) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18798 total_published=24 dp_enq_bytes=36520
+I (220442) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=10806 total_published=24 dp_enq_bytes=37120
+I (220542) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18555 total_published=24 dp_enq_bytes=37120
+I (220652) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46866 total_published=24 dp_enq_bytes=37120
+I (221912) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=5392 total_published=24 dp_enq_bytes=37720
+I (222022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23995 total_published=24 dp_enq_bytes=37720
+I (222122) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50250 total_published=24 dp_enq_bytes=37720
+I (222532) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59816 total_published=24 dp_enq_bytes=38216
+I (222632) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34011 total_published=24 dp_enq_bytes=38320
+I (222732) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43838 total_published=24 dp_enq_bytes=38320
+W (226892) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=23488
+I (227212) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (227212) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (227302) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22201 total_published=25 dp_enq_bytes=38320
+I (229652) data_pipe: routes applied: uart1=0x4 ble=0x1 mqtt=0x2 (loopback=0)
+I (230782) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43407 total_published=25 dp_enq_bytes=38920
+I (230892) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57760 total_published=25 dp_enq_bytes=38920
+I (230992) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63585 total_published=25 dp_enq_bytes=38920
+I (231342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=64593 total_published=25 dp_enq_bytes=39520
+I (231442) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3665 total_published=25 dp_enq_bytes=39520
+I (231542) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=12189 total_published=25 dp_enq_bytes=39520
+I (232052) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=32642 total_published=25 dp_enq_bytes=40016
+I (232162) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7 total_published=25 dp_enq_bytes=40120
+I (232262) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46616 total_published=25 dp_enq_bytes=40120
+I (232732) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24908 total_published=25 dp_enq_bytes=40720
+I (232832) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22162 total_published=25 dp_enq_bytes=40720
+I (232932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13405 total_published=25 dp_enq_bytes=40720
+I (233342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27755 total_published=25 dp_enq_bytes=41320
+I (233452) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58603 total_published=25 dp_enq_bytes=41320
+I (233552) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=19502 total_published=25 dp_enq_bytes=41320
+I (234612) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13997 total_published=25 dp_enq_bytes=41920
+I (234712) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58189 total_published=25 dp_enq_bytes=41920
+I (234812) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40280 total_published=25 dp_enq_bytes=41920
+I (235192) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52294 total_published=25 dp_enq_bytes=42520
+I (235292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7008 total_published=25 dp_enq_bytes=42520
+I (235392) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27268 total_published=25 dp_enq_bytes=42520
+I (235852) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=31478 total_published=25 dp_enq_bytes=43120
+I (235942) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=61139 total_published=25 dp_enq_bytes=43120
+I (236042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53393 total_published=25 dp_enq_bytes=43120
+I (236522) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57484 total_published=25 dp_enq_bytes=43720
+I (236622) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=8747 total_published=25 dp_enq_bytes=43720
+I (236732) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=60389 total_published=25 dp_enq_bytes=43720
+I (237072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29705 total_published=25 dp_enq_bytes=44320
+I (237172) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=64121 total_published=25 dp_enq_bytes=44320
+I (237272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14793 total_published=26 dp_enq_bytes=44320
+I (237342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=4932 total_published=26 dp_enq_bytes=44320
+I (238302) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=11766 total_published=26 dp_enq_bytes=44920
+I (238402) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15428 total_published=26 dp_enq_bytes=44920
+I (238502) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52586 total_published=26 dp_enq_bytes=44920
+I (238912) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=56961 total_published=26 dp_enq_bytes=45520
+I (239012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46799 total_published=26 dp_enq_bytes=45520
+I (239122) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3211 total_published=26 dp_enq_bytes=45520
+I (239542) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20087 total_published=26 dp_enq_bytes=46120
+I (239632) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22180 total_published=26 dp_enq_bytes=46120
+I (239742) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49125 total_published=26 dp_enq_bytes=46120
+I (240152) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=30589 total_published=26 dp_enq_bytes=46720
+I (240242) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=60068 total_published=26 dp_enq_bytes=46720
+I (240342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22619 total_published=26 dp_enq_bytes=46720
+I (240822) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27235 total_published=26 dp_enq_bytes=47320
+I (240922) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47135 total_published=26 dp_enq_bytes=47320
+I (241022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=6757 total_published=26 dp_enq_bytes=47320
+I (241772) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (241782) diag: pipe[0] rx=47320 peak=6 overrun=0 tx=47320 drop=0 busy_timeout=0
+I (241792) diag: pipe[1] rx=47320 peak=1 overrun=0 tx=47320 drop=0 busy_timeout=0
+I (241792) diag: pipe[2] rx=47192 peak=4 overrun=0 tx=47320 drop=0 busy_timeout=0
+I (242102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47655 total_published=26 dp_enq_bytes=47920
+I (242192) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59491 total_published=26 dp_enq_bytes=47920
+I (242292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13709 total_published=26 dp_enq_bytes=47920
+I (242662) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=32717 total_published=26 dp_enq_bytes=48520
+I (242762) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40842 total_published=26 dp_enq_bytes=48520
+I (242872) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59875 total_published=26 dp_enq_bytes=48520
+I (243382) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23177 total_published=26 dp_enq_bytes=49120
+I (243482) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=36100 total_published=26 dp_enq_bytes=49120
+I (243582) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52085 total_published=26 dp_enq_bytes=49120
+I (243932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18593 total_published=26 dp_enq_bytes=49720
+I (244032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53712 total_published=26 dp_enq_bytes=49720
+I (244142) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=2988 total_published=26 dp_enq_bytes=49720
+I (244612) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25678 total_published=26 dp_enq_bytes=50320
+I (244722) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=16205 total_published=26 dp_enq_bytes=50320
+I (244772) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=1805 total_published=26 dp_enq_bytes=50320
+I (245732) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=60151 total_published=26 dp_enq_bytes=50920
+I (245842) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24922 total_published=26 dp_enq_bytes=50920
+I (245942) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43036 total_published=26 dp_enq_bytes=50920
+I (246352) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47552 total_published=26 dp_enq_bytes=51520
+I (246452) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23558 total_published=26 dp_enq_bytes=51520
+I (246552) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=61495 total_published=26 dp_enq_bytes=51520
+I (246962) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46588 total_published=26 dp_enq_bytes=52120
+I (247072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=6269 total_published=26 dp_enq_bytes=52120
+I (247172) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59431 total_published=26 dp_enq_bytes=52120
+I (247382) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28919 total_published=27 dp_enq_bytes=52632
+I (247582) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=32484 total_published=27 dp_enq_bytes=52632
+I (247692) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=32865 total_published=27 dp_enq_bytes=52720
+I (247782) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17922 total_published=27 dp_enq_bytes=52720
+I (248192) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=61516 total_published=27 dp_enq_bytes=53320
+I (248292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33384 total_published=27 dp_enq_bytes=53320
+I (248402) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59711 total_published=27 dp_enq_bytes=53320
+W (251912) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=24704
+I (252222) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (252222) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (253822) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20188 total_published=27 dp_enq_bytes=53920
+I (253932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=37128 total_published=27 dp_enq_bytes=53920
+I (254032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15335 total_published=27 dp_enq_bytes=53920
+I (254382) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=36290 total_published=27 dp_enq_bytes=54520
+I (254482) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22006 total_published=27 dp_enq_bytes=54520
+I (254572) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53055 total_published=27 dp_enq_bytes=54520
+I (255152) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49641 total_published=27 dp_enq_bytes=55120
+I (255262) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=5746 total_published=27 dp_enq_bytes=55120
+I (255362) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=10340 total_published=27 dp_enq_bytes=55120
+I (255712) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=51652 total_published=27 dp_enq_bytes=55720
+I (255802) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18049 total_published=27 dp_enq_bytes=55720
+I (255902) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3170 total_published=27 dp_enq_bytes=55720
+I (256382) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22010 total_published=27 dp_enq_bytes=56320
+I (256492) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=244 total_published=27 dp_enq_bytes=56320
+I (256532) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=26803 total_published=27 dp_enq_bytes=56320
+I (257342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=34237 total_published=28 dp_enq_bytes=56832
+I (257512) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3730 total_published=28 dp_enq_bytes=56832
+I (257552) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=54213 total_published=28 dp_enq_bytes=56920
+I (257652) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57140 total_published=28 dp_enq_bytes=56920
+I (258172) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58067 total_published=28 dp_enq_bytes=57520
+I (258272) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=54432 total_published=28 dp_enq_bytes=57520
+I (258362) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59621 total_published=28 dp_enq_bytes=57520
+I (258852) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46987 total_published=28 dp_enq_bytes=58120
+I (258942) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=21414 total_published=28 dp_enq_bytes=58120
+I (259052) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3167 total_published=28 dp_enq_bytes=58120
+I (259462) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=5588 total_published=28 dp_enq_bytes=58720
+I (259562) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=38347 total_published=28 dp_enq_bytes=58720
+I (259662) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=35643 total_published=28 dp_enq_bytes=58720
+I (260012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58130 total_published=28 dp_enq_bytes=59320
+I (260102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15634 total_published=28 dp_enq_bytes=59320
+I (260172) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27512 total_published=28 dp_enq_bytes=59320
+I (261302) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=58316 total_published=28 dp_enq_bytes=59920
+I (261442) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=15498 total_published=28 dp_enq_bytes=59920
+I (261502) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57589 total_published=28 dp_enq_bytes=59920
+I (261852) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=6848 total_published=28 dp_enq_bytes=60520
+I (261952) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17887 total_published=28 dp_enq_bytes=60520
+I (262052) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=19778 total_published=28 dp_enq_bytes=60520
+I (262572) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17409 total_published=28 dp_enq_bytes=61120
+I (262672) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53121 total_published=28 dp_enq_bytes=61120
+I (262772) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53912 total_published=28 dp_enq_bytes=61120
+I (263252) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=39356 total_published=28 dp_enq_bytes=61720
+I (263352) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=1488 total_published=28 dp_enq_bytes=61720
+I (263392) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17111 total_published=28 dp_enq_bytes=61720
+I (263802) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57580 total_published=28 dp_enq_bytes=62320
+I (263892) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=960 total_published=28 dp_enq_bytes=62320
+I (263962) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23066 total_published=28 dp_enq_bytes=62320
+I (264922) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46976 total_published=28 dp_enq_bytes=62920
+I (265022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63136 total_published=28 dp_enq_bytes=62920
+I (265122) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52593 total_published=28 dp_enq_bytes=62920
+I (265602) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14681 total_published=28 dp_enq_bytes=63520
+I (265652) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=60769 total_published=28 dp_enq_bytes=63520
+I (265742) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=42259 total_published=28 dp_enq_bytes=63520
+I (266152) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28694 total_published=28 dp_enq_bytes=64120
+I (266252) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17787 total_published=28 dp_enq_bytes=64120
+I (266362) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57355 total_published=28 dp_enq_bytes=64120
+I (266772) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52941 total_published=28 dp_enq_bytes=64720
+I (266862) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=10802 total_published=28 dp_enq_bytes=64720
+I (266932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63588 total_published=28 dp_enq_bytes=64720
+I (267282) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=38967 total_published=29 dp_enq_bytes=65320
+I (267352) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53944 total_published=29 dp_enq_bytes=65320
+I (267392) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=4317 total_published=29 dp_enq_bytes=65320
+I (267482) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=69 total_published=29 dp_enq_bytes=65320
+I (268512) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14515 total_published=29 dp_enq_bytes=65920
+I (268612) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50178 total_published=29 dp_enq_bytes=65920
+I (268712) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=4541 total_published=29 dp_enq_bytes=65920
+I (269082) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=37575 total_published=29 dp_enq_bytes=66520
+I (269182) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=41193 total_published=29 dp_enq_bytes=66520
+I (269292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=16921 total_published=29 dp_enq_bytes=66520
+I (269842) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25016 total_published=29 dp_enq_bytes=67120
+I (269932) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49788 total_published=29 dp_enq_bytes=67120
+I (270012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=19254 total_published=29 dp_enq_bytes=67120
+I (270352) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=31557 total_published=29 dp_enq_bytes=67720
+I (270452) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=1869 total_published=29 dp_enq_bytes=67720
+I (270552) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47169 total_published=29 dp_enq_bytes=67720
+I (270972) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=4130 total_published=29 dp_enq_bytes=68320
+I (271062) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46845 total_published=29 dp_enq_bytes=68320
+I (271162) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25054 total_published=29 dp_enq_bytes=68320
+I (271802) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (271812) diag: pipe[0] rx=68320 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (271822) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (271822) diag: pipe[2] rx=68192 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (274112) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (277382) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14375 total_published=30 dp_enq_bytes=68320
+W (277922) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=25695
+I (287352) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45593 total_published=31 dp_enq_bytes=68320
+I (296462) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (296462) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (297382) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=13834 total_published=32 dp_enq_bytes=68320
+I (301832) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (301842) diag: pipe[0] rx=68320 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (301852) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (301852) diag: pipe[2] rx=68192 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (303382) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (303402) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=56632 total_published=33 dp_enq_bytes=68320
+I (303422) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=1224 total_published=33 dp_enq_bytes=68320
+I (306492) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=21976 total_published=34 dp_enq_bytes=68320
+I (306562) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63919 total_published=34 dp_enq_bytes=68320
+I (313012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45032 total_published=35 dp_enq_bytes=68320
+I (313952) mqtt: rpc resp -> v1/devices/me/rpc/response/25: {"id":"dp07-final-config","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_b
+I (314072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63654 total_published=35 dp_enq_bytes=68320
+W (316842) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=20387
+I (322982) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=64312 total_published=36 dp_enq_bytes=68320
+I (331862) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (331872) diag: pipe[0] rx=68320 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (331882) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=68416 drop=0 busy_timeout=0
+I (331882) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (333012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=30540 total_published=37 dp_enq_bytes=68320
+I (335032) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (335032) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (343012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=6884 total_published=38 dp_enq_bytes=68320
+I (352982) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=45686 total_published=39 dp_enq_bytes=68320
+I (361892) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (361902) diag: pipe[0] rx=68320 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (361912) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=68416 drop=0 busy_timeout=0
+I (361912) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (363012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=1015 total_published=40 dp_enq_bytes=68320
+I (373012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=20527 total_published=41 dp_enq_bytes=68320
+I (382992) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28871 total_published=42 dp_enq_bytes=68320
+I (391922) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (391932) diag: pipe[0] rx=68320 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (391942) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=68416 drop=0 busy_timeout=0
+I (391942) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (393022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=9116 total_published=43 dp_enq_bytes=68320
+I (403022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49356 total_published=44 dp_enq_bytes=68320
+I (412992) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24291 total_published=45 dp_enq_bytes=68320
+I (421952) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (421962) diag: pipe[0] rx=73824 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (421972) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=73920 drop=0 busy_timeout=0
+I (421972) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (423032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=7475 total_published=46 dp_enq_bytes=68320
+I (432962) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=42855 total_published=47 dp_enq_bytes=68320
+I (442982) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27076 total_published=48 dp_enq_bytes=68320
+I (451982) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (451992) diag: pipe[0] rx=75744 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (452002) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=75840 drop=0 busy_timeout=0
+I (452002) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (453032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=44400 total_published=49 dp_enq_bytes=68320
+I (463022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=28290 total_published=50 dp_enq_bytes=68320
+I (473002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=51513 total_published=51 dp_enq_bytes=68320
+I (482012) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (482022) diag: pipe[0] rx=77664 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (482032) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=77760 drop=0 busy_timeout=0
+I (482032) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (483032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=18518 total_published=52 dp_enq_bytes=68320
+I (493032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=59514 total_published=53 dp_enq_bytes=68320
+I (502992) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=25922 total_published=54 dp_enq_bytes=68320
+I (512042) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (512052) diag: pipe[0] rx=79584 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (512062) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=79680 drop=0 busy_timeout=0
+I (512062) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (513042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=54698 total_published=55 dp_enq_bytes=68320
+I (523032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43828 total_published=56 dp_enq_bytes=68320
+I (533002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=10093 total_published=57 dp_enq_bytes=68320
+I (542072) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (542082) diag: pipe[0] rx=81504 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (542092) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=81600 drop=0 busy_timeout=0
+I (542092) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (543042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23728 total_published=58 dp_enq_bytes=68320
+I (553032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=19836 total_published=59 dp_enq_bytes=68320
+I (563002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49780 total_published=60 dp_enq_bytes=68320
+I (572112) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (572112) diag: pipe[0] rx=83424 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (572122) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=83520 drop=0 busy_timeout=0
+I (572132) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (573042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=50119 total_published=61 dp_enq_bytes=68320
+I (583042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=8704 total_published=62 dp_enq_bytes=68320
+I (593012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=16263 total_published=63 dp_enq_bytes=68320
+I (602202) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (602212) diag: pipe[0] rx=85344 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (602212) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=85440 drop=0 busy_timeout=0
+I (602222) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (603042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=41224 total_published=64 dp_enq_bytes=68320
+I (613042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17855 total_published=65 dp_enq_bytes=68320
+I (623002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=54273 total_published=66 dp_enq_bytes=68320
+I (632242) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (632252) diag: pipe[0] rx=87264 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (632262) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=87360 drop=0 busy_timeout=0
+I (632262) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (633052) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=12425 total_published=67 dp_enq_bytes=68320
+I (643042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24652 total_published=68 dp_enq_bytes=68320
+I (653012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=65335 total_published=69 dp_enq_bytes=68320
+I (662272) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (662282) diag: pipe[0] rx=87712 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (662292) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=87808 drop=0 busy_timeout=0
+I (662292) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (663042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=44836 total_published=70 dp_enq_bytes=68320
+I (673052) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=17758 total_published=71 dp_enq_bytes=68320
+I (683022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=53897 total_published=72 dp_enq_bytes=68320
+I (692302) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (692312) diag: pipe[0] rx=87712 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (692322) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=87808 drop=0 busy_timeout=0
+I (692322) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (693122) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33428 total_published=73 dp_enq_bytes=68320
+I (703052) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=36192 total_published=74 dp_enq_bytes=68320
+I (713022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=4855 total_published=75 dp_enq_bytes=68320
+I (722332) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (722342) diag: pipe[0] rx=91808 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (722352) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=91904 drop=0 busy_timeout=0
+I (722352) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (723052) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47598 total_published=76 dp_enq_bytes=68320
+I (733062) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=40585 total_published=77 dp_enq_bytes=68320
+I (743012) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22017 total_published=78 dp_enq_bytes=68320
+I (752362) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (752372) diag: pipe[0] rx=91808 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (752382) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=91904 drop=0 busy_timeout=0
+I (752382) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (753132) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=57881 total_published=79 dp_enq_bytes=68320
+I (763052) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=42976 total_published=80 dp_enq_bytes=68320
+I (773022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=36642 total_published=81 dp_enq_bytes=68320
+I (782392) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (782402) diag: pipe[0] rx=91808 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (782412) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=91904 drop=0 busy_timeout=0
+I (782412) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (783032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=14748 total_published=82 dp_enq_bytes=68320
+I (793002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=10691 total_published=83 dp_enq_bytes=68320
+I (803022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=44175 total_published=84 dp_enq_bytes=68320
+I (812422) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (812432) diag: pipe[0] rx=91808 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (812442) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=91904 drop=0 busy_timeout=0
+I (812442) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (813062) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=3295 total_published=85 dp_enq_bytes=68320
+I (823002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=61580 total_published=86 dp_enq_bytes=68320
+I (833032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=27780 total_published=87 dp_enq_bytes=68320
+I (842452) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (842462) diag: pipe[0] rx=95904 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (842472) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=96000 drop=0 busy_timeout=0
+I (842472) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (843062) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=8176 total_published=88 dp_enq_bytes=68320
+I (853002) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=61906 total_published=89 dp_enq_bytes=68320
+I (863032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=52028 total_published=90 dp_enq_bytes=68320
+I (872482) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (872492) diag: pipe[0] rx=95904 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (872502) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=96000 drop=0 busy_timeout=0
+I (872502) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (873032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24036 total_published=91 dp_enq_bytes=68320
+I (883072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=47965 total_published=92 dp_enq_bytes=68320
+I (893032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24512 total_published=93 dp_enq_bytes=68320
+I (902512) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (902522) diag: pipe[0] rx=95904 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (902532) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=96000 drop=0 busy_timeout=0
+I (902532) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (903072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=32165 total_published=94 dp_enq_bytes=68320
+I (913072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=61000 total_published=95 dp_enq_bytes=68320
+I (923042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=63078 total_published=96 dp_enq_bytes=68320
+I (932542) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (932552) diag: pipe[0] rx=95904 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (932562) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=96000 drop=0 busy_timeout=0
+I (932562) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (933072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=8711 total_published=97 dp_enq_bytes=68320
+I (943072) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49852 total_published=98 dp_enq_bytes=68320
+W (944892) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=609864
+I (946162) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (946162) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (953042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33396 total_published=99 dp_enq_bytes=68320
+W (953892) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=7732
+I (960012) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (960012) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (962572) diag: ble_tx blocks deferred=14 partial=0 resumed=14
+I (962582) diag: pipe[0] rx=100000 peak=6 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (962592) diag: pipe[1] rx=68320 peak=1 overrun=0 tx=100096 drop=0 busy_timeout=0
+I (962602) diag: pipe[2] rx=68288 peak=4 overrun=0 tx=68320 drop=0 busy_timeout=0
+I (963042) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=60459 total_published=100 dp_enq_bytes=68320
+W (967882) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=7873

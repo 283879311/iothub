@@ -1,0 +1,15 @@
+START ok True identity 7c370682c routes {'data_route_uart1': 2, 'data_route_ble': 5, 'data_route_mqtt': 2}
+MGMT t60_identity ok True lat 276.9 ms
+SAMPLE4096 t60_first ok True len 4096 fd None notifs 32 t 60.457
+PHASE1 True samples 239 sent 15296 got 15296 fd None notifs 239 dur 237.682
+MGMT min300 ok True lat 308.4 ms
+MGMT during_min360 ok True lat 322.9 ms
+SAMPLE4096 min360 ok True len 4096 fd None notifs 32 t 360.083
+MGMT min420 ok True lat 416.4 ms
+MGMT during_min480 ok True lat 242.3 ms
+SAMPLE4096 min480 ok True len 4096 fd None notifs 32 t 480.073
+MGMT min540 ok True lat 289.9 ms
+MGMT final_identity_600 ok True lat 260.6 ms
+SAMPLE4096 final_600 ok True len 4096 fd None notifs 32 t 600.749
+PLANNED_DISCONNECT elapsed 602.589 ident True sample True tail 0
+POST_VERIFY 7c370682c uptime 948402 mqtt True

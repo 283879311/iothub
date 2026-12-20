@@ -1,0 +1,4 @@
+CONCURRENCY_IDENTITY IotHub-C8E4 7c370682c
+RING E01A_UART-BLE-MQTT sent 90000 got 90000 fail 0 elapsed 91.62 admin 10 ok True
+RING E01B_UART-MQTT-BLE sent 90000 got 90000 fail 0 elapsed 42.48 admin 10 ok True
+SUMMARY {"E01A": {"ring": "E01A_UART-BLE-MQTT", "route": [2, 4, 1], "rounds_requested": 50, "rounds_sent": null, "total_sent_bytes": 90000, "total_got_bytes": 90000, "failures": 0, "route_still_active": true, "elapsed_s": 91.62, "admin_cmds": 10, "admin_all_ok": true, "admin_max_latency_ms": 725.7, "rounds_completed": 50}, "E01B": {"ring": "E01B_UART-MQTT-BLE", "route": [4, 1, 2], "rounds_requested": 50, "rounds_sent": null, "total_sent_bytes": 90000, "total_got_bytes": 90000, "failures": 0, "route_still_active": true, "elapsed_s": 42.48, "admin_cmds": 10, "admin_all_ok": true, "admin_max_latency_ms": 763.6, "rounds_completed": 50}, "failures": 0, "ble_reconnects": 6}
