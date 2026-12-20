@@ -46,6 +46,34 @@
 
 客户端按 `code` 判断，不依赖 `message` 文案。
 
+### 2.1 ThingsBoard MQTT 双向 RPC（DP-07）
+
+以下外层格式仅供 ThingsBoard RPC 使用。BLE CMD 和自定义 `iothub/rpc` 直接发送示例中 params 的对象内容。平台层 method 与 v1 命令名完全相同，params 必须包含完整的 v1 请求。普通 MQTT 来源权限适用。平台请求主题号与 v1 业务 id 分别关联，响应为原生 v1 响应。详见 [MQTT 架构第 4.3 节](../architecture/MQTT_架构与验收总览.md)。
+
+**路由示例**。在已隔离的测试环境中，先查询并保存现场配置。以下两条消息按顺序分别发送，第一条将 UART1 转到 BLE、BLE 转到 UART1、MQTT 转到 BLE，第二条回读路由和串口配置。
+
+```json
+{"method":"config.set","params":{"id":72,"version":"1.0","cmd":"config.set","args":{"patch":{"data_route_uart1":2,"data_route_ble":1,"data_route_mqtt":2}}}}
+```
+
+```json
+{"method":"config.get","params":{"id":"read-73","version":"1.0","cmd":"config.get","args":{"domains":["datapipe","uart"]}}}
+```
+
+单独改路由无需重启。检查 `data.datapipe.saved` 和 `effective`，同时核对回环覆盖及独占状态。与原生 v1 一样，应为同一 MQTT 通道的相邻请求留出至少 200 ms。
+
+**UART1 示例**。暂停工业通信后设置 19200 8N1。实际改参成功会安排设备重启。重连后用新请求查询驱动状态，并用 config.get 核对保存值。
+
+```json
+{"method":"config.set","params":{"id":"uart-74","version":"1.0","cmd":"config.set","args":{"patch":{"uart_baudrate":19200,"uart_data_bits":8,"uart_stop_bits":1,"uart_parity_mode":"none"}}}}
+```
+
+```json
+{"method":"uart.runtime","params":{"id":75,"version":"1.0","cmd":"uart.runtime","args":{}}}
+```
+
+返回 `effect=reboot` 表示保存后需重启。写请求超时可能已生效，先核对实际状态，再决定是否需要操作。试验结束后按原始快照恢复。方法与内部命令冲突时返回 `invalid_argument`，不执行配置写入。旧式裸 `method/params` 不支持。
+
 ## 3. 认证
 
 - `auth.login` 参数：`{"username","password"}`。

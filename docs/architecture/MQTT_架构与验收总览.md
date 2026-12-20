@@ -6,7 +6,7 @@
 ## 1. 职责与边界
 
 - 云端链路使用 ThingsBoard MQTT，承载遥测、共享属性/状态同步和受限 RPC。
-- 命令仅使用 v1；旧 v0 `method/params` 入口已删除。历史 v0 报文只作为拒绝路径证据。
+- 命令层仅执行 v1。ThingsBoard RPC 传输层支持直接传入 v1 或使用第 4.3 节的平台包装。裸 v0 参数和旧方法别名仍拒绝。
 - MQTT 来源遵循 command source policy，不拥有 BLE 专属的本地网络管理权限；配置域允许范围以 `contract/v1/` 和当前实现为准。
 - 配置持久化成功、Wi-Fi STA/IP 状态、MQTT 运行态连接状态是不同事实，不能互相替代。
 - MQTT 配置读取通过 C 锁快照，Wi-Fi 运行态通过 W 锁快照；两份快照先后独立取得，**不构成跨域原子快照**。
@@ -64,6 +64,28 @@
 ### 4.2 UART1 远程配置
 
 ThingsBoard 的 `v1/devices/me/rpc/request/<id>` 和自定义 `iothub/rpc` 均通过 v1 `config.set` 改参。串口参数变更并保存后，先尝试向 `v1/devices/me/rpc/response/<id>` 或 `iothub/rpc/resp` 发布回复，再安排延迟重启。事件任务不等待 PUBACK。若响应丢失，重连后先读取保存值和驱动值。原始数据主题和共享属性不作为改参入口，MQTT 仍不能调用 `uart.send`。参见[上位机协议](../protocol/BLE命令协议规范.md)第 4.3 节。
+
+### 4.3 ThingsBoard 双向 RPC（DP-07）
+
+[ThingsBoard RPC](https://thingsboard.io/docs/reference/mqtt-api/rpc/) 在 MQTT 主题中分配请求号，消息体使用 `method` 和 `params`。通过平台双向入口调用时，将完整的固件 v1 请求作为对象传入 `params`。例如在已验证的自建实例上，通过 `POST /api/rpc/twoway/{deviceUuid}` 发送下列只读请求。地址和认证由平台客户端管理。
+
+```json
+{"method":"config.get","params":{"id":"dp07-read","version":"1.0","cmd":"config.get","args":{"domains":["datapipe","uart"]}}}
+```
+
+平台以 `v1/devices/me/rpc/request/31` 下发时，固件回复 `v1/devices/me/rpc/response/31`。成功响应体直接包含 `id="dp07-read"`、`ok=true` 和 `data`，不再包一层 params。实际平台请求号由平台生成。业务 id 从内部请求读取，不使用外层 id 或主题号。HTTP 请求到达平台后仍须检查业务响应。
+
+| 路径 | 处理行为 |
+|---|---|
+| 原生 v1 | 顶层存在 version 即使用顶层，错误版本或格式不再尝试内层。自定义 MQTT 仅处理原生 v1 |
+| ThingsBoard 包装 | 仅当顶层缺少 version 时展开一层对象 params。要求 method 为字符串，按大小写与 params.cmd 完全一致。允许其他平台元数据 |
+| 无字符串版本 | 继续返回旧拒绝格式 `{"success":false,"error":"unsupported_version"}`，若顶层有数字 id 则随拒绝回显。旧参数、字符串化 JSON、递归包装均不执行 |
+| 已识别版本 | 检查完整载荷的 U+0000 转义及业务 id。命中或 id 非法时返回 invalid_argument，省略 id 且不占限频。继续使用同一个 200 ms MQTT 限频窗口，之后检查版本和命令。方法不符用 invalid_argument |
+| 指令执行 | `app_mqtt_execute_v1` 按 MQTT 权限调用原有分发器。不得借包装调用 BLE 专属命令或修改受限配置。原有回包、持久化和重启顺序保持 |
+
+分片组装和后端分流先于命令解析。请求主题后缀必须是一个非空层级。主题不匹配或 JSON 解析失败时不执行、不回包。共享属性和原始数据主题仍只进入各自的数据路径。适配器只借用 cJSON 子对象，结束时统一释放根对象，无二次序列化、额外接收队列或独立命令任务。载荷上限按整份消息计算。
+
+路由与串口调用示例见[协议说明](../protocol/BLE命令协议规范.md)第 2.1 节。回退至 DP-06B 时，原生 v1 可继续使用，平台包装请求将被拒绝。配置存储格式不变，回退固件不会还原已保存的字段。
 
 ## 5. 仍需保留的风险与证据
 

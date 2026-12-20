@@ -43,7 +43,7 @@ BLE CMD 与 ThingsBoard MQTT RPC 使用项目自己的 v1 JSON envelope：
 }
 ```
 
-- 仅接受 v1 封装；旧版 v0 `method/params`、旧方法别名和 `APP_CMD_V0_COMPAT` 回退路径已删除。
+- 命令使用 v1。ThingsBoard 双向 RPC 可将完整 v1 请求放在对象 `params` 内，外层 `method` 与 `params.cmd` 必须相同。详见 [MQTT 协议适配](docs/architecture/MQTT_架构与验收总览.md)第 4.3 节。BLE 与自定义 MQTT 仍直接发送 v1。旧 v0 调用保持拒绝。
 - `id` 用于请求/响应关联；成功结果与错误按当前 v1 命令协议返回。
 - `auth.login` 仅用于 BLE 本地会话；登录 token 是应用层鉴权，不等同于 BLE 链路加密。
 - MQTT 传输使用 ThingsBoard RPC topic（`v1/devices/me/rpc/request/+`）或自定义后端 topic。MQTT 可执行哪些命令由固件的 v1 命令表和来源策略共同决定，不应把“MQTT 已连接”理解为拥有 BLE 全部权限。

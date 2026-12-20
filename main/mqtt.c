@@ -955,8 +955,8 @@ static cJSON *app_mqtt_v1_ok(const app_cmd_v1_id_t *id, cJSON *result)
 
 /* MQTT v1 adapter: shared registry; transport keeps only framing/auth.
  * id 已在校验/限频/版本判断中统一使用,这里不再从 root 重新提取。 */
-static cJSON *app_mqtt_execute_v1(const cJSON *root, const app_cmd_v1_id_t *id,
-                                   app_cmd_result_t *out)
+static cJSON *app_mqtt_execute_v1(const cJSON *root, const cJSON *tb_wrapper,
+                                   const app_cmd_v1_id_t *id, app_cmd_result_t *out)
 {
     const cJSON *cmd_item = cJSON_GetObjectItemCaseSensitive(root, "cmd");
     const cJSON *args_item = cJSON_GetObjectItemCaseSensitive(root, "args");
@@ -970,6 +970,14 @@ static cJSON *app_mqtt_execute_v1(const cJSON *root, const app_cmd_v1_id_t *id,
         return app_mqtt_v1_error(id, "invalid_argument", "cmd/args required");
     }
     cmd = cmd_item->valuestring;
+    if (tb_wrapper != NULL) {
+        const cJSON *method = cJSON_GetObjectItemCaseSensitive(tb_wrapper, "method");
+
+        if (!cJSON_IsString(method) || method->valuestring == NULL ||
+            strcmp(method->valuestring, cmd) != 0) {
+            return app_mqtt_v1_error(id, "invalid_argument", "method must match params.cmd");
+        }
+    }
     ctx.auth_level = APP_CMD_AUTH_LOCAL_TOKEN;
 
     if (!app_cmd_v1_allowed(&ctx, cmd)) {
@@ -987,19 +995,39 @@ static cJSON *app_mqtt_execute_v1(const cJSON *root, const app_cmd_v1_id_t *id,
 
 static void app_mqtt_apply_command(const char *topic, const char *payload, int data_len)
 {
-    const char *rpc_prefix = APP_MQTT_TB_RPC_PREFIX;
-    const char *custom_rpc_topic = APP_MQTT_CUSTOM_RPC;
-    bool is_rpc = (topic != NULL && strncmp(topic, rpc_prefix, strlen(rpc_prefix)) == 0);
-    bool is_custom_rpc = (topic != NULL && strcmp(topic, custom_rpc_topic) == 0);
-    bool wants_response = is_rpc || is_custom_rpc;
+    const size_t prefix_len = sizeof(APP_MQTT_TB_RPC_PREFIX) - 1;
     char response_topic[128];
-    size_t payload_len = (data_len < 0) ? (payload != NULL ? strlen(payload) : 0)
-                                        : (size_t)data_len;
-    cJSON *root = cJSON_ParseWithLength(payload, payload_len);
-    const cJSON *version_item = NULL;
-    bool v1_envelope = false;
+    bool is_tb;
+    const cJSON *request;
+    const cJSON *version;
     app_cmd_v1_id_t id = {0};
+    app_cmd_result_t out = {0};
+    cJSON *resp = NULL;
+    cJSON *root;
+    int64_t now_ms;
+    size_t payload_len;
 
+    if (topic == NULL || payload == NULL) {
+        return;
+    }
+    is_tb = strncmp(topic, APP_MQTT_TB_RPC_PREFIX, prefix_len) == 0;
+    if (is_tb) {
+        /* 主题后缀由平台配对，不能替代 v1 的业务 id。 */
+        const char *request_id = topic + prefix_len;
+
+        if (*request_id == '\0' || strchr(request_id, '/') != NULL) {
+            return;
+        }
+        snprintf(response_topic, sizeof(response_topic),
+                 "v1/devices/me/rpc/response/%s", request_id);
+    } else if (strcmp(topic, APP_MQTT_CUSTOM_RPC) == 0) {
+        snprintf(response_topic, sizeof(response_topic), "%s/resp", APP_MQTT_CUSTOM_RPC);
+    } else {
+        return;
+    }
+
+    payload_len = data_len < 0 ? strlen(payload) : (size_t)data_len;
+    root = cJSON_ParseWithLength(payload, payload_len);
     if (root == NULL) {
         int preview_len = (int)payload_len;
 
@@ -1011,110 +1039,68 @@ static void app_mqtt_apply_command(const char *topic, const char *payload, int d
         return;
     }
 
-    version_item = cJSON_GetObjectItemCaseSensitive(root, "version");
-    v1_envelope = cJSON_IsString(version_item) && version_item->valuestring != NULL;
+    /* DP-07:只借用一层 params，root 始终持有整棵树。顶层只要有 version
+     * 就按原生请求校验，错误版本不得回退到内层执行。 */
+    request = root;
+    version = cJSON_GetObjectItemCaseSensitive(root, "version");
+    if (is_tb && version == NULL) {
+        const cJSON *params = cJSON_GetObjectItemCaseSensitive(root, "params");
 
-    /* v0 协议入口已彻底删除(2026-11-05):缺 version 一律拒绝。
-     * 保留 v0 形状的拒绝壳,旧客户端能看懂 "不被支持" 而不是解析失败;
-     * 与 BLE 侧一致,回带请求里的数值 id(RPC 主题里的 id 也要能对上)。 */
-    if (!v1_envelope) {
-        cJSON *resp = cJSON_CreateObject();
+        if (cJSON_IsObject(params)) {
+            request = params;
+            version = cJSON_GetObjectItemCaseSensitive(request, "version");
+        }
+    }
+    if (!cJSON_IsString(version) || version->valuestring == NULL) {
+        /* 未识别到 v1 时沿用旧拒绝格式，不将裸 method/params 当成命令。 */
         const cJSON *rej_id = cJSON_GetObjectItemCaseSensitive(root, "id");
 
+        resp = cJSON_CreateObject();
         if (resp != NULL) {
             if (cJSON_IsNumber(rej_id)) {
-                cJSON_AddNumberToObject(resp, "id", (double)rej_id->valuedouble);
+                cJSON_AddNumberToObject(resp, "id", rej_id->valuedouble);
             }
             cJSON_AddBoolToObject(resp, "success", false);
             cJSON_AddStringToObject(resp, "error", "unsupported_version");
-            if (is_rpc) {
-                snprintf(response_topic, sizeof(response_topic),
-                         "v1/devices/me/rpc/response/%s", topic + strlen(rpc_prefix));
-            } else if (is_custom_rpc) {
-                snprintf(response_topic, sizeof(response_topic), "%s/resp", custom_rpc_topic);
-            }
-            app_mqtt_publish_command_response(response_topic, resp);
         }
-        cJSON_Delete(resp);
-        cJSON_Delete(root);
-        return;
+        goto respond;
     }
 
-    if (is_rpc) {
-        snprintf(response_topic, sizeof(response_topic),
-                 "v1/devices/me/rpc/response/%s", topic + strlen(rpc_prefix));
-    } else if (is_custom_rpc) {
-        snprintf(response_topic, sizeof(response_topic), "%s/resp", custom_rpc_topic);
-    }
-
-    /* PROTO-ID-01:cJSON 已解析成功且确认为 v1 envelope;先看原始字节再碰 id。
-     * 命中 \u0000 或 id 非法时 invalid_argument 不占 200ms 配额
-     * (s_last_cmd_ms 只在通过本段后更新)。 */
+    /* PROTO-ID-01:检查整份原文，非法 id 和 U+0000 不回显 id，不占限频配额。 */
     if (app_cmd_v1_raw_has_nul_escape(payload, payload_len)) {
-        cJSON *v1resp = app_mqtt_v1_error(NULL, "invalid_argument",
-                                          "request contains U+0000");
-
-        if (wants_response && v1resp != NULL) {
-            app_mqtt_publish_command_response(response_topic, v1resp);
-        }
-        cJSON_Delete(v1resp);
-        cJSON_Delete(root);
-        return;
+        resp = app_mqtt_v1_error(NULL, "invalid_argument", "request contains U+0000");
+        goto respond;
     }
-    if (!app_cmd_v1_id_from_root(root, &id)) {
-        cJSON *v1resp = app_mqtt_v1_error(NULL, "invalid_argument", "id required");
-
-        if (wants_response && v1resp != NULL) {
-            app_mqtt_publish_command_response(response_topic, v1resp);
-        }
-        cJSON_Delete(v1resp);
-        cJSON_Delete(root);
-        return;
+    if (!app_cmd_v1_id_from_root(request, &id)) {
+        resp = app_mqtt_v1_error(NULL, "invalid_argument", "id required");
+        goto respond;
     }
 
-    /* 限频:5 次/秒(2026-10-15 用户决策:TB 界面连点会命中 1 次/秒,放宽仍可挡洪水)
-     * —— 只对 RPC 主题生效;attributes 响应等其它入站消息不占用也不触发限频。 */
-    if (is_rpc || is_custom_rpc) {
-        int64_t now_ms = esp_timer_get_time() / 1000;
-
-        if (now_ms - s_last_cmd_ms < 200) {
-            cJSON *resp;
-
-            ESP_LOGW(TAG, "cloud cmd rate limited (last=%lldms)", (long long)s_last_cmd_ms);
-            resp = app_mqtt_v1_error(&id, "rate_limited", "rate_limited");
-            if (wants_response && resp != NULL) {
-                app_mqtt_publish_command_response(response_topic, resp);
-            }
-            cJSON_Delete(resp);
-            cJSON_Delete(root);
-            return;
-        }
-        s_last_cmd_ms = now_ms;
+    /* 原生和平台包装共用 MQTT 的 200 ms 窗口。 */
+    now_ms = esp_timer_get_time() / 1000;
+    if (now_ms - s_last_cmd_ms < 200) {
+        ESP_LOGW(TAG, "cloud cmd rate limited (last=%lldms)", (long long)s_last_cmd_ms);
+        resp = app_mqtt_v1_error(&id, "rate_limited", "rate_limited");
+        goto respond;
+    }
+    s_last_cmd_ms = now_ms;
+    if (strcmp(version->valuestring, "1.0") != 0) {
+        resp = app_mqtt_v1_error(&id, "unsupported_version", version->valuestring);
+    } else {
+        resp = app_mqtt_execute_v1(request, request == root ? NULL : root, &id, &out);
     }
 
-    if (v1_envelope) {
-        cJSON *v1resp;
-        app_cmd_result_t out = {0};
-
-        if (strcmp(version_item->valuestring, "1.0") != 0) {
-            v1resp = app_mqtt_v1_error(&id, "unsupported_version", version_item->valuestring);
-        } else {
-            v1resp = app_mqtt_execute_v1(root, &id, &out);
-        }
-        if (wants_response && v1resp != NULL) {
-            app_mqtt_publish_command_response(response_topic, v1resp);
-        }
-        cJSON_Delete(v1resp);
-        cJSON_Delete(root);
-        /* 保存已经完成。先尝试发布回复，不能在 MQTT 事件任务中等待自己的 PUBACK。 */
-        if (out.reboot_after_response) {
-            app_reboot_schedule("mqtt_cmd_reboot");
-        }
-        return;
+respond:
+    if (resp != NULL) {
+        app_mqtt_publish_command_response(response_topic, resp);
     }
-
+    cJSON_Delete(resp);
+    cJSON_Delete(root);
+    /* 保存已经完成。先尝试发布回复，不能在 MQTT 事件任务中等待自己的 PUBACK。 */
+    if (out.reboot_after_response) {
+        app_reboot_schedule("mqtt_cmd_reboot");
+    }
 }
-
 
 /* TB 实时属性的 data 是一次性字节流，连接建立时不请求历史快照。 */
 static void app_mqtt_apply_shared_attrs(const cJSON *shared, uint32_t generation)
