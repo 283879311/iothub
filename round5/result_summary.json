@@ -16,7 +16,7 @@
  "stages": {
   "A": "PASS (15930a89a identity; DHCP/GOT_IP; MQTT TB 21883 connected; 70s boot clean; original route 2/5/2, UART 115200 8N1, TB config preserved)",
   "D3_long_session": "PASS under current host params 50ms/0/6000ms: single physical BLE connection host t_zero elapsed 1802.975s (device duration_ms=1808355); 60s silence PASS; UART->BLE 64B/s 598 samples 38272B exact over 597.004s with 598 notifications and zero GATT commands; 22/22 management commands success (max 1813.8ms during data); 11/11 4096B samples exact (9 with concurrent mgmt all success); final identity/4096 exact tail0; planned host disconnect reason 0x213; no idle terminate/unexpected disconnect/reconnect/reboot; pipe1 tx=83328=38272+11*4096, drop=0 busy_timeout=0; ble_tx deferred=53 partial=25 resumed=53.",
-  "D3_original_trigger": "NOT_COVERED: current host initial params 50ms/0/6000ms differ from Round2 45ms/0/420ms; bluez remove did not restore; adapter reset not performed due other active LE connection. No active param-update events observed; original 45/420 trigger not directly reproduced. See phase_r5_environment_override.md.",
+  "D3_original_trigger": "NOT_COVERED: current host initial params 50ms/0/6000ms differ from Round2 45ms/0/420ms; BlueZ device remove and adapter power off/on did not restore (persisted per-peer MGMT conn params from prior host experiment); original 45/420 trigger not directly reproduced. See phase_r5_environment_override.md.",
   "Data_regression": "PASS: 4096B x11 byte-exact; 64B x598 byte-exact; no missing/duplicate/extra; MQTT/network stayed online; no notify failed/msys out of mbufs/queue full.",
   "G": "PASS: post-session verify and final_verify_r5 overall_ok=true; build_sha 15930a89a, partition ota_0 valid used 1183552, TB selfhost 21883 connected, UART 115200 8N1, routes 2/5/2, loopback false, network selected match pre; MQTT telemetry fresh (age 8.9s)."
  },
@@ -132,5 +132,21 @@
   "network_selected_match_pre": true,
   "tb_latest_age_s": 8.9
  },
- "observation": "30-minute single-connection session itself provides online MQTT/BLE observation; no separate 10-minute observation required."
+ "observation": "30-minute single-connection session itself provides online MQTT/BLE observation; no separate 10-minute observation required.",
+ "host_param_environment": {
+  "round2_reference": {
+   "itvl_ms": 45,
+   "lat": 0,
+   "sup_ms": 420
+  },
+  "round5_actual": {
+   "itvl_us": 50000,
+   "lat": 0,
+   "sup_ms": 6000
+  },
+  "bluez_remove_restored": false,
+  "adapter_power_cycle_restored": false,
+  "probable_source": "kernel per-peer MGMT_LOAD_CONN_PARAM entry (30-50ms/0/6000ms) from prior host experiment; requires root to clear or host reboot",
+  "original_trigger_covered": false
+ }
 }

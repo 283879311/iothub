@@ -1,0 +1,3 @@
+I (4123512) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4123512) bt_gatts: conn params policy: central-led conn=0 itvl_us=50000 lat=0 sup=6000ms
+W (4129752) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6246
