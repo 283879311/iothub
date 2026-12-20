@@ -1,0 +1,68 @@
+== make -C tests/data_pipe run routes ==
+make: 进入目录“/tmp/dp07a-r2-20261220/fw/tests/data_pipe”
+mkdir -p build
+cc -I../../main -I../netcheck/lifecycle/stub -I../operation_host/stub -std=c11 -O2 -g -Wall -Wextra -Werror -pthread  -include pipe_hooks.h -c ../../main/data_pipe.c -o build/data_pipe.o
+cc -I../../main -I../netcheck/lifecycle/stub -I../operation_host/stub -std=c11 -O2 -g -Wall -Wextra -Werror -pthread  test_data_pipe.c build/data_pipe.o ../../main/mqtt_rx.c -o build/test_data_pipe
+timeout 30 build/test_data_pipe
+port 0 admitted 23040 B, overrun 232960 B
+port 1 admitted 3220 B, overrun 16780 B
+port 2 admitted 27000 B, overrun 573000 B
+PASS 64 route combinations, 192 inputs and 576 destination checks
+PASS data_pipe admission, isolation, MQTT, publication, fanout and concurrency
+mkdir -p build
+cc -Istub -include stub/sdkconfig.h -I../../main -I../netcheck/lifecycle/stub -I../operation_host/stub -I../../managed_components/espressif__cjson/cJSON -std=c11 -O2 -g -Wall -Wextra -Werror -pthread  test_route_config.c ../../main/config_apply.c ../../main/cfg_ipv4.c ../../main/cmd_data_routes.c ../../main/cmd_error.c ../../main/data_pipe.c ../../managed_components/espressif__cjson/cJSON/cJSON.c -lm -o build/test_route_config
+timeout 30 build/test_route_config
+PASS route patch, rollback, readback, restore, exclusivity and wire error
+make: 离开目录“/tmp/dp07a-r2-20261220/fw/tests/data_pipe”
+RC=0
+== make -C tests/uart_config run ==
+make: 进入目录“/tmp/dp07a-r2-20261220/fw/tests/uart_config”
+mkdir -p build
+python3 paths.py > build/paths.inc
+cc -Istub -I../data_pipe/stub -include ../data_pipe/stub/sdkconfig.h -I../../main -I../netcheck/lifecycle/stub -I../operation_host/stub -I../../managed_components/espressif__cjson/cJSON -Ibuild -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -ffunction-sections -fdata-sections  test_uart_config.c ../../managed_components/espressif__cjson/cJSON/cJSON.c ../../main/config_apply.c ../../main/cfg_ipv4.c ../../main/cmd_cfg_txn.c ../../main/cmd_context.c ../../main/cmd_policy.c ../../main/cmd_v1.c ../../main/cmd_v1_id.c ../../main/cmd_v1_id_json.c ../../main/cmd_error.c ../../main/cmd_uart.c ../../main/uart.c -Wl,--gc-sections -lm -o build/test_uart_config
+timeout 30 build/test_uart_config
+PASS DP-04 BLE, TB/custom RPC, persistence, runtime, invalid patches and 100 concurrent pairs
+make: 离开目录“/tmp/dp07a-r2-20261220/fw/tests/uart_config”
+RC=0
+== make -C tests/gateway run ==
+make: 进入目录“/tmp/dp07a-r2-20261220/fw/tests/gateway”
+mkdir -p build
+python3 ../uart_config/paths.py > build/paths.inc
+mkdir -p build
+python3 paths.py > build/transport.inc
+cc -Istub -I../uart_config -I../uart_config/stub -I../data_pipe/stub -include ../data_pipe/stub/sdkconfig.h -I../../main -I../netcheck/lifecycle/stub -I../operation_host/stub -I../../managed_components/espressif__cjson/cJSON -Ibuild -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -ffunction-sections -fdata-sections  test_gateway.c ../../managed_components/espressif__cjson/cJSON/cJSON.c ../../main/config_apply.c ../../main/cfg_ipv4.c ../../main/cmd_cfg_txn.c ../../main/cmd_context.c ../../main/cmd_policy.c ../../main/cmd_v1.c ../../main/cmd_v1_id.c ../../main/cmd_v1_id_json.c ../../main/cmd_error.c ../../main/cmd_uart.c ../../main/uart.c ../../main/cmd_data_routes.c ../../main/transport_ble.c ../../main/mqtt_rx.c ../../main/mqtt_event.c ../../main/data_pipe.c -Wl,--gc-sections -lcrypto -lm -o build/test_gateway
+timeout 40 build/test_gateway
+PASS 36 paths (6 directions x 20/256/600 B x 2 backends), including silent destinations
+PASS 10 x 4096 B each way, transient UART ring and MQTT outbox pressure
+BLE ENOMEM at notify 31: 4096/4096 B
+BLE ENOMEM at notify 32: 4096/4096 B
+PASS 30x4096 MQTT -> BLE+UART, no repeated prefix or fan-out
+PASS 30x4096 UART -> BLE with CMD replies under simulated pool pressure
+PASS disconnect, DATA unsubscribe, reused handle and A-B-A drop old tail
+PASS allocation/append/notify pressure, tick wrap and 3 B timeout
+PASS BLE preserves block boundaries across sources while UART and MQTT progress
+PASS UART 8192 B overload, bounded admission, CMD and clean recovery
+PASS UART 120 B short reads, 4096 B BLE, timed tail and partial cutovers
+PASS MQTT fragments across BLE subscription and connection changes, UART intact
+PASS UART read, ring backlog and first fresh data across route changes
+PASS held A-B-A generation, independent output and no replay of UART short write
+PASS simultaneous UART/MQTT pressure, both recovery orders, no duplicate fan-out
+PASS -2 rollback, terminal failure, timer pressure and reconnect
+notify: accepted 20 B, tx delta 20, drop delta 236
+initial attribute snapshot -> UART 0 B
+PASS route change: 600 B mid-assembly rejected, 256 B queued retired; BLE and MQTT recovery
+PASS congestion: BLE/MQTT rejected 20/600 B, peak slots 8/4/4
+PASS congested outbox and UART TX, unaffected fan-out and clean recovery
+PASS 100 three-source bursts + control, 180000 B matched with no loss
+PASS mock startup reload, 9600 8E1, UART/MQTT both directions, single UART reader
+PASS 256+224+120 timer overlap, no local duplicate, repeated inputs preserved
+PASS 256+224+120 timer overlap, no local duplicate, repeated inputs preserved
+PASS DP-05 Host gateway integration
+make: 离开目录“/tmp/dp07a-r2-20261220/fw/tests/gateway”
+RC=0
+== python3 tests/data_pipe/test_routes_contract.py ==
+PASS DP-03 v1 sources, fields, guard error and protocol examples
+RC=0
+== python3 tests/uart_config/test_contract.py ==
+PASS DP-04 v1 JSON, sources, errors, UART fields, reboot effect and examples
+RC=0

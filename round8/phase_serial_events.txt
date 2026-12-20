@@ -1,0 +1,433 @@
+I (91612) diag: heap free=42656 min=35352 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (91612) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (91622) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91632) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91632) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (113872) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (113872) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (114412) bt_gatts: data TX subscribe on (handle=5)
+I (117252) ble_cmd: rx v1 cmd=config.set id=2
+I (117272) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (120802) bt_gatts: data TX subscribe off (handle=5)
+W (120802) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6929
+I (121642) diag: heap free=42656 min=35352 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (121652) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (121662) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121662) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121672) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121712) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (121712) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (122202) bt_gatts: data TX subscribe on (handle=5)
+I (141952) bt_gatts: data TX subscribe off (handle=5)
+W (141952) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=20243
+I (143032) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (143032) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (143572) bt_gatts: data TX subscribe on (handle=5)
+I (151682) diag: heap free=42848 min=35352 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=6759 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (151682) diag: ble_tx blocks deferred=41 partial=0 resumed=41
+I (151692) diag: pipe[0] rx=65536 peak=5 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151702) diag: pipe[1] rx=0 peak=0 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (151702) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (157832) bt_gatts: data TX subscribe off (handle=5)
+W (157832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=14806
+I (158782) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (158782) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (159502) bt_gatts: data TX subscribe on (handle=5)
+I (174802) bt_gatts: data TX subscribe off (handle=5)
+W (174802) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=16017
+I (181712) diag: heap free=42848 min=35352 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (181712) diag: ble_tx blocks deferred=41 partial=0 resumed=41
+I (181722) diag: pipe[0] rx=122880 peak=5 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181732) diag: pipe[1] rx=0 peak=0 overrun=0 tx=122880 drop=0 busy_timeout=0
+I (181732) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211202) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (211212) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (211742) diag: heap free=42848 min=35352 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (211742) diag: ble_tx blocks deferred=41 partial=0 resumed=41
+I (211752) diag: pipe[0] rx=122880 peak=5 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211762) diag: pipe[1] rx=0 peak=0 overrun=0 tx=122880 drop=0 busy_timeout=0
+I (211762) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (212372) bt_gatts: data TX subscribe on (handle=5)
+I (217192) ble_cmd: rx v1 cmd=config.set id=3
+I (217812) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (220052) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (220052) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-set-0-1797755226978","ok":true,"data":{"success":true,"changed":["data_route_uart1","data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_re
+I (220662) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (220662) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-sw-0-1797755227651","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollb
+I (222092) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (222092) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-set-1-1797755229053","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (222712) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (222712) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-sw-1-1797755229692","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollb
+I (224482) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (224482) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-set-2-1797755231394","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (225172) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (225172) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-sw-2-1797755232149","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollb
+I (229832) bt_gatts: data TX subscribe off (handle=5)
+W (229832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=18627
+I (230282) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (230292) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (230822) bt_gatts: data TX subscribe on (handle=5)
+I (233392) ble_cmd: rx v1 cmd=config.set id=1
+I (235522) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (235532) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05b-sw-0-1797755242539","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (238032) ble_cmd: rx v1 cmd=config.set id=4
+I (238052) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (239572) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (239582) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05b-sw-1-1797755246546","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (241772) diag: heap free=42772 min=35352 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=48 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (241772) diag: ble_tx blocks deferred=42 partial=0 resumed=41
+I (241782) diag: pipe[0] rx=122880 peak=5 overrun=0 tx=9472 drop=0 busy_timeout=0
+I (241792) diag: pipe[1] rx=0 peak=0 overrun=0 tx=128125 drop=3 busy_timeout=0
+I (241792) diag: pipe[2] rx=21120 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241892) ble_cmd: rx v1 cmd=config.set id=6
+I (241912) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (243492) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (243502) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05b-sw-2-1797755250502","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (245852) ble_cmd: rx v1 cmd=config.set id=8
+I (245872) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (250812) bt_gatts: data TX subscribe off (handle=5)
+W (250812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=20525
+I (251212) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (251212) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (251752) bt_gatts: data TX subscribe on (handle=5)
+I (254182) ble_cmd: rx v1 cmd=config.set id=1
+I (258812) bt_gatts: data TX subscribe off (handle=5)
+W (258812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=7604
+I (259712) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (259712) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (260252) bt_gatts: data TX subscribe on (handle=5)
+I (265832) bt_gatts: data TX subscribe off (handle=5)
+W (265832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6117
+I (266242) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (266242) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (266782) bt_gatts: data TX subscribe on (handle=5)
+I (269392) ble_cmd: rx v1 cmd=config.set id=1
+I (271802) diag: heap free=42772 min=35352 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=1647 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (271802) diag: ble_tx blocks deferred=42 partial=0 resumed=41
+I (271812) diag: pipe[0] rx=122880 peak=5 overrun=0 tx=9600 drop=0 busy_timeout=0
+I (271822) diag: pipe[1] rx=0 peak=0 overrun=0 tx=137981 drop=3 busy_timeout=0
+I (271822) diag: pipe[2] rx=33664 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (272802) bt_gatts: data TX subscribe off (handle=5)
+W (272812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6570
+I (273842) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (273842) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (274392) bt_gatts: data TX subscribe on (handle=5)
+I (279782) bt_gatts: data TX subscribe off (handle=5)
+W (279782) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5942
+I (280192) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (280192) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (280772) bt_gatts: data TX subscribe on (handle=5)
+I (283562) ble_cmd: rx v1 cmd=config.set id=1
+I (286802) bt_gatts: data TX subscribe off (handle=5)
+W (286802) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6610
+I (287892) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (287892) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (288472) bt_gatts: data TX subscribe on (handle=5)
+I (293822) bt_gatts: data TX subscribe off (handle=5)
+W (293822) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5931
+I (294232) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (294232) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (294812) bt_gatts: data TX subscribe on (handle=5)
+I (297382) ble_cmd: rx v1 cmd=config.set id=1
+I (299452) bt_gatts: data TX subscribe off (handle=5)
+I (300252) bt_gatts: data TX subscribe on (handle=5)
+I (301832) diag: heap free=41276 min=35352 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=2924 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (301832) diag: ble_tx blocks deferred=42 partial=0 resumed=41
+I (301842) diag: pipe[0] rx=122880 peak=5 overrun=0 tx=9600 drop=0 busy_timeout=0
+I (301852) diag: pipe[1] rx=0 peak=0 overrun=0 tx=144765 drop=1795 busy_timeout=0
+I (301852) diag: pipe[2] rx=42240 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (302512) bt_gatts: data TX subscribe off (handle=5)
+I (303222) bt_gatts: data TX subscribe on (handle=5)
+I (305482) bt_gatts: data TX subscribe off (handle=5)
+I (306332) bt_gatts: data TX subscribe on (handle=5)
+I (310832) bt_gatts: data TX subscribe off (handle=5)
+W (310832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=16603
+I (311282) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (311282) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (311772) bt_gatts: data TX subscribe on (handle=5)
+I (314612) ble_cmd: rx v1 cmd=config.set id=1
+I (314672) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (317762) bt_gatts: data TX subscribe off (handle=5)
+W (317762) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6479
+I (321952) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (321952) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (322482) bt_gatts: data TX subscribe on (handle=5)
+I (325862) ble_cmd: rx v1 cmd=config.set id=3
+I (325882) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x3 (loopback=0)
+I (327072) bt_gatts: data TX subscribe off (handle=5)
+I (327702) bt_gatts: data TX subscribe on (handle=5)
+I (329952) bt_gatts: data TX subscribe off (handle=5)
+I (330452) bt_gatts: data TX subscribe on (handle=5)
+I (331862) diag: heap free=42772 min=35352 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=5098 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (331862) diag: ble_tx blocks deferred=42 partial=0 resumed=41
+I (331872) diag: pipe[0] rx=122880 peak=5 overrun=0 tx=17920 drop=0 busy_timeout=0
+I (331882) diag: pipe[1] rx=0 peak=0 overrun=0 tx=149754 drop=13574 busy_timeout=0
+I (331882) diag: pipe[2] rx=59008 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (332652) bt_gatts: data TX subscribe off (handle=5)
+I (333242) bt_gatts: data TX subscribe on (handle=5)
+I (335812) bt_gatts: data TX subscribe off (handle=5)
+I (336252) bt_gatts: data TX subscribe on (handle=5)
+I (338702) bt_gatts: data TX subscribe off (handle=5)
+I (339182) bt_gatts: data TX subscribe on (handle=5)
+I (341672) bt_gatts: data TX subscribe off (handle=5)
+I (342372) bt_gatts: data TX subscribe on (handle=5)
+I (346832) bt_gatts: data TX subscribe off (handle=5)
+W (346832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=24883
+I (347322) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (347322) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (347952) bt_gatts: data TX subscribe on (handle=5)
+I (349802) ble_cmd: rx v1 cmd=config.set id=1
+I (353802) bt_gatts: data TX subscribe off (handle=5)
+W (353802) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6481
+I (354802) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (354802) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (355332) bt_gatts: data TX subscribe on (handle=5)
+I (359832) bt_gatts: data TX subscribe off (handle=5)
+W (359832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5035
+I (360332) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (360332) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (360872) bt_gatts: data TX subscribe on (handle=5)
+I (361892) diag: heap free=42772 min=35352 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=255 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (361892) diag: ble_tx blocks deferred=42 partial=0 resumed=41
+I (361902) diag: pipe[0] rx=122880 peak=5 overrun=0 tx=39168 drop=0 busy_timeout=0
+I (361912) diag: pipe[1] rx=0 peak=0 overrun=0 tx=159476 drop=25100 busy_timeout=0
+I (361912) diag: pipe[2] rx=80256 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (362852) ble_cmd: rx v1 cmd=config.set id=1
+I (366812) bt_gatts: data TX subscribe off (handle=5)
+W (366812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6477
+I (367762) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (367762) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (368342) bt_gatts: data TX subscribe on (handle=5)
+I (372792) bt_gatts: data TX subscribe off (handle=5)
+W (372792) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5033
+I (373332) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (373332) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (373922) bt_gatts: data TX subscribe on (handle=5)
+I (376222) ble_cmd: rx v1 cmd=config.set id=1
+I (379812) bt_gatts: data TX subscribe off (handle=5)
+W (379812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6480
+I (380902) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (380902) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (381432) bt_gatts: data TX subscribe on (handle=5)
+I (385802) bt_gatts: data TX subscribe off (handle=5)
+W (385802) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=4904
+I (386252) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (386252) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (386792) bt_gatts: data TX subscribe on (handle=5)
+I (388592) ble_cmd: rx v1 cmd=config.set id=1
+I (388612) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (391832) bt_gatts: data TX subscribe off (handle=5)
+W (391832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5579
+I (391922) diag: heap free=42772 min=35352 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (391922) diag: ble_tx blocks deferred=43 partial=0 resumed=42
+I (391932) diag: pipe[0] rx=122880 peak=5 overrun=0 tx=47616 drop=0 busy_timeout=0
+I (391942) diag: pipe[1] rx=0 peak=0 overrun=0 tx=167924 drop=25100 busy_timeout=0
+I (391942) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (398582) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (398582) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (399072) bt_gatts: data TX subscribe on (handle=5)
+I (402722) ble_cmd: rx v1 cmd=config.set id=3
+I (402742) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (403952) ble_cmd: rx v1 cmd=config.set id=fast-1797755410967-5
+I (404012) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (409112) ble_cmd: rx v1 cmd=config.set id=6
+I (409132) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (410562) ble_cmd: rx v1 cmd=config.set id=fast-1797755417585-8
+I (410582) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (416132) ble_cmd: rx v1 cmd=config.set id=9
+I (416152) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (417402) ble_cmd: rx v1 cmd=config.set id=fast-1797755424389-11
+I (417462) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (421802) ble_cmd: rx v1 cmd=config.set id=12
+I (421822) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (421952) diag: heap free=42772 min=35352 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=146 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (421962) diag: ble_tx blocks deferred=43 partial=0 resumed=42
+I (421962) diag: pipe[0] rx=134951 peak=5 overrun=0 tx=47616 drop=0 busy_timeout=0
+I (421972) diag: pipe[1] rx=0 peak=0 overrun=0 tx=171505 drop=25103 busy_timeout=0
+I (421982) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=8231 drop=0 busy_timeout=0
+I (423022) ble_cmd: rx v1 cmd=config.set id=fast-1797755430068-14
+I (423032) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (423252) ble_cmd: rx v1 cmd=config.set id=fast-1797755430309-15
+I (423262) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (425582) ble_cmd: rx v1 cmd=config.set id=16
+I (426932) ble_cmd: rx v1 cmd=config.set id=fast-1797755433978-18
+I (426992) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (427292) ble_cmd: rx v1 cmd=config.set id=fast-1797755434326-19
+I (427312) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (429582) ble_cmd: rx v1 cmd=config.set id=20
+I (430852) ble_cmd: rx v1 cmd=config.set id=fast-1797755437898-22
+I (430862) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (431122) ble_cmd: rx v1 cmd=config.set id=fast-1797755438139-23
+I (431132) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (451992) diag: heap free=42772 min=35352 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=20874 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (451992) diag: ble_tx blocks deferred=43 partial=0 resumed=42
+I (452002) diag: pipe[0] rx=136340 peak=5 overrun=0 tx=47616 drop=0 busy_timeout=0
+I (452012) diag: pipe[1] rx=0 peak=0 overrun=0 tx=172654 drop=25106 busy_timeout=0
+I (452012) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=8468 drop=0 busy_timeout=0
+I (453122) ble_cmd: rx v1 cmd=config.set id=24
+I (478592) ble_cmd: rx v1 cmd=config.set id=26
+I (478652) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (482022) diag: heap free=42772 min=35284 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=2668 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (482032) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (482032) diag: pipe[0] rx=181396 peak=6 overrun=0 tx=47616 drop=0 busy_timeout=0
+I (482042) diag: pipe[1] rx=0 peak=0 overrun=0 tx=213614 drop=25106 busy_timeout=0
+I (482052) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=12564 drop=0 busy_timeout=0
+I (512052) diag: heap free=42772 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=7534 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (512052) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (512062) diag: pipe[0] rx=218260 peak=6 overrun=0 tx=47616 drop=0 busy_timeout=0
+I (512072) diag: pipe[1] rx=0 peak=0 overrun=0 tx=213614 drop=25106 busy_timeout=0
+I (512072) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=49428 drop=0 busy_timeout=0
+I (513462) ble_cmd: rx v1 cmd=config.set id=29
+I (513482) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (517822) bt_gatts: data TX subscribe off (handle=5)
+W (517832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=119250
+I (522062) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (522062) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (522732) bt_gatts: data TX subscribe on (handle=5)
+I (526822) bt_gatts: data TX subscribe off (handle=5)
+W (526832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=4764
+I (527452) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (527452) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (527952) bt_gatts: data TX subscribe on (handle=5)
+I (529802) ble_cmd: rx v1 cmd=config.set id=1
+I (529812) data_pipe: routes applied: uart1=0x2 ble=0x4 mqtt=0x1 (loopback=0)
+I (542082) diag: heap free=42772 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=898 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (542102) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (542112) diag: pipe[0] rx=222972 peak=6 overrun=0 tx=51816 drop=0 busy_timeout=0
+I (542112) diag: pipe[1] rx=4200 peak=1 overrun=0 tx=218326 drop=25106 busy_timeout=0
+I (542122) diag: pipe[2] rx=92904 peak=4 overrun=0 tx=53628 drop=0 busy_timeout=0
+I (552792) bt_gatts: data TX subscribe off (handle=5)
+W (552792) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=25336
+I (553432) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (553432) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (553872) bt_gatts: data TX subscribe on (handle=5)
+I (572132) diag: heap free=42576 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=530 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (572142) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (572142) diag: pipe[0] rx=232060 peak=6 overrun=0 tx=61416 drop=0 busy_timeout=0
+I (572152) diag: pipe[1] rx=13800 peak=1 overrun=0 tx=227414 drop=25106 busy_timeout=0
+I (572162) diag: pipe[2] rx=102504 peak=4 overrun=0 tx=63228 drop=0 busy_timeout=0
+I (577812) bt_gatts: data TX subscribe off (handle=5)
+W (577812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=24383
+I (578312) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (578312) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (578802) bt_gatts: data TX subscribe on (handle=5)
+I (602222) diag: heap free=42772 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=2628 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (602232) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (602242) diag: pipe[0] rx=241060 peak=6 overrun=0 tx=70416 drop=0 busy_timeout=0
+I (602242) diag: pipe[1] rx=22800 peak=1 overrun=0 tx=236414 drop=25106 busy_timeout=0
+I (602252) diag: pipe[2] rx=111504 peak=4 overrun=0 tx=72228 drop=0 busy_timeout=0
+I (602832) bt_gatts: data TX subscribe off (handle=5)
+W (602832) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=24523
+I (603242) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (603242) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (603772) bt_gatts: data TX subscribe on (handle=5)
+I (626812) bt_gatts: data TX subscribe off (handle=5)
+W (626812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=23578
+I (627402) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (627402) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (627942) bt_gatts: data TX subscribe on (handle=5)
+I (630012) ble_cmd: rx v1 cmd=config.set id=1
+I (630032) data_pipe: routes applied: uart1=0x4 ble=0x1 mqtt=0x2 (loopback=0)
+I (632282) diag: heap free=40144 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=154 role=ble mqtt_outbox=411 mqtt_shed=0 pipe_yield=0
+I (632282) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (632292) diag: pipe[0] rx=249460 peak=6 overrun=0 tx=78456 drop=0 busy_timeout=0
+I (632302) diag: pipe[1] rx=30840 peak=1 overrun=0 tx=244814 drop=25106 busy_timeout=0
+I (632302) diag: pipe[2] rx=119904 peak=4 overrun=0 tx=80628 drop=0 busy_timeout=0
+I (650752) bt_gatts: data TX subscribe off (handle=5)
+W (650752) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=23352
+I (651122) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (651122) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (651652) bt_gatts: data TX subscribe on (handle=5)
+I (662312) diag: heap free=42056 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=259 role=ble mqtt_outbox=580 mqtt_shed=0 pipe_yield=0
+I (662312) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (662322) diag: pipe[0] rx=263772 peak=6 overrun=0 tx=92616 drop=0 busy_timeout=0
+I (662332) diag: pipe[1] rx=45000 peak=1 overrun=0 tx=258614 drop=25106 busy_timeout=0
+I (662332) diag: pipe[2] rx=133704 peak=4 overrun=0 tx=94940 drop=0 busy_timeout=0
+I (675782) bt_gatts: data TX subscribe off (handle=5)
+W (675782) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=24662
+I (676492) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (676492) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (677032) bt_gatts: data TX subscribe on (handle=5)
+I (692342) diag: heap free=42772 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=5 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (692342) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (692352) diag: pipe[0] rx=277660 peak=6 overrun=0 tx=107016 drop=0 busy_timeout=0
+I (692362) diag: pipe[1] rx=59400 peak=1 overrun=0 tx=273014 drop=25106 busy_timeout=0
+I (692362) diag: pipe[2] rx=148104 peak=4 overrun=0 tx=108828 drop=0 busy_timeout=0
+I (695982) ble_cmd: rx v1 cmd=config.set id=5
+I (696032) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (699802) bt_gatts: data TX subscribe off (handle=5)
+W (699802) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=23311
+I (705472) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (705472) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (706062) bt_gatts: data TX subscribe on (handle=5)
+I (711462) ble_cmd: rx v1 cmd=config.set id=4
+I (711982) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (720812) bt_gatts: data TX subscribe off (handle=5)
+W (720822) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=15350
+I (722372) diag: heap free=42640 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (722372) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (722382) diag: pipe[0] rx=278260 peak=6 overrun=0 tx=107616 drop=0 busy_timeout=0
+I (722392) diag: pipe[1] rx=60000 peak=1 overrun=0 tx=273614 drop=25106 busy_timeout=0
+I (722392) diag: pipe[2] rx=148704 peak=4 overrun=0 tx=109428 drop=0 busy_timeout=0
+I (749802) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (749802) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (750332) bt_gatts: data TX subscribe on (handle=5)
+I (752402) diag: heap free=42640 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=84 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (752402) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (752412) diag: pipe[0] rx=278260 peak=6 overrun=0 tx=107616 drop=0 busy_timeout=0
+I (752422) diag: pipe[1] rx=60000 peak=1 overrun=0 tx=273614 drop=25106 busy_timeout=0
+I (752422) diag: pipe[2] rx=148704 peak=4 overrun=0 tx=109428 drop=0 busy_timeout=0
+I (754162) ble_cmd: rx v1 cmd=config.set id=3
+I (754792) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (757362) ble_cmd: rx v1 cmd=config.set id=6
+I (757372) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (759632) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (759632) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r2-cr02-idle0_to_mqtt-1797755766568","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fal
+I (761532) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (761532) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r2-cr02-idle0_to_ble-1797755768447","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fals
+I (763522) ble_cmd: rx v1 cmd=config.set id=8
+I (765532) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (765532) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r2-cr02-idle1_to_mqtt-1797755772460","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fal
+I (767372) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (767372) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r2-cr02-idle1_to_ble-1797755774393","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fals
+I (769372) ble_cmd: rx v1 cmd=config.set id=10
+I (771292) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (771292) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r2-cr02-idle2_to_mqtt-1797755778264","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fal
+I (773212) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (773212) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r2-cr02-idle2_to_ble-1797755780192","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fals
+I (775182) ble_cmd: rx v1 cmd=config.set id=12
+I (776442) ble_cmd: rx v1 cmd=config.set id=fast-1797755783487-14
+I (776472) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x1 (loopback=0)
+I (778872) ble_cmd: rx v1 cmd=config.set id=15
+I (778882) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (780892) ble_cmd: rx v1 cmd=config.set id=17
+I (782202) ble_cmd: rx v1 cmd=config.set id=fast-1797755789247-19
+I (782262) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x1 (loopback=0)
+I (782432) diag: heap free=42780 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=234 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (782432) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (782442) diag: pipe[0] rx=280612 peak=6 overrun=0 tx=107616 drop=0 busy_timeout=0
+I (782452) diag: pipe[1] rx=60000 peak=1 overrun=0 tx=275582 drop=25106 busy_timeout=0
+I (782452) diag: pipe[2] rx=148704 peak=4 overrun=0 tx=109812 drop=0 busy_timeout=0
+I (784722) ble_cmd: rx v1 cmd=config.set id=20
+I (784742) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (786832) ble_cmd: rx v1 cmd=config.set id=22
+I (788092) ble_cmd: rx v1 cmd=config.set id=fast-1797755795145-24
+I (788112) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x1 (loopback=0)
+I (790572) ble_cmd: rx v1 cmd=config.set id=25
+I (790592) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (792462) ble_cmd: rx v1 cmd=config.set id=27
+I (792512) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (796772) bt_gatts: data TX subscribe off (handle=5)
+W (796772) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=46977
+I (800692) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (800692) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (801322) bt_gatts: data TX subscribe on (handle=5)
+I (806812) ble_cmd: rx v1 cmd=config.set id=4
+I (807382) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (812512) diag: heap free=42784 min=35240 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=256 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (812522) diag: ble_tx blocks deferred=108 partial=3 resumed=107
+I (812522) diag: pipe[0] rx=281596 peak=6 overrun=0 tx=107616 drop=0 busy_timeout=0
+I (812532) diag: pipe[1] rx=60000 peak=1 overrun=0 tx=276566 drop=25106 busy_timeout=0
+I (812542) diag: pipe[2] rx=148704 peak=4 overrun=0 tx=109812 drop=0 busy_timeout=0
+I (816802) bt_gatts: data TX subscribe off (handle=5)
+W (816802) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=16114

@@ -1,0 +1,160 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07A R2",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-83c1291c-dirty",
+ "build_sha": "d6e3ffbab",
+ "bin_size": 1184000,
+ "bin_sha256": "f8a17e04ddd0f03f82367c440c58932adb694646884062bcd6227e1e7049d537",
+ "elf_sha256": "d6e3ffbab35f141b2dcef9fb6768ffb470b634310fe5dc7cdb03ae12560d9bdb",
+ "source_base_commit": "83c1291ce8cbf220a82c8efc44630fc01e6d1e10",
+ "patch": "DP-07A-R2-on-83c1291c.patch（累计）",
+ "acceptance_conclusion": "PASS（DP-07A R2 本轮真机验收通过）；待开发方更新文档/台账后关闭 DP-07A 并推进 DP-07B。",
+ "stages": {
+  "Host_Contract": "PASS：required 全部 RC=0，包含新增 PASS UART 120 B short reads, 4096 B BLE, timed tail and partial cutovers；extra 回归全部 PASS。",
+  "Build_Flash_Boot": "PASS：1.3-83c1291c-dirty / d6e3ffbab；BIN 1,184,000 B SHA-256 f8a17e04…；app-only 0x10000 保留 NVS 校验；启动版本/ELF/MQTT 正常；既有 core dump 26272 B 未清空。",
+  "Resources": "较 R1：BIN +128 B、Flash Code +128 B、Flash Data/IRAM/DRAM/BSS +0、总镜像 +128 B、无新增任务；较 DP-07：BIN +448 B、DRAM +24 B、IRAM 0。",
+  "Priority_UART1_BLE_4096": "PASS：3 组各 10 轮（组间断开重连/重订阅，首轮计入），30/30 逐字节 4096 B 一致；每组 MTU 256、连接参数 45ms/0/420ms、32 条通知(253+3 B)；权威启动段快照 rx=122880 tx=122880，overrun=0，BLE drop=0，busy_timeout=0，peak=5。",
+  "CR02_switch_idle_other": "PASS：突发切换 3/3、快速切回 3/3（遵守 200ms 限频/排空）、空闲切换首条128B MQTT/BLE 3/3、仅改其他来源728B 3/3、paced UART1→BLE 10/10、paced UART1→MQTT 10/10；paced窗口 pipe[0] rx=81920、overrun=0、pipe[1] tx=40960 drop=0 busy_timeout=0、pipe[2] tx=40960 drop=0。",
+  "CR01": "PASS：立即取消/前缀后取消/断链重连各3/3；旧 BLE 0 B、UART1 旧4096B逐字节完整、新128B两端正确；Host精确分片换订阅用例 PASS。",
+  "F05_F06": "PASS：F05 UART/BLE 切换各3/3；F06 断链与取消/重订阅各3/3；路由恢复2/5/2。",
+  "E01A_B_concurrency": "PASS：E01A/E01B 各50轮、各90,000B 零失败；管理命令各10/10（最大延迟 813.6/715.1 ms）；路由恢复2/5/2。BLE周期重连为脚本既有会话刷新策略。",
+  "FinalRestore": "PASS：TB selfhost 21883 connected，UART 115200 8N1 saved/active一致，路由2/5/2，网络选中字段与基线一致，共享属性空，无重启，TB telemetry 最新年龄 3.4 s；overall_ok=true。"
+ },
+ "priority_u2b": {
+  "overall_ok": true,
+  "rounds": 30,
+  "rounds_ok": 30,
+  "groups": [
+   1,
+   2,
+   3
+  ],
+  "expected_bytes": 122880,
+  "uart1_rx_delta": 122880,
+  "ble_tx_delta": 122880,
+  "uart1_overrun_delta": 0,
+  "ble_drop_delta": 0,
+  "ble_busy_timeout_delta": 0,
+  "pre": {
+   "0": {
+    "dev_ms": 91622,
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "dev_ms": 91632,
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "2": {
+    "dev_ms": 91632,
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "post": {
+   "0": {
+    "dev_ms": 181722,
+    "rx": 122880,
+    "peak": 5,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "dev_ms": 181732,
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 122880,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "2": {
+    "dev_ms": 181732,
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "delta": {
+   "0": {
+    "rx": 122880,
+    "peak": 5,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 122880,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "2": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "note": "First script wait_fresh_pipe returned snapshot at 151692ms taken during group2; used authoritative snapshot at 181722ms after group3. Device serial shows zero overrun/drop/busy_timeout and exact 122880 rx/tx.",
+  "mtu": 256,
+  "conn_policy": "itvl_us=45000 lat=0 sup=420ms",
+  "groups_reconnect": "group_connect 3 次，组间主动断开 reason=0x213 后重新连接重订阅"
+ },
+ "harness_notes": [
+  "首版 priority 脚本的 wait_fresh_pipe 取到 151692ms 运行中快照导致 overall_ok=false；串口权威周期快照 181722ms 显示 30 轮合计 rx=122880/tx=122880、overrun/drop/busy_timeout=0，原始日志与补充 stats 文件均保留。",
+  "连续 40 KiB 无间隔突发未在 R2 重复作为通过判据；R1 容量观察保留在 round7，R2 以 paced 4096B 与 3 组优先回归验证。",
+  "启动日志发现既有 coredump 分区内容 26272 B（未清空分区）；本轮无 panic/WDT/Guru/notify failed/queue full/rate limited。"
+ ],
+ "restore": {
+  "device_left_on": "tb_selfhost:21883",
+  "mqtt_ok": true,
+  "uart_ok": true,
+  "uart_runtime_ok": true,
+  "routes": {
+   "data_route_uart1": 2,
+   "data_route_ble": 5,
+   "data_route_mqtt": 2
+  },
+  "routes_ok": true,
+  "network_match_baseline": true,
+  "shared_attrs_empty": true,
+  "no_reboot": true,
+  "tb_latest_age_s": 3.4,
+  "overall_ok": true
+ },
+ "result_flags": {
+  "Host_Contract": "PASS",
+  "Build": "PASS",
+  "Priority_UART1_BLE_4096": "PASS",
+  "CR02": "PASS",
+  "CR01": "PASS",
+  "F05_F06": "PASS",
+  "E01A_B": "PASS",
+  "FinalRestore": "PASS"
+ }
+}

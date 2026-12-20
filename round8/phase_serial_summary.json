@@ -1,0 +1,53 @@
+{
+ "bytes": 446206,
+ "lines": 10828,
+ "count_Guru": 0,
+ "count_WDT": 0,
+ "count_panic": 0,
+ "count_notify failed": 0,
+ "count_msys out of mbufs": 0,
+ "count_queue full": 0,
+ "count_ble cmd rate limited": 0,
+ "count_MQTT_EVENT_ERROR": 0,
+ "count_tcp_read": 0,
+ "count_assert": 0,
+ "route_applied_count": 48,
+ "connects": 34,
+ "disconnects": 34,
+ "policy_unique": [
+  [
+   "45000",
+   "0",
+   "420"
+  ]
+ ],
+ "last_pipe_snapshots": {
+  "0": {
+   "dev_ms": 812522,
+   "rx": 281596,
+   "peak": 6,
+   "overrun": 0,
+   "tx": 107616,
+   "drop": 0,
+   "busy_timeout": 0
+  },
+  "1": {
+   "dev_ms": 812532,
+   "rx": 60000,
+   "peak": 1,
+   "overrun": 0,
+   "tx": 276566,
+   "drop": 25106,
+   "busy_timeout": 0
+  },
+  "2": {
+   "dev_ms": 812542,
+   "rx": 148704,
+   "peak": 4,
+   "overrun": 0,
+   "tx": 109812,
+   "drop": 0,
+   "busy_timeout": 0
+  }
+ }
+}

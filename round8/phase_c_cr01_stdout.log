@@ -1,0 +1,10 @@
+CR01_SUB IMM 0 ok True pre 0 during 0 early 0 quiet 0 oldU 4096 True newB/U True True
+CR01_SUB IMM 1 ok True pre 0 during 0 early 0 quiet 0 oldU 4096 True newB/U True True
+CR01_SUB IMM 2 ok True pre 0 during 0 early 0 quiet 0 oldU 4096 True newB/U True True
+CR01_SUB PREF 0 ok True pre 256 during 256 early 0 quiet 0 oldU 4096 True newB/U True True
+CR01_SUB PREF 1 ok True pre 256 during 256 early 0 quiet 0 oldU 4096 True newB/U True True
+CR01_SUB PREF 2 ok True pre 256 during 512 early 0 quiet 0 oldU 4096 True newB/U True True
+CR01_DISC 0 ok True pre 256 old_after 0 quiet 0 oldU 4096 True newB/U True True
+CR01_DISC 1 ok True pre 256 old_after 0 quiet 0 oldU 4096 True newB/U True True
+CR01_DISC 2 ok True pre 256 old_after 0 quiet 0 oldU 4096 True newB/U True True
+SUMMARY {"overall_ok": true, "results": {"CR01_SUB_OFF_IMMEDIATE": true, "CR01_SUB_OFF_AFTER_PREFIX": true, "CR01_DISCONNECT_FANOUT": true}}

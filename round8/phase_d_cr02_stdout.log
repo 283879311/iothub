@@ -1,0 +1,27 @@
+CR02B_BURST 0 ok True sw_ms 190.9 drain 2.33 ble_old 1280 mqtt_old 2536 new 128 True
+CR02B_BURST 1 ok True sw_ms 142.6 drain 2.9 ble_old 765 mqtt_old 3136 new 128 True
+CR02B_BURST 2 ok True sw_ms 214.5 drain 1.82 ble_old 1536 mqtt_old 2175 new 128 True
+CR02B_QUICK 0 ok True r1 True r2 True old 253 late 0 new 128 True
+CR02B_QUICK 1 ok True r1 True r2 True old 512 late 0 new 128 True
+CR02B_QUICK 2 ok True r1 True r2 True old 0 late 0 new 128 True
+U2B4096 0 ok True len 4096 s 2.008 notifs 32
+U2B4096 1 ok True len 4096 s 2.09 notifs 32
+U2B4096 2 ok True len 4096 s 1.898 notifs 32
+U2B4096 3 ok True len 4096 s 1.897 notifs 32
+U2B4096 4 ok True len 4096 s 1.863 notifs 32
+U2B4096 5 ok True len 4096 s 1.83 notifs 32
+U2B4096 6 ok True len 4096 s 1.87 notifs 32
+U2B4096 7 ok True len 4096 s 2.086 notifs 32
+U2B4096 8 ok True len 4096 s 2.091 notifs 32
+U2B4096 9 ok True len 4096 s 1.957 notifs 32
+U2M4096 0 ok True len 4096 msgs 16 s 2.522
+U2M4096 1 ok True len 4096 msgs 16 s 2.143
+U2M4096 2 ok True len 4096 msgs 16 s 2.083
+U2M4096 3 ok True len 4096 msgs 16 s 2.148
+U2M4096 4 ok True len 4096 msgs 16 s 2.169
+U2M4096 5 ok True len 4096 msgs 16 s 2.065
+U2M4096 6 ok True len 4096 msgs 16 s 2.076
+U2M4096 7 ok True len 4096 msgs 16 s 2.252
+U2M4096 8 ok True len 4096 msgs 16 s 2.492
+U2M4096 9 ok True len 4096 msgs 16 s 2.144
+SUMMARY {"overall_ok": true, "results": {"CR02_SWITCH_DURING_BURST": true, "CR02_QUICK_SWITCH_BACK": true, "UART1_TO_BLE_4096_PACED": true, "UART1_TO_MQTT_4096_PACED": true, "throughput_window": true}, "pipe_delta": {"0": {"rx": 81920, "peak": 1, "overrun": 0, "tx": 0, "drop": 0, "busy_timeout": 0, "raw": {"dev_ms": 512062, "rx": 218260, "peak": 6, "overrun": 0, "tx": 47616, "drop": 0, "busy_timeout": 0}}, "1": {"rx": 0, "peak": 0, "overrun": 0, "tx": 40960, "drop": 0, "busy_timeout": 0, "raw": {"dev_ms": 512072, "rx": 0, "peak": 0, "overrun": 0, "tx": 213614, "drop": 25106, "busy_timeout": 0}}, "2": {"rx": 0, "peak": 0, "overrun": 0, "tx": 40960, "drop": 0, "busy_timeout": 0, "raw": {"dev_ms": 512072, "rx": 88704, "peak": 4, "overrun": 0, "tx": 49428, "drop": 0, "busy_timeout": 0}}}}
