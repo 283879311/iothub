@@ -54,7 +54,7 @@ typedef struct {
     uint16_t queue_high_water;       /* 队列最高占用(块,看要不要继续加深) */
     uint32_t offered[DATA_PORT_MAX]; /* 有效输入字节 = rx + overrun + no_mem + stale_input（按 32 位回绕） */
     uint32_t stale[DATA_PORT_MAX];   /* 按来源计，路由切换后未继续转发的字节 */
-    uint32_t stale_input[DATA_PORT_MAX]; /* 分片尚未入队就已发生切换 */
+    uint32_t stale_input[DATA_PORT_MAX]; /* 读取或重组期间路由已切换 */
     uint32_t no_mem[DATA_PORT_MAX];  /* MQTT 尾部分配失败，整条丢弃字节 */
     uint16_t queue_used[DATA_PORT_MAX]; /* 当前占用槽数，含预留 */
     uint16_t queue_peak[DATA_PORT_MAX]; /* 各来源占用峰值 */
@@ -75,6 +75,8 @@ typedef struct {
 void data_pipe_get_routes(data_pipe_routes_t *out);
 bool data_pipe_uart_command_allowed(void);
 bool data_pipe_uart_dispatch_current(void);
+/* 启动期注册。仅在 UART1 有效路由变化后，在管道临界区外通知单读者模块。 */
+void data_pipe_set_uart_rx_cutover(void (*cutover)(void));
 
 /* NVS 路由落位(1.3-07):设置"持久路由"并立即生效(回环开启时仅存档) */
 void data_pipe_apply_routes(uint32_t uart1_mask, uint32_t ble_mask, uint32_t mqtt_mask);
@@ -90,9 +92,15 @@ void data_pipe_ble_disconnected(void);
 void data_pipe_ble_tx_changed(void); /* DATA 订阅变更，与 CMD 会话独立 */
 bool data_pipe_ble_dispatch_current(void); /* 仅供同步发送回调在提交前复核 */
 
-/* 分片输入在首片捕获路由版本，避免重组期间发生切换后误投。 */
-uint32_t data_pipe_route_generation(data_port_t port);
-bool data_pipe_feed_at(data_port_t port, const uint8_t *data, size_t len, uint32_t generation);
+/* 延迟入队的输入在接收开始时一次捕获。路由失效淘汰整个输入，
+ * DATA 订阅失效只取消 BLE 投递，其他目的端继续工作。 */
+typedef struct {
+    uint32_t generation;
+    uint32_t ble_epoch;
+} data_pipe_input_t;
+
+data_pipe_input_t data_pipe_input_snapshot(data_port_t port);
+bool data_pipe_feed_at(data_port_t port, const uint8_t *data, size_t len, data_pipe_input_t input);
 
 /* 入站:任务上下文。true 只表示全部入队，false 不会留下部分数据。 */
 bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len);

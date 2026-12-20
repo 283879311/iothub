@@ -20,9 +20,14 @@ static size_t tx_space = 2048, tx_drain;
 static unsigned tx_short, waits;
 static void (*on_wait)(void);
 static TickType_t ticks;
-TickType_t xTaskGetTickCount(void) { return ticks; }
+/* The reader's simulated 100 Hz clock must not consume the worker's TX budget. */
+static _Thread_local bool serial_reader;
+static _Thread_local TickType_t serial_now;
+static void (*on_serial_tick)(void);
+TickType_t xTaskGetTickCount(void) { return serial_reader ? serial_now : ticks; }
 static const uint8_t *serial_bytes;
 static size_t serial_left;
+static void (*after_serial_unlock)(void);
 
 static void capture(unsigned port, const void *data, size_t n)
 {
@@ -79,19 +84,42 @@ uint32_t ulTaskNotifyTake(BaseType_t clear, TickType_t wait)
     if (!count) pthread_exit(NULL);
     return count;
 }
-void vTaskDelay(TickType_t ticks) { (void)ticks; }
+void vTaskDelay(TickType_t delay)
+{
+    if (serial_reader && delay == 1) {
+        serial_now += pdMS_TO_TICKS(10);
+        if (on_serial_tick) on_serial_tick();
+    }
+}
 app_mem_level_t app_mem_level(void) { return APP_MEM_NORMAL; }
 SemaphoreHandle_t xSemaphoreCreateRecursiveMutexStatic(StaticSemaphore_t *p)
 { (void)p; return &serial; }
 int xSemaphoreTakeRecursive(SemaphoreHandle_t m, TickType_t t)
 { (void)t; return !pthread_mutex_lock(m); }
-int xSemaphoreGiveRecursive(SemaphoreHandle_t m) { return !pthread_mutex_unlock(m); }
+int xSemaphoreGiveRecursive(SemaphoreHandle_t m)
+{
+    int ok = !pthread_mutex_unlock(m);
+    if (ok && m == &serial && after_serial_unlock) {
+        void (*hook)(void) = after_serial_unlock;
+        after_serial_unlock = NULL;
+        hook();
+    }
+    return ok;
+}
 void app_format_hex_bytes(const uint8_t *b, size_t n, char *out, size_t cap, char sep)
 { (void)b; (void)n; (void)sep; assert(cap); *out = 0; }
+esp_err_t uart_get_buffered_data_len(int port, size_t *n)
+{
+    assert(port == UART_PORT);
+    *n = serial_left;
+    return ESP_OK;
+}
 int uart_read_bytes(int port, void *buf, uint32_t n, uint32_t ticks)
 {
-    assert(port == UART_PORT && n == 256 && ticks);
+    assert(port == UART_PORT && n && n <= DATA_PIPE_CHUNK_MAX && !ticks);
     if (!serial_left) {
+        /* Allow idle polls until a partial batch has actually been submitted. */
+        if (n < DATA_PIPE_CHUNK_MAX || on_serial_tick) return 0;
         app_uart_unlock();
         pthread_exit(NULL);
     }

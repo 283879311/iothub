@@ -24,6 +24,7 @@ esp_err_t uart_driver_install(int, int, int, int, void *, int);
 esp_err_t uart_driver_delete(int);
 esp_err_t uart_set_pin(int, int, int, int, int);
 esp_err_t uart_flush_input(int);
+esp_err_t uart_get_buffered_data_len(int, size_t *);
 int uart_read_bytes(int, void *, uint32_t, uint32_t);
 int uart_write_bytes(int, const void *, size_t);
 esp_err_t uart_get_tx_buffer_free_size(int, size_t *);

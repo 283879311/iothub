@@ -1103,7 +1103,7 @@ respond:
 }
 
 /* TB 实时属性的 data 是一次性字节流，连接建立时不请求历史快照。 */
-static void app_mqtt_apply_shared_attrs(const cJSON *shared, uint32_t generation)
+static void app_mqtt_apply_shared_attrs(const cJSON *shared, data_pipe_input_t input)
 {
     const cJSON *data_item;
 
@@ -1119,7 +1119,7 @@ static void app_mqtt_apply_shared_attrs(const cJSON *shared, uint32_t generation
 
         if (rc == 0 && olen > 0) {
             ESP_LOGI(TAG, "shared data -> pipe: %u bytes", (unsigned)olen);
-            data_pipe_feed_at(DATA_PORT_MQTT, s_down_decode_buf, olen, generation);
+            data_pipe_feed_at(DATA_PORT_MQTT, s_down_decode_buf, olen, input);
         } else {
             ESP_LOGW(TAG, "downlink base64 decode failed (rc=%d)", rc);
         }
@@ -1462,11 +1462,11 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
         .offset = event->current_data_offset, .total = event->total_data_len,
         .msg_id = event->msg_id,
     };
-    static uint32_t route_generation;
+    static data_pipe_input_t input;
     static bool retained;
     if (part.offset == 0 && part.topic_len > 0) {
         retained = event->retain;
-        route_generation = data_pipe_route_generation(DATA_PORT_MQTT);
+        input = data_pipe_input_snapshot(DATA_PORT_MQTT);
     }
     app_mqtt_rx_result_t result = app_mqtt_rx_push(&s_rx, &part, s_rx_payload,
                                                    sizeof(s_rx_payload));
@@ -1488,13 +1488,12 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
             break;
         }
         cJSON *root = cJSON_ParseWithLength(s_rx_payload, part.total);
-        app_mqtt_apply_shared_attrs(root, route_generation);
+        app_mqtt_apply_shared_attrs(root, input);
         cJSON_Delete(root);
         break;
     }
     case APP_MQTT_ROUTE_DATA:
-        (void)data_pipe_feed_at(DATA_PORT_MQTT, (const uint8_t *)s_rx_payload, part.total,
-                                route_generation);
+        (void)data_pipe_feed_at(DATA_PORT_MQTT, (const uint8_t *)s_rx_payload, part.total, input);
         break;
     case APP_MQTT_ROUTE_RPC:
         app_mqtt_apply_command(s_rx.topic, s_rx_payload, part.total);

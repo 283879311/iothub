@@ -401,7 +401,7 @@ static void test_switch(void)
     drain();
     assert(!switch_at_uart && !writes);
     data_pipe_apply_routes(2, 1, 2);
-    uint32_t first = data_pipe_route_generation(MQTT);
+    data_pipe_input_t first = data_pipe_input_snapshot(MQTT);
     data_pipe_stats_t before = stats();
     assert(data_pipe_feed_at(MQTT, message, 4096, first));
     assert(data_pipe_feed(UART, message, 256));

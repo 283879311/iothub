@@ -16,6 +16,7 @@ void data_pipe_apply_routes(uint32_t a, uint32_t b, uint32_t c)
 SemaphoreHandle_t xSemaphoreCreateRecursiveMutexStatic(StaticSemaphore_t *buf) { return buf; }
 int xSemaphoreTakeRecursive(SemaphoreHandle_t m, TickType_t ticks) { (void)m; (void)ticks; return 1; }
 int xSemaphoreGiveRecursive(SemaphoreHandle_t m) { (void)m; return 1; }
+TickType_t xTaskGetTickCount(void) { return 0; }
 void vTaskDelay(TickType_t ticks) { (void)ticks; }
 BaseType_t xTaskCreate(TaskFunction_t fn, const char *name, uint32_t stack, void *arg,
                        UBaseType_t prio, TaskHandle_t *out)
@@ -28,8 +29,13 @@ BaseType_t xTaskCreate(TaskFunction_t fn, const char *name, uint32_t stack, void
 
 int uart_read_bytes(int p, void *buf, uint32_t n, uint32_t ticks)
 { (void)p; (void)buf; (void)n; (void)ticks; abort(); }
-bool data_pipe_feed(data_port_t p, const uint8_t *data, size_t n)
-{ (void)p; (void)data; (void)n; abort(); }
+esp_err_t uart_get_buffered_data_len(int p, size_t *n)
+{ assert(p == UART_PORT); *n = 0; return ESP_OK; }
+void data_pipe_set_uart_rx_cutover(void (*cutover)(void)) { assert(cutover); }
+data_pipe_input_t data_pipe_input_snapshot(data_port_t p)
+{ assert(p == DATA_PORT_UART1); return (data_pipe_input_t){0}; }
+bool data_pipe_feed_at(data_port_t p, const uint8_t *data, size_t n, data_pipe_input_t input)
+{ (void)p; (void)data; (void)n; (void)input; abort(); }
 
 static void rpc(const char *patch, bool tb, const char *error, bool reboot)
 {

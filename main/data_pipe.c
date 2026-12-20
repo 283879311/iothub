@@ -22,7 +22,7 @@ typedef struct {
     uint16_t len;       /* 队头为 0 表示生产者还在复制，不可读 */
     uint16_t offset;
     uint32_t generation;
-    uint32_t ble_epoch;  /* 入队时的 DATA 订阅，含长消息尾部 */
+    uint32_t ble_epoch;  /* 接收开始时的 DATA 订阅，含长消息尾部 */
     uint8_t data[DATA_PIPE_CHUNK_MAX];
 } data_pipe_slot_t;
 
@@ -65,6 +65,7 @@ typedef struct {
 
 /* 唯一出站任务同步调用 UART 回调，拿到 UART 锁后可再检查一次。 */
 static dispatch_t s_uart_dispatch;
+static void (*s_uart_rx_cutover)(void);
 
 static void record_depth_locked(data_port_t port)
 {
@@ -80,17 +81,20 @@ static void record_depth_locked(data_port_t port)
     }
 }
 
-uint32_t data_pipe_route_generation(data_port_t port)
+data_pipe_input_t data_pipe_input_snapshot(data_port_t port)
 {
     portENTER_CRITICAL(&s_lock);
-    uint32_t generation = (unsigned)port < DATA_PORT_MAX ? s_ports[port].generation : 0;
+    data_pipe_input_t input = {
+        .generation = (unsigned)port < DATA_PORT_MAX ? s_ports[port].generation : 0,
+        .ble_epoch = s_ble_tx_epoch,
+    };
     portEXIT_CRITICAL(&s_lock);
-    return generation;
+    return input;
 }
 
 /* 先在锁内为整条输入占位。消费者只看队头，先完成的后续消息不能越过它。
  * 入队复制、长消息的按需分配、唤醒和端口 IO 均在锁外。 */
-static bool feed(data_port_t port, const uint8_t *data, size_t len, const uint32_t *expected)
+static bool feed(data_port_t port, const uint8_t *data, size_t len, const data_pipe_input_t *expected)
 {
     if ((unsigned)port >= DATA_PORT_MAX || data == NULL || len == 0) {
         return false;
@@ -107,8 +111,8 @@ static bool feed(data_port_t port, const uint8_t *data, size_t len, const uint32
         return false;
     }
     uint32_t generation = s_ports[port].generation;
-    uint32_t ble_epoch = s_ble_tx_epoch;
-    if (expected && *expected != generation) {
+    uint32_t ble_epoch = expected ? expected->ble_epoch : s_ble_tx_epoch;
+    if (expected && expected->generation != generation) {
         s_stats.offered[port] += (uint32_t)len;
         s_stats.stale_input[port] += (uint32_t)len;
         portEXIT_CRITICAL(&s_lock);
@@ -175,9 +179,9 @@ bool data_pipe_feed(data_port_t port, const uint8_t *data, size_t len)
     return feed(port, data, len, NULL);
 }
 
-bool data_pipe_feed_at(data_port_t port, const uint8_t *data, size_t len, uint32_t generation)
+bool data_pipe_feed_at(data_port_t port, const uint8_t *data, size_t len, data_pipe_input_t input)
 {
-    return feed(port, data, len, &generation);
+    return feed(port, data, len, &input);
 }
 
 /* 唯一消费者持有队头直到本块所有目的端处理完成。生产者只写未占用的槽，
@@ -420,6 +424,27 @@ bool data_pipe_port_registered(data_port_t port)
     return ok;
 }
 
+void data_pipe_set_uart_rx_cutover(void (*cutover)(void))
+{
+    portENTER_CRITICAL(&s_lock);
+    s_uart_rx_cutover = cutover;
+    portEXIT_CRITICAL(&s_lock);
+}
+
+/* 与 end_route_update 配对。回调可能取 UART 锁，不能在 s_lock 内调用。 */
+static uint32_t begin_route_update(void)
+{
+    portENTER_CRITICAL(&s_lock);
+    return s_ports[DATA_PORT_UART1].generation;
+}
+
+static void end_route_update(uint32_t before)
+{
+    void (*cutover)(void) = before != s_ports[DATA_PORT_UART1].generation ? s_uart_rx_cutover : NULL;
+    portEXIT_CRITICAL(&s_lock);
+    if (cutover) cutover();
+}
+
 static void set_effective_locked(unsigned src, uint32_t mask)
 {
     if (s_ports[src].route_mask != mask) {
@@ -466,9 +491,9 @@ void data_pipe_get_routes(data_pipe_routes_t *out)
 void data_pipe_set_route(data_port_t from, uint32_t dest_mask)
 {
     if ((unsigned)from < DATA_PORT_MAX) {
-        portENTER_CRITICAL(&s_lock);
+        uint32_t before = begin_route_update();
         set_effective_locked(from, dest_mask & DATA_PORT_ALL_MASK);
-        portEXIT_CRITICAL(&s_lock);
+        end_route_update(before);
     }
 }
 
@@ -476,7 +501,7 @@ void data_pipe_apply_routes(uint32_t uart1_mask, uint32_t ble_mask, uint32_t mqt
 {
     const uint32_t masks[] = {uart1_mask & DATA_PORT_ALL_MASK, ble_mask & DATA_PORT_ALL_MASK,
                               mqtt_mask & DATA_PORT_ALL_MASK};
-    portENTER_CRITICAL(&s_lock);
+    uint32_t before = begin_route_update();
     for (unsigned i = 0; i < DATA_PORT_MAX; ++i) {
         s_ports[i].configured_mask = masks[i];
         if (!s_loopback) {
@@ -484,7 +509,7 @@ void data_pipe_apply_routes(uint32_t uart1_mask, uint32_t ble_mask, uint32_t mqt
         }
     }
     bool loopback = s_loopback;
-    portEXIT_CRITICAL(&s_lock);
+    end_route_update(before);
     ESP_LOGI(TAG, "routes applied: uart1=0x%lx ble=0x%lx mqtt=0x%lx (loopback=%d)",
              (unsigned long)masks[DATA_PORT_UART1], (unsigned long)masks[DATA_PORT_BLE],
              (unsigned long)masks[DATA_PORT_MQTT], (int)loopback);
@@ -500,9 +525,9 @@ static void loopback_locked(bool on)
 
 void data_pipe_set_loopback(bool on)
 {
-    portENTER_CRITICAL(&s_lock);
+    uint32_t before = begin_route_update();
     loopback_locked(on);
-    portEXIT_CRITICAL(&s_lock);
+    end_route_update(before);
 }
 
 uint32_t data_pipe_ble_session(void)
@@ -515,24 +540,24 @@ uint32_t data_pipe_ble_session(void)
 
 bool data_pipe_ble_loopback(bool on, uint32_t session)
 {
-    portENTER_CRITICAL(&s_lock);
+    uint32_t before = begin_route_update();
     bool current = session == s_ble_session;
     if (current) {
         loopback_locked(on);
     }
-    portEXIT_CRITICAL(&s_lock);
+    end_route_update(before);
     return current;
 }
 
 void data_pipe_ble_disconnected(void)
 {
-    portENTER_CRITICAL(&s_lock);
+    uint32_t before = begin_route_update();
     s_ble_session++;
     s_ble_tx_epoch++;
     if (s_loopback) {
         loopback_locked(false);
     }
-    portEXIT_CRITICAL(&s_lock);
+    end_route_update(before);
 }
 
 bool data_pipe_loopback(void)

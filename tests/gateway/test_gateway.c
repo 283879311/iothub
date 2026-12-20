@@ -101,6 +101,8 @@ static void routes(unsigned u, unsigned b, unsigned m)
 }
 static void *read_serial(void *arg)
 {
+    serial_reader = true;
+    serial_now = UINT32_MAX - pdMS_TO_TICKS(15);
     rx_task(arg);
     return NULL;
 }
@@ -386,6 +388,91 @@ static void boot_restore(void)
 #include "test_tx.h"
 #include "test_ble_tx.h"
 
+/* Change DATA subscription before reassembly completes. Only BLE is stale. */
+static void mqtt_input_cutover(void)
+{
+    unsigned char encoded[801];
+    char json[840];
+    EVP_EncodeBlock(encoded, payload[MQTT], 600);
+    int len = snprintf(json, sizeof(json), "{\"data\":\"%s\"}", encoded);
+    routes(0, 0, 3);
+    for (unsigned i = 0; i < 4; ++i) {
+        tb = i >= 2;
+        const char *topic = tb ? "v1/devices/me/attributes" : s_data_down_topic;
+        const void *bytes = tb ? (const void *)json : (const void *)burst;
+        int n = tb ? len : (int)sizeof(burst);
+        size_t raw = tb ? 600 : sizeof(burst);
+        data_pipe_stats_t a, b;
+        data_pipe_get_stats(&a);
+        clear_output();
+        fragment(topic, bytes, 512, 0, n);
+        if (i & 1) reuse_connection();
+        else resubscribe();
+        for (int off = 512; off < n; off += 512) {
+            int count = n - off < 512 ? n - off : 512;
+            fragment(NULL, (const uint8_t *)bytes + off, count, off, n);
+        }
+        drain();
+        data_pipe_get_stats(&b);
+        expect(UART, tb ? payload[MQTT] : burst, raw);
+        expect(BLE, NULL, 0);
+        assert(b.dropped[BLE] - a.dropped[BLE] == raw);
+        clear_output();
+        feed(MQTT, 128);
+        drain();
+        expect(UART, payload[MQTT], 128);
+        expect(BLE, payload[MQTT], 128);
+    }
+    tb = false;
+    puts("PASS MQTT fragments across BLE subscription and connection changes, UART intact");
+}
+
+enum uart_switch_mode { TO_MQTT, BACK_TO_BLE, OTHER_SOURCE };
+static enum uart_switch_mode switch_mode;
+
+static void switch_after_read(void)
+{
+    assert(serial_left == 344);
+    if (switch_mode == OTHER_SOURCE) {
+        data_pipe_apply_routes(2, 0, 1);
+    } else {
+        data_pipe_apply_routes(4, 0, 0);
+        if (switch_mode == BACK_TO_BLE) data_pipe_apply_routes(2, 0, 0);
+    }
+    serial_left += 128; /* Make the next bytes in burst visible after the switch. */
+}
+
+static void uart_input_cutover(void)
+{
+    routes(2, 0, 0);
+    for (int i = TO_MQTT; i <= OTHER_SOURCE; ++i) {
+        data_pipe_apply_routes(2, 0, 0);
+        clear_output();
+        data_pipe_stats_t a, b;
+        data_pipe_get_stats(&a);
+        pthread_t reader;
+        serial_bytes = burst;
+        serial_left = 600;
+        switch_mode = (enum uart_switch_mode)i;
+        after_serial_unlock = switch_after_read;
+        assert(!pthread_create(&reader, NULL, read_serial, NULL));
+        assert(!pthread_join(reader, NULL) && !serial_left && !after_serial_unlock);
+        drain();
+        data_pipe_get_stats(&b);
+        size_t stale = i == OTHER_SOURCE ? 0 : 600;
+        assert(b.stale_input[UART] - a.stale_input[UART] == stale);
+        expect(BLE, burst + stale, i == TO_MQTT ? 0 : 728 - stale);
+        expect(MQTT, burst + 600, i == TO_MQTT ? 128 : 0);
+    }
+    clear_output();
+    data_pipe_apply_routes(4, 0, 0);
+    feed(UART, 128);
+    drain();
+    expect(MQTT, payload[UART], 128);
+    expect(BLE, NULL, 0);
+    puts("PASS UART read, ring backlog and first fresh data across route changes");
+}
+
 int main(void)
 {
     setbuf(stdout, NULL);
@@ -401,6 +488,9 @@ int main(void)
     }
     puts("PASS 10 x 4096 B each way, transient UART ring and MQTT outbox pressure");
     test_ble_tx();
+    uart_short_reads();
+    mqtt_input_cutover();
+    uart_input_cutover();
     held_route();
     staggered_fanout();
     enqueue_boundaries();

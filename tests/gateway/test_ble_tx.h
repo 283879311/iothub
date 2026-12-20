@@ -226,3 +226,88 @@ static void test_ble_tx(void)
     ble_two_sources();
     ble_overload_recovery();
 }
+
+/* Synthetic service windows, not a reconstruction of the device's exact timing.
+ * Before coalescing, 10 x 120 B between the last two drains needs ten slots:
+ * the two rejected reads start at offset 3840, then the 16 B tail fits. */
+static void release_uart_slice(void)
+{
+    size_t off = (size_t)(serial_bytes - burst);
+    assert(!serial_left && off && off <= 4080 && off % 120 == 0);
+    if (off % 960 == 0 || off == 4080) drain();
+    if (off == 4080) on_serial_tick = NULL;
+    serial_left = off == 4080 ? 16 : 120;
+}
+
+static void cutover_partial_route(void)
+{
+    on_serial_tick = NULL;
+    data_pipe_apply_routes(4, 0, 0);
+    serial_left = 128;
+}
+
+static void cutover_partial_ble(void)
+{
+    on_serial_tick = NULL;
+    resubscribe();
+    serial_left = 128;
+}
+
+static void trickle_uart(void)
+{
+    size_t off = (size_t)(serial_bytes - burst);
+    assert(!serial_left && off <= 5);
+    if (off == 5) {
+        data_pipe_stats_t stats;
+        data_pipe_get_stats(&stats);
+        assert(stats.queue_used[UART] == 1); /* first four bytes reached the age limit */
+        on_serial_tick = NULL;
+    } else {
+        serial_left = 1;
+    }
+}
+
+static void run_uart_slices(size_t first, void (*step)(void))
+{
+    pthread_t reader;
+    clear_output();
+    serial_bytes = burst;
+    serial_left = first;
+    on_serial_tick = step;
+    assert(!pthread_create(&reader, NULL, read_serial, NULL));
+    assert(!pthread_join(reader, NULL) && !serial_left && !on_serial_tick);
+    drain();
+}
+
+static void uart_short_reads(void)
+{
+    data_pipe_stats_t a, b;
+    routes(2, 0, 0);
+    s_mtu = 256;
+    data_pipe_get_stats(&a);
+    unsigned before = notify_calls;
+    run_uart_slices(120, release_uart_slice);
+    data_pipe_get_stats(&b);
+    expect(BLE, burst, sizeof(burst));
+    expect(MQTT, NULL, 0);
+    assert(b.overrun[UART] == a.overrun[UART] && b.dropped[BLE] == a.dropped[BLE]);
+    assert(b.rx[UART] - a.rx[UART] == sizeof(burst) && notify_calls - before == 32);
+
+    run_uart_slices(1, trickle_uart);
+    expect(BLE, burst, 5);
+    data_pipe_get_stats(&a);
+    run_uart_slices(120, cutover_partial_route);
+    data_pipe_get_stats(&b);
+    assert(b.stale_input[UART] - a.stale_input[UART] == 120);
+    expect(BLE, NULL, 0);
+    expect(MQTT, burst + 120, 128);
+
+    data_pipe_apply_routes(6, 0, 0);
+    run_uart_slices(120, cutover_partial_ble);
+    expect(BLE, burst + 120, 128);
+    expect(MQTT, burst, 248);
+    data_pipe_get_stats(&a);
+    assert(a.dropped[BLE] - b.dropped[BLE] == 120);
+    data_pipe_apply_routes(2, 0, 0);
+    puts("PASS UART 120 B short reads, 4096 B BLE, timed tail and partial cutovers");
+}
