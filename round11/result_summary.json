@@ -1,0 +1,358 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07C 第十一轮",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-c0c212ba-dirty",
+ "build_sha": "9a7f2504c",
+ "acceptance_conclusion": "第十一轮整合回归通过，第十轮首差未复现、根因未定。",
+ "result_flags": {
+  "Prep_baseline": "PASS",
+  "A_sixdir_4096B": "PASS",
+  "B_cr03_timing": "PASS",
+  "C_switch_f05_f06_cr01": "PASS",
+  "D_E01A_E01B": "PASS",
+  "E_tb_remote_uart": "PASS",
+  "F_observe_600s": "PASS",
+  "FinalRestore": "PASS",
+  "F10_power_loss": "NOT_COVERED"
+ },
+ "stages": {
+  "Prep_baseline": {
+   "ok": true,
+   "summary": "镜像/身份 9a7f2504c；路由 2/5/2；UART1 115200 8N1 GPIO18/17；TB 21883 在线；共享属性空；串口连续采集 round11；自定义 MQTT 订阅无残留；TB 原凭据可从 credentials API 恢复。",
+   "baseline_files": [
+    "baseline/pre_state.jsonl",
+    "baseline/baseline_readonly_round10.jsonl",
+    "baseline/port_probe.txt"
+   ]
+  },
+  "A_sixdir": {
+   "ok": true,
+   "rounds_ok": 18,
+   "rounds_total": 18,
+   "total_target_bytes": 0,
+   "fixed_R0_R1_sha_ok": {
+    "0": true,
+    "1": true
+   },
+   "stats_correction": {
+    "0": {
+     "rx": 24576,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 24576,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 4146532,
+      "rx": 274304,
+      "peak": 8,
+      "overrun": 2552,
+      "tx": 146528,
+      "drop": 0,
+      "busy_timeout": 0,
+      "raw_line": "I (4146532) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0"
+     }
+    },
+    "1": {
+     "rx": 24576,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 24576,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 4146542,
+      "rx": 84960,
+      "peak": 1,
+      "overrun": 0,
+      "tx": 297295,
+      "drop": 28425,
+      "busy_timeout": 0,
+      "raw_line": "I (4146542) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=297295 drop=28425 busy_timeout=0"
+     }
+    },
+    "2": {
+     "rx": 24576,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 24576,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 4146552,
+      "rx": 228160,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 173680,
+      "drop": 0,
+      "busy_timeout": 0,
+      "raw_line": "I (4146552) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0"
+     }
+    },
+    "puback": {
+     "dp_enq_bytes": 24576,
+     "dp_fail_bytes": 0,
+     "raw": {
+      "dev_ms": 4165182,
+      "dp_enq_bytes": 173680,
+      "dp_fail_bytes": 0
+     }
+    }
+   },
+   "stats_ok": true,
+   "harness_attempts_note": "attempt1/2 在发送前因 NameError 中止；attempt3 在一次 UART1→BLE 4096 B 发送后因 harness TypeError 崩溃，未生成主机原始字节文件（仅串口/控制日志保留，未计入轮次）。有效的 attempt4 完成六向 18/18 轮并保存全部原始分段、拼接、应用比较帧、未选端与尾部。",
+   "raw_files": 360
+  },
+  "B_cr03_timing": {
+   "ok": true,
+   "trials_ok": 3,
+   "trial_records": [
+    {
+     "trial": 0,
+     "ok": true,
+     "t_uart_rel_ns": 199438147,
+     "t_ble_rel_ns": 332616545,
+     "t_mqtt_rel_ns": 1972741322,
+     "delta_ns": 1640124777,
+     "timing_order": "mqtt_after_both_local"
+    },
+    {
+     "trial": 1,
+     "ok": true,
+     "t_uart_rel_ns": 193900940,
+     "t_ble_rel_ns": 316419560,
+     "t_mqtt_rel_ns": 2069868288,
+     "delta_ns": 1753448728,
+     "timing_order": "mqtt_after_both_local"
+    },
+    {
+     "trial": 2,
+     "ok": true,
+     "t_uart_rel_ns": 163258452,
+     "t_ble_rel_ns": 382768558,
+     "t_mqtt_rel_ns": 2114850306,
+     "delta_ns": 1732081748,
+     "timing_order": "mqtt_after_both_local"
+    }
+   ],
+   "stats_ok_from_correction": true,
+   "host_coverage_note": "真实 SDK 内部锁阻塞无法在授权环境确定性注入；DP-07B Host 注入覆盖精确 sender 暂停，本轮设备侧验证本地 BLE↔UART 在 MQTT 上行压力下进展并记录主机三端独立时间。",
+   "raw_files": 33
+  },
+  "C_switch_f05_f06_cr01": {
+   "ok": true,
+   "f05_uart_backlog": {
+    "ok": true,
+    "trials": 3
+   },
+   "f05_ble_route_switch": {
+    "ok": true,
+    "trials": 3
+   },
+   "f06_disconnect_reconnect": {
+    "ok": true,
+    "trials": 3
+   },
+   "f06_unsubscribe_resubscribe": {
+    "ok": true,
+    "trials": 3,
+    "queued_old_host_vs_device_resend": "F06 初次验证逻辑误将主机队列旧通知判为续发；串口设备事件与 notify 计数证明订阅 on 后设备仅发出新 128 B 标记，旧通知为订阅 off 前发送、主机侧排队；修正判定后重跑 3/3 并通过，原始证据保留于 attempts/。"
+   },
+   "cr01_fanout_3": {
+    "ok": true,
+    "immediate_cancel": 3,
+    "after_prefix_cancel": 3,
+    "disconnect_reconnect": 3
+   },
+   "raw_files": 294
+  },
+  "D_e01a_e01b": {
+   "ok": true,
+   "E01A": {
+    "ok": true,
+    "route": [
+     2,
+     4,
+     1
+    ],
+    "rounds_completed": 50,
+    "total_sent_bytes": 90000,
+    "total_got_bytes": 90000,
+    "admin_queries": 10,
+    "admin_max_latency_ms": 864.71,
+    "stats_ok": true,
+    "note": "E01A 50/50 与统计完成后，harness 在镜像 ring_summary 到 control 时因重复 event 关键字崩溃；轮次与统计证据已保存有效，E01B 用修正脚本单独执行并通过。"
+   },
+   "E01B": {
+    "ok": true,
+    "route": [
+     4,
+     1,
+     2
+    ],
+    "rounds_completed": 50,
+    "total_sent_bytes": 90000,
+    "total_got_bytes": 90000,
+    "admin_queries": 10,
+    "admin_max_latency_ms": 699.87,
+    "stats_ok": true
+   },
+   "raw_files": 1400
+  },
+  "E_tb_remote_uart": {
+   "ok": true,
+   "tb_queries_all_ok": true,
+   "byte_bidir_all_ok": true,
+   "tb_queries": {
+    "device.info": true,
+    "config.get": true,
+    "uart.runtime": true
+   },
+   "live_shared_attr_96": {
+    "ok": true,
+    "sent_len": 96,
+    "got_len": 96,
+    "delete_clean_ok": true
+   },
+   "reboot_19200": {
+    "ok": true,
+    "uptime_before": 5493386,
+    "uptime_after": 11394,
+    "reply_before_reboot": true,
+    "boot_markers": 3,
+    "uart_frame_ok": true,
+    "cfg_ok": true
+   },
+   "duplicate_19200": {
+    "ok": true,
+    "no_reboot": true,
+    "uptime_before": 16667,
+    "uptime_after": 21749,
+    "serial_boot_markers": 0
+   },
+   "reboot_115200": {
+    "ok": true,
+    "uptime_before": 23550,
+    "uptime_after": 11940,
+    "reply_before_reboot": true,
+    "boot_markers": 3,
+    "uart_frame_ok": true,
+    "routes_ok": true,
+    "mqtt_match_baseline": true,
+    "network_match_baseline": true
+   },
+   "bytes_19200_bidir": {
+    "u2b_records": [
+     {
+      "ok": true,
+      "sent_len": 128,
+      "got_len": 128,
+      "first_diff": null
+     }
+    ],
+    "b2u_records": [
+     {
+      "ok": true,
+      "sent_len": 128,
+      "got_len": 128,
+      "first_diff": null
+     }
+    ],
+    "summary_ok": true
+   },
+   "bytes_115200_bidir": {
+    "u2b_records": [
+     {
+      "ok": true,
+      "sent_len": 128,
+      "got_len": 128,
+      "first_diff": null
+     }
+    ],
+    "b2u_records": [
+     {
+      "ok": true,
+      "sent_len": 128,
+      "got_len": 128,
+      "first_diff": null
+     }
+    ],
+    "summary_ok": true
+   },
+   "final_state_ok": true,
+   "harness_attempts_note": "attempt1/2 在写入任何配置前因串口 RPC 响应关联超时/截断日志 JSON 解析失败中止，已保留；有效运行通过。",
+   "raw_files": 41
+  },
+  "F_observe_600s": {
+   "ok": true,
+   "observation": {
+    "duration_s": 601.904,
+    "telemetry_checks": 40,
+    "telemetry_ok": 40,
+    "ble_checks": 10,
+    "ble_ok": 10,
+    "serial_boot_markers": 0,
+    "serial_ble_disconnects": 0,
+    "serial_mqtt_disconnects": 0,
+    "serial_network_disconnects": 0
+   },
+   "final_readback": {
+    "overall_ok": true,
+    "id_ok": true,
+    "no_reboot": true,
+    "uart_ok": true,
+    "routes_ok": true,
+    "mqtt_match_baseline": true,
+    "network_match_baseline": true,
+    "shared_attrs_empty": true,
+    "telemetry_final": {
+     "http_status": 200,
+     "latest_ts_ms": 1797774397711,
+     "age_s": 7.5,
+     "points": 14,
+     "query_elapsed_ms": 83.9
+    }
+   },
+   "stop_capture_note": "F 完成后停止连续串口采集并检查无残留进程；证据包只保存事件/分段摘录与脱敏终态。",
+   "raw_files": 4
+  }
+ },
+ "deviations_and_script_issues": [
+  "Stage A 有效轮次 18/18，首两轮固定摘要 R0/R1 校验一致（R0 7679dcea…，R1 cb6a7471…），R2 使用原脚本公式；设备计数通过同启动段串口快照补充核对（pipe 0/1/2 rx=tx=24576，dp_enq=24576，dp_fail=0，overrun/drop/busy_timeout 增量 0）。",
+  "Stage A 脚本 attempt1/2 在发送前 NameError；attempt3 在一次 UART1→BLE 4096 B 发送后 TypeError，主机原始字节未保存（串口与 pipe 计数保留，已归档 attempts/，未计轮次）；有效 attempt4 完整通过。",
+  "Stage B 3/3 字节与三端时间通过；带符号 delta_ns 保留，顺序不作为通过条件；脚本 stats_delta 的键类型缺陷用同一 pre/post 快照补充核对通过。",
+  "Stage C F05 UART/BLE 与 CR01 全部通过；F06 取消订阅初次判定将主机排队旧通知误判为设备续发，设备串口订阅事件与 notify 计数证明订阅 on 后仅发送新 128 B 标记；修正判定后 F06 重跑 6/6，原始失败/验证记录保留。",
+  "Stage D E01A/E01B 各 50/50、各 90000 B、各 10 次管理查询通过；E01A 完成后脚本镜像 ring_summary 到 control 时出现重复 event 关键字崩溃，E01A 轮次/统计证据有效，E01B 以修正脚本单独完成；两环统计均核对通过。",
+  "Stage E 有效运行通过；attempt1/2 在配置写入前因串口 RPC 响应等待/ESP_LOG 截断行完整 JSON 解析问题中止，已保留，不影响设备基线。",
+  "Stage F 第 1 次观察完成 600.56 s、40/40 TB 遥测与 9/10 BLE 状态通过、串口无重启/断链，但 600 s 处因固件 auth token TTL=600000 ms 到期导致第 10 次 BLE 状态与最终回读 auth_required；已归档 attempts/attempt1_auth_ttl_expiry，判定为 token 续期脚本问题而非设备重启/断链，随后每 60 s 状态检查前刷新 login 重跑完整 600 s 观察。",
+  "独立线缆/GPIO 旁路抓包未提供，时间均为同一主机 time.monotonic_ns() 的 UART 单读线程非空返回、BLE _on_data 入口、MQTT _on_message 入口；主机回调顺序不证明设备锁状态，确定性 SDK 阻塞继续引用第九轮/DP-07B Host 注入。",
+  "F10 断电保持未覆盖（NOT_COVERED）；结果不自动触发 PR #13 合并。"
+ ],
+ "restore": {
+  "device_left_on": "tb_selfhost:21883",
+  "uart_saved_115200_8N1": true,
+  "uart_runtime_ok": true,
+  "routes": [
+   2,
+   5,
+   2
+  ],
+  "routes_ok": true,
+  "network_match_baseline": true,
+  "shared_attrs_empty": true,
+  "no_reboot_during_observation": true,
+  "overall_ok": true
+ },
+ "raw_file_counts": {
+  "stageA": 360,
+  "stageB": 33,
+  "stageC": 294,
+  "stageD": 1400,
+  "stageE": 41,
+  "stageF": 4
+ },
+ "limitations": [
+  "未进行独立 GPIO/HCI 线缆旁路采时；F10 断电保持 NOT_COVERED；脚本尝试记录见 deviations_and_script_issues。"
+ ]
+}

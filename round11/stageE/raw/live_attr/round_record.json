@@ -1,0 +1,27 @@
+{
+ "event": "tb_live_shared_data",
+ "http_status": 200,
+ "sent_len": 96,
+ "sent_sha256": "519ae24d16bf0dedbb763637910f02df0f5cc1f8f6bfc633acd9ab19d1a045f1",
+ "got_len": 96,
+ "got_sha256": "519ae24d16bf0dedbb763637910f02df0f5cc1f8f6bfc633acd9ab19d1a045f1",
+ "compare": {
+  "a_len": 96,
+  "b_len": 96,
+  "length_equal": true,
+  "a_sha256": "519ae24d16bf0dedbb763637910f02df0f5cc1f8f6bfc633acd9ab19d1a045f1",
+  "b_sha256": "519ae24d16bf0dedbb763637910f02df0f5cc1f8f6bfc633acd9ab19d1a045f1",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "notify_count": 1,
+ "notify_lens": [
+  96
+ ],
+ "unselected_uart_len": 0,
+ "ble_buffer_equals_callback": true,
+ "ok": true,
+ "raw_dir": "/tmp/dp07c-r11-20261220/evidence/stageE_raw/live_attr"
+}

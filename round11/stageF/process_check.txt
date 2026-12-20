@@ -1,0 +1,8 @@
+time=2026-12-20T21:47:01+0800
+serial_logger_processes=0
+stage_harness_processes=0
+residual_process_lines=0
+serial_round11_log_exists=True
+serial_round11_log_size=664263
+serial_round11_log_sha256=dbd6c651d7b55a67e0d6e10eaa64b49fc7045718d42c757cea6926e9e735d551
+note=Stage F complete; continuous serial capture stopped; no residual test harness processes; full raw serial log intentionally not committed (contains sensitive console lines); filtered serial events are in serial/serial_events.txt.

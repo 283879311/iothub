@@ -1,0 +1,60 @@
+I (4744082) NimBLE: GATT procedure initiated: notify; 
+I (4744082) NimBLE: att_handle=5
+
+I (4744092) NimBLE: GATT procedure initiated: notify; 
+I (4744092) NimBLE: att_handle=5
+
+I (4744092) NimBLE: GATT procedure initiated: notify; 
+I (4744092) NimBLE: att_handle=5
+
+I (4744102) NimBLE: GATT procedure initiated: notify; 
+I (4744102) NimBLE: att_handle=5
+
+I (4744112) NimBLE: GATT procedure initiated: notify; 
+I (4744112) NimBLE: att_handle=5
+
+I (4744122) NimBLE: GATT procedure initiated: notify; 
+I (4744122) NimBLE: att_handle=5
+
+I (4744122) NimBLE: GATT procedure initiated: notify; 
+I (4744132) NimBLE: att_handle=5
+
+I (4744132) NimBLE: GATT procedure initiated: notify; 
+I (4744132) NimBLE: att_handle=5
+
+I (4744142) NimBLE: GATT procedure initiated: notify; 
+I (4744142) NimBLE: att_handle=5
+
+I (4744152) NimBLE: GATT procedure initiated: notify; 
+I (4744152) NimBLE: att_handle=5
+
+I (4744152) NimBLE: GATT procedure initiated: notify; 
+I (4744162) NimBLE: att_handle=5
+
+I (4744162) NimBLE: GATT procedure initiated: notify; 
+I (4744172) NimBLE: att_handle=5
+
+I (4744172) NimBLE: GATT procedure initiated: notify; 
+I (4744172) NimBLE: att_handle=5
+
+I (4744182) NimBLE: GATT procedure initiated: notify; 
+I (4744182) NimBLE: att_handle=5
+
+I (4744192) NimBLE: GATT procedure initiated: notify; 
+I (4744192) NimBLE: att_handle=5
+
+I (4744192) NimBLE: GATT procedure initiated: notify; 
+I (4744202) NimBLE: att_handle=5
+
+I (4744222) NimBLE: GATT procedure initiated: notify; 
+I (4744222) NimBLE: att_handle=5
+
+I (4744222) NimBLE: GATT procedure initiated: notify; 
+I (4744222) NimBLE: att_handle=5
+
+I (4744292) bt_gatts: data TX subscribe off (handle=5)
+I (4745142) bt_gatts: data TX subscribe on (handle=5)
+I (4745672) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=62493 total_published=523 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4746602) NimBLE: GATT procedure initiated: notify; 
+I (4746602) NimBLE: att_handle=5
+

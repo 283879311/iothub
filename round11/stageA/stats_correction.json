@@ -1,0 +1,196 @@
+{
+ "event": "stats_post_correction",
+ "reason": "initial stats_post sampled latest available diagnostic snapshot dev_ms=4116502 before Serial Logger line with final round counters (dev_ms=4146552) was present; appended correction from same-boot continuous serial log",
+ "stats_pre_dev_ms": 4026432,
+ "original_post_dev_ms": 4116522,
+ "corrected_post_dev_ms": 4146552,
+ "pre": {
+  "pipe": {
+   "0": {
+    "dev_ms": 4026412,
+    "rx": 249728,
+    "peak": 8,
+    "overrun": 2552,
+    "tx": 121952,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "dev_ms": 4026422,
+    "rx": 60384,
+    "peak": 1,
+    "overrun": 0,
+    "tx": 272719,
+    "drop": 28425,
+    "busy_timeout": 0
+   },
+   "2": {
+    "dev_ms": 4026432,
+    "rx": 203584,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 149104,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "ble_tx": {
+   "dev_ms": 4026402,
+   "deferred": 306,
+   "partial": 16,
+   "resumed": 291
+  },
+  "puback": {
+   "dev_ms": 4035682,
+   "dp_enq_bytes": 149104,
+   "dp_fail_bytes": 0
+  }
+ },
+ "corrected_post": {
+  "pipe": {
+   "0": {
+    "dev_ms": 4146532,
+    "rx": 274304,
+    "peak": 8,
+    "overrun": 2552,
+    "tx": 146528,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw_line": "I (4146532) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0"
+   },
+   "1": {
+    "dev_ms": 4146542,
+    "rx": 84960,
+    "peak": 1,
+    "overrun": 0,
+    "tx": 297295,
+    "drop": 28425,
+    "busy_timeout": 0,
+    "raw_line": "I (4146542) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=297295 drop=28425 busy_timeout=0"
+   },
+   "2": {
+    "dev_ms": 4146552,
+    "rx": 228160,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 173680,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw_line": "I (4146552) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0"
+   }
+  },
+  "ble_tx": {
+   "dev_ms": 4146522,
+   "deferred": 348,
+   "partial": 20,
+   "resumed": 333,
+   "raw_line": "I (4146522) diag: ble_tx blocks deferred=348 partial=20 resumed=333"
+  },
+  "puback": {
+   "dev_ms": 4165182,
+   "dp_enq_bytes": 173680,
+   "dp_fail_bytes": 0
+  }
+ },
+ "delta": {
+  "0": {
+   "rx": 24576,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 24576,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 4146532,
+    "rx": 274304,
+    "peak": 8,
+    "overrun": 2552,
+    "tx": 146528,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw_line": "I (4146532) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0"
+   }
+  },
+  "1": {
+   "rx": 24576,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 24576,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 4146542,
+    "rx": 84960,
+    "peak": 1,
+    "overrun": 0,
+    "tx": 297295,
+    "drop": 28425,
+    "busy_timeout": 0,
+    "raw_line": "I (4146542) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=297295 drop=28425 busy_timeout=0"
+   }
+  },
+  "2": {
+   "rx": 24576,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 24576,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 4146552,
+    "rx": 228160,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 173680,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw_line": "I (4146552) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0"
+   }
+  },
+  "puback": {
+   "dp_enq_bytes": 24576,
+   "dp_fail_bytes": 0,
+   "raw": {
+    "dev_ms": 4165182,
+    "dp_enq_bytes": 173680,
+    "dp_fail_bytes": 0
+   }
+  }
+ },
+ "expected": {
+  "0": {
+   "rx": 24576,
+   "tx": 24576
+  },
+  "1": {
+   "rx": 24576,
+   "tx": 24576
+  },
+  "2": {
+   "rx": 24576,
+   "tx": 24576
+  },
+  "puback": {
+   "dp_enq_bytes": 24576,
+   "dp_fail_bytes": 0
+  }
+ },
+ "checks": {
+  "0": true,
+  "1": true,
+  "2": true,
+  "puback": true
+ },
+ "stats_ok": true,
+ "source_serial_log_sha256": "871d2fd5b5019238305bad1ee0216da0eb57462e98dd723778ed68769133ec54",
+ "raw_serial_excerpt": {
+  "pipe": [
+   "I (4146532) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0",
+   "I (4146542) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=297295 drop=28425 busy_timeout=0",
+   "I (4146552) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0"
+  ],
+  "ble_tx": "I (4146522) diag: ble_tx blocks deferred=348 partial=20 resumed=333",
+  "puback": "I (4165182) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23625 total_published=454 dp_enq_bytes=173680 dp_fail_bytes=0"
+ },
+ "note": "Stage A 18/18 application-byte rounds passed; in-script stats check failed only because post snapshot was prematurely sampled and expected totals were miscomputed as one round instead of three per direction. Corrected delta matches 3 rounds x 6 directions = 24576 B per pipe rx/tx and dp_enq=24576, dp_fail=0, all overrun/drop/busy_timeout deltas zero. Not a device functional failure."
+}

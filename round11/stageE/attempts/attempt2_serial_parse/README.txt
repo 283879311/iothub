@@ -1,0 +1,1 @@
+Stage E attempt 2 stopped before any config write at initial TB RPC serial correlation: HTTP responses all 200/business-ok, but device ESP_LOG line for rpc response is truncated at console line length (~250 chars), so full JSON parse of console line failed. Harness now matches the JSON "id" substring as reference scripts did. No shared attr or UART changes were made.

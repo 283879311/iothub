@@ -1,0 +1,59 @@
+I (4568572) NimBLE: GATT procedure initiated: notify; 
+I (4568572) NimBLE: att_handle=5
+
+I (4568582) NimBLE: GATT procedure initiated: notify; 
+I (4568582) NimBLE: att_handle=5
+
+I (4568582) NimBLE: GATT procedure initiated: notify; 
+I (4568582) NimBLE: att_handle=5
+
+I (4568592) NimBLE: GATT procedure initiated: notify; 
+I (4568592) NimBLE: att_handle=5
+
+I (4568602) NimBLE: GATT procedure initiated: notify; 
+I (4568602) NimBLE: att_handle=5
+
+I (4568602) NimBLE: GATT procedure initiated: notify; 
+I (4568612) NimBLE: att_handle=5
+
+I (4568612) NimBLE: GATT procedure initiated: notify; 
+I (4568622) NimBLE: att_handle=5
+
+I (4568622) NimBLE: GATT procedure initiated: notify; 
+I (4568622) NimBLE: att_handle=5
+
+I (4568632) NimBLE: GATT procedure initiated: notify; 
+I (4568632) NimBLE: att_handle=5
+
+I (4568632) NimBLE: GATT procedure initiated: notify; 
+I (4568642) NimBLE: att_handle=5
+
+I (4568642) NimBLE: GATT procedure initiated: notify; 
+I (4568652) NimBLE: att_handle=5
+
+I (4568652) NimBLE: GATT procedure initiated: notify; 
+I (4568662) NimBLE: att_handle=5
+
+I (4568662) NimBLE: GATT procedure initiated: notify; 
+I (4568662) NimBLE: att_handle=5
+
+I (4568672) NimBLE: GATT procedure initiated: notify; 
+I (4568672) NimBLE: att_handle=5
+
+I (4568672) NimBLE: GATT procedure initiated: notify; 
+I (4568682) NimBLE: att_handle=5
+
+I (4568682) NimBLE: GATT procedure initiated: notify; 
+I (4568692) NimBLE: att_handle=5
+
+I (4568712) NimBLE: GATT procedure initiated: notify; 
+I (4568712) NimBLE: att_handle=5
+
+I (4568712) NimBLE: GATT procedure initiated: notify; 
+I (4568712) NimBLE: att_handle=5
+
+I (4568802) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4568802) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772121100-19","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback"
+I (4568872) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=21991 total_published=502 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4569042) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772121354-20","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+I (4569142) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=51761 total_published=502 dp_enq_bytes=183664 dp_fail_bytes=0

@@ -1,0 +1,14 @@
+{
+ "data_notify": [
+  {
+   "line_index": 9,
+   "device_ms": 4864262,
+   "line": "I (4864262) NimBLE: GATT procedure initiated: notify; "
+  }
+ ],
+ "off_line_index": 0,
+ "on_line_index": 1,
+ "count_before_off": 0,
+ "count_between_off_on": 0,
+ "count_after_on": 1
+}

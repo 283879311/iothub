@@ -1,0 +1,152 @@
+{
+ "event": "cr01_sub_off",
+ "scenario": "CR01_SUB_OFF_IMMEDIATE",
+ "trial": 2,
+ "ok": true,
+ "after_prefix": false,
+ "backlog_established": true,
+ "covered": true,
+ "route": [
+  0,
+  0,
+  3
+ ],
+ "t_start_ns": 347222643979945,
+ "t_unsub_req_ns": 347222645036529,
+ "t_during_end_ns": 347223119955668,
+ "t_before_resub_ns": 347223270095704,
+ "t_early_end_ns": 347224079715725,
+ "t_quiet_end_ns": 347224680106256,
+ "t_old_uart_done_ns": 347224680117112,
+ "t_new_marker_ns": 347224680117218,
+ "t_tail_end_ns": 347225041494426,
+ "old_payload_len": 4096,
+ "old_payload_sha256": "2d84f58164acf4cce0a171f48c62259a29a0261a82a6515966a14737ee36d8fa",
+ "new_payload_len": 128,
+ "new_payload_sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c",
+ "pub_rc": 0,
+ "pub_mid_old": 6,
+ "pub_mid_new": 7,
+ "sub_gen_before": 5,
+ "sub_gen_unsub": 6,
+ "sub_gen_resub": 7,
+ "pre_unsub_ble_len": 0,
+ "pre_unsub_ble_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "pre_unsub_prefix": {
+  "len": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "is_prefix": true,
+  "exact": false,
+  "first_diff": null
+ },
+ "queued_old_analysis": {
+  "ok": true,
+  "blocks": [],
+  "bytes_len": 0,
+  "last_end": 0
+ },
+ "queued_old_bytes_len": 0,
+ "queued_old_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "ble_phases": {
+  "new_marker": {
+   "len": 128,
+   "sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c"
+  }
+ },
+ "uart_phases": {
+  "during_unsub": {
+   "len": 2752,
+   "sha256": "b1c584c3b738b8a09dae29c9b42abc8890486fbd844058b6801b5d1528f933eb"
+  },
+  "resub_early": {
+   "len": 1344,
+   "sha256": "a298f822a7c110b92c2c65f3ff18e54200289cbda9e8252d88937e60c6704f1a"
+  },
+  "new_marker": {
+   "len": 128,
+   "sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c"
+  }
+ },
+ "resub_early_len": 0,
+ "resub_early_host_notify_count": 0,
+ "resub_quiet_len": 0,
+ "resub_quiet_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "new_ble_len": 128,
+ "new_ble_sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c",
+ "new_ble_compare": {
+  "a_len": 128,
+  "b_len": 128,
+  "length_equal": true,
+  "a_sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c",
+  "b_sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 128,
+  "common_suffix_len": 128,
+  "first_diff_context16": null
+ },
+ "new_ble_host_notify_count": 1,
+ "old_uart_len": 4096,
+ "old_uart_sha256": "2d84f58164acf4cce0a171f48c62259a29a0261a82a6515966a14737ee36d8fa",
+ "old_uart_compare": {
+  "a_len": 4096,
+  "b_len": 4096,
+  "length_equal": true,
+  "a_sha256": "2d84f58164acf4cce0a171f48c62259a29a0261a82a6515966a14737ee36d8fa",
+  "b_sha256": "2d84f58164acf4cce0a171f48c62259a29a0261a82a6515966a14737ee36d8fa",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 4096,
+  "common_suffix_len": 4096,
+  "first_diff_context16": null
+ },
+ "new_uart_len": 128,
+ "new_uart_sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c",
+ "new_uart_compare": {
+  "a_len": 128,
+  "b_len": 128,
+  "length_equal": true,
+  "a_sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c",
+  "b_sha256": "3ab935e0578b3c9c0aa48bd3b64fed912fbda8ae2897476bd61e1575dc938f3c",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 128,
+  "common_suffix_len": 128,
+  "first_diff_context16": null
+ },
+ "device_serial_notify_counts": {
+  "count_before_off": 0,
+  "count_between_off_on": 0,
+  "count_after_on": 1,
+  "off_line_index": 0,
+  "on_line_index": 7
+ },
+ "device_no_old_notify_after_on": true,
+ "device_off_event": {
+  "found": true,
+  "substr": "data TX subscribe off",
+  "line": "I (4867092) bt_gatts: data TX subscribe off (handle=5)",
+  "device_ms": 4867092,
+  "host_detect_rel_ns": 219145639,
+  "host_detect_ns": 347222867667556,
+  "label": "CR01SUB_off2"
+ },
+ "device_on_event": {
+  "found": true,
+  "substr": "data TX subscribe on",
+  "line": "I (4867722) bt_gatts: data TX subscribe on (handle=5)",
+  "device_ms": 4867722,
+  "host_detect_rel_ns": 120147792,
+  "host_detect_ns": 347223478655780,
+  "label": "CR01SUB_on2"
+ },
+ "uart_capture_errors": [],
+ "ble_callback_equals_buffer": true,
+ "raw_dir": "/tmp/dp07c-r11-20261220/evidence/stageC_cr01_raw/sub_immediate/trial2"
+}

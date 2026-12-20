@@ -1,0 +1,104 @@
+{
+ "data_notify": [
+  {
+   "line_index": 0,
+   "device_ms": 4740662,
+   "line": "I (4740662) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 3,
+   "device_ms": 4740672,
+   "line": "I (4740672) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 6,
+   "device_ms": 4740672,
+   "line": "I (4740672) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 9,
+   "device_ms": 4740682,
+   "line": "I (4740682) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 12,
+   "device_ms": 4740692,
+   "line": "I (4740692) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 15,
+   "device_ms": 4740702,
+   "line": "I (4740702) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 18,
+   "device_ms": 4740712,
+   "line": "I (4740712) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 21,
+   "device_ms": 4740712,
+   "line": "I (4740712) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 24,
+   "device_ms": 4740722,
+   "line": "I (4740722) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 27,
+   "device_ms": 4740732,
+   "line": "I (4740732) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 30,
+   "device_ms": 4740732,
+   "line": "I (4740732) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 33,
+   "device_ms": 4740742,
+   "line": "I (4740742) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 36,
+   "device_ms": 4740752,
+   "line": "I (4740752) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 39,
+   "device_ms": 4740762,
+   "line": "I (4740762) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 42,
+   "device_ms": 4740772,
+   "line": "I (4740772) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 45,
+   "device_ms": 4740772,
+   "line": "I (4740772) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 48,
+   "device_ms": 4740832,
+   "line": "I (4740832) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 51,
+   "device_ms": 4740832,
+   "line": "I (4740832) NimBLE: GATT procedure initiated: notify; "
+  },
+  {
+   "line_index": 56,
+   "device_ms": 4743322,
+   "line": "I (4743322) NimBLE: GATT procedure initiated: notify; "
+  }
+ ],
+ "off_line_index": 54,
+ "on_line_index": 55,
+ "count_before_off": 18,
+ "count_between_off_on": 0,
+ "count_after_on": 1
+}

@@ -1,0 +1,7 @@
+TB_RPC {'device.info': False, 'config.get': False, 'uart.runtime': False}
+EXCEPTION RuntimeError: TB RPC failed {'device.info': False, 'config.get': False, 'uart.runtime': False}
+Traceback (most recent call last):
+  File "/tmp/dp07c-r11-20261220/stageE_tb_uart_r11.py", line 329, in main
+    if not all(tb_res.values()): raise RuntimeError(f'TB RPC failed {tb_res}')
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: TB RPC failed {'device.info': False, 'config.get': False, 'uart.runtime': False}

@@ -1,0 +1,5 @@
+I (4864612) bt_gatts: data TX subscribe off (handle=5)
+I (4865202) bt_gatts: data TX subscribe on (handle=5)
+I (4866712) NimBLE: GATT procedure initiated: notify; 
+I (4866722) NimBLE: att_handle=5
+

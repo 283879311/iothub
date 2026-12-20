@@ -1,0 +1,9 @@
+EXCEPTION RuntimeError: uart.runtime failed: {'id': 18, 'ok': False, 'error': {'code': 'unauthorized', 'message': 'auth_required'}}
+Traceback (most recent call last):
+  File "/tmp/dp07c-r11-20261220/stageF_observe_r11.py", line 131, in main
+    rtf=await get_uart_runtime(c)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp07c-r11-20261220/tools/dp05_acceptance/dp05lib.py", line 323, in get_uart_runtime
+    raise RuntimeError(f'uart.runtime failed: {r}')
+RuntimeError: uart.runtime failed: {'id': 18, 'ok': False, 'error': {'code': 'unauthorized', 'message': 'auth_required'}}
+EXIT=2

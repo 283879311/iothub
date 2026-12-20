@@ -1,0 +1,6 @@
+EXCEPTION NameError: name 'ble_new_bytes' is not defined
+Traceback (most recent call last):
+  File "/tmp/dp07c-r11-20261220/stageC1_f05_f06_r11.py", line 365, in main
+    ok=bool(backlog and pre_info['is_prefix'] and old_total_info['is_prefix'] and stale_ble_old==0 and ble_new['exact'] and len(ble_new_bytes)==128 and len(u_new_window)==0 and len(cap.errors_copy())==0 and route_ev.get('found') and len(mq_round)==0 and ble_buf==ble_saved['bytes'])
+                                                                                                                                ^^^^^^^^^^^^^
+NameError: name 'ble_new_bytes' is not defined

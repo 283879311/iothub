@@ -1,0 +1,96 @@
+{
+ "event": "f05_uart",
+ "scenario": "F05_UART_BACKLOG",
+ "trial": 1,
+ "ok": true,
+ "backlog_established": true,
+ "covered": true,
+ "route": [
+  0,
+  0,
+  1
+ ],
+ "route_after": [
+  0,
+  0,
+  2
+ ],
+ "t_start_ns": 346909961639798,
+ "t_switch_req_ns": 346910110039852,
+ "t_rpc_done_ns": 346910316572291,
+ "t_drain_end_ns": 346910793889957,
+ "t_quiet_end_ns": 346911094101758,
+ "t_new_marker_ns": 346911094131121,
+ "t_tail_end_ns": 346911393533656,
+ "old_payload_len": 4096,
+ "old_payload_sha256": "b461c4d527365b0162367a8efd6b0752b021da2a7c507bea85fa90a111b22988",
+ "new_payload_len": 128,
+ "new_payload_sha256": "87d4e8fa40c368dca35aad5335ae31d6ef5165a5268361b672403ab72ee8ae5f",
+ "pub_mid_old": 9,
+ "pub_mid_new": 12,
+ "pre_switch_uart_len": 288,
+ "pre_switch_uart_sha256": "510dece677e89e1e71e0d073a68e48ddf7751c980dc7293fa7462083fd1f1945",
+ "pre_switch_prefix": {
+  "len": 288,
+  "sha256": "510dece677e89e1e71e0d073a68e48ddf7751c980dc7293fa7462083fd1f1945",
+  "is_prefix": true,
+  "exact": false,
+  "first_diff": null
+ },
+ "uart_total_old_len": 3072,
+ "uart_total_old_sha256": "8c6bf8112d464020916a248c90fca77349aba16aab2b59eba4e2a360260e9890",
+ "uart_total_prefix": {
+  "len": 3072,
+  "sha256": "8c6bf8112d464020916a248c90fca77349aba16aab2b59eba4e2a360260e9890",
+  "is_prefix": true,
+  "exact": false,
+  "first_diff": null
+ },
+ "uart_draining_len": 416,
+ "uart_phases": {
+  "pre_switch": {
+   "len": 288,
+   "sha256": "510dece677e89e1e71e0d073a68e48ddf7751c980dc7293fa7462083fd1f1945"
+  },
+  "rpc_inflight": {
+   "len": 2368,
+   "sha256": "2108abc54bd6c7c3c287b8e8a23547aa4172040c883498ea8f3bc526c4d1532d"
+  },
+  "draining": {
+   "len": 416,
+   "sha256": "37ad8ad3102499698312b3f77fbf6132e8857270b7e771ab42db6a7c92b592dd"
+  }
+ },
+ "ble_old_bytes_len": 0,
+ "ble_new_len": 128,
+ "ble_new_sha256": "87d4e8fa40c368dca35aad5335ae31d6ef5165a5268361b672403ab72ee8ae5f",
+ "ble_new_compare": {
+  "len": 128,
+  "sha256": "87d4e8fa40c368dca35aad5335ae31d6ef5165a5268361b672403ab72ee8ae5f",
+  "is_prefix": true,
+  "exact": true,
+  "first_diff": null
+ },
+ "ble_phases": {
+  "new_marker": {
+   "len": 128,
+   "sha256": "87d4e8fa40c368dca35aad5335ae31d6ef5165a5268361b672403ab72ee8ae5f"
+  }
+ },
+ "uart_after_new_len": 0,
+ "uart_after_new_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "ble_callback_equals_buffer": true,
+ "ble_buffer_sha256": "87d4e8fa40c368dca35aad5335ae31d6ef5165a5268361b672403ab72ee8ae5f",
+ "route_event": {
+  "found": true,
+  "substr": "routes applied",
+  "line": "I (4554622) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)",
+  "device_ms": 4554622,
+  "host_detect_rel_ns": 26803297,
+  "host_detect_ns": 346910343573282,
+  "label": "F05UART_switch1"
+ },
+ "mqtt_up_count": 0,
+ "uart_capture_errors": [],
+ "raw_dir": "/tmp/dp07c-r11-20261220/evidence/stageC_raw/f05_uart/trial1"
+}

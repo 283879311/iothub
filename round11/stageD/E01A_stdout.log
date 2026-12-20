@@ -1,0 +1,9 @@
+EXCEPTION TypeError: dp05lib.Evidence.add() got multiple values for keyword argument 'event'
+Traceback (most recent call last):
+  File "/tmp/dp07c-r11-20261220/stageD_concurrency_r11.py", line 335, in main
+    postA=await run_ring('E01A_UART-BLE-MQTT',(2,4,1)) if failed is None else None
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp07c-r11-20261220/stageD_concurrency_r11.py", line 330, in run_ring
+    EV.add(**res); EVCTL.add(event='ring_summary',**res)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: dp05lib.Evidence.add() got multiple values for keyword argument 'event'

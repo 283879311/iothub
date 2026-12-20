@@ -1,0 +1,8 @@
+TB_RPC {'device.info': True, 'config.get': True, 'uart.runtime': True}
+TB_LIVE True clean True got 96
+REBOOT1 True up 5493386 -> 11394 frame True ok reply_before True boots 3
+BYTES19200 True 128 128
+DUP19200 True no_reboot True up 16667 -> 21749 boots 0
+REBOOT2 True up 23550 -> 11940 frame True ok reply_before True routes True mqtt/net True True
+BYTES115200 True 128 128
+SUMMARY {"overall_ok": true, "tb_queries": {"device.info": true, "config.get": true, "uart.runtime": true}, "live": true, "reboot1": true, "b192": true, "dup": true, "reboot2": true, "b115": true, "final": true}

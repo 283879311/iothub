@@ -1,0 +1,4 @@
+B11 0 ok True bytes True timing True U 128 B 3328 M 3328 tU 199438147 tB 332616545 tM 1972741322 delta_ns 1640124777 order mqtt_after_both_local
+B11 1 ok True bytes True timing True U 128 B 3328 M 3328 tU 193900940 tB 316419560 tM 2069868288 delta_ns 1753448728 order mqtt_after_both_local
+B11 2 ok True bytes True timing True U 128 B 3328 M 3328 tU 163258452 tB 382768558 tM 2114850306 delta_ns 1732081748 order mqtt_after_both_local
+SUMMARY {"overall_ok": false, "trials_ok": 3, "stats_ok": false, "failed": true}

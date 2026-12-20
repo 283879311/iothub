@@ -1,0 +1,47 @@
+{
+ "event": "byte_b2u",
+ "tag": "19200",
+ "phase_dir": "baud19200",
+ "ok": true,
+ "sent_len": 128,
+ "sent_sha256": "3b06b99f65fe1e66b7ee51a7bdb6848064949def690f2f40dfa567fa48d18eaa",
+ "write": {
+  "type": "ble",
+  "t_before_ns": 347868319856853,
+  "t_after_write_ns": 347868519787986,
+  "elapsed_ns": 199931133,
+  "input_len": 128,
+  "return_len": 128,
+  "actual_write_len": 128,
+  "chunk": 64,
+  "chunk_count": 2
+ },
+ "got_len": 128,
+ "got_sha256": "3b06b99f65fe1e66b7ee51a7bdb6848064949def690f2f40dfa567fa48d18eaa",
+ "compare": {
+  "a_len": 128,
+  "b_len": 128,
+  "length_equal": true,
+  "a_sha256": "3b06b99f65fe1e66b7ee51a7bdb6848064949def690f2f40dfa567fa48d18eaa",
+  "b_sha256": "3b06b99f65fe1e66b7ee51a7bdb6848064949def690f2f40dfa567fa48d18eaa",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "tail_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "ble_extra_len": 0,
+ "ble_extra_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "segment_count": 4,
+ "segment_lens": [
+  32,
+  32,
+  32,
+  32
+ ],
+ "raw_dir": "/tmp/dp07c-r11-20261220/evidence/stageE_raw/baud19200/b2u",
+ "t_start_ns": 347868319854011,
+ "wait_end_ns": 347868670475274,
+ "uart_capture_errors": []
+}

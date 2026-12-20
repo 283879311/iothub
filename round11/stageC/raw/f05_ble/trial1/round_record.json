@@ -1,0 +1,101 @@
+{
+ "event": "f05_ble",
+ "scenario": "F05_BLE_ROUTE_SWITCH",
+ "trial": 1,
+ "ok": true,
+ "backlog_established": true,
+ "covered": true,
+ "route": [
+  0,
+  0,
+  2
+ ],
+ "route_after": [
+  0,
+  0,
+  1
+ ],
+ "t_start_ns": 346920126761905,
+ "t_switch_req_ns": 346920459359751,
+ "t_rpc_done_ns": 346920654764500,
+ "t_drain_end_ns": 346922592258674,
+ "t_quiet_end_ns": 346922892720016,
+ "t_new_marker_ns": 346922892753256,
+ "t_tail_end_ns": 346923198439563,
+ "old_payload_len": 4096,
+ "old_payload_sha256": "3e2f2ec28015c731794099335af51fe8ce434b30508e475c01d6a513c1f4db3f",
+ "new_payload_len": 128,
+ "new_payload_sha256": "859c39ac0c3569164c5e577fe886b48a0a5b5dde248be645503e410b6b74dbb2",
+ "pub_mid_old": 25,
+ "pub_mid_new": 28,
+ "pre_switch_ble_len": 253,
+ "pre_switch_ble_sha256": "59ad71a446968066268b8317bf9ff26444e647aca6bd0f62096c85779e98034d",
+ "pre_switch_prefix": {
+  "len": 253,
+  "sha256": "59ad71a446968066268b8317bf9ff26444e647aca6bd0f62096c85779e98034d",
+  "is_prefix": true,
+  "exact": false,
+  "first_diff": null
+ },
+ "old_ble_total_len": 2304,
+ "old_ble_total_sha256": "c87a4a091011bbe925edbcf3f0fb9af89bbb95baf9eb99b9700b19e9689669f0",
+ "old_ble_prefix": {
+  "len": 2304,
+  "sha256": "c87a4a091011bbe925edbcf3f0fb9af89bbb95baf9eb99b9700b19e9689669f0",
+  "is_prefix": true,
+  "exact": false,
+  "first_diff": null
+ },
+ "ble_phases": {
+  "pre_switch": {
+   "len": 253,
+   "sha256": "59ad71a446968066268b8317bf9ff26444e647aca6bd0f62096c85779e98034d"
+  },
+  "rpc_inflight": {
+   "len": 259,
+   "sha256": "475c79fd45493cb512ef069e404028a48421b5e684dc13e427d196d761a3009e"
+  },
+  "draining": {
+   "len": 1792,
+   "sha256": "99dfa11f67bbaa8a555865c4433350c69b2b450df39dac2057224fc764883f45"
+  }
+ },
+ "uart_phases": {
+  "new_marker": {
+   "len": 128,
+   "sha256": "859c39ac0c3569164c5e577fe886b48a0a5b5dde248be645503e410b6b74dbb2"
+  }
+ },
+ "stale_uart_before_new_len": 0,
+ "stale_uart_before_new_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "new_uart_len": 128,
+ "new_uart_sha256": "859c39ac0c3569164c5e577fe886b48a0a5b5dde248be645503e410b6b74dbb2",
+ "new_uart_compare": {
+  "a_len": 128,
+  "b_len": 128,
+  "length_equal": true,
+  "a_sha256": "859c39ac0c3569164c5e577fe886b48a0a5b5dde248be645503e410b6b74dbb2",
+  "b_sha256": "859c39ac0c3569164c5e577fe886b48a0a5b5dde248be645503e410b6b74dbb2",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 128,
+  "common_suffix_len": 128,
+  "first_diff_context16": null
+ },
+ "ble_after_new_len": 0,
+ "ble_callback_equals_buffer": true,
+ "ble_buffer_sha256": "c87a4a091011bbe925edbcf3f0fb9af89bbb95baf9eb99b9700b19e9689669f0",
+ "route_event": {
+  "found": true,
+  "substr": "routes applied",
+  "line": "I (4564962) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)",
+  "device_ms": 4564962,
+  "host_detect_rel_ns": 65443,
+  "host_detect_ns": 346920654966037,
+  "label": "F05BLE_switch1"
+ },
+ "uart_capture_errors": [],
+ "raw_dir": "/tmp/dp07c-r11-20261220/evidence/stageC_raw/f05_ble/trial1"
+}

@@ -1,0 +1,11 @@
+I (4867092) bt_gatts: data TX subscribe off (handle=5)
+I (4867622) diag: core idle: core0=72% core1=94%
+I (4867622) diag: heap free=39000 min=30884 largest=32768 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=5886 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (4867632) diag: ble_tx blocks deferred=383 partial=20 resumed=361
+I (4867632) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=171360 drop=0 busy_timeout=0
+I (4867642) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=337359 drop=47881 busy_timeout=0
+I (4867652) diag: pipe[2] rx=299840 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4867722) bt_gatts: data TX subscribe on (handle=5)
+I (4869172) NimBLE: GATT procedure initiated: notify; 
+I (4869172) NimBLE: att_handle=5
+

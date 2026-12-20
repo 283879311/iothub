@@ -1,0 +1,169 @@
+{
+ "event": "cr01_disconnect_fanout",
+ "scenario": "CR01_DISCONNECT_FANOUT",
+ "trial": 1,
+ "ok": true,
+ "backlog_established": true,
+ "covered": true,
+ "route": [
+  0,
+  0,
+  3
+ ],
+ "t_start_ns": 347251044221123,
+ "t_disconnect_req_ns": 347251346422129,
+ "t_post_reconnect_ns": 347257566815986,
+ "t_post_quiet_ns": 347258067094129,
+ "t_old_uart_done_ns": 347258067120690,
+ "t_new_marker_ns": 347258067121156,
+ "t_tail_end_ns": 347258391124062,
+ "old_payload_len": 4096,
+ "old_payload_sha256": "73da5453af7e3df29ff6e7167cf76fce75ee2f9b8ff77cbf0f017c68b55bf823",
+ "new_payload_len": 128,
+ "new_payload_sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659",
+ "pub_mid_old": 16,
+ "pub_mid_new": 17,
+ "old_session_conn_gen": 4,
+ "new_session_conn_gen": 5,
+ "pre_disconnect_ble_len": 256,
+ "pre_disconnect_ble_sha256": "f77796d84eec46bdd5a71cd714fcdf63cff16c667bad005ff26f66dca75c6808",
+ "pre_disconnect_prefix": {
+  "len": 256,
+  "sha256": "f77796d84eec46bdd5a71cd714fcdf63cff16c667bad005ff26f66dca75c6808",
+  "is_prefix": true,
+  "exact": false,
+  "first_diff": null
+ },
+ "old_ble_phases": {
+  "pre_disconnect": {
+   "len": 256,
+   "sha256": "f77796d84eec46bdd5a71cd714fcdf63cff16c667bad005ff26f66dca75c6808"
+  },
+  "post_disconnect": {
+   "len": 3840,
+   "sha256": "ef0dcaf34af88127972fb880908af4eb0f2f5e65565f894af3c223819f37186d"
+  }
+ },
+ "new_ble_phases": {
+  "new_marker": {
+   "len": 128,
+   "sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659"
+  }
+ },
+ "uart_phases": {
+  "before_disconnect": {
+   "len": 1472,
+   "sha256": "72314ebf74040ca29bdef2d365db0822886c0eb5c04fd309ea0dbbbfcee928a8"
+  },
+  "during_disconnect": {
+   "len": 2624,
+   "sha256": "51d815a76aa9d213bd58f3ce6411aaeb3892728fd13074d93da250941faaaabd"
+  },
+  "new_marker": {
+   "len": 128,
+   "sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659"
+  }
+ },
+ "old_after_reconnect_len": 0,
+ "old_after_reconnect_buf_len": 0,
+ "old_after_reconnect_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "old_quiet_len": 0,
+ "old_quiet_buf_len": 0,
+ "old_quiet_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "new_before_marker_len": 0,
+ "new_ble_len": 128,
+ "new_ble_sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659",
+ "new_ble_compare": {
+  "a_len": 128,
+  "b_len": 128,
+  "length_equal": true,
+  "a_sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659",
+  "b_sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 128,
+  "common_suffix_len": 128,
+  "first_diff_context16": null
+ },
+ "old_uart_len": 4096,
+ "old_uart_sha256": "73da5453af7e3df29ff6e7167cf76fce75ee2f9b8ff77cbf0f017c68b55bf823",
+ "old_uart_compare": {
+  "a_len": 4096,
+  "b_len": 4096,
+  "length_equal": true,
+  "a_sha256": "73da5453af7e3df29ff6e7167cf76fce75ee2f9b8ff77cbf0f017c68b55bf823",
+  "b_sha256": "73da5453af7e3df29ff6e7167cf76fce75ee2f9b8ff77cbf0f017c68b55bf823",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 4096,
+  "common_suffix_len": 4096,
+  "first_diff_context16": null
+ },
+ "new_uart_len": 128,
+ "new_uart_sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659",
+ "new_uart_compare": {
+  "a_len": 128,
+  "b_len": 128,
+  "length_equal": true,
+  "a_sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659",
+  "b_sha256": "544344efcf7385760dd6037fd2b03f6dc0b0b479358538bf7076fa2310348659",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 128,
+  "common_suffix_len": 128,
+  "first_diff_context16": null
+ },
+ "device_events": {
+  "sub_off": {
+   "found": true,
+   "substr": "data TX subscribe off",
+   "line": "I (4898502) bt_gatts: data TX subscribe off (handle=5)",
+   "device_ms": 4898502,
+   "host_detect_rel_ns": 104227299,
+   "host_detect_ns": 347254158405374,
+   "label": "CR01DISC_off1"
+  },
+  "disconnect": {
+   "found": true,
+   "substr": "central disconnected",
+   "line": "W (4898502) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5399",
+   "device_ms": 4898502,
+   "host_detect_rel_ns": 160631,
+   "host_detect_ns": 347254158743000,
+   "label": "CR01DISC_disconnect1"
+  },
+  "connect": {
+   "found": true,
+   "substr": "central connected",
+   "line": "I (4899492) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0",
+   "device_ms": 4899492,
+   "host_detect_rel_ns": 184569,
+   "host_detect_ns": 347257065238781,
+   "label": "CR01DISC_connect1"
+  },
+  "sub_on": {
+   "found": true,
+   "substr": "data TX subscribe on",
+   "line": "I (4900032) bt_gatts: data TX subscribe on (handle=5)",
+   "device_ms": 4900032,
+   "host_detect_rel_ns": 121946,
+   "host_detect_ns": 347257065535775,
+   "label": "CR01DISC_on1"
+  }
+ },
+ "device_serial_notify_counts": {
+  "count_before_off": 32,
+  "count_between_off_on": 0,
+  "count_after_on": 1,
+  "off_line_index": 105,
+  "on_line_index": 120
+ },
+ "uart_capture_errors": [],
+ "raw_dir": "/tmp/dp07c-r11-20261220/evidence/stageC_cr01_raw/disconnect/trial1"
+}

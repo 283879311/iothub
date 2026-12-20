@@ -1,0 +1,8 @@
+F05_UART 0 ok True backlog True pre 256 oldtot 3072 prefix True staleB 0 newB 128 True uAfterNew 0 routeEv True
+F05_UART 1 ok True backlog True pre 288 oldtot 3072 prefix True staleB 0 newB 128 True uAfterNew 0 routeEv True
+F05_UART 2 ok True backlog True pre 256 oldtot 2560 prefix True staleB 0 newB 128 True uAfterNew 0 routeEv True
+F05_BLE 0 ok True backlog True pre 256 oldtot 2304 prefix True staleU 0 newU 128 None bleAfterNew 0 routeEv True
+F05_BLE 1 ok True backlog True pre 253 oldtot 2304 prefix True staleU 0 newU 128 None bleAfterNew 0 routeEv True
+F05_BLE 2 ok True backlog True pre 253 oldtot 2304 prefix True staleU 0 newU 128 None bleAfterNew 0 routeEv True
+F06_UNSUB 0 ok False backlog True pre 256 early 768 quiet 0 new 128 None uart 0 off True on True
+SUMMARY {"overall_ok": false, "failed": true}

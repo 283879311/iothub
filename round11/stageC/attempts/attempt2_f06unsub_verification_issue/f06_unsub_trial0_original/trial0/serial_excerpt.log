@@ -1,0 +1,59 @@
+I (4573862) NimBLE: GATT procedure initiated: notify; 
+I (4573862) NimBLE: att_handle=5
+
+I (4573872) NimBLE: GATT procedure initiated: notify; 
+I (4573872) NimBLE: att_handle=5
+
+I (4573872) NimBLE: GATT procedure initiated: notify; 
+I (4573872) NimBLE: att_handle=5
+
+I (4573882) NimBLE: GATT procedure initiated: notify; 
+I (4573882) NimBLE: att_handle=5
+
+I (4573882) NimBLE: GATT procedure initiated: notify; 
+I (4573892) NimBLE: att_handle=5
+
+I (4573892) NimBLE: GATT procedure initiated: notify; 
+I (4573902) NimBLE: att_handle=5
+
+I (4573902) NimBLE: GATT procedure initiated: notify; 
+I (4573902) NimBLE: att_handle=5
+
+I (4573912) NimBLE: GATT procedure initiated: notify; 
+I (4573912) NimBLE: att_handle=5
+
+I (4573912) NimBLE: GATT procedure initiated: notify; 
+I (4573922) NimBLE: att_handle=5
+
+I (4573922) NimBLE: GATT procedure initiated: notify; 
+I (4573932) NimBLE: att_handle=5
+
+I (4573932) NimBLE: GATT procedure initiated: notify; 
+I (4573942) NimBLE: att_handle=5
+
+I (4573942) NimBLE: GATT procedure initiated: notify; 
+I (4573942) NimBLE: att_handle=5
+
+I (4573952) NimBLE: GATT procedure initiated: notify; 
+I (4573952) NimBLE: att_handle=5
+
+I (4573952) NimBLE: GATT procedure initiated: notify; 
+I (4573962) NimBLE: att_handle=5
+
+I (4573962) NimBLE: GATT procedure initiated: notify; 
+I (4573972) NimBLE: att_handle=5
+
+I (4573972) NimBLE: GATT procedure initiated: notify; 
+I (4573982) NimBLE: att_handle=5
+
+I (4574022) NimBLE: GATT procedure initiated: notify; 
+I (4574022) NimBLE: att_handle=5
+
+I (4574022) NimBLE: GATT procedure initiated: notify; 
+I (4574022) NimBLE: att_handle=5
+
+I (4574102) bt_gatts: data TX subscribe off (handle=5)
+I (4575002) bt_gatts: data TX subscribe on (handle=5)
+I (4576422) NimBLE: GATT procedure initiated: notify; 
+I (4576422) NimBLE: att_handle=5
+

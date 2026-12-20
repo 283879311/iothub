@@ -1,0 +1,7 @@
+F06_UNSUB 0 ok True backlog True pre 256 queued 512 quiet 0 new 128 None devNotify before/off/on 18 0 1 hostNewNotif 1 oldAnalysis True
+F06_UNSUB 1 ok True backlog True pre 256 queued 512 quiet 0 new 128 None devNotify before/off/on 18 0 1 hostNewNotif 1 oldAnalysis True
+F06_UNSUB 2 ok True backlog True pre 256 queued 512 quiet 0 new 128 None devNotify before/off/on 18 0 1 hostNewNotif 1 oldAnalysis True
+F06_DISC 0 ok True backlog True pre 256 oldAfter 0 0 oldQuiet 0 0 new 128 None uart 0 events True True True True
+F06_DISC 1 ok True backlog True pre 256 oldAfter 0 0 oldQuiet 0 0 new 128 None uart 0 events True True True True
+F06_DISC 2 ok True backlog True pre 256 oldAfter 0 0 oldQuiet 0 0 new 128 None uart 0 events True True True True
+SUMMARY {"overall_ok": true, "failed": false}

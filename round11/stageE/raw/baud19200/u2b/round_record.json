@@ -1,0 +1,42 @@
+{
+ "event": "byte_u2b",
+ "tag": "19200",
+ "phase_dir": "baud19200",
+ "ok": true,
+ "sent_len": 128,
+ "sent_sha256": "8977f4586e112137cb68ae8ca62d2641ea812c99ecd89668bf0300caf1928358",
+ "write": {
+  "type": "uart",
+  "t_before_ns": 347868020837751,
+  "t_after_write_ns": 347868020959250,
+  "t_after_flush_ns": 347868054693106,
+  "input_len": 128,
+  "return_len": 128,
+  "actual_write_len": 128
+ },
+ "got_len": 128,
+ "got_sha256": "8977f4586e112137cb68ae8ca62d2641ea812c99ecd89668bf0300caf1928358",
+ "compare": {
+  "a_len": 128,
+  "b_len": 128,
+  "length_equal": true,
+  "a_sha256": "8977f4586e112137cb68ae8ca62d2641ea812c99ecd89668bf0300caf1928358",
+  "b_sha256": "8977f4586e112137cb68ae8ca62d2641ea812c99ecd89668bf0300caf1928358",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "unselected_uart_len": 0,
+ "unselected_uart_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "notify_count": 1,
+ "notify_lens": [
+  128
+ ],
+ "ble_buffer_equals_callback": true,
+ "ble_buffer_sha256": "8977f4586e112137cb68ae8ca62d2641ea812c99ecd89668bf0300caf1928358",
+ "raw_dir": "/tmp/dp07c-r11-20261220/evidence/stageE_raw/baud19200/u2b",
+ "t_start_ns": 347868020563030,
+ "wait_end_ns": 347868314563312
+}

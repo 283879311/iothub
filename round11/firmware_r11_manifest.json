@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07C 第十一轮",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-c0c212ba-dirty",
+ "build_sha": "9a7f2504c",
+ "source_integration_head": "0ca91282d0c33198fa04289a83f38df379b4478d",
+ "source_product_commit": "da134461",
+ "image_reuse": "复用 C8E4/9a7f2504c（1.3-c0c212ba-dirty）；本轮未重建、未重烧、未刷诊断镜像。",
+ "build_identity_from_round9": {
+  "bin_size": 1184336,
+  "bin_sha256": "dc9d6f1222db3c5ed1b746148b99241eee684d3c440b2df6f9ad25e86d76b525",
+  "elf_sha256": "9a7f2504ca49fdcf2428be2d26e026b6de9d329fee9f9462508dbae9a7bdfe6b",
+  "version": "1.3-c0c212ba-dirty"
+ },
+ "round11_new_build": false,
+ "round11_flash": false,
+ "script_source_archive_commit": "7682fabb23ceaa8a4aa0ed9008fa6db86dd03199",
+ "script_archive_tools": "tools/dp05_acceptance/round11 (test/dp05-device-acceptance)"
+}

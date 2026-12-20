@@ -1,0 +1,65 @@
+I (4747222) diag: core idle: core0=71% core1=94%
+I (4747352) NimBLE: GATT procedure initiated: notify; 
+I (4747352) NimBLE: att_handle=5
+
+I (4747222) diag: heap free=42260 min=30884 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=7201 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (4747362) NimBLE: GATT procedure initiated: notify; 
+I (4747372) diag: ble_tx blocks deferred=359 partial=20 resumed=338
+I (4747372) NimBLE: att_handle=5
+
+I (4747382) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4747382) NimBLE: GATT procedure initiated: notify; 
+I (4747392) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=321999 drop=33801 busy_timeout=0
+I (4747392) NimBLE: att_handle=5
+
+I (4747402) diag: pipe[2] rx=270400 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4747412) NimBLE: GATT procedure initiated: notify; 
+I (4747412) NimBLE: att_handle=5
+
+I (4747422) NimBLE: GATT procedure initiated: notify; 
+I (4747422) NimBLE: att_handle=5
+
+I (4747432) NimBLE: GATT procedure initiated: notify; 
+I (4747432) NimBLE: att_handle=5
+
+I (4747432) NimBLE: GATT procedure initiated: notify; 
+I (4747442) NimBLE: att_handle=5
+
+I (4747442) NimBLE: GATT procedure initiated: notify; 
+I (4747452) NimBLE: att_handle=5
+
+I (4747452) NimBLE: GATT procedure initiated: notify; 
+I (4747452) NimBLE: att_handle=5
+
+I (4747462) NimBLE: GATT procedure initiated: notify; 
+I (4747462) NimBLE: att_handle=5
+
+I (4747472) NimBLE: GATT procedure initiated: notify; 
+I (4747472) NimBLE: att_handle=5
+
+I (4747472) NimBLE: GATT procedure initiated: notify; 
+I (4747482) NimBLE: att_handle=5
+
+I (4747482) NimBLE: GATT procedure initiated: notify; 
+I (4747492) NimBLE: att_handle=5
+
+I (4747492) NimBLE: GATT procedure initiated: notify; 
+I (4747492) NimBLE: att_handle=5
+
+I (4747502) NimBLE: GATT procedure initiated: notify; 
+I (4747502) NimBLE: att_handle=5
+
+I (4747512) NimBLE: GATT procedure initiated: notify; 
+I (4747512) NimBLE: att_handle=5
+
+I (4747512) NimBLE: GATT procedure initiated: notify; 
+I (4747522) NimBLE: att_handle=5
+
+I (4747522) NimBLE: GATT procedure initiated: notify; 
+I (4747532) NimBLE: att_handle=5
+
+I (4747572) bt_gatts: data TX subscribe off (handle=5)
+I (4748382) bt_gatts: data TX subscribe on (handle=5)
+I (4749772) NimBLE: GATT procedure initiated: notify; 
+I (4749782) NimBLE: att_handle=5
+

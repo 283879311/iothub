@@ -1,0 +1,2 @@
+RING E01B ok True rounds 50 sent 90000 got 90000 admin 10 maxms 699.87 stats_ok True
+SUMMARY {"overall_ok": true, "E01B_ok": true, "E01B_executed": true, "failed": false}

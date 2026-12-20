@@ -1,0 +1,12 @@
+I (4862182) bt_gatts: data TX subscribe off (handle=5)
+I (4862722) bt_gatts: data TX subscribe on (handle=5)
+I (4863622) state: input active (seq=34)
+I (4863622) state: outputs relay=0 led=1 seq=35 source=input
+I (4863682) state: input inactive (seq=36)
+I (4863682) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=5114 total_published=540 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4863752) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=16426 total_published=541 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4863792) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=24512 total_published=541 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4863882) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=21556 total_published=541 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4864262) NimBLE: GATT procedure initiated: notify; 
+I (4864262) NimBLE: att_handle=5
+

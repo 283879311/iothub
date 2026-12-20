@@ -1,0 +1,130 @@
+{
+ "event": "f06_unsub",
+ "scenario": "F06_UNSUB_RESUB",
+ "trial": 1,
+ "ok": true,
+ "backlog_established": true,
+ "covered": true,
+ "route": [
+  0,
+  0,
+  2
+ ],
+ "t_start_ns": 347099451612076,
+ "t_unsub_req_ns": 347099784771995,
+ "t_during_end_ns": 347100311108021,
+ "t_before_resub_ns": 347100511443556,
+ "t_early_end_ns": 347101379031769,
+ "t_quiet_end_ns": 347101979810119,
+ "t_new_marker_ns": 347101979810820,
+ "t_tail_end_ns": 347102461965614,
+ "old_payload_len": 4096,
+ "old_payload_sha256": "9a956aa8b8c0b94e58164232caccda9df54bd6c88ec87a326a04734065cd9c76",
+ "new_payload_len": 128,
+ "new_payload_sha256": "c85c6cd02d25885afc37e888cddddc9e91229d66b7dff6a580c040314a600abe",
+ "pub_mid_old": 4,
+ "pub_mid_new": 5,
+ "sub_gen_before": 3,
+ "sub_gen_unsub": 4,
+ "sub_gen_resub": 5,
+ "pre_unsub_ble_len": 256,
+ "pre_unsub_ble_sha256": "ee5423073e3c3a27ad1be7a4c49d9cd685cc3e1a794e0fa5b68e81898c1d5c8f",
+ "pre_unsub_prefix": {
+  "len": 256,
+  "sha256": "ee5423073e3c3a27ad1be7a4c49d9cd685cc3e1a794e0fa5b68e81898c1d5c8f",
+  "is_prefix": true,
+  "exact": false,
+  "first_diff": null
+ },
+ "queued_old_analysis": {
+  "ok": true,
+  "blocks": [
+   {
+    "concat_offset": 0,
+    "len": 256,
+    "sha256": "c5c2903bab6210efeaefc848a02560cb1d4314b202a1fda7b8e0cd33bfc0641e",
+    "found_at": 1792,
+    "gap_from_prev": 1536
+   },
+   {
+    "concat_offset": 256,
+    "len": 256,
+    "sha256": "021d8a230ef24cf93b8d81586effb245a70ed6d9befde3bf0bd5bff9e64eea28",
+    "found_at": 2048,
+    "gap_from_prev": 0
+   }
+  ],
+  "bytes_len": 512,
+  "last_end": 2304
+ },
+ "queued_old_bytes_len": 512,
+ "queued_old_bytes_sha256": "334d47c08d85da6442da530452de92ad1e8eeea534ea39696be42ee69b86e195",
+ "ble_phases": {
+  "pre_unsub": {
+   "len": 256,
+   "sha256": "ee5423073e3c3a27ad1be7a4c49d9cd685cc3e1a794e0fa5b68e81898c1d5c8f"
+  },
+  "resub_early": {
+   "len": 512,
+   "sha256": "334d47c08d85da6442da530452de92ad1e8eeea534ea39696be42ee69b86e195"
+  },
+  "new_marker": {
+   "len": 128,
+   "sha256": "c85c6cd02d25885afc37e888cddddc9e91229d66b7dff6a580c040314a600abe"
+  }
+ },
+ "resub_early_len": 512,
+ "resub_early_host_notify_count": 4,
+ "resub_quiet_len": 0,
+ "resub_quiet_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "new_after_len": 128,
+ "new_after_sha256": "c85c6cd02d25885afc37e888cddddc9e91229d66b7dff6a580c040314a600abe",
+ "new_after_compare": {
+  "a_len": 128,
+  "b_len": 128,
+  "length_equal": true,
+  "a_sha256": "c85c6cd02d25885afc37e888cddddc9e91229d66b7dff6a580c040314a600abe",
+  "b_sha256": "c85c6cd02d25885afc37e888cddddc9e91229d66b7dff6a580c040314a600abe",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": [],
+  "common_prefix_len": 128,
+  "common_suffix_len": 128,
+  "first_diff_context16": null
+ },
+ "host_new_marker_notify_count": 1,
+ "device_serial_notify_counts": {
+  "count_before_off": 18,
+  "count_between_off_on": 0,
+  "count_after_on": 1,
+  "off_line_index": 54,
+  "on_line_index": 55
+ },
+ "device_no_old_notify_after_on": true,
+ "device_off_event": {
+  "found": true,
+  "substr": "data TX subscribe off",
+  "line": "I (4744292) bt_gatts: data TX subscribe off (handle=5)",
+  "device_ms": 4744292,
+  "host_detect_rel_ns": 120614015,
+  "host_detect_ns": 347099910651665,
+  "label": "F06UNSUB_off1"
+ },
+ "device_on_event": {
+  "found": true,
+  "substr": "data TX subscribe on",
+  "line": "I (4745142) bt_gatts: data TX subscribe on (handle=5)",
+  "device_ms": 4745142,
+  "host_detect_rel_ns": 144746,
+  "host_detect_ns": 347100778153995,
+  "label": "F06UNSUB_on1"
+ },
+ "uart_total_len": 0,
+ "uart_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "ble_callback_equals_buffer": true,
+ "ble_buffer_sha256": "a3515b070942699e855641fe542d5fbf83681e49d2cecba3f118b57f21579722",
+ "ble_callback_sha256": "a3515b070942699e855641fe542d5fbf83681e49d2cecba3f118b57f21579722",
+ "uart_capture_errors": [],
+ "raw_dir": "/tmp/dp07c-r11-20261220/evidence/stageC_f06_raw/f06_unsub/trial1"
+}

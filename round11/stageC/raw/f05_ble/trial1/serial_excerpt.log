@@ -1,0 +1,67 @@
+ broker ACK msg_id=10031 total_published=501 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4564772) NimBLE: GATT procedure initiated: notify; 
+I (4564782) NimBLE: att_handle=5
+
+I (4564782) NimBLE: GATT procedure initiated: notify; 
+I (4564782) NimBLE: att_handle=5
+
+I (4564782) NimBLE: GATT procedure initiated: notify; 
+I (4564782) NimBLE: att_handle=5
+
+I (4564802) NimBLE: GATT procedure initiated: notify; 
+I (4564802) NimBLE: att_handle=5
+
+I (4564802) NimBLE: GATT procedure initiated: notify; 
+I (4564802) NimBLE: att_handle=5
+
+I (4564812) NimBLE: GATT procedure initiated: notify; 
+I (4564812) NimBLE: att_handle=5
+
+I (4564812) NimBLE: GATT procedure initiated: notify; 
+I (4564822) NimBLE: att_handle=5
+
+I (4564822) NimBLE: GATT procedure initiated: notify; 
+I (4564822) NimBLE: att_handle=5
+
+I (4564832) NimBLE: GATT procedure initiated: notify; 
+I (4564832) NimBLE: att_handle=5
+
+I (4564842) NimBLE: GATT procedure initiated: notify; 
+I (4564842) NimBLE: att_handle=5
+
+I (4564842) NimBLE: GATT procedure initiated: notify; 
+I (4564852) NimBLE: att_handle=5
+
+I (4564852) NimBLE: GATT procedure initiated: notify; 
+I (4564862) NimBLE: att_handle=5
+
+I (4564862) NimBLE: GATT procedure initiated: notify; 
+I (4564862) NimBLE: att_handle=5
+
+I (4564872) NimBLE: GATT procedure initiated: notify; 
+I (4564872) NimBLE: att_handle=5
+
+I (4564882) NimBLE: GATT procedure initiated: notify; 
+I (4564882) NimBLE: att_handle=5
+
+I (4564882) NimBLE: GATT procedure initiated: notify; 
+I (4564892) NimBLE: att_handle=5
+
+I (4564892) NimBLE: GATT procedure initiated: notify; 
+I (4564902) NimBLE: att_handle=5
+
+I (4564902) NimBLE: GATT procedure initiated: notify; 
+I (4564902) NimBLE: att_handle=5
+
+I (4564962) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4564962) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772117275-15","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback"
+I (4565082) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46199 total_published=501 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4565252) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772117471-16","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+I (4565352) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=10284 total_published=501 dp_enq_bytes=183664 dp_fail_bytes=0
+I (4567042) diag: core idle: core0=69% core1=91%
+I (4567042) diag: heap free=42264 min=30884 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=6888 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (4567042) diag: ble_tx blocks deferred=351 partial=20 resumed=334
+I (4567052) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=158816 drop=0 busy_timeout=0
+I (4567062) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=312399 drop=28425 busy_timeout=0
+I (4567072) diag: pipe[2] rx=253376 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4567342) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=62985 total_published=502 dp_enq_bytes=183664 dp_fail_bytes=0

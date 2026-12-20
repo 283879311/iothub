@@ -1,0 +1,176 @@
+{
+ "event": "stats_post_correction",
+ "reason": "initial stats_delta looked up string pipe keys while in-memory snapshots had integer pipe keys, so only puback delta was computed; appended corrected delta from same stats_pre/stats_post snapshots",
+ "pre": {
+  "pipe": {
+   "0": {
+    "dev_ms": 4236712,
+    "rx": 274304,
+    "peak": 8,
+    "overrun": 2552,
+    "tx": 146528,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "dev_ms": 4236722,
+    "rx": 84960,
+    "peak": 1,
+    "overrun": 0,
+    "tx": 297295,
+    "drop": 28425,
+    "busy_timeout": 0
+   },
+   "2": {
+    "dev_ms": 4236732,
+    "rx": 228160,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 173680,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "ble_tx": {
+   "dev_ms": 4236702,
+   "deferred": 348,
+   "partial": 20,
+   "resumed": 333
+  },
+  "puback": {
+   "dev_ms": 4263622,
+   "dp_enq_bytes": 173680,
+   "dp_fail_bytes": 0
+  }
+ },
+ "post": {
+  "pipe": {
+   "0": {
+    "dev_ms": 4296772,
+    "rx": 284288,
+    "peak": 8,
+    "overrun": 2552,
+    "tx": 146912,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "dev_ms": 4296782,
+    "rx": 85344,
+    "peak": 1,
+    "overrun": 0,
+    "tx": 307279,
+    "drop": 28425,
+    "busy_timeout": 0
+   },
+   "2": {
+    "dev_ms": 4296792,
+    "rx": 228160,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 183664,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "ble_tx": {
+   "dev_ms": 4296762,
+   "deferred": 348,
+   "partial": 20,
+   "resumed": 333
+  },
+  "puback": {
+   "dev_ms": 4290102,
+   "dp_enq_bytes": 183664,
+   "dp_fail_bytes": 0
+  }
+ },
+ "delta": {
+  "0": {
+   "rx": 9984,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 384,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 4296772,
+    "rx": 284288,
+    "peak": 8,
+    "overrun": 2552,
+    "tx": 146912,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "1": {
+   "rx": 384,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 9984,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 4296782,
+    "rx": 85344,
+    "peak": 1,
+    "overrun": 0,
+    "tx": 307279,
+    "drop": 28425,
+    "busy_timeout": 0
+   }
+  },
+  "2": {
+   "rx": 0,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 9984,
+   "drop": 0,
+   "busy_timeout": 0,
+   "raw": {
+    "dev_ms": 4296792,
+    "rx": 228160,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 183664,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "puback": {
+   "dp_enq_bytes": 9984,
+   "dp_fail_bytes": 0,
+   "raw": {
+    "dev_ms": 4290102,
+    "dp_enq_bytes": 183664,
+    "dp_fail_bytes": 0
+   }
+  }
+ },
+ "expected": {
+  "0": {
+   "rx": 9984,
+   "tx": 384
+  },
+  "1": {
+   "rx": 384,
+   "tx": 9984
+  },
+  "2": {
+   "rx": 0,
+   "tx": 9984
+  },
+  "puback": {
+   "dp_enq_bytes": 9984,
+   "dp_fail_bytes": 0
+  }
+ },
+ "checks": {
+  "0": true,
+  "1": true,
+  "2": true,
+  "puback": true
+ },
+ "stats_ok": true,
+ "note": "Stage B 3/3 timing+byte trials passed; counter deltas match 3 trials x (UART pressure+marker 3328 B and BLE reverse 128 B), with all overrun/drop/busy_timeout deltas zero and dp_enq=9984 dp_fail=0. Harness key-type bug only; no device re-execution needed."
+}

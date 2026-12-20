@@ -1,0 +1,57 @@
+{
+ "scripts": {
+  "build_round11_bundle.py": {
+   "sha256": "a37a81cfd34a9e515a6d9371c74ccc01ee1664d82897aea17e580bae692d09fe",
+   "bytes": 30485
+  },
+  "dp07a_baseline.py": {
+   "sha256": "19ea91a781d5fd1d812a36303232e7476980656cb5cb468628899e2e9bd46b25",
+   "bytes": 2230
+  },
+  "dp07a_lib.py": {
+   "sha256": "99ee65d14aac97eb4d40eee2eff94104a2ba5a0060c4b1aa2ccb06c3a45d2509",
+   "bytes": 9000
+  },
+  "round10_baseline.py": {
+   "sha256": "510e3792a9bfe744c932d40a7f79e3f2801cef79a1ae10655a3f5cef3a693c01",
+   "bytes": 3676
+  },
+  "stageA_sixdir_r11.py": {
+   "sha256": "977ad2f3ea40fa163aa722f6980d8921bca6f90d8a8315f8907b11a4aabe8392",
+   "bytes": 35449
+  },
+  "stageB_cr03_r11.py": {
+   "sha256": "db3e8f6c2bb2c5766d9039ec1043a10d96f7becf1a9118d0d141bd16542c8092",
+   "bytes": 32428
+  },
+  "stageC1_f05_f06_r11.py": {
+   "sha256": "ed5bb616270d7eacf88cf769c60e64d2e1c0d26d8bedb113cc4678ca0d039c01",
+   "bytes": 57891
+  },
+  "stageC_cr01_r11.py": {
+   "sha256": "4e93a4bf6f784ca3ebd1dc673a54b7d9aca646424986fe830f8a93798e3514db",
+   "bytes": 39414
+  },
+  "stageC_f06_r11.py": {
+   "sha256": "5533f3bf7a41cd0387c328def3667e31115b815eec6a418a936ab2fb9a62159d",
+   "bytes": 35181
+  },
+  "stageD_concurrency_r11.py": {
+   "sha256": "40a6ffc72a232609f00f4323649449439f9d065f7cb794ee60a3ab9c6a3de6c9",
+   "bytes": 31793
+  },
+  "stageD_e01b_r11.py": {
+   "sha256": "846b54413acf4cbcb35259ea8a13ef34131166a3ddb4335e0fae7bc53f5d7ee8",
+   "bytes": 30786
+  },
+  "stageE_tb_uart_r11.py": {
+   "sha256": "4538c4f92372b017f6855bb993f18362339f8582f4ddb6b0202816323bcb80c6",
+   "bytes": 44676
+  },
+  "stageF_observe_r11.py": {
+   "sha256": "0b623fe1725212988551456fe03544b7dfcbd370c0c198a7e1f814cbeda7039f",
+   "bytes": 15829
+  }
+ },
+ "note": "Round11 scripts committed separately to test/dp05-device-acceptance under tools/dp05_acceptance/round11/; env.sh and state/baseline.json (raw credentials/sensitive config) are intentionally excluded."
+}

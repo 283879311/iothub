@@ -1,0 +1,606 @@
+I (3666002) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3666012) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3666022) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3696032) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3696042) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3696052) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3726062) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3726072) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3726082) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3756092) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3756102) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3756112) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3786122) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3786132) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3786142) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3816152) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3816162) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3816172) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3846182) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3846192) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3846202) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3876262) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3876272) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3876282) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3906292) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3906302) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3906312) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3912262) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (3912262) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (3913382) bt_gatts: data TX subscribe on (handle=5)
+W (3918842) mqtt: mqtt restart attempt (backoff step 1)
+W (3925442) mqtt: mqtt restart attempt (backoff step 1)
+I (3932462) bt_gatts: data TX subscribe off (handle=5)
+W (3932462) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=20203
+I (3936322) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3936332) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3936342) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3944792) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (3944792) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (3945292) bt_gatts: data TX subscribe on (handle=5)
+W (3950882) mqtt: mqtt restart attempt (backoff step 1)
+W (3957362) mqtt: mqtt restart attempt (backoff step 1)
+I (3964502) bt_gatts: data TX subscribe off (handle=5)
+W (3964502) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=19709
+I (3966352) diag: pipe[0] rx=245632 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3966362) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=268623 drop=28425 busy_timeout=0
+I (3966372) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3970762) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (3970762) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (3971252) bt_gatts: data TX subscribe on (handle=5)
+W (3976622) mqtt: mqtt restart attempt (backoff step 1)
+I (3980082) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (3987062) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (3990302) mqtt: mqtt restart attempt (backoff step 1)
+I (3996382) diag: pipe[0] rx=249728 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (3996392) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=272719 drop=28425 busy_timeout=0
+I (3996402) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (3997482) bt_gatts: data TX subscribe off (handle=5)
+W (3997482) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=26726
+I (4026412) diag: pipe[0] rx=249728 peak=8 overrun=2552 tx=121952 drop=0 busy_timeout=0
+I (4026422) diag: pipe[1] rx=60384 peak=1 overrun=0 tx=272719 drop=28425 busy_timeout=0
+I (4026432) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (4027632) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4027642) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4028172) bt_gatts: data TX subscribe on (handle=5)
+W (4034992) mqtt: mqtt restart attempt (backoff step 1)
+I (4038482) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (4050742) data_pipe: routes applied: uart1=0x0 ble=0x1 mqtt=0x0 (loopback=0)
+I (4056442) diag: pipe[0] rx=262016 peak=8 overrun=2552 tx=126048 drop=0 busy_timeout=0
+I (4056452) diag: pipe[1] rx=64480 peak=1 overrun=0 tx=285007 drop=28425 busy_timeout=0
+I (4056462) diag: pipe[2] rx=203584 peak=4 overrun=0 tx=149104 drop=0 busy_timeout=0
+I (4066442) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (4079852) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4086472) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0
+I (4086482) diag: pipe[1] rx=72672 peak=1 overrun=0 tx=285007 drop=28425 busy_timeout=0
+I (4086492) diag: pipe[2] rx=215872 peak=4 overrun=0 tx=161392 drop=0 busy_timeout=0
+I (4088662) data_pipe: routes applied: uart1=0x0 ble=0x4 mqtt=0x0 (loopback=0)
+I (4107622) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4116502) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0
+I (4116512) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=293199 drop=28425 busy_timeout=0
+I (4116522) diag: pipe[2] rx=224064 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0
+I (4121882) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (4125032) mqtt: mqtt restart attempt (backoff step 1)
+I (4132522) bt_gatts: data TX subscribe off (handle=5)
+W (4132532) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=104891
+I (4146532) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0
+I (4146542) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=297295 drop=28425 busy_timeout=0
+I (4146552) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0
+I (4176562) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0
+I (4176572) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=297295 drop=28425 busy_timeout=0
+I (4176582) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0
+I (4206662) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0
+I (4206672) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=297295 drop=28425 busy_timeout=0
+I (4206672) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0
+I (4236712) diag: pipe[0] rx=274304 peak=8 overrun=2552 tx=146528 drop=0 busy_timeout=0
+I (4236722) diag: pipe[1] rx=84960 peak=1 overrun=0 tx=297295 drop=28425 busy_timeout=0
+I (4236732) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=173680 drop=0 busy_timeout=0
+I (4253352) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4253352) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4254832) bt_gatts: data TX subscribe on (handle=5)
+W (4259882) mqtt: mqtt restart attempt (backoff step 1)
+I (4263002) data_pipe: routes applied: uart1=0x6 ble=0x1 mqtt=0x0 (loopback=0)
+I (4266742) diag: pipe[0] rx=277632 peak=8 overrun=2552 tx=146656 drop=0 busy_timeout=0
+I (4266752) diag: pipe[1] rx=85088 peak=1 overrun=0 tx=300623 drop=28425 busy_timeout=0
+I (4266762) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=177008 drop=0 busy_timeout=0
+I (4296772) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=146912 drop=0 busy_timeout=0
+I (4296782) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307279 drop=28425 busy_timeout=0
+I (4296792) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4298732) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (4301972) mqtt: mqtt restart attempt (backoff step 1)
+I (4308472) bt_gatts: data TX subscribe off (handle=5)
+W (4308472) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=55123
+I (4326802) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=146912 drop=0 busy_timeout=0
+I (4326812) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307279 drop=28425 busy_timeout=0
+I (4326822) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4356832) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=146912 drop=0 busy_timeout=0
+I (4356842) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307279 drop=28425 busy_timeout=0
+I (4356852) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4386862) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=146912 drop=0 busy_timeout=0
+I (4386872) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307279 drop=28425 busy_timeout=0
+I (4386882) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4416892) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=146912 drop=0 busy_timeout=0
+I (4416902) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307279 drop=28425 busy_timeout=0
+I (4416912) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4446922) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=146912 drop=0 busy_timeout=0
+I (4446932) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307279 drop=28425 busy_timeout=0
+I (4446942) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4476952) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=146912 drop=0 busy_timeout=0
+I (4476962) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307279 drop=28425 busy_timeout=0
+I (4476972) diag: pipe[2] rx=228160 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4491122) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4491132) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4492292) bt_gatts: data TX subscribe on (handle=5)
+W (4497292) mqtt: mqtt restart attempt (backoff step 1)
+I (4500682) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4502502) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4502502) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772054798-1","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback":
+I (4502892) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772055113-2","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (4505632) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (4506982) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=149984 drop=0 busy_timeout=0
+I (4506992) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307407 drop=28425 busy_timeout=0
+I (4507002) diag: pipe[2] rx=232384 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+W (4509082) mqtt: mqtt restart attempt (backoff step 1)
+I (4515512) bt_gatts: data TX subscribe off (handle=5)
+W (4515512) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=24387
+I (4537012) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=149984 drop=0 busy_timeout=0
+I (4537022) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=307407 drop=28425 busy_timeout=0
+I (4537032) diag: pipe[2] rx=232384 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4541162) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4541162) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4541662) bt_gatts: data TX subscribe on (handle=5)
+W (4547132) mqtt: mqtt restart attempt (backoff step 1)
+I (4550812) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4552572) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4552572) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772104866-1","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback":
+I (4552862) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772105121-2","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (4553932) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4553932) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772106206-3","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback":
+I (4554132) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772106410-4","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+I (4554622) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4554622) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772106926-5","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback":
+I (4554912) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772107160-6","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (4556052) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4556052) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772108278-7","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback":
+I (4556552) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772108796-8","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+I (4557082) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4557082) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772109421-9","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback":
+I (4557472) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772109696-10","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (4561102) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4561102) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772113406-11","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback"
+I (4561462) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772113696-12","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+I (4564042) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4564042) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772116180-13","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback"
+I (4564332) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772116548-14","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (4564962) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4564962) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772117275-15","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback"
+I (4565252) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772117471-16","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+I (4567052) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=158816 drop=0 busy_timeout=0
+I (4567062) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=312399 drop=28425 busy_timeout=0
+I (4567072) diag: pipe[2] rx=253376 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4567832) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4567832) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772120079-17","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback"
+I (4568222) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772120447-18","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false}}}
+I (4568802) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (4568802) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772121100-19","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":30,"io_source":"input","saved":true,"applied":true,"restart_required":false,"rollback"
+I (4569042) mqtt: rpc resp -> iothub/rpc/resp: {"id":"r11c-1797772121354-20","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":0,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+I (4572372) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4574102) bt_gatts: data TX subscribe off (handle=5)
+I (4575002) bt_gatts: data TX subscribe on (handle=5)
+I (4578482) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (4581682) mqtt: mqtt restart attempt (backoff step 1)
+I (4588502) bt_gatts: data TX subscribe off (handle=5)
+W (4588512) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=47345
+I (4597082) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4597092) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=317135 drop=30217 busy_timeout=0
+I (4597102) diag: pipe[2] rx=261952 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4627112) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4627122) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=317135 drop=30217 busy_timeout=0
+I (4627132) diag: pipe[2] rx=261952 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4657142) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4657152) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=317135 drop=30217 busy_timeout=0
+I (4657162) diag: pipe[2] rx=261952 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4687172) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4687182) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=317135 drop=30217 busy_timeout=0
+I (4687192) diag: pipe[2] rx=261952 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4717202) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4717212) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=317135 drop=30217 busy_timeout=0
+I (4717222) diag: pipe[2] rx=261952 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4728722) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4728722) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4729982) bt_gatts: data TX subscribe on (handle=5)
+W (4735522) mqtt: mqtt restart attempt (backoff step 1)
+I (4739092) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (4740912) bt_gatts: data TX subscribe off (handle=5)
+I (4741862) bt_gatts: data TX subscribe on (handle=5)
+I (4744292) bt_gatts: data TX subscribe off (handle=5)
+I (4745142) bt_gatts: data TX subscribe on (handle=5)
+I (4747382) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4747392) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=321999 drop=33801 busy_timeout=0
+I (4747402) diag: pipe[2] rx=270400 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4747572) bt_gatts: data TX subscribe off (handle=5)
+I (4748382) bt_gatts: data TX subscribe on (handle=5)
+I (4752482) bt_gatts: data TX subscribe off (handle=5)
+W (4752482) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=23759
+I (4752972) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4752982) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4753512) bt_gatts: data TX subscribe on (handle=5)
+I (4760492) bt_gatts: data TX subscribe off (handle=5)
+W (4760492) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=7515
+I (4761982) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4761982) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4762472) bt_gatts: data TX subscribe on (handle=5)
+I (4767512) bt_gatts: data TX subscribe off (handle=5)
+W (4767512) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5528
+I (4768272) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4768272) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4768772) bt_gatts: data TX subscribe on (handle=5)
+I (4772502) bt_gatts: data TX subscribe off (handle=5)
+W (4772512) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=4236
+I (4773762) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4773762) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4774302) bt_gatts: data TX subscribe on (handle=5)
+I (4777432) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4777442) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=332879 drop=35593 busy_timeout=0
+I (4777452) diag: pipe[2] rx=283072 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4779482) bt_gatts: data TX subscribe off (handle=5)
+W (4779482) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5717
+I (4780292) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4780292) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4780832) bt_gatts: data TX subscribe on (handle=5)
+I (4785502) bt_gatts: data TX subscribe off (handle=5)
+W (4785512) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5225
+I (4786762) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4786772) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4787402) bt_gatts: data TX subscribe on (handle=5)
+I (4792482) bt_gatts: data TX subscribe off (handle=5)
+W (4792482) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5717
+I (4793022) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4793022) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4793472) bt_gatts: data TX subscribe on (handle=5)
+I (4796422) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (4799842) mqtt: mqtt restart attempt (backoff step 1)
+I (4807462) bt_gatts: data TX subscribe off (handle=5)
+W (4807522) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=14495
+I (4807542) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4807562) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=337103 drop=35593 busy_timeout=0
+I (4807572) diag: pipe[2] rx=287296 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4837602) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=159072 drop=0 busy_timeout=0
+I (4837612) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=337103 drop=35593 busy_timeout=0
+I (4837622) diag: pipe[2] rx=287296 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4850712) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4850712) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4851832) bt_gatts: data TX subscribe on (handle=5)
+W (4857282) mqtt: mqtt restart attempt (backoff step 1)
+I (4860672) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x3 (loopback=0)
+I (4862182) bt_gatts: data TX subscribe off (handle=5)
+I (4862722) bt_gatts: data TX subscribe on (handle=5)
+I (4864612) bt_gatts: data TX subscribe off (handle=5)
+I (4865202) bt_gatts: data TX subscribe on (handle=5)
+I (4867092) bt_gatts: data TX subscribe off (handle=5)
+I (4867632) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=171360 drop=0 busy_timeout=0
+I (4867642) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=337359 drop=47881 busy_timeout=0
+I (4867652) diag: pipe[2] rx=299840 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4867722) bt_gatts: data TX subscribe on (handle=5)
+I (4869972) bt_gatts: data TX subscribe off (handle=5)
+I (4870732) bt_gatts: data TX subscribe on (handle=5)
+I (4872902) bt_gatts: data TX subscribe off (handle=5)
+I (4873662) bt_gatts: data TX subscribe on (handle=5)
+I (4875772) bt_gatts: data TX subscribe off (handle=5)
+I (4876542) bt_gatts: data TX subscribe on (handle=5)
+I (4880542) bt_gatts: data TX subscribe off (handle=5)
+W (4880542) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=29831
+I (4880862) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4880862) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4881492) bt_gatts: data TX subscribe on (handle=5)
+I (4885542) bt_gatts: data TX subscribe off (handle=5)
+W (4885542) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=4678
+I (4886762) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4886762) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4887292) bt_gatts: data TX subscribe on (handle=5)
+I (4892472) bt_gatts: data TX subscribe off (handle=5)
+W (4892472) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5712
+I (4893102) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4893102) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4893732) bt_gatts: data TX subscribe on (handle=5)
+I (4897662) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=192736 drop=0 busy_timeout=0
+I (4897672) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=353103 drop=53257 busy_timeout=0
+I (4897682) diag: pipe[2] rx=320960 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4898502) bt_gatts: data TX subscribe off (handle=5)
+W (4898502) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5399
+I (4899492) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4899492) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4900032) bt_gatts: data TX subscribe on (handle=5)
+I (4905472) bt_gatts: data TX subscribe off (handle=5)
+W (4905472) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5982
+I (4906022) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4906022) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4906472) bt_gatts: data TX subscribe on (handle=5)
+I (4910472) bt_gatts: data TX subscribe off (handle=5)
+W (4910472) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=4454
+I (4911682) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4911682) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4912312) bt_gatts: data TX subscribe on (handle=5)
+I (4918482) bt_gatts: data TX subscribe off (handle=5)
+W (4918482) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6797
+I (4918982) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (4918982) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (4919512) bt_gatts: data TX subscribe on (handle=5)
+I (4922192) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (4925482) mqtt: mqtt restart attempt (backoff step 1)
+I (4927702) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=197088 drop=0 busy_timeout=0
+I (4927702) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=357455 drop=53257 busy_timeout=0
+I (4927712) diag: pipe[2] rx=325312 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4932432) bt_gatts: data TX subscribe off (handle=5)
+W (4932432) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=13453
+I (4957732) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=197088 drop=0 busy_timeout=0
+I (4957742) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=357455 drop=53257 busy_timeout=0
+I (4957752) diag: pipe[2] rx=325312 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (4987762) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=197088 drop=0 busy_timeout=0
+I (4987772) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=357455 drop=53257 busy_timeout=0
+I (4987782) diag: pipe[2] rx=325312 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (5009702) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (5009702) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (5011132) bt_gatts: data TX subscribe on (handle=5)
+W (5016672) mqtt: mqtt restart attempt (backoff step 1)
+I (5017802) diag: pipe[0] rx=284288 peak=8 overrun=2552 tx=197088 drop=0 busy_timeout=0
+I (5017812) diag: pipe[1] rx=85344 peak=1 overrun=0 tx=357455 drop=53257 busy_timeout=0
+I (5017812) diag: pipe[2] rx=325312 peak=4 overrun=0 tx=183664 drop=0 busy_timeout=0
+I (5020202) data_pipe: routes applied: uart1=0x2 ble=0x4 mqtt=0x1 (loopback=0)
+I (5047832) diag: pipe[0] rx=293888 peak=8 overrun=2552 tx=206688 drop=0 busy_timeout=0
+I (5047842) diag: pipe[1] rx=94584 peak=1 overrun=0 tx=367055 drop=53257 busy_timeout=0
+I (5047852) diag: pipe[2] rx=334912 peak=4 overrun=0 tx=192904 drop=0 busy_timeout=0
+I (5077862) diag: pipe[0] rx=304688 peak=8 overrun=2552 tx=217488 drop=0 busy_timeout=0
+I (5077872) diag: pipe[1] rx=105744 peak=1 overrun=0 tx=377855 drop=53257 busy_timeout=0
+I (5077882) diag: pipe[2] rx=345712 peak=4 overrun=0 tx=204064 drop=0 busy_timeout=0
+I (5107892) diag: pipe[0] rx=314288 peak=8 overrun=2552 tx=227088 drop=0 busy_timeout=0
+I (5107902) diag: pipe[1] rx=115344 peak=1 overrun=0 tx=387455 drop=53257 busy_timeout=0
+I (5107912) diag: pipe[2] rx=355312 peak=4 overrun=0 tx=213664 drop=0 busy_timeout=0
+I (5110332) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (5113522) mqtt: mqtt restart attempt (backoff step 1)
+I (5120482) bt_gatts: data TX subscribe off (handle=5)
+W (5120482) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=110780
+I (5136862) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (5136862) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (5137402) bt_gatts: data TX subscribe on (handle=5)
+I (5137922) diag: pipe[0] rx=314288 peak=8 overrun=2552 tx=227088 drop=0 busy_timeout=0
+I (5137932) diag: pipe[1] rx=115344 peak=1 overrun=0 tx=387455 drop=53257 busy_timeout=0
+I (5137942) diag: pipe[2] rx=355312 peak=4 overrun=0 tx=213664 drop=0 busy_timeout=0
+W (5142592) mqtt: mqtt restart attempt (backoff step 1)
+I (5145702) data_pipe: routes applied: uart1=0x4 ble=0x1 mqtt=0x2 (loopback=0)
+I (5167952) diag: pipe[0] rx=325088 peak=8 overrun=2552 tx=237768 drop=0 busy_timeout=0
+I (5167962) diag: pipe[1] rx=126024 peak=1 overrun=0 tx=398255 drop=53257 busy_timeout=0
+I (5167972) diag: pipe[2] rx=366112 peak=4 overrun=0 tx=224464 drop=0 busy_timeout=0
+I (5197982) diag: pipe[0] rx=340688 peak=8 overrun=2552 tx=253488 drop=0 busy_timeout=0
+I (5197992) diag: pipe[1] rx=141744 peak=1 overrun=0 tx=413855 drop=53257 busy_timeout=0
+I (5198002) diag: pipe[2] rx=381712 peak=4 overrun=0 tx=240064 drop=0 busy_timeout=0
+I (5228012) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5228022) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5228032) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5230352) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (5234392) mqtt: mqtt restart attempt (backoff step 1)
+I (5241482) bt_gatts: data TX subscribe off (handle=5)
+W (5241482) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=104621
+I (5258042) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5258052) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5258062) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5288072) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5288082) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5288092) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5318102) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5318112) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5318122) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5348132) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5348142) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5348152) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5360782) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (5360782) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (5361942) bt_gatts: data TX subscribe on (handle=5)
+I (5367552) mqtt: rpc resp -> v1/devices/me/rpc/response/29: {"id":"r11e-tb-info","ok":true,"data":{"model":"iothub","firmware":"1.3-c0c212ba-dirty","build_sha":"9a7f2504c","device_id":"IotHub-C8E4","build_variant":"mqtt_net_txn=on","protocol_versions":["1.0"],"security":{"link_encrypted":false,"bonded":false,"l2_re
+I (5370842) mqtt: rpc resp -> v1/devices/me/rpc/response/30: {"id":"r11e-tb-cfg","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_baudrat
+I (5374112) mqtt: rpc resp -> v1/devices/me/rpc/response/31: {"id":"r11e-tb-uart","ok":true,"data":{"runtime_available":true,"baudrate":115200,"data_bits":8,"stop_bits":1,"parity":0,"frame":"8N1","rx_pin":18,"tx_pin":17,"active":{"baudrate":115201,"data_bits":8,"stop_bits":1,"parity":0,"frame":"8N1"},"driver_install
+I (5378162) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5378172) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5378182) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5383502) bt_gatts: data TX subscribe off (handle=5)
+W (5383502) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=22724
+I (5407942) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (5407942) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (5408262) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5408272) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5408272) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5408472) bt_gatts: data TX subscribe on (handle=5)
+I (5413842) mqtt: rpc resp -> v1/devices/me/rpc/response/32: {"id":"r11e-tb-info","ok":true,"data":{"model":"iothub","firmware":"1.3-c0c212ba-dirty","build_sha":"9a7f2504c","device_id":"IotHub-C8E4","build_variant":"mqtt_net_txn=on","protocol_versions":["1.0"],"security":{"link_encrypted":false,"bonded":false,"l2_re
+I (5429302) mqtt: rpc resp -> v1/devices/me/rpc/response/33: {"id":"r11e-tb-cfg","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_baudrat
+I (5438312) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5438322) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5438332) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5444762) mqtt: rpc resp -> v1/devices/me/rpc/response/34: {"id":"r11e-tb-uart","ok":true,"data":{"runtime_available":true,"baudrate":115200,"data_bits":8,"stop_bits":1,"parity":0,"frame":"8N1","rx_pin":18,"tx_pin":17,"active":{"baudrate":115201,"data_bits":8,"stop_bits":1,"parity":0,"frame":"8N1"},"driver_install
+I (5467422) bt_gatts: data TX subscribe off (handle=5)
+W (5467432) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=59494
+I (5468352) diag: pipe[0] rx=344288 peak=8 overrun=2552 tx=257088 drop=0 busy_timeout=0
+I (5468362) diag: pipe[1] rx=145344 peak=1 overrun=0 tx=417455 drop=53257 busy_timeout=0
+I (5468372) diag: pipe[2] rx=385312 peak=4 overrun=0 tx=243664 drop=0 busy_timeout=0
+I (5485022) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (5485022) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (5485552) bt_gatts: data TX subscribe on (handle=5)
+I (5491762) mqtt: rpc resp -> v1/devices/me/rpc/response/35: {"id":"r11e-tb-info","ok":true,"data":{"model":"iothub","firmware":"1.3-c0c212ba-dirty","build_sha":"9a7f2504c","device_id":"IotHub-C8E4","build_variant":"mqtt_net_txn=on","protocol_versions":["1.0"],"security":{"link_encrypted":false,"bonded":false,"l2_re
+I (5492012) mqtt: rpc resp -> v1/devices/me/rpc/response/36: {"id":"r11e-tb-cfg","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_baudrat
+I (5492382) mqtt: rpc resp -> v1/devices/me/rpc/response/37: {"id":"r11e-tb-uart","ok":true,"data":{"runtime_available":true,"baudrate":115200,"data_bits":8,"stop_bits":1,"parity":0,"frame":"8N1","rx_pin":18,"tx_pin":17,"active":{"baudrate":115201,"data_bits":8,"stop_bits":1,"parity":0,"frame":"8N1"},"driver_install
+I (5494782) mqtt: rpc resp -> v1/devices/me/rpc/response/38: {"id":"r11e-set19200","ok":true,"data":{"success":true,"changed":["uart_baudrate"],"effect":"reboot","relay_on":false,"led_on":false,"input_active":false,"io_seq":39,"io_source":"input","saved":true,"applied":false,"restart_required":true,"rollback":"none"
+E (5496322) transport_base: tcp_read error, errno=Software caused connection abort
+E (5496352) mqtt: MQTT_EVENT_ERROR current=1 type=1 conn_rc=0 tls_last=0 tls_stack=0 tls_flags=0 sock_errno=113 gen=1 class=socket_error
+W (5496372) mqtt: MQTT_EVENT_DISCONNECTED
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (565) app_init: App version:      1.3-c0c212ba-dirty
+I (752) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1482) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1502) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1502) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1542) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1542) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (2032) bt_gatts: data TX subscribe on (handle=5)
+W (9012) mqtt: mqtt restart attempt (backoff step 1)
+I (15612) mqtt: rpc resp -> v1/devices/me/rpc/response/39: {"id":"r11e-19200-read","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_bau
+I (18882) mqtt: rpc resp -> v1/devices/me/rpc/response/40: {"id":"r11e-dup19200","ok":true,"data":{"success":true,"changed":[],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollback":"none"}}
+I (24932) mqtt: rpc resp -> v1/devices/me/rpc/response/41: {"id":"r11e-restore115200","ok":true,"data":{"success":true,"changed":["uart_baudrate"],"effect":"reboot","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":false,"restart_required":true,"rollback":"non
+E (26462) transport_base: tcp_read error, errno=Software caused connection abort
+E (26472) mqtt: MQTT_EVENT_ERROR current=1 type=1 conn_rc=0 tls_last=0 tls_stack=0 tls_flags=0 sock_errno=113 gen=1 class=socket_error
+W (26502) mqtt: MQTT_EVENT_DISCONNECTED
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (565) app_init: App version:      1.3-c0c212ba-dirty
+I (752) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1472) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1492) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1502) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1572) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1582) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (2072) bt_gatts: data TX subscribe on (handle=5)
+W (9082) mqtt: mqtt restart attempt (backoff step 1)
+I (15982) mqtt: rpc resp -> v1/devices/me/rpc/response/42: {"id":"r11e-restored-read","ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"effective":{"data_route_uart1":2,"data_route_ble":5,"data_route_mqtt":2},"loopback":false,"mqtt_exclusive":false},"uart":{"uart_
+I (25422) bt_gatts: data TX subscribe off (handle=5)
+W (25432) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=23853
+I (31522) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (31522) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (31532) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (61552) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (61562) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (61562) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (79872) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (79872) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (81002) bt_gatts: data TX subscribe on (handle=5)
+I (91602) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (91612) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (91612) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (121632) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (121642) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (121642) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (151662) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (151672) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (151672) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (181692) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (181702) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (181702) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (211722) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (211732) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (211732) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (241752) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (241762) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (241762) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (271782) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (271792) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (271792) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (301812) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (301822) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (301822) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (331842) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (331852) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (331852) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (361872) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (361882) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (361882) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (391902) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (391912) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (391912) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (421932) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (421942) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (421942) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (451962) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (451972) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (451972) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (481992) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (482002) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (482002) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (512022) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (512032) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (512032) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (542052) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (542062) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (542062) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (572082) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (572092) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (572092) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (602182) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (602182) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (602192) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (632222) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (632232) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (632232) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (662252) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (662262) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (662262) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (692282) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (692292) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (692302) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (692442) bt_gatts: data TX subscribe off (handle=5)
+W (692452) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=612577
+I (718232) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (718232) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (718772) bt_gatts: data TX subscribe on (handle=5)
+I (722312) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (722322) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (722322) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (752342) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (752352) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (752352) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (782372) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (782382) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (782382) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (812402) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (812412) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (812412) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (842432) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (842442) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (842442) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (872462) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (872472) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (872472) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (902492) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (902502) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (902502) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (932522) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (932532) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (932532) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (962552) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (962562) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (962562) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (992582) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (992592) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (992592) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1022612) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1022622) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1022622) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1052642) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1052652) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1052652) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1082672) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1082682) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1082682) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1112702) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1112712) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1112712) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1142732) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1142742) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1142742) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1172762) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1172772) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1172772) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1202862) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1202862) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1202872) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1232902) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1232912) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1232912) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1262932) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1262942) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1262942) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1292962) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1292972) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1292972) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1322992) diag: pipe[0] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1323002) diag: pipe[1] rx=128 peak=1 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1323002) diag: pipe[2] rx=0 peak=0 overrun=0 tx=128 drop=0 busy_timeout=0
+I (1332512) bt_gatts: data TX subscribe off (handle=5)
+W (1332512) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=614277
