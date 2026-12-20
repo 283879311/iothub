@@ -1,0 +1,14 @@
+CR02_IDLE 0 ok True mqtt_first_ms 563.7 ble_first_ms 158.8
+CR02_IDLE 1 ok True mqtt_first_ms 686.8 ble_first_ms 132.1
+CR02_IDLE 2 ok True mqtt_first_ms 649.1 ble_first_ms 153.1
+CR02_BURST 0 ok True sw_ms 195.1 ble_old 964 mqtt_old 2392 new_ok True
+CR02_BURST 1 ok True sw_ms 113.9 ble_old 601 mqtt_old 3128 new_ok True
+CR02_BURST 2 ok False sw_ms 144.3 ble_old 840 mqtt_old 2208 new_ok False
+CR02_QUICK 0 ok True old 240 late 0 new 128 True
+CR02_QUICK 1 ok False old 600 late 0 new 0 False
+CR02_QUICK 2 ok True old 600 late 0 new 128 True
+CR02_OTHER 0 ok True len 728 True new True
+CR02_OTHER 1 ok True len 728 True new True
+CR02_OTHER 2 ok True len 728 True new True
+CR02_TP False bytes 12123 / 40960 write_s 3.547 recv_s 23.552 Bps 514.7 delta {'0': {'rx': 12123, 'peak': 5, 'overrun': 28837, 'tx': 0, 'drop': 0, 'busy_timeout': 0, 'raw': {'dev_ms': 512182, 'rx': 29833, 'peak': 8, 'overrun': 28837, 'tx': 48896, 'drop': 0, 'busy_timeout': 0}}, '1': {'rx': 0, 'peak': 0, 'overrun': 0, 'tx': 0, 'drop': 0, 'busy_timeout': 0, 'raw': {'dev_ms': 512192, 'rx': 0, 'peak': 0, 'overrun': 0, 'tx': 53383, 'drop': 24326, 'busy_timeout': 0}}, '2': {'rx': 0, 'peak': 0, 'overrun': 0, 'tx': 12123, 'drop': 0, 'busy_timeout': 0, 'raw': {'dev_ms': 512192, 'rx': 88704, 'peak': 4, 'overrun': 0, 'tx': 22540, 'drop': 0, 'busy_timeout': 0}}}
+SUMMARY {"overall_ok": false, "results": {"CR02_IDLE_FIRST_128": true, "CR02_SWITCH_DURING_BURST": false, "CR02_QUICK_SWITCH_BACK": false, "CR02_OTHER_SOURCE_CHANGE": true, "CR02_UART_THROUGHPUT_QUEUE": false}}

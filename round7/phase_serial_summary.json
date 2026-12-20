@@ -1,0 +1,120 @@
+{
+ "bytes": 278820,
+ "lines": 5849,
+ "count_Guru": 0,
+ "count_WDT": 0,
+ "count_panic": 0,
+ "count_notify failed": 0,
+ "count_msys out of mbufs": 0,
+ "count_queue full": 240,
+ "count_ble cmd rate limited": 1,
+ "count_MQTT_EVENT_ERROR": 0,
+ "count_tcp_read": 0,
+ "count_assert": 0,
+ "queue_full_port0_events": 240,
+ "queue_full_port0_bytes": 29077,
+ "queue_full_port0_first": [
+  [
+   486252,
+   120
+  ],
+  [
+   486262,
+   240
+  ],
+  [
+   486302,
+   120
+  ],
+  [
+   486312,
+   120
+  ],
+  [
+   486322,
+   120
+  ],
+  [
+   486332,
+   120
+  ],
+  [
+   486342,
+   120
+  ],
+  [
+   486352,
+   120
+  ],
+  [
+   486362,
+   120
+  ],
+  [
+   486392,
+   120
+  ]
+ ],
+ "queue_full_port0_last": [
+  [
+   489332,
+   120
+  ],
+  [
+   489332,
+   120
+  ],
+  [
+   489372,
+   153
+  ],
+  [
+   695482,
+   120
+  ],
+  [
+   695482,
+   120
+  ]
+ ],
+ "ble_rate_limited_times": [
+  458752
+ ],
+ "boots": 0,
+ "version_lines": [],
+ "found_core_dump": [],
+ "route_applied_count": 57,
+ "connects": 21,
+ "disconnects": 21,
+ "data_sub_off": 30,
+ "data_sub_on": 30,
+ "last_pipe_snapshots": {
+  "0": {
+   "dev_ms": 842602,
+   "rx": 126129,
+   "peak": 8,
+   "overrun": 29077,
+   "tx": 48896,
+   "drop": 0,
+   "busy_timeout": 0
+  },
+  "1": {
+   "dev_ms": 842612,
+   "rx": 0,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 99170,
+   "drop": 24326,
+   "busy_timeout": 0
+  },
+  "2": {
+   "dev_ms": 842612,
+   "rx": 88704,
+   "peak": 4,
+   "overrun": 0,
+   "tx": 72689,
+   "drop": 0,
+   "busy_timeout": 0
+  }
+ }
+}

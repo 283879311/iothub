@@ -1,0 +1,198 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07A",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-83c1291c-dirty",
+ "build_sha": "a34988d29",
+ "bin_size": 1183872,
+ "bin_sha256": "6cc81cdbe12e9bcb1cd367973535aa67fd90a03f377b08b288728b1640de9acf",
+ "elf_sha256": "a34988d29057fa43d17e22e622dedf39794c3c78df7ba7a688cc83f5ee0b617f",
+ "source_base_commit": "83c1291ce8cbf220a82c8efc44630fc01e6d1e10",
+ "patch": "DP-07A-on-83c1291c.patch",
+ "acceptance_conclusion": "FAIL / TEST_PENDING：Host/Contract、构建与多数回归通过；UART1→BLE 4096B paced 第0轮出现首真实失败（3856/4096，输入队列满丢240B），按首失败即停未执行 E01 并发；待开发方分析修复后复测。",
+ "stages": {
+  "Host_Contract": "PASS：required 命令全部 RC=0，网关新增两条 PASS 出现；extra 回归全部 PASS。",
+  "Build_Flash_Boot": "PASS：版本 1.3-83c1291c-dirty，ELF a34988d29，BIN 1,183,872 B；app-only 0x10000 保留 NVS 写入校验；70s 启动版本/ELF/MQTT 正常；启动发现既有 core dump 26272 B（未清空分区）。",
+  "Resources": "BIN +320 B；Flash Code +316 B；Flash Data 0；IRAM 0；DRAM +24 B（.bss +24）；总镜像 +316 B；无新增任务。",
+  "F05_F06": "PASS：F05 UART/BLE 切换各 3/3；F06 断链/取消重订阅各 3/3；路由恢复 2/5/2。",
+  "CR01": "PASS（真机黑盒 + Host 精确时序）：立即取消订阅旧 BLE 0 B、前缀后取消旧续发 0 B、断链重连旧续发 0 B；UART1 旧 4096 B 每次逐字节完整，新 128 B 两端正确；Host 精确分片换订阅用例 PASS。",
+  "CR02_idle_other_burst_quick": "PASS（重测）：空闲切换首条128B MQTT/BLE 各3/3；仅改其他来源728B 3/3全保留；突发切换3/3新128B正确；快速切回3/3新128B正确（遵守设备200ms BLE命令限频）。首次脚本失败原因分别为脚本违反限频、未等待旧MQTT聚合排空，原始记录保留在 attempt1。",
+  "CR02_UART1_TO_MQTT_4096": "PASS：paced 10/10 逐字节一致，17-18条上行消息/轮，耗时2.276-2.684s。",
+  "CR02_UART1_TO_BLE_4096": "FAIL：paced 第0轮收到3856/4096B，first_diff=3840，8.606s超时；其余9轮4096B正确。设备串口在695482ms记录 queue full (port 0) dropped 120+120=240B；pipe[0] overrun +240、pipe[1] tx +40720（应为40960）。",
+  "CR02_continuous_burst_observe": "OVERLOAD_OBSERVATION：连续无间隔 10×4096B UART→MQTT 在115200下仅受理12123/40960B，queue full 238事件/28837B overrun（pipe[0] peak=8）。与 MQTT 上行聚合（256B/约100ms）及UART槽位容量一致，作为容量观察保留，不作为通过判据。",
+  "E01_concurrency": "NOT_RUN（首失败即停；未执行三路并发回归及剩余项）。"
+ },
+ "first_failure": {
+  "stage": "phase_d / CR02 paced UART1→BLE 4096 B",
+  "round": 0,
+  "ok": false,
+  "sent_len": 4096,
+  "got_len": 3856,
+  "first_diff": 3840,
+  "sent_sha256": "997eff1e175ec08a0d510f6f1f2207ae514ba327060daa7d00a1b8504790e0d7",
+  "got_sha256": "447dec3ad69b5a2694e9c36859561d5ba2439309470e9691eceb7901efc8acc6",
+  "elapsed_s": 8.606,
+  "notif_count": 33,
+  "notif_total": 3856,
+  "extra_ble": 0,
+  "extra_uart": 0,
+  "extra_up": 0,
+  "pipe_pre": {
+   "0": {
+    "dev_ms": 692442,
+    "rx": 44449,
+    "peak": 8,
+    "overrun": 28837,
+    "tx": 48896,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "dev_ms": 692452,
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 58450,
+    "drop": 24326,
+    "busy_timeout": 0
+   },
+   "2": {
+    "dev_ms": 692452,
+    "rx": 88704,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 31729,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "pipe_post": {
+   "0": {
+    "dev_ms": 722472,
+    "rx": 89265,
+    "peak": 8,
+    "overrun": 29077,
+    "tx": 48896,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "dev_ms": 722482,
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 99170,
+    "drop": 24326,
+    "busy_timeout": 0
+   },
+   "2": {
+    "dev_ms": 722492,
+    "rx": 88704,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 35825,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "pipe_delta": {
+   "0": {
+    "rx": 44816,
+    "peak": 0,
+    "overrun": 240,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw": {
+     "dev_ms": 722472,
+     "rx": 89265,
+     "peak": 8,
+     "overrun": 29077,
+     "tx": 48896,
+     "drop": 0,
+     "busy_timeout": 0
+    }
+   },
+   "1": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 40720,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw": {
+     "dev_ms": 722482,
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 99170,
+     "drop": 24326,
+     "busy_timeout": 0
+    }
+   },
+   "2": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 4096,
+    "drop": 0,
+    "busy_timeout": 0,
+    "raw": {
+     "dev_ms": 722492,
+     "rx": 88704,
+     "peak": 4,
+     "overrun": 0,
+     "tx": 35825,
+     "drop": 0,
+     "busy_timeout": 0
+    }
+   }
+  },
+  "serial_queue_full": {
+   "dev_ms": 695482,
+   "drops": [
+    120,
+    120
+   ],
+   "total": 240,
+   "text": "data_pipe: queue full (port 0)"
+  },
+  "evidence": [
+   "phase_d_cr02_retest.jsonl (paced_4096 round 0)",
+   "phase_serial_events.txt",
+   "phase_serial_summary.json"
+  ]
+ },
+ "harness_notes": [
+  "attempt1 的 CR02_QUICK trial1 失败由测试脚本在约140ms内连续两次 BLE config.set 触发设备200ms限频（串口 ble cmd rate limited）；重测遵守限频后3/3通过，原始记录保留。",
+  "attempt1 的 CR02_BURST trial2 新标记收到256B由旧 MQTT 聚合尾包未排空导致；重测等待 quiescence 后新标记128B正确，原始记录保留。",
+  "attempt1 的连续40KB突发按满线速无间隔发送，超出 MQTT 上行聚合能力并触发队列满；重测改为 paced 10×4096 并保留连续突发为容量观察。"
+ ],
+ "restore": {
+  "device_left_on": "tb_selfhost:21883",
+  "mqtt_ok": true,
+  "uart_ok": true,
+  "uart_runtime_ok": true,
+  "routes": {
+   "data_route_uart1": 2,
+   "data_route_ble": 5,
+   "data_route_mqtt": 2
+  },
+  "routes_ok": true,
+  "network_match_baseline": true,
+  "shared_attrs_empty": true,
+  "no_reboot": true,
+  "tb_latest_age_s": 2.3,
+  "overall_ok": true
+ },
+ "result_flags": {
+  "Host_Contract": "PASS",
+  "Build": "PASS",
+  "F05_F06": "PASS",
+  "CR01": "PASS",
+  "CR02_MQTT_4096": "PASS",
+  "CR02_BLE_4096": "FAIL",
+  "E01": "NOT_RUN",
+  "FinalRestore": "PASS"
+ }
+}

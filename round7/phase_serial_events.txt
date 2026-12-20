@@ -1,0 +1,610 @@
+I (91652) diag: heap free=42644 min=35300 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (91652) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (91662) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91672) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91672) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121682) diag: heap free=42644 min=35300 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (121682) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (121692) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121702) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121702) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151712) diag: heap free=42836 min=35300 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (151712) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (151722) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151732) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151732) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181742) diag: heap free=42836 min=35300 largest=38912 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (181752) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (181762) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181762) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181772) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181822) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (183132) bt_gatts: data TX subscribe on (handle=5)
+I (187852) ble_cmd: rx v1 cmd=config.set id=3
+I (188542) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (191022) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (191022) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-set-0-1797753343890","ok":true,"data":{"success":true,"changed":["data_route_uart1","data_route_ble","data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied"
+I (191672) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (191672) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-sw-0-1797753344516","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollb
+I (193072) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (193072) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-set-1-1797753345932","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (193892) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (193892) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-sw-1-1797753346769","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollb
+I (195322) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (195322) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-set-2-1797753348093","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (196102) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (196102) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05-sw-2-1797753348915","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"rollb
+I (200902) bt_gatts: data TX subscribe off (handle=5)
+W (200902) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=19079
+I (201262) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (201852) bt_gatts: data TX subscribe on (handle=5)
+I (204462) ble_cmd: rx v1 cmd=config.set id=1
+I (206822) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (206822) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05b-sw-0-1797753359727","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (209182) ble_cmd: rx v1 cmd=config.set id=4
+I (209202) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (210822) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (210822) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05b-sw-1-1797753363732","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (211782) diag: heap free=42776 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=1788 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (211792) diag: ble_tx blocks deferred=2 partial=0 resumed=0
+I (211792) diag: pipe[0] rx=0 peak=0 overrun=0 tx=10624 drop=0 busy_timeout=0
+I (211802) diag: pipe[1] rx=0 peak=0 overrun=0 tx=4992 drop=0 busy_timeout=0
+I (211802) diag: pipe[2] rx=20992 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (213192) ble_cmd: rx v1 cmd=config.set id=6
+I (213242) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (215012) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (215012) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-f05b-sw-2-1797753367919","ok":true,"data":{"success":true,"changed":["data_route_mqtt"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":false,"roll
+I (217192) ble_cmd: rx v1 cmd=config.set id=8
+I (217212) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (221912) bt_gatts: data TX subscribe off (handle=5)
+W (221922) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=20658
+I (222412) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (222952) bt_gatts: data TX subscribe on (handle=5)
+I (225432) ble_cmd: rx v1 cmd=config.set id=1
+I (229922) bt_gatts: data TX subscribe off (handle=5)
+W (229932) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=7513
+I (230922) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (231452) bt_gatts: data TX subscribe on (handle=5)
+I (236902) bt_gatts: data TX subscribe off (handle=5)
+W (236902) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5983
+I (237662) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (238342) bt_gatts: data TX subscribe on (handle=5)
+I (241182) ble_cmd: rx v1 cmd=config.set id=1
+I (241812) diag: heap free=42768 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=48 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (241812) diag: ble_tx blocks deferred=12 partial=0 resumed=9
+I (241822) diag: pipe[0] rx=0 peak=0 overrun=0 tx=10880 drop=0 busy_timeout=0
+I (241832) diag: pipe[1] rx=0 peak=0 overrun=0 tx=11520 drop=0 busy_timeout=0
+I (241832) diag: pipe[2] rx=29568 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (244912) bt_gatts: data TX subscribe off (handle=5)
+W (244912) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=7246
+I (245992) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (246582) bt_gatts: data TX subscribe on (handle=5)
+I (251932) bt_gatts: data TX subscribe off (handle=5)
+W (251932) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5941
+I (252382) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (252922) bt_gatts: data TX subscribe on (handle=5)
+I (255482) ble_cmd: rx v1 cmd=config.set id=1
+I (258902) bt_gatts: data TX subscribe off (handle=5)
+W (258902) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6522
+I (259982) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (260482) bt_gatts: data TX subscribe on (handle=5)
+I (265922) bt_gatts: data TX subscribe off (handle=5)
+W (265922) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5939
+I (266372) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (266922) bt_gatts: data TX subscribe on (handle=5)
+I (269702) ble_cmd: rx v1 cmd=config.set id=1
+I (271852) diag: heap free=38196 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=618 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (271862) bt_gatts: data TX subscribe off (handle=5)
+I (271872) diag: ble_tx blocks deferred=13 partial=0 resumed=10
+I (271882) diag: pipe[0] rx=0 peak=0 overrun=0 tx=10880 drop=0 busy_timeout=0
+I (271892) diag: pipe[1] rx=0 peak=0 overrun=0 tx=21760 drop=0 busy_timeout=0
+I (271892) diag: pipe[2] rx=42112 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (272672) bt_gatts: data TX subscribe on (handle=5)
+I (275242) bt_gatts: data TX subscribe off (handle=5)
+I (276002) bt_gatts: data TX subscribe on (handle=5)
+I (278302) bt_gatts: data TX subscribe off (handle=5)
+I (279152) bt_gatts: data TX subscribe on (handle=5)
+I (283922) bt_gatts: data TX subscribe off (handle=5)
+W (283922) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=17547
+I (284332) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (284872) bt_gatts: data TX subscribe on (handle=5)
+I (287842) ble_cmd: rx v1 cmd=config.set id=1
+I (287862) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (290902) bt_gatts: data TX subscribe off (handle=5)
+W (290902) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6571
+I (301902) diag: heap free=42768 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (301902) diag: ble_tx blocks deferred=13 partial=0 resumed=10
+I (301912) diag: pipe[0] rx=0 peak=0 overrun=0 tx=10880 drop=0 busy_timeout=0
+I (301922) diag: pipe[1] rx=0 peak=0 overrun=0 tx=26749 drop=5891 busy_timeout=0
+I (301922) diag: pipe[2] rx=50688 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (308542) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (309032) bt_gatts: data TX subscribe on (handle=5)
+I (312822) ble_cmd: rx v1 cmd=config.set id=3
+I (312892) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x3 (loopback=0)
+I (313982) bt_gatts: data TX subscribe off (handle=5)
+I (314612) bt_gatts: data TX subscribe on (handle=5)
+I (316812) bt_gatts: data TX subscribe off (handle=5)
+I (317442) bt_gatts: data TX subscribe on (handle=5)
+I (319652) bt_gatts: data TX subscribe off (handle=5)
+I (320232) bt_gatts: data TX subscribe on (handle=5)
+I (322952) bt_gatts: data TX subscribe off (handle=5)
+I (323562) bt_gatts: data TX subscribe on (handle=5)
+I (326132) bt_gatts: data TX subscribe off (handle=5)
+I (326712) bt_gatts: data TX subscribe on (handle=5)
+I (329282) bt_gatts: data TX subscribe off (handle=5)
+I (329822) bt_gatts: data TX subscribe on (handle=5)
+I (331932) diag: heap free=42776 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=18219 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (331932) diag: ble_tx blocks deferred=15 partial=0 resumed=11
+I (331942) diag: pipe[0] rx=0 peak=0 overrun=0 tx=36224 drop=0 busy_timeout=0
+I (331952) diag: pipe[1] rx=0 peak=0 overrun=0 tx=33658 drop=24326 busy_timeout=0
+I (331952) diag: pipe[2] rx=76032 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (333912) bt_gatts: data TX subscribe off (handle=5)
+W (333912) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=25373
+I (334322) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (334862) bt_gatts: data TX subscribe on (handle=5)
+I (336892) ble_cmd: rx v1 cmd=config.set id=1
+I (340932) bt_gatts: data TX subscribe off (handle=5)
+W (340932) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6613
+I (341842) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (342372) bt_gatts: data TX subscribe on (handle=5)
+I (346922) bt_gatts: data TX subscribe off (handle=5)
+W (346922) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5082
+I (347512) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (347952) bt_gatts: data TX subscribe on (handle=5)
+I (349802) ble_cmd: rx v1 cmd=config.set id=1
+I (353942) bt_gatts: data TX subscribe off (handle=5)
+W (353942) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6431
+I (354842) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (355382) bt_gatts: data TX subscribe on (handle=5)
+I (359922) bt_gatts: data TX subscribe off (handle=5)
+W (359922) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5083
+I (360382) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (360912) bt_gatts: data TX subscribe on (handle=5)
+I (361962) diag: heap free=42768 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=231 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (361962) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (361972) diag: pipe[0] rx=0 peak=0 overrun=0 tx=44672 drop=0 busy_timeout=0
+I (361982) diag: pipe[1] rx=0 peak=0 overrun=0 tx=42106 drop=24326 busy_timeout=0
+I (361982) diag: pipe[2] rx=84480 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (362992) ble_cmd: rx v1 cmd=config.set id=1
+I (366902) bt_gatts: data TX subscribe off (handle=5)
+W (366902) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6522
+I (367982) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (368702) bt_gatts: data TX subscribe on (handle=5)
+I (373922) bt_gatts: data TX subscribe off (handle=5)
+W (373922) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=5940
+I (374372) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (374952) bt_gatts: data TX subscribe on (handle=5)
+I (377122) ble_cmd: rx v1 cmd=config.set id=1
+I (377132) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (380892) bt_gatts: data TX subscribe off (handle=5)
+W (380892) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6526
+I (391992) diag: heap free=42768 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (391992) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (392002) diag: pipe[0] rx=0 peak=0 overrun=0 tx=48896 drop=0 busy_timeout=0
+I (392012) diag: pipe[1] rx=0 peak=0 overrun=0 tx=46330 drop=24326 busy_timeout=0
+I (392012) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (414732) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (415902) bt_gatts: data TX subscribe on (handle=5)
+I (420002) ble_cmd: rx v1 cmd=config.set id=3
+I (420022) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (422022) diag: heap free=42768 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=986 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (422022) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (422032) diag: pipe[0] rx=0 peak=0 overrun=0 tx=48896 drop=0 busy_timeout=0
+I (422042) diag: pipe[1] rx=0 peak=0 overrun=0 tx=46330 drop=24326 busy_timeout=0
+I (422042) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (422142) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (422142) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-cr02-idle0_to_mqtt-1797753575016","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":f
+I (424012) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (424012) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-cr02-idle0_to_ble-1797753576893","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fa
+I (426162) ble_cmd: rx v1 cmd=config.set id=5
+I (428272) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (428272) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-cr02-idle1_to_mqtt-1797753581179","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":f
+I (430332) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (430332) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-cr02-idle1_to_ble-1797753583136","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fa
+I (432192) ble_cmd: rx v1 cmd=config.set id=7
+I (434222) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (434222) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-cr02-idle2_to_mqtt-1797753587077","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":f
+I (436222) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (436222) mqtt: rpc resp -> iothub/rpc/resp: {"id":"d07a-cr02-idle2_to_ble-1797753589062","ok":true,"data":{"success":true,"changed":["data_route_uart1"],"effect":"none","relay_on":false,"led_on":true,"input_active":false,"io_seq":0,"io_source":"boot","saved":true,"applied":true,"restart_required":fa
+I (438272) ble_cmd: rx v1 cmd=config.set id=9
+I (439532) ble_cmd: rx v1 cmd=config.set id=fast-1797753592452-11
+I (439562) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (443852) ble_cmd: rx v1 cmd=config.set id=12
+I (443872) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (445072) ble_cmd: rx v1 cmd=config.set id=fast-1797753598018-14
+I (445092) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (449202) ble_cmd: rx v1 cmd=config.set id=15
+I (449252) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (450472) ble_cmd: rx v1 cmd=config.set id=fast-1797753603387-17
+I (450492) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (452052) diag: heap free=39736 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=1582 role=ble mqtt_outbox=1233 mqtt_shed=0 pipe_yield=0
+I (452062) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (452072) diag: pipe[0] rx=12830 peak=2 overrun=0 tx=48896 drop=0 busy_timeout=0
+I (452082) diag: pipe[1] rx=0 peak=0 overrun=0 tx=49119 drop=24326 busy_timeout=0
+I (452082) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=9921 drop=0 busy_timeout=0
+I (453662) ble_cmd: rx v1 cmd=config.set id=18
+I (453682) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (454832) ble_cmd: rx v1 cmd=config.set id=fast-1797753607790-20
+I (454852) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (455062) ble_cmd: rx v1 cmd=config.set id=fast-1797753607946-21
+I (455132) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (457352) ble_cmd: rx v1 cmd=config.set id=22
+I (458612) ble_cmd: rx v1 cmd=config.set id=fast-1797753611518-24
+I (458632) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (458752) ble_cmd: rx v1 cmd=config.set id=fast-1797753611679-25
+W (458752) ble_cmd: ble cmd rate limited
+I (464322) ble_cmd: rx v1 cmd=config.set id=26
+I (464342) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (465592) ble_cmd: rx v1 cmd=config.set id=fast-1797753618445-28
+I (465602) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (465862) ble_cmd: rx v1 cmd=config.set id=fast-1797753618785-29
+I (465902) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (468012) ble_cmd: rx v1 cmd=config.set id=30
+I (469422) ble_cmd: rx v1 cmd=config.set id=fast-1797753622351-32
+I (469442) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x1 (loopback=0)
+I (471482) ble_cmd: rx v1 cmd=config.set id=33
+I (471502) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (473462) ble_cmd: rx v1 cmd=config.set id=35
+I (474902) ble_cmd: rx v1 cmd=config.set id=fast-1797753627846-37
+I (474922) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x1 (loopback=0)
+I (477152) ble_cmd: rx v1 cmd=config.set id=38
+I (477232) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (479132) ble_cmd: rx v1 cmd=config.set id=40
+I (480352) ble_cmd: rx v1 cmd=config.set id=fast-1797753633289-42
+I (480372) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x1 (loopback=0)
+I (482132) diag: heap free=42768 min=35300 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=78 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (482132) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (482142) diag: pipe[0] rx=17710 peak=3 overrun=0 tx=48896 drop=0 busy_timeout=0
+I (482152) diag: pipe[1] rx=0 peak=0 overrun=0 tx=53383 drop=24326 busy_timeout=0
+I (482152) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=10417 drop=0 busy_timeout=0
+I (482462) ble_cmd: rx v1 cmd=config.set id=43
+I (482482) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (484352) ble_cmd: rx v1 cmd=config.set id=45
+I (484372) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+W (486252) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486262) data_pipe: queue full (port 0), dropped 240 byte(s)
+W (486302) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486312) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486322) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486332) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486342) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486352) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486362) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486392) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486402) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486412) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486422) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486432) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486442) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486452) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486462) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486502) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486512) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486522) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486532) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486542) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486552) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486562) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486572) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486602) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486612) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486622) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486632) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486642) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486652) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486662) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486692) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486702) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486712) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486722) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486742) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486742) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486762) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486802) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486812) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486822) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486832) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486842) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486852) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486862) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486872) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486912) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486922) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486932) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486942) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486952) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486962) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (486972) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487022) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487032) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487032) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487052) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487062) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487072) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487092) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487102) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487112) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487122) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487132) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487142) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487152) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487162) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487172) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487182) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487212) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487222) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487232) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487242) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487262) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487262) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487282) data_pipe: queue full (port 0), dropped 240 byte(s)
+W (487322) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487332) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487342) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487352) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487362) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487372) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487382) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487382) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487432) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487442) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487452) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487462) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487472) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487482) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487522) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487532) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487542) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487542) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487562) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487572) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487582) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487592) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487622) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487632) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487642) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487652) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487662) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487672) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487682) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487692) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487702) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487712) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487722) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487732) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487742) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487752) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487762) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487782) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487782) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487792) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487832) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487842) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487852) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487862) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487872) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487882) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487892) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487902) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487912) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487922) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487932) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487942) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487952) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487962) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487972) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487982) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (487992) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488002) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488012) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488022) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488042) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488042) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488062) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488072) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488082) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488092) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488102) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488102) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488112) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488132) data_pipe: queue full (port 0), dropped 124 byte(s)
+W (488142) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488152) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488162) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488172) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488182) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488192) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488222) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488232) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488242) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488252) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488262) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488272) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488312) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488322) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488332) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488342) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488352) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488362) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488372) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488412) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488422) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488432) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488442) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488452) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488462) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488472) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488502) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488512) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488552) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488562) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488572) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488582) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488592) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488602) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488612) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488622) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488622) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488632) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488652) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488662) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488672) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488682) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488692) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488702) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488712) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488742) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488752) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488762) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488772) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488782) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488792) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488812) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488892) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488902) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488912) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488922) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488952) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488962) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488972) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488982) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (488992) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489002) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489012) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489022) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489052) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489072) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489072) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489092) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489102) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489112) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489122) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489132) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489142) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489142) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489162) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489172) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489182) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489192) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489202) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489212) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489222) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489252) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489262) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489272) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489282) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489292) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489302) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489312) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489332) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489332) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (489372) data_pipe: queue full (port 0), dropped 153 byte(s)
+I (512172) diag: heap free=42768 min=34948 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=27058 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (512172) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (512182) diag: pipe[0] rx=29833 peak=8 overrun=28837 tx=48896 drop=0 busy_timeout=0
+I (512192) diag: pipe[1] rx=0 peak=0 overrun=0 tx=53383 drop=24326 busy_timeout=0
+I (512192) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=22540 drop=0 busy_timeout=0
+I (513332) ble_cmd: rx v1 cmd=config.set id=47
+I (513382) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (516932) bt_gatts: data TX subscribe off (handle=5)
+W (516932) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=102195
+I (542202) diag: heap free=42768 min=34948 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (542202) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (542212) diag: pipe[0] rx=29833 peak=8 overrun=28837 tx=48896 drop=0 busy_timeout=0
+I (542222) diag: pipe[1] rx=0 peak=0 overrun=0 tx=53383 drop=24326 busy_timeout=0
+I (542222) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=22540 drop=0 busy_timeout=0
+I (572232) diag: heap free=42768 min=34948 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (572232) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (572242) diag: pipe[0] rx=29833 peak=8 overrun=28837 tx=48896 drop=0 busy_timeout=0
+I (572252) diag: pipe[1] rx=0 peak=0 overrun=0 tx=53383 drop=24326 busy_timeout=0
+I (572262) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=22540 drop=0 busy_timeout=0
+I (602322) diag: heap free=42768 min=34948 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (602332) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (602342) diag: pipe[0] rx=29833 peak=8 overrun=28837 tx=48896 drop=0 busy_timeout=0
+I (602342) diag: pipe[1] rx=0 peak=0 overrun=0 tx=53383 drop=24326 busy_timeout=0
+I (602352) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=22540 drop=0 busy_timeout=0
+I (632372) diag: heap free=42768 min=34948 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (632372) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (632382) diag: pipe[0] rx=29833 peak=8 overrun=28837 tx=48896 drop=0 busy_timeout=0
+I (632392) diag: pipe[1] rx=0 peak=0 overrun=0 tx=53383 drop=24326 busy_timeout=0
+I (632392) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=22540 drop=0 busy_timeout=0
+I (633342) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (634512) bt_gatts: data TX subscribe on (handle=5)
+I (638832) ble_cmd: rx v1 cmd=config.set id=3
+I (638852) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (640142) ble_cmd: rx v1 cmd=config.set id=fast-1797753793073-5
+I (640162) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (646262) ble_cmd: rx v1 cmd=config.set id=6
+I (646282) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (647522) ble_cmd: rx v1 cmd=config.set id=fast-1797753800445-8
+I (647602) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (652332) ble_cmd: rx v1 cmd=config.set id=9
+I (652352) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (653692) ble_cmd: rx v1 cmd=config.set id=fast-1797753806613-11
+I (653712) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (659452) ble_cmd: rx v1 cmd=config.set id=12
+I (659462) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (660662) ble_cmd: rx v1 cmd=config.set id=fast-1797753813561-14
+I (660712) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (660932) ble_cmd: rx v1 cmd=config.set id=fast-1797753813859-15
+I (660952) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (662402) diag: heap free=42768 min=34568 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=34 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (662402) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (662412) diag: pipe[0] rx=43113 peak=8 overrun=28837 tx=48896 drop=0 busy_timeout=0
+I (662422) diag: pipe[1] rx=0 peak=0 overrun=0 tx=57234 drop=24326 busy_timeout=0
+I (662422) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=31729 drop=0 busy_timeout=0
+I (663362) ble_cmd: rx v1 cmd=config.set id=16
+I (664622) ble_cmd: rx v1 cmd=config.set id=fast-1797753817568-18
+I (664642) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (664892) ble_cmd: rx v1 cmd=config.set id=fast-1797753817809-19
+I (664912) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (667092) ble_cmd: rx v1 cmd=config.set id=20
+I (668322) ble_cmd: rx v1 cmd=config.set id=fast-1797753821256-22
+I (668402) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (668592) ble_cmd: rx v1 cmd=config.set id=fast-1797753821517-23
+I (668612) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (692432) diag: heap free=42768 min=34568 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=23848 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (692432) diag: ble_tx blocks deferred=18 partial=0 resumed=14
+I (692442) diag: pipe[0] rx=44449 peak=8 overrun=28837 tx=48896 drop=0 busy_timeout=0
+I (692452) diag: pipe[1] rx=0 peak=0 overrun=0 tx=58450 drop=24326 busy_timeout=0
+I (692452) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=31729 drop=0 busy_timeout=0
+I (693692) ble_cmd: rx v1 cmd=config.set id=24
+W (695482) data_pipe: queue full (port 0), dropped 120 byte(s)
+W (695482) data_pipe: queue full (port 0), dropped 120 byte(s)
+I (719292) ble_cmd: rx v1 cmd=config.set id=26
+I (719312) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (722462) diag: heap free=40712 min=32556 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=2358 role=ble mqtt_outbox=444 mqtt_shed=0 pipe_yield=0
+I (722462) diag: ble_tx blocks deferred=56 partial=0 resumed=52
+I (722472) diag: pipe[0] rx=89265 peak=8 overrun=29077 tx=48896 drop=0 busy_timeout=0
+I (722482) diag: pipe[1] rx=0 peak=0 overrun=0 tx=99170 drop=24326 busy_timeout=0
+I (722492) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=35825 drop=0 busy_timeout=0
+I (748312) ble_cmd: rx v1 cmd=config.set id=28
+I (748332) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (751912) bt_gatts: data TX subscribe off (handle=5)
+W (751912) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=118570
+I (752502) diag: heap free=42768 min=32556 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (752502) diag: ble_tx blocks deferred=56 partial=0 resumed=52
+I (752512) diag: pipe[0] rx=126129 peak=8 overrun=29077 tx=48896 drop=0 busy_timeout=0
+I (752522) diag: pipe[1] rx=0 peak=0 overrun=0 tx=99170 drop=24326 busy_timeout=0
+I (752522) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=72689 drop=0 busy_timeout=0
+I (782532) diag: heap free=42768 min=32556 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (782532) diag: ble_tx blocks deferred=56 partial=0 resumed=52
+I (782542) diag: pipe[0] rx=126129 peak=8 overrun=29077 tx=48896 drop=0 busy_timeout=0
+I (782552) diag: pipe[1] rx=0 peak=0 overrun=0 tx=99170 drop=24326 busy_timeout=0
+I (782552) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=72689 drop=0 busy_timeout=0
+I (812562) diag: heap free=42768 min=32556 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (812562) diag: ble_tx blocks deferred=56 partial=0 resumed=52
+I (812572) diag: pipe[0] rx=126129 peak=8 overrun=29077 tx=48896 drop=0 busy_timeout=0
+I (812582) diag: pipe[1] rx=0 peak=0 overrun=0 tx=99170 drop=24326 busy_timeout=0
+I (812582) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=72689 drop=0 busy_timeout=0
+I (829452) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (830662) bt_gatts: data TX subscribe on (handle=5)
+I (836062) ble_cmd: rx v1 cmd=config.set id=4
+I (836662) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (842592) diag: heap free=42792 min=32556 largest=34816 level=normal | wifi mode=1 ch=10/0 adv=0 conn=1 cf=0 rx_age=814 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (842592) diag: ble_tx blocks deferred=56 partial=0 resumed=52
+I (842602) diag: pipe[0] rx=126129 peak=8 overrun=29077 tx=48896 drop=0 busy_timeout=0
+I (842612) diag: pipe[1] rx=0 peak=0 overrun=0 tx=99170 drop=24326 busy_timeout=0
+I (842612) diag: pipe[2] rx=88704 peak=4 overrun=0 tx=72689 drop=0 busy_timeout=0
+I (844922) bt_gatts: data TX subscribe off (handle=5)
+W (844932) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=15480

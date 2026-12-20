@@ -1,0 +1,90 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07A",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-83c1291c-dirty",
+ "build_sha": "a34988d29",
+ "source_base_commit": "83c1291ce8cbf220a82c8efc44630fc01e6d1e10",
+ "source_base_note": "PR #13 integration/dp07-gateway-20261220 干净隔离克隆",
+ "patch": "DP-07A-on-83c1291c.patch（应用检查/反向检查通过；14 文件与交付一致；未修改原工作区和 PR #13）",
+ "build_root": "/tmp/dp07a-20261220/fw",
+ "production_source_hashes": {
+  "main/data_pipe.c": "9ba8368ef2e0856cf0c269cac9d3633c2458e0e77d6d0fd47bc230eab819908d",
+  "main/data_pipe.h": "dd0bcbaae5a7369162a940e3439a4c26bdd2ec8cf4d14cbf1c92daf5b2f4b09f",
+  "main/mqtt.c": "4dbc261d48bbe5fb2e4accd065c8a8017f59c97a9c57fd5c7dfcf482136776a7",
+  "main/uart.c": "33af93af378ac36037cd6e6b2926a38be8603d737d2279bd34bd497116cf93c3",
+  "contract/v1/commands.json": "0c42290283c97814e0451e6d85acb6545181d5a6f567b7d25a068035258760b1",
+  "sdkconfig": "5b0ead29c5f6b2f0862cca22649a88a2f3eddbd4c3e9f41e405fdc2da7034cdc"
+ },
+ "esp_idf": "v6.0.3-707-gdac489c6718",
+ "compiler": "xtensa-esp32-elf-gcc 15.2.0_20251204",
+ "build_command": "source /home/tc/esp/esp-idf/export.sh; idf.py -B build build",
+ "bin_size": 1183872,
+ "bin_sha256": "6cc81cdbe12e9bcb1cd367973535aa67fd90a03f377b08b288728b1640de9acf",
+ "elf_size": 11665684,
+ "elf_sha256": "a34988d29057fa43d17e22e622dedf39794c3c78df7ba7a688cc83f5ee0b617f",
+ "build_sha_source": "ELF SHA-256 前缀 a34988d29",
+ "compile_time": "Dec 20 2026 15:47:32",
+ "flash": {
+  "port": "/dev/ttyUSB0 CP2102 10c4:ea60 ID_PATH=pci-0000:00:14.0-usb-0:2:1.0",
+  "offset": "0x10000",
+  "mode": "app-only preserve NVS/partition",
+  "write_bytes": 1183872,
+  "verified": true
+ },
+ "boot_verify": {
+  "app_version": "1.3-83c1291c-dirty",
+  "elf_sha256_prefix": "a34988d29",
+  "mqtt_connected": true,
+  "note": "启动日志发现既有 core dump 分区内容 26272 B（未清空分区）；本轮无 panic/WDT/Guru"
+ },
+ "resource_compare_vs_dp07": {
+  "dp07_build_sha": "7c370682c",
+  "dp07_bin_size": 1183552,
+  "new_bin_size": 1183872,
+  "bin_delta_bytes": 320,
+  "dp07_elf_size": 11661896,
+  "new_elf_size": 11665684,
+  "elf_delta_bytes": 3788,
+  "flash_code": {
+   "old": 822580,
+   "new": 822896,
+   "delta": 316
+  },
+  "flash_data": {
+   "old": 216360,
+   "new": 216360,
+   "delta": 0
+  },
+  "iram": {
+   "old": 118995,
+   "new": 118995,
+   "delta": 0
+  },
+  "dram": {
+   "old": 89613,
+   "new": 89637,
+   "delta": 24
+  },
+  "bss": {
+   "old": 64152,
+   "new": 64176,
+   "delta": 24
+  },
+  "total_image": {
+   "old": 1183436,
+   "new": 1183752,
+   "delta": 316
+  },
+  "new_tasks": 0,
+  "source": "phase_0_size_old.log / phase_0_size_new.log"
+ },
+ "host_tests": {
+  "required_rc": 0,
+  "gateway_new_pass": [
+   "PASS MQTT fragments across BLE subscription and connection changes, UART intact",
+   "PASS UART read, ring backlog and first fresh data across route changes"
+  ],
+  "extra_rc": 0
+ }
+}
