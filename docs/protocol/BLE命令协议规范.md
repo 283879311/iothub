@@ -46,6 +46,34 @@
 
 客户端按 `code` 判断，不依赖 `message` 文案。
 
+### 2.1 ThingsBoard MQTT 双向 RPC（DP-07）
+
+以下外层格式仅供 ThingsBoard RPC 使用。BLE CMD 和自定义 `iothub/rpc` 直接发送示例中 params 的对象内容。平台层 method 与 v1 命令名完全相同，params 必须包含完整的 v1 请求。普通 MQTT 来源权限适用。平台请求主题号与 v1 业务 id 分别关联，响应为原生 v1 响应。详见 [MQTT 架构第 4.3 节](../architecture/MQTT_架构与验收总览.md)。
+
+**路由示例**。在已隔离的测试环境中，先查询并保存现场配置。以下两条消息按顺序分别发送，第一条将 UART1 转到 BLE、BLE 转到 UART1、MQTT 转到 BLE，第二条回读路由和串口配置。
+
+```json
+{"method":"config.set","params":{"id":72,"version":"1.0","cmd":"config.set","args":{"patch":{"data_route_uart1":2,"data_route_ble":1,"data_route_mqtt":2}}}}
+```
+
+```json
+{"method":"config.get","params":{"id":"read-73","version":"1.0","cmd":"config.get","args":{"domains":["datapipe","uart"]}}}
+```
+
+单独改路由无需重启。检查 `data.datapipe.saved` 和 `effective`，同时核对回环覆盖及独占状态。与原生 v1 一样，应为同一 MQTT 通道的相邻请求留出至少 200 ms。
+
+**UART1 示例**。暂停工业通信后设置 19200 8N1。实际改参成功会安排设备重启。重连后用新请求查询驱动状态，并用 config.get 核对保存值。
+
+```json
+{"method":"config.set","params":{"id":"uart-74","version":"1.0","cmd":"config.set","args":{"patch":{"uart_baudrate":19200,"uart_data_bits":8,"uart_stop_bits":1,"uart_parity_mode":"none"}}}}
+```
+
+```json
+{"method":"uart.runtime","params":{"id":75,"version":"1.0","cmd":"uart.runtime","args":{}}}
+```
+
+返回 `effect=reboot` 表示保存后需重启。写请求超时可能已生效，先核对实际状态，再决定是否需要操作。试验结束后按原始快照恢复。方法与内部命令冲突时返回 `invalid_argument`，不执行配置写入。旧式裸 `method/params` 不支持。
+
 ## 3. 认证
 
 - `auth.login` 参数：`{"username","password"}`。
@@ -63,8 +91,8 @@
 | `device.info` | `{}` | 型号、固件、device_id、`protocol_versions:["1.0"]`、`build_variant`、security |
 | `device.status` | `{}` | 运行时长、复位原因、堆、BLE/MQTT、分区、网络摘要 |
 | `gpio.status` | `{}` | relay/led/input、io_seq、极性、上电策略、引脚 |
-| `uart.runtime` | `{}` | UART 帧/波特率/引脚/驱动/收发计数 |
-| `config.get` | `{"domains"?:["network","mqtt","bluetooth","uart","gpio","web"]}` | 脱敏配置 |
+| `uart.runtime` | `{}` | UART 保存值、驱动值 `active`、引脚及收发计数 |
+| `config.get` | `{"domains"?:["network","mqtt","bluetooth","uart","gpio","web","datapipe"]}` | 脱敏配置 |
 | `io.get` | `{}` | IO + 网络摘要（旧 getStatus 语义） |
 
 ### 4.2 配置
@@ -75,7 +103,7 @@
 
 - BLE v1 静态 IP：`patch` 内 `sta_use_static`/`sta_static_ip`/gateway/netmask/dns1/dns2；`effect:"reboot"` 时响应后重启。
 - `network`/`mqtt`/`bluetooth`/`uart`/`web` 域按 `config_apply` 校验；未知字段忽略。
-- MQTT v1 `config.set` 仅允许非 net/MQTT/BT/UART/admin 域。
+- MQTT v1 `config.set` 可改 UART、路由和 GPIO。混入网络、MQTT、蓝牙或管理员认证域时整次返回 `forbidden`。
 
 ### 4.3 IO / UART / 数据面
 
@@ -86,6 +114,84 @@
 | `io.set` | `{"relay_on"?:bool,"led_on"?:bool}` |
 | `uart.send` | `{"encoding":"text"/"hex","data":"..."}`（仅 BLE） |
 | `data.loopback` | `{"enabled":bool}`（仅 BLE） |
+
+#### 上位机配置 UART1 串口参数（DP-04）
+
+BLE CMD 和 MQTT RPC 共用以下 v1 请求。先保存原参数，暂停工业数据转发业务，再提交需要修改的字段。设备重启期间通信会中断。
+
+```json
+{"id":40,"version":"1.0","cmd":"config.get","args":{"domains":["uart"]}}
+```
+
+从 `data.uart` 读取保存值。`uart_rx_gpio` 和 `uart_tx_gpio` 只读。下表四个字段均可单独修改，省略的字段保持原值。整数也可用纯十进制数字串。
+
+| 字段 | 可写值 | 回读示例 |
+|---|---|---|
+| `uart_baudrate` | 1 到 4000000 的整数，实际速率受硬件分频影响 | `9600` |
+| `uart_data_bits` | 5、6、7、8 | `8` |
+| `uart_parity_mode` | `none`、`even`、`odd`，也接受对应的 0、2、3 | `"even"` |
+| `uart_stop_bits` | 1、2 | `1` |
+
+例如，设置为 9600 8E1。
+
+```json
+{"id":41,"version":"1.0","cmd":"config.set","args":{"patch":{"uart_baudrate":9600,"uart_data_bits":8,"uart_stop_bits":1,"uart_parity_mode":"even"}}}
+```
+
+- **有变化**。保存成功后，`data.effect="reboot"`、`saved=true`、`applied=false`、`restart_required=true`。设备先尝试回复，再安排约 1.5 秒后整机重启。并发更新共享重启任务，以启动时最后保存的配置为准。回复送达和 MQTT PUBACK 均无保证。
+- **无变化**。仅提交与保存值相同的串口参数时，`effect="none"`、`saved=true`、`applied=true`、`restart_required=false`。不会重复写盘或另排重启。这组标志仅描述本次提交。
+- **混合提交**。路由遵循 DP-03 的生效时序，串口保持原参数直至重启。若需协调切换，先改串口，重连核对后再开通新路由。
+- **失败**。串口参数非法返回 `invalid_argument`，配置事务占用返回 `busy`，存储失败返回 `storage_failed`。以上失败不提交部分字段，也不为本次请求安排重启。
+
+重连后再次读取 `config.get` 的 `uart` 域，并查询驱动。超时或断链时先回读，不自动重发写请求。
+
+```json
+{"id":42,"version":"1.0","cmd":"uart.runtime","args":{}}
+```
+
+`data` 顶层的 `baudrate`、`data_bits`、`stop_bits`、`parity`、`frame` 仍为保存值。`data.active` 使用相同字段描述驱动读数，示例如下。
+
+```json
+{"baudrate":9600,"data_bits":8,"stop_bits":1,"parity":2,"frame":"8E1"}
+```
+
+实际波特率可能略有偏差。驱动未安装、状态不可用或读取失败时 `active=null`，应检查 `runtime_available`、`driver_installed` 和 `last_apply_error`，不能据保存值判定配置已生效。
+
+**兼容与回退**。沿用 v1 外壳和原存储结构，旧配置无需迁移。旧固件可能拒绝改参，缺少 `active` 的响应无法验证驱动。升级后旧客户端发送含 UART 差异的全量配置可能触发重启，建议只提交用户改动。回退时写回原四项，待重启后核对保存值和驱动值，再恢复业务。
+
+#### 上位机可配置的三通道数据路由（DP-03）
+
+BLE CMD 与 MQTT RPC 都可通过 `config.set` 设置路由。每行是一个来源，目的端 UART1、BLE、MQTT 的位值分别为 1、2、4，多个目的按位或。每项使用 0 到 7 的整数，0 关闭该来源的转发。六个跨端方向可独立勾选，已有自路由位保持兼容。原始数据不进入命令解析器。
+
+| 上位机示例 | `data_route_uart1` | `data_route_ble` | `data_route_mqtt` |
+|---|---:|---:|---:|
+| 原默认值 | 2 | 5 | 2 |
+| BLE 与 UART1 双向 | 2 | 1 | 0 |
+| MQTT 与 UART1 双向 | 4 | 0 | 1 |
+| UART1 同时上报两端 | 6 | 0 | 0 |
+| 三路双向 | 6 | 5 | 3 |
+| 关闭数据转发，保留管理 | 0 | 0 | 0 |
+
+例如将串口上行同时送到 BLE 和 MQTT，只接收 MQTT 下行。以下示例省略传输层认证信息。
+
+```json
+{"id":31,"version":"1.0","cmd":"config.set","args":{"patch":{"data_route_uart1":6,"data_route_ble":0,"data_route_mqtt":1}}}
+```
+
+用同一个 patch 提交要一起切换的字段，未提交项保持原值。校验失败或保存失败保留原配置。仅更改路由无需重启。配置成功后通过以下请求核对，省略 `domains` 时不增加响应字段。
+
+```json
+{"id":32,"version":"1.0","cmd":"config.get","args":{"domains":["datapipe"]}}
+```
+
+```json
+{"id":32,"ok":true,"data":{"datapipe":{"saved":{"data_route_uart1":6,"data_route_ble":0,"data_route_mqtt":1},"effective":{"data_route_uart1":6,"data_route_ble":0,"data_route_mqtt":1},"loopback":false,"mqtt_exclusive":true}}}
+```
+
+- **独占**。保存值满足 `(data_route_mqtt & 1) != 0` 且 `(data_route_ble & 1) == 0` 时，`mqtt_exclusive` 为真。BLE 的 `uart.send` 被拒绝，`error.code` 为 `guard_rejected`。这条规则在回环期间同样有效。MQTT 仍不能调用 `uart.send`。
+- **兼容与回退**。已有位图无需迁移。使用上述独占组合且依赖 BLE 直写的旧客户端会受影响。需要恢复 BLE 直写时，先确认允许混合写入，再将 `data_route_ble` 的 UART1 位置 1，或取消 MQTT 到 UART1 的转发。两路均未选中时保留 BLE 命令直写能力。混合写入不保证工业帧互斥。
+- **回环**。仅 BLE 可临时启用。三路有效值为 1、2、4，各自回送。回环中更新路由只改变 `saved` 和独占判定。关闭或 BLE 断开后 `effective` 恢复到最新 `saved`，旧会话不能重新开启回环。
+- **切换**。有效位图变更只使相应来源积压的旧数据失效，包括复制中的块和跨切换的 MQTT 分片。已交给驱动或发送缓冲的字节不撤回。上位机需在工业帧边界切换，不能把配置成功视为对端收包确认。
 
 ### 4.4 网络
 

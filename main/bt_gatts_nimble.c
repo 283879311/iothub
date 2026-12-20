@@ -11,6 +11,7 @@
  *   - 服务注册必须在 host 任务 on_sync 里做(ble_gatts_add_svcs 依赖宿主已同步)
  * 硬约束不变:回调内只 memcpy+入队,发送在 data_pipe 任务里完成。
  * ============================================================================ */
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -25,6 +26,7 @@
 #include "host/ble_hs.h"
 #include "host/ble_gatt.h"
 #include "os/os_mbuf.h"
+#include "os/os_error.h"
 
 #include "ble_cmd.h"
 #include "bt.h"
@@ -56,16 +58,16 @@ static const ble_uuid128_t nus_cmd_tx_uuid = BLE_UUID128_INIT(
 _Static_assert(NUS_RX_VALUE_MAX >= DATA_PIPE_CHUNK_MAX,
                "RX 属性值容量必须 ≥ 数据面单块上限,否则大帧在 GATT 写层被拒");
 
-/* notify 分片防御上限:msys 池 24×256B,单包超过 512B 时强制降片 */
+/* 每条通知同时受 ATT MTU 与本地分片上限约束。 */
 #define NUS_NOTIFY_CHUNK_CAP 512
 
 static uint16_t s_rx_val_handle;
 static uint16_t s_tx_val_handle;
 static uint16_t s_cmd_rx_val_handle;
 static uint16_t s_cmd_tx_val_handle;
-static uint16_t s_conn_handle = BLE_HS_CONN_HANDLE_NONE;
-static uint16_t s_mtu = 23;
-static bool s_connected = false;
+static _Atomic uint16_t s_conn_handle = BLE_HS_CONN_HANDLE_NONE;
+static _Atomic uint16_t s_mtu = 23;
+static _Atomic bool s_connected = false;
 /* DEF-BLE-001:最近一次 GATT 写的毫秒时间戳(0=本次连接从未写入)。
  * 用于区分"对端僵尸链路"(链路在但长时间无应用层流量)与"正常静默"。 */
 static volatile uint32_t s_last_rx_ms = 0;
@@ -85,7 +87,7 @@ static volatile bool s_term_pending = false;
  * 还连着→不广播→手机永远扫不到),最后靠手机侧主动断开才恢复。客户端
  * 逃生口(重启蓝牙按钮)只覆盖"客户端还活着"的场景,不能作为唯一出路。 */
 #define APP_BLE_IDLE_TERMINATE_SUBSCRIBED_S 300
-static bool s_data_subscribed = false;
+static _Atomic bool s_data_subscribed = false;
 static bool s_cmd_subscribed = false;
 static bool s_cmd_rx_unsub_warned = false;
 static bool s_reg_pending = false;
@@ -250,11 +252,8 @@ void app_ble_gatts_nimble_on_sync(void)
 
 void app_ble_gatts_nimble_on_connect(uint16_t conn_handle)
 {
-    struct ble_gap_upd_params cp = {0};
     struct ble_gap_conn_desc desc;
-    bool params_ok = false;
-    uint32_t itvl_ms = 0;
-    uint32_t sup_ms = 0;
+    int rc;
 
     s_conn_handle = conn_handle;
     s_connected = true;
@@ -269,7 +268,11 @@ void app_ble_gatts_nimble_on_connect(uint16_t conn_handle)
     /* 1.3-74:记录占用连接的 central 地址,便于定位"蓝牙被谁连着导致不广播"。
      * peer_ota 是空口地址(手机隐私地址常见 random),peer_id 是身份地址;
      * 地址按人类可读顺序(MSB→LSB)打印。 */
-    if (ble_gap_conn_find(conn_handle, &desc) == 0) {
+    /* DP-06B:沿用 central 建链参数。部分主机不应答外设发起的 LL 参数请求,
+     * 约 40s 后以 0x222 断链。读描述符只为诊断,失败也不发起协商。
+     * central 后续更新仍由 NimBLE 处理,bt.c 记录结果。 */
+    rc = ble_gap_conn_find(conn_handle, &desc);
+    if (rc == 0) {
         ESP_LOGI(TAG,
                  "central connected (conn=%u) peer_ota=%02X:%02X:%02X:%02X:%02X:%02X type=%u "
                  "peer_id=%02X:%02X:%02X:%02X:%02X:%02X type=%u",
@@ -282,40 +285,21 @@ void app_ble_gatts_nimble_on_connect(uint16_t conn_handle)
                  desc.peer_id_addr.val[3], desc.peer_id_addr.val[2],
                  desc.peer_id_addr.val[1], desc.peer_id_addr.val[0],
                  (unsigned)desc.peer_id_addr.type);
-        /* 1.3-94(P1-1 A/B 守卫):当前连接参数已满足共存策略时跳过参数更新请求。
-         * 背景:无条件发起 LL Connection Parameters Request,本宿主控制器不响应,
-         * 40s LL 过程响应超时到期即拆链(设备 0x222 / 中央 0x08,btmon 实证)。
-         * 策略=更新请求的目标:itvl 30-50ms / latency 0 / 监督超时 ≥4s;
-         * 中央初始参数已满足(如 BlueZ 50ms/0/6s)则跳过,手机默认 15ms 仍会触发请求。
-         * 描述符读取失败按不满足处理,回落原请求路径(安全默认)。 */
-        itvl_ms = (uint32_t)desc.conn_itvl * 5u / 4u;   /* 1.25ms 单位 → ms */
-        sup_ms = (uint32_t)desc.supervision_timeout * 10u;
-        params_ok = (itvl_ms >= 30 && itvl_ms <= 50) &&
-                    (desc.conn_latency == 0) && (sup_ms >= 4000);
-        ESP_LOGI(TAG, "conn params policy: itvl=%ums lat=%u sup=%ums -> %s",
-                 (unsigned)itvl_ms, (unsigned)desc.conn_latency,
-                 (unsigned)sup_ms,
-                 params_ok ? "satisfied, skip update request"
-                           : "out of policy, requesting update");
+        ESP_LOGI(TAG, "conn params policy: central-led conn=%u itvl_us=%u lat=%u sup=%ums",
+                 (unsigned)conn_handle, (unsigned)desc.conn_itvl * 1250u,
+                 (unsigned)desc.conn_latency, (unsigned)desc.supervision_timeout * 10u);
     } else {
-        ESP_LOGI(TAG, "central connected (conn_handle=%u) peer=unknown", (unsigned)conn_handle);
-    }
-    /* 主动请求更耐受 WiFi 共存的连接参数(1.3-24):
-     * 30-50ms / latency 0 / timeout 6s;central 可拒绝,无副作用 */
-    cp.itvl_min = 24;                /* 24 × 1.25ms = 30ms */
-    cp.itvl_max = 40;                /* 40 × 1.25ms = 50ms */
-    cp.latency = 0;
-    cp.supervision_timeout = 600;    /* 600 × 10ms = 6s */
-    cp.min_ce_len = 0;
-    cp.max_ce_len = 0;
-    if (!params_ok) {
-        (void)ble_gap_update_params(conn_handle, &cp);
+        ESP_LOGW(TAG, "central connected (conn_handle=%u) peer=unknown "
+                 "conn params policy: central-led find_rc=%d", (unsigned)conn_handle, rc);
     }
 }
 
 void app_ble_gatts_nimble_on_disconnect(int reason)
 {
-    ESP_LOGW(TAG, "central disconnected (reason=0x%x)", (unsigned)reason);
+    uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000);
+
+    ESP_LOGW(TAG, "central disconnected (reason=0x%x) conn=%u duration_ms=%u",
+             (unsigned)reason, (unsigned)s_conn_handle, (unsigned)(now_ms - s_conn_since_ms));
     s_connected = false;
     s_last_rx_ms = 0;
     s_last_tx_ms = 0;
@@ -336,9 +320,13 @@ void app_ble_gatts_nimble_on_subscribe(uint16_t conn_handle, uint16_t attr_handl
 {
     bool on = (cur_notify != 0);
 
-    (void)conn_handle;
+    if (!s_connected || conn_handle != s_conn_handle) return;
     if (attr_handle == s_tx_val_handle) {
-        s_data_subscribed = on;
+        if (on != s_data_subscribed) {
+            s_data_subscribed = false;
+            data_pipe_ble_tx_changed();
+            s_data_subscribed = on;
+        }
         ESP_LOGI(TAG, "data TX subscribe %s (handle=%u)", on ? "on" : "off",
                  (unsigned)attr_handle);
     } else if (attr_handle == s_cmd_tx_val_handle) {
@@ -392,62 +380,64 @@ void app_ble_gatts_reset(void)
     s_cmd_rx_unsub_warned = false;
     s_conn_handle = BLE_HS_CONN_HANDLE_NONE;
     s_mtu = 23;
+    data_pipe_ble_tx_changed();
     s_reg_pending = false;
 }
 
-static bool app_ble_gatts_notify_chunk(uint16_t val_handle, const uint8_t *data, size_t len)
+/* MSYS 按申请长度选池，合计空闲不代表小包池有余量。以较小池容量
+ * 限制已用总数，给命令收发、ATT 头和分片留出余量。计数是瞬时快照，
+ * 真正分配或提交仍可能返回 ENOMEM。CMD 通知不受 DATA 水位限制。 */
+static bool ble_data_should_yield(void)
 {
-    struct os_mbuf *om;
-    int rc;
-
-    if (!s_connected || val_handle == 0) {
-        return false;
-    }
-    om = os_msys_get_pkthdr((uint16_t)len, 0);
-    if (om == NULL) {
-        ESP_LOGW(TAG, "msys out of mbufs (len=%u)", (unsigned)len);
-        return false;
-    }
-    rc = os_mbuf_append(om, data, (uint16_t)len);
-    if (rc != 0) {
-        os_mbuf_free_chain(om);
-        return false;
-    }
-    rc = ble_gatts_notify_custom(s_conn_handle, val_handle, om);
-    if (rc != 0) {
-        ESP_LOGW(TAG, "notify failed: rc=0x%x", (unsigned)rc);
-        return false;
-    }
-    s_last_tx_ms = (uint32_t)(esp_timer_get_time() / 1000);   /* P2:双向活跃戳 */
-    return true;
+    const int a = CONFIG_BT_NIMBLE_MSYS_1_BLOCK_COUNT;
+    const int b = CONFIG_BT_NIMBLE_MSYS_2_BLOCK_COUNT;
+    const int smaller = a && b ? (a < b ? a : b) : a + b;
+    const int reserve = 6;
+    return smaller > reserve && os_msys_count() - os_msys_num_free() >= smaller - reserve;
 }
 
-bool app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx)
+static int app_ble_gatts_notify_chunk(uint16_t val_handle, const uint8_t *data, size_t len)
 {
-    size_t offset = 0;
-    uint16_t chunk;
+    uint16_t conn = s_conn_handle;
+    if (!s_connected || val_handle == 0 || conn == BLE_HS_CONN_HANDLE_NONE) {
+        return BLE_HS_ENOTCONN;
+    }
+    struct os_mbuf *om = os_msys_get_pkthdr((uint16_t)len, 0);
+    if (!om) return BLE_HS_ENOMEM;
+    int rc = os_mbuf_append(om, data, (uint16_t)len);
+    if (rc != 0) {
+        os_mbuf_free_chain(om);
+        return rc == OS_ENOMEM ? BLE_HS_ENOMEM : BLE_HS_EINVAL;
+    }
+    if (val_handle == s_tx_val_handle &&
+        (!s_data_subscribed || conn != s_conn_handle || !data_pipe_ble_dispatch_current())) {
+        os_mbuf_free_chain(om);
+        return BLE_HS_ENOTCONN;
+    }
+    /* 进入 NimBLE 后无论返回值如何，om 都已移交。下次尝试重新构造。 */
+    rc = ble_gatts_notify_custom(conn, val_handle, om);
+    if (rc == 0) {
+        s_last_tx_ms = (uint32_t)(esp_timer_get_time() / 1000);
+    } else if (rc != BLE_HS_ENOMEM) {
+        ESP_LOGW(TAG, "notify failed: rc=0x%x", (unsigned)rc);
+    }
+    return rc;
+}
 
+size_t app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx)
+{
     (void)ctx;
-    if (!s_connected || !s_data_subscribed || s_tx_val_handle == 0 ||
-        data == NULL || len == 0) {
-        return false;
+    if (!s_connected || !s_data_subscribed || !s_tx_val_handle || !data || !len) {
+        return 0;
     }
-    chunk = (s_mtu > 3) ? (uint16_t)(s_mtu - 3) : 20;
-    if (chunk > NUS_NOTIFY_CHUNK_CAP) {
-        chunk = NUS_NOTIFY_CHUNK_CAP;
-    }
-    while (offset < len) {
-        size_t n = len - offset;
-
-        if (n > chunk) {
-            n = chunk;
-        }
-        if (!app_ble_gatts_notify_chunk(s_tx_val_handle, data + offset, n)) {
-            return offset > 0;   /* 已送出前缀则视为部分成功 */
-        }
-        offset += n;
-    }
-    return true;
+    if (ble_data_should_yield()) return DATA_PIPE_WRITE_BUSY;
+    uint16_t mtu = s_mtu;
+    size_t n = mtu > 3 ? mtu - 3 : 20;
+    if (n > NUS_NOTIFY_CHUNK_CAP) n = NUS_NOTIFY_CHUNK_CAP;
+    if (n > len) n = len;
+    int rc = app_ble_gatts_notify_chunk(s_tx_val_handle, data, n);
+    if (rc == BLE_HS_ENOMEM) return DATA_PIPE_WRITE_BUSY;
+    return rc == 0 ? n : 0;
 }
 
 int app_ble_gatts_cmd_notify(const uint8_t *data, size_t len)
@@ -469,7 +459,7 @@ int app_ble_gatts_cmd_notify(const uint8_t *data, size_t len)
         if (n > chunk) {
             n = chunk;
         }
-        if (!app_ble_gatts_notify_chunk(s_cmd_tx_val_handle, data + offset, n)) {
+        if (app_ble_gatts_notify_chunk(s_cmd_tx_val_handle, data + offset, n) != 0) {
             return (int)offset;
         }
         offset += n;

@@ -26,7 +26,8 @@ Web/HTTP 与 Classic Bluetooth/SPP 的移除是面向有限 RAM/heap 的产品�
 - **配置管理**：`config.get`、`config.set`；读取按 domain 过滤并脱敏。写入走配置应用/事务路径，不由 BLE 或 MQTT 传输代码直接写 NVS。
 - **GPIO 控制**：`io.get`、`io.set`、`led.set/toggle`、`relay.set/toggle`。触摸输入事件复用同一设备控制逻辑；引脚默认值来自 Kconfig。
 - **网络管理**：`network.status`、`network.scan`、`network.profile.list/delete`、`network.reconnect`、`network.tryconnect/apply/cancel`、`operation.get`。扫描、profile 管理和手动重连为 BLE 本地管理能力；MQTT 的 tryconnect/apply/cancel 受 `APP_CMD_MQTT_NET_TXN_ENABLE` 控制。当前源码头文件默认值为 `1`，因此默认策略允许 MQTT 网络事务，但只能操作 MQTT 自身拥有的 operation；实际镜像仍须核对编译宏/构建变体及设备回归证据。
-- **UART**：`uart.send`、`uart.runtime`；UART1 是工业数据端口，不作为第二条独立命令解析通道。UART RX 必须遵守单一读者原则。
+- **三通道路由** 支持上位机通过 BLE CMD 或 MQTT RPC 设置 UART1、BLE 和 MQTT 的转发方向。路由单独修改无需重启。用 `config.get` 显式查询 `datapipe` 可对照保存值、生效值、回环和独占状态。
+- **UART1** 支持通过 BLE CMD 和 MQTT RPC 设置波特率、数据位、校验位和停止位。参数改变并保存后整机重启。`config.get` 读取保存值，`uart.runtime.active` 读取驱动值。工业数据由单一 RX 任务读取，命令直写 `uart.send` 仅限 BLE 并遵守路由独占规则。
 - **链路诊断**：`data.loopback` 用于 BLE 数据通道诊断，不是 MQTT 远程控制功能。
 - **恢复出厂**：BOOT(GPIO0) 长按触发本地恢复流程；现场恢复能力不依赖 Web 门户。
 
@@ -43,7 +44,7 @@ BLE CMD 与 ThingsBoard MQTT RPC 使用项目自己的 v1 JSON envelope：
 }
 ```
 
-- 仅接受 v1 封装；旧版 v0 `method/params`、旧方法别名和 `APP_CMD_V0_COMPAT` 回退路径已删除。
+- 命令使用 v1。ThingsBoard 双向 RPC 可将完整 v1 请求放在对象 `params` 内，外层 `method` 与 `params.cmd` 必须相同。详见 [MQTT 协议适配](docs/architecture/MQTT_架构与验收总览.md)第 4.3 节。BLE 与自定义 MQTT 仍直接发送 v1。旧 v0 调用保持拒绝。
 - `id` 用于请求/响应关联；成功结果与错误按当前 v1 命令协议返回。
 - `auth.login` 仅用于 BLE 本地会话；登录 token 是应用层鉴权，不等同于 BLE 链路加密。
 - MQTT 传输使用 ThingsBoard RPC topic（`v1/devices/me/rpc/request/+`）或自定义后端 topic。MQTT 可执行哪些命令由固件的 v1 命令表和来源策略共同决定，不应把“MQTT 已连接”理解为拥有 BLE 全部权限。
@@ -92,7 +93,8 @@ BLE CMD 与 ThingsBoard MQTT RPC 使用项目自己的 v1 JSON envelope：
 
 - ThingsBoard 后端使用标准遥测、attributes 和 RPC topic；自定义 MQTT 后端使用项目自定义 topic。
 - MQTT 设备 client ID 由 STA MAC 派生。
-- 数据面与命令 RPC 分离，但主题随后端而异：**ThingsBoard** 上行使用 `v1/devices/me/telemetry`，载荷为 `{"data":"<Base64>"}`；下行通过 `v1/devices/me/attributes`（实时更新）及 `v1/devices/me/attributes/response/+`（初始同步响应）读取 `data` / `shared.data` 并 Base64 解码后送入 `data_pipe`。**自定义 MQTT 后端**使用 `iothub/<MAC>/data/up`（上行）和 `iothub/<MAC>/data/down`（下行）主题。两种后端的数据面都不与 RPC 命令 JSON 混用。
+- **ThingsBoard** 上行使用 `v1/devices/me/telemetry`，载荷为 `{"data":"<Base64>"}`。下行只处理 `v1/devices/me/attributes` 实时更新的顶层 `data`，Base64 解码后送入 `data_pipe`。重连不再补取离线值，初始快照和带 RETAIN 标记的旧属性不会转发。
+- **自定义 MQTT** 通过 `iothub/<MAC>/data/up` 和 `iothub/<MAC>/data/down` 收发原始字节。两种后端的数据面均与 RPC 分离。三通道 Host 联调步骤见[测试入口](tests/README.md)。
 - 周期遥测与低优先级 attributes 会在资源/ outbox 积压时让路；RPC 响应不经过低优先级状态合并路径。
 - MQTT 网络事务命令受 `APP_CMD_MQTT_NET_TXN_ENABLE` 编译门禁控制；当前 `main/cmd_policy.h` 未被构建参数覆盖时默认值为 `1`。因此默认源码策略允许 MQTT 发起 tryconnect/apply/cancel，但 owner 校验仍限制其只能操作 MQTT 自身的 operation。若部署策略不允许云端换网，必须在目标构建中显式关闭该宏，并核验最终镜像构建变体；不得仅凭旧规划稿判断开关状态。
 
@@ -156,6 +158,7 @@ GPIO 默认值由 `main/Kconfig.projbuild` 配置并写入 `sdkconfig`：继电�
 
 - **架构**：[BLE](docs/architecture/BLE_架构与验收总览.md) · [CMD](docs/architecture/CMD共享命令架构与权限边界.md) · [MQTT](docs/architecture/MQTT_架构与验收总览.md) · [Wi-Fi](docs/architecture/WIFI-OP-RESOURCE-RACE_主文档.md) · [OTA](docs/architecture/OTA_架构与验收总览.md)
 - **协议**：[BLE v1 命令协议](docs/protocol/BLE命令协议规范.md) · [微信小程序交互参考](docs/protocol/BLE微信小程序交互协议_T4_2026-10-24.md)
+- **三通道网关** [设计与推进计划](docs/design/data-pipe-plan-20261219.md) · [十一轮真机验收报告](docs/reports/DP05_三通道数据网关真机功能验收报告_2026-12-19.md)
 - **验证与待办**：[CMD 台账](docs/status/CMD任务台账.md) · [S6 现场验收状态](docs/status/S6现场验收总览.md)
 - **设备报告**：[R-NET（历史）](docs/archive/2026-11/R-NET设备验收报告_2026-11-07.md) · [S6 阶段 A](docs/reports/S6阶段A回归结果_R1R2R3R5_2026-11-15.md)
 - **文档基线**：[固件 1.3 文档基线](docs/baseline/固件1.3文档基线_2026-11-18.md)

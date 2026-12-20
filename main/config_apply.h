@@ -30,7 +30,7 @@
 /* 生效方式(三态) */
 typedef enum {
     CFG_EFFECT_NONE = 0, /* 立即生效(输出/状态类) */
-    CFG_EFFECT_SUBSYS,   /* 子系统重启(如 MQTT 重连、UART 重配) */
+    CFG_EFFECT_SUBSYS,   /* 子系统重启(如 MQTT 重连) */
     CFG_EFFECT_REBOOT,   /* 整机重启(网络/蓝牙类) */
 } cfg_effect_t;
 
@@ -48,7 +48,7 @@ typedef enum {
     CFG_DOMAIN_NONE = 0, /* 无需生效动作 */
     CFG_DOMAIN_GPIO,     /* 已接线:输出立即应用 */
     CFG_DOMAIN_MQTT,     /* 已接线:异步重连 */
-    CFG_DOMAIN_UART,     /* 预留(B4 评审结论:不迁移) */
+    CFG_DOMAIN_UART,     /* DP-04:持久化后整机重启生效 */
     CFG_DOMAIN_BT,       /* 已接线(B6):重启生效 */
     CFG_DOMAIN_NET,      /* 已接线(B3):重启生效 */
     CFG_DOMAIN_AUTH, /* 已接线(B6) */

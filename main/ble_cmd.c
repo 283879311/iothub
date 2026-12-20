@@ -10,6 +10,7 @@
 #include "freertos/task.h"
 
 #include "ble_cmd.h"
+#include "data_pipe.h"
 #include "bt_gatts.h"
 #include "cmd.h"
 #include "cmd_cfg_txn.h"
@@ -34,6 +35,7 @@ static const char *TAG = "ble_cmd";
 #define BLE_CMD_ITEM_ERROR 1
 
 typedef struct {
+    uint32_t session;
     uint16_t len;
     uint8_t kind;
     char buf[BLE_CMD_LINE_MAX + 1];
@@ -113,6 +115,7 @@ static void app_ble_cmd_queue_line(void)
     s_line[s_line_len] = '\0';
     line.len = (uint16_t)s_line_len;
     line.kind = BLE_CMD_ITEM_LINE;
+    line.session = data_pipe_ble_session();
     memcpy(line.buf, s_line, s_line_len + 1);
     if (s_line_len > 0 && s_cmd_queue != NULL) {
         if (xQueueSend(s_cmd_queue, &line, 0) != pdTRUE) {
@@ -182,6 +185,7 @@ void app_ble_cmd_on_write(const uint8_t *data, size_t len)
 
 void app_ble_cmd_on_disconnect(void)
 {
+    data_pipe_ble_disconnected();
     /* 只清 BLE 槽:串口槽属于另一条会话,断 BLE 不该连带失效。
      * s_last_cmd_ms / 行缓冲 / TX 队列 / network candidate 清理保持原样,
      * 它们不是 token 语义的一部分(A 阶段不扩大范围)。 */
@@ -373,7 +377,7 @@ static void app_ble_cmd_wrap_v1(cJSON **resp, const app_cmd_v1_id_t *id)
     *resp = outer;
 }
 
-static void app_ble_cmd_handle_line(const char *line, size_t len)
+static void app_ble_cmd_handle_line(const char *line, size_t len, uint32_t session)
 {
     cJSON *frame = NULL;
     cJSON *resp = NULL;
@@ -554,6 +558,9 @@ static void app_ble_cmd_handle_line(const char *line, size_t len)
         app_cmd_context_t cmd_ctx = app_cmd_ctx_entry(APP_CMD_SOURCE_BLE);
 
         cmd_ctx.auth_level = APP_CMD_AUTH_LOCAL_TOKEN;
+        if (strcmp(cmd_item->valuestring, "data.loopback") == 0) {
+            cmd_ctx.channel_epoch = session;
+        }
         if (!app_cmd_v1_execute(&cmd_ctx, cmd_item->valuestring, args_item,
                                 &resp, &out, &err)) {
             cJSON *err_resp = cJSON_CreateObject();
@@ -615,7 +622,7 @@ static void app_ble_cmd_task(void *arg)
             }
             continue;
         }
-        app_ble_cmd_handle_line(line.buf, (size_t)line.len);
+        app_ble_cmd_handle_line(line.buf, (size_t)line.len, line.session);
     }
 }
 

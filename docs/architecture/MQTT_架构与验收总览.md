@@ -6,7 +6,7 @@
 ## 1. 职责与边界
 
 - 云端链路使用 ThingsBoard MQTT，承载遥测、共享属性/状态同步和受限 RPC。
-- 命令仅使用 v1；旧 v0 `method/params` 入口已删除。历史 v0 报文只作为拒绝路径证据。
+- 命令层仅执行 v1。ThingsBoard RPC 传输层支持直接传入 v1 或使用第 4.3 节的平台包装。裸 v0 参数和旧方法别名仍拒绝。
 - MQTT 来源遵循 command source policy，不拥有 BLE 专属的本地网络管理权限；配置域允许范围以 `contract/v1/` 和当前实现为准。
 - 配置持久化成功、Wi-Fi STA/IP 状态、MQTT 运行态连接状态是不同事实，不能互相替代。
 - MQTT 配置读取通过 C 锁快照，Wi-Fi 运行态通过 W 锁快照；两份快照先后独立取得，**不构成跨域原子快照**。
@@ -36,26 +36,57 @@
 
 ## 4. ThingsBoard 属性与数据面边界
 
-- 共享属性下行仍需验证 `data` 非字符串、空值、超长值、重复下发、实体归属不匹配及 Base64 语义；初始同步的实体归属缺口已有修复记录，但不能外推为所有输入边界均已验收。
-- `data_pipe` 支持 UART1、BLE、MQTT 三端口路由；队列深度 16，数据面为 best-effort，不提供应用层 ACK、序号、重传或背压保证。源码具备路由能力不等于 BLE↔MQTT 端到端验收完成。
+- **实时下行**。ThingsBoard 的 `v1/devices/me/attributes` 只转发实时更新中的顶层 `data`。首片带 RETAIN 标记的属性、`v1/devices/me/attributes/response/+` 初始快照均不转发。连接建立时不再请求历史 `shared.data`。上行使用 `v1/devices/me/telemetry` 的 Base64 `data`。自定义 MQTT 原始字节主题和两种后端的 v1 RPC 保持原格式。
+- **分片与 BLE 换订阅**。自定义下行和 ThingsBoard 实时属性在带主题的首片一起记录 MQTT 来源路由代次和 BLE DATA 订阅代次。无主题的后续片沿用原值。重组期间路由变化按原有规则淘汰整条旧输入。仅 DATA 订阅改变时，原消息仍可交给有效的 UART1 目标，旧 BLE 分支不向新订阅发送。RPC 不经过数据管道。
+- **兼容影响**。依赖初始同步的上位机需在设备在线后明确下发新数据。离线期间写入的属性不再由固件主动补取。重复的实时更新仍按多次输入处理。回退到旧固件会恢复初始同步，须先确认历史值可再次执行。
+- **上行顺序**。管道用零等待方式检查连接和聚合区，按整块接受或返回暂忙。聚合区为 512 B，最多保存一个 256 B 满包及同次输入的短尾。满包唤醒原有 `mqtt_dp_flush` 任务，尾部在 250 ms 无通知时处理。仅该任务对数据面调用 SDK，使用现有客户端借用和归还流程。满包成功后再移出前缀。新会话不复用旧满包或尾部。
+- **有限等待**。聚合区满包未结算或正在重试时，管道保留原队头的 MQTT 目的位并轮询其他来源。已经接受的扇出不重发。outbox 超过 4096 B 或 SDK 明确返回容量不足 `-2` 时，发送任务每次让出一个节拍，首次暂忙起预算 2 秒。其他错误或超时丢弃该批，包括与满包关联的尾部。预算无法中断已进入 SDK 的阻塞调用。慢目标仍会使同源后续数据等待，持续过载可能溢出。
+- **统计口径**。`pipe[2] tx` 计本地接受量，`drop` 计未接受量。PUBACK 日志的 `dp_enq_bytes` 计进入 SDK outbox 的累计原始字节，`dp_fail_bytes` 计本地已接受但未成功入 outbox 的累计原始字节。按同一启动段、聚合区排空且计数刷新后的差值核对。等待中的数据仍可能造成暂时差额。验收仍以目标端逐字节比对为准。
+- **重投边界**。ESP-MQTT 的排队时间可能占用默认 1 秒重投窗口。客户端 QoS 1 重投超时设为 5 秒，与网络超时相同，也影响遥测和 RPC 回包。首次发送、命令 ACK 等待、主题和载荷格式不变。丢失确认时仍可能重投。两个相同的应用输入都应传递，固件不按内容去重。
 - 历史 QoS0/store=false 漏发问题已有修复记录，改为 QoS1/store=true；历史 6 分钟、1KB/s 测试报告 0 丢失、outbox 0、2,140 PUBACK。该结果仅适用于当时镜像和负载，不代表当前版本回归。
 - MQTT 发布计数需区分 telemetry 与全部发布：历史 `total_published` 实际只在 telemetry 分支递增，不能当作全量 PUBACK 计数。
 
 上述未验收边界不得标记 PASS；测试范围和结论以对应报告为准。
 
-### 4.1 连接与主题命名空间（以 `main/mqtt.c` 为准）
+### 4.1 自定义 MQTT 连接与主题（以 `main/mqtt.c` 为准）
 
 | 项 | 实现事实 | 位置 |
 | --- | --- | --- |
-| client_id | `iothub-<STA MAC 12 位大写十六进制>` | `main/mqtt.c:369` |
-| keepalive | **45 s**（由 15 s 上调，减少 PINGREQ 与无响应断连） | `main/mqtt.c:1756` |
-| 遥测上行 | `iothub/telemetry` | `main/mqtt.c:276` |
-| RPC | `iothub/rpc`（订阅同一自定义 topic） | `main/mqtt.c:284`、`:1009` |
-| 共享属性 | `iothub/attributes`；响应 `iothub/attributes/response/+` | `main/mqtt.c:292`、`:300` |
-| 数据面上行 / 下行 | `iothub/{mac}/data/up` / `iothub/{mac}/data/down` | `main/mqtt.c:393`、`:396` |
+| client_id | `iothub-<STA MAC 12 位大写十六进制>` | `app_mqtt_build_client_id` |
+| keepalive | **45 s**（由 15 s 上调，减少 PINGREQ 与无响应断连） | `mqtt_cfg.session.keepalive` |
+| 遥测上行 | `iothub/telemetry` | `app_mqtt_telemetry_topic` |
+| RPC | `iothub/rpc`（订阅同一自定义 topic） | `app_mqtt_rpc_topic`、`app_mqtt_apply_command` |
+| 共享属性 | `iothub/attributes`；响应 `iothub/attributes/response/+` | `app_mqtt_attributes_topic`、`app_mqtt_event_handler` |
+| 数据面上行 / 下行 | `iothub/{mac}/data/up` / `iothub/{mac}/data/down` | `app_mqtt_build_data_topics` |
 
 - `{mac}` 与 client_id 使用同一 STA MAC；主题按设备隔离，不等同于租户隔离。
 - 本节记录的是**实现事实**；对外字段、错误码与权限仍以 `contract/v1/` 为准。两者不一致时先登记差异，不在本文单方修改。
+
+### 4.2 UART1 远程配置
+
+ThingsBoard 的 `v1/devices/me/rpc/request/<id>` 和自定义 `iothub/rpc` 均通过 v1 `config.set` 改参。串口参数变更并保存后，先尝试向 `v1/devices/me/rpc/response/<id>` 或 `iothub/rpc/resp` 发布回复，再安排延迟重启。事件任务不等待 PUBACK。若响应丢失，重连后先读取保存值和驱动值。原始数据主题和共享属性不作为改参入口，MQTT 仍不能调用 `uart.send`。参见[上位机协议](../protocol/BLE命令协议规范.md)第 4.3 节。
+
+### 4.3 ThingsBoard 双向 RPC（DP-07）
+
+[ThingsBoard RPC](https://thingsboard.io/docs/reference/mqtt-api/rpc/) 在 MQTT 主题中分配请求号，消息体使用 `method` 和 `params`。通过平台双向入口调用时，将完整的固件 v1 请求作为对象传入 `params`。例如在已验证的自建实例上，通过 `POST /api/rpc/twoway/{deviceUuid}` 发送下列只读请求。地址和认证由平台客户端管理。
+
+```json
+{"method":"config.get","params":{"id":"dp07-read","version":"1.0","cmd":"config.get","args":{"domains":["datapipe","uart"]}}}
+```
+
+平台以 `v1/devices/me/rpc/request/31` 下发时，固件回复 `v1/devices/me/rpc/response/31`。成功响应体直接包含 `id="dp07-read"`、`ok=true` 和 `data`，不再包一层 params。实际平台请求号由平台生成。业务 id 从内部请求读取，不使用外层 id 或主题号。HTTP 请求到达平台后仍须检查业务响应。
+
+| 路径 | 处理行为 |
+|---|---|
+| 原生 v1 | 顶层存在 version 即使用顶层，错误版本或格式不再尝试内层。自定义 MQTT 仅处理原生 v1 |
+| ThingsBoard 包装 | 仅当顶层缺少 version 时展开一层对象 params。要求 method 为字符串，按大小写与 params.cmd 完全一致。允许其他平台元数据 |
+| 无字符串版本 | 继续返回旧拒绝格式 `{"success":false,"error":"unsupported_version"}`，若顶层有数字 id 则随拒绝回显。旧参数、字符串化 JSON、递归包装均不执行 |
+| 已识别版本 | 检查完整载荷的 U+0000 转义及业务 id。命中或 id 非法时返回 invalid_argument，省略 id 且不占限频。继续使用同一个 200 ms MQTT 限频窗口，之后检查版本和命令。方法不符用 invalid_argument |
+| 指令执行 | `app_mqtt_execute_v1` 按 MQTT 权限调用原有分发器。不得借包装调用 BLE 专属命令或修改受限配置。原有回包、持久化和重启顺序保持 |
+
+分片组装和后端分流先于命令解析。请求主题后缀必须是一个非空层级。主题不匹配或 JSON 解析失败时不执行、不回包。共享属性和原始数据主题仍只进入各自的数据路径。适配器只借用 cJSON 子对象，结束时统一释放根对象，无二次序列化、额外接收队列或独立命令任务。载荷上限按整份消息计算。
+
+路由与串口调用示例见[协议说明](../protocol/BLE命令协议规范.md)第 2.1 节。回退至 DP-06B 时，原生 v1 可继续使用，平台包装请求将被拒绝。配置存储格式不变，回退固件不会还原已保存的字段。
 
 ## 5. 仍需保留的风险与证据
 

@@ -30,36 +30,93 @@ static StaticSemaphore_t s_uart_op_mutex_buf;
  * 2048 > UART_HW_FIFO_LEN,ISR 后台搬 FIFO;发送前用 free_size 做非阻塞背压。 */
 #define UART_DRV_TX_BUF_SIZE 2048
 
-/* ---- UART1 入站读取(P1-11/1.3-94):UART1 → data_pipe → 路由出站 ----
- * 设计声明三边双向(data_pipe.h),此前缺入站读取——RX 环形缓冲装满即静默丢弃。
- * 本任务补齐:有界读取(256B = DATA_PIPE_CHUNK_MAX,一次 feed 一块),字节透明、
- * 不解析业务协议;队列满/未启用等丢弃与计数语义沿用 data_pipe 既有实现。
- * 与 apply 重配置互斥:uart_driver_delete/install 并发读会触碰已释放缓冲,
- * 读取全程持 app_uart_lock(递归锁,空闲 20ms 读超时即让路,apply 最多等 20ms)。 */
-#define UART1_RX_READ_LEN   256
+/* UART1 仅有一个读者。切换只标记 RX ring 中的旧前缀，不清空新到数据。 */
+#define UART1_RX_READ_LEN   DATA_PIPE_CHUNK_MAX
+#define UART1_RX_IDLE_TICKS  pdMS_TO_TICKS(20)
+#define UART1_RX_BATCH_TICKS pdMS_TO_TICKS(40)
 #define UART1_RX_TASK_STACK 3072
 #define UART1_RX_TASK_PRIO  3
 
 static TaskHandle_t s_uart1_rx_task;
 static uint8_t s_uart1_rx_buf[UART1_RX_READ_LEN];
+static uint32_t s_rx_generation;
+static uint32_t s_old_generation;
+static size_t s_old_bytes;
 
+/* 持 UART 锁。路由更新和读者谁先取得锁，谁记录切换时可见的旧前缀。
+ * 连续 A→B→A 时重新计量尚未读走的全部字节，不能叠加旧计数。 */
+static bool app_uart1_rx_sync(uint32_t generation)
+{
+    if (generation == s_rx_generation) return true;
+    size_t buffered;
+    if (uart_get_buffered_data_len(UART_PORT, &buffered) != ESP_OK) return false;
+    s_old_bytes = buffered;
+    s_old_generation = s_rx_generation;
+    s_rx_generation = generation;
+    return true;
+}
+
+static void app_uart1_rx_cutover(void)
+{
+    if (!app_uart_lock(pdMS_TO_TICKS(20))) return;
+    if (s_uart.driver_installed) {
+        /* 取锁后再读最新代次，避免较晚执行的旧回调覆盖新边界。 */
+        (void)app_uart1_rx_sync(data_pipe_input_snapshot(DATA_PORT_UART1).generation);
+    }
+    app_uart_unlock();
+}
+
+/* 持 UART 锁调用。旧前缀独立读取，绝不和新批次拼接。 */
+static int app_uart1_rx_read(data_pipe_input_t *input, size_t used)
+{
+    if (!s_uart.driver_installed || !app_uart1_rx_sync(input->generation)) return -1;
+    size_t limit = UART1_RX_READ_LEN - used;
+    if (s_old_bytes) {
+        if (s_old_bytes < limit) limit = s_old_bytes;
+        input->generation = s_old_generation;
+    }
+    int n = uart_read_bytes(UART_PORT, s_uart1_rx_buf + used, limit, 0);
+    if (n > 0 && s_old_bytes) s_old_bytes -= (size_t)n;
+    return n;
+}
+
+/* 一槽最多 256 B。把同一快照内的连续短读合并，满块立即交付。
+ * 空闲 20 ms 就交付尾块，首字节起最多等 40 ms，低速流也能及时转发。
+ * 仅单读者持有暂存数据，等待和入队期间均不持 UART 锁。 */
 static void app_uart1_rx_task(void *arg)
 {
     (void)arg;
+    data_pipe_input_t batch = {0};
+    size_t used = 0;
+    TickType_t first = 0, last = 0;
     for (;;) {
-        int n;
-
-        if (!app_uart_lock(pdMS_TO_TICKS(100))) {
-            continue;
-        }
-        n = uart_read_bytes(UART_PORT, s_uart1_rx_buf, UART1_RX_READ_LEN,
-                            pdMS_TO_TICKS(20));
+        if (!app_uart_lock(pdMS_TO_TICKS(100))) continue;
+        data_pipe_input_t input = data_pipe_input_snapshot(DATA_PORT_UART1);
+        TickType_t now = xTaskGetTickCount();
+        bool flush = used && (input.generation != batch.generation ||
+                              input.ble_epoch != batch.ble_epoch ||
+                              now - first >= UART1_RX_BATCH_TICKS);
+        uint32_t current = input.generation;
+        int n = flush ? 0 : app_uart1_rx_read(&input, used);
         app_uart_unlock();
+
         if (n > 0) {
-            (void)data_pipe_feed(DATA_PORT_UART1, s_uart1_rx_buf, (size_t)n);
-        } else if (n < 0) {
-            /* 驱动未安装/重配置窗口:让路后重试 */
-            vTaskDelay(pdMS_TO_TICKS(50));
+            if (!used) {
+                batch = input;
+                first = now;
+            }
+            used += (size_t)n;
+            last = now;
+            /* 旧前缀立即按旧代次结算，不等新字节补满。 */
+            flush = input.generation != current || used == UART1_RX_READ_LEN;
+        } else if (used && (n < 0 || now - last >= UART1_RX_IDLE_TICKS)) {
+            flush = true;
+        }
+        if (flush) {
+            (void)data_pipe_feed_at(DATA_PORT_UART1, s_uart1_rx_buf, used, batch);
+            used = 0;
+        } else if (n <= 0) {
+            vTaskDelay(n < 0 ? pdMS_TO_TICKS(50) : 1);
         }
     }
 }
@@ -86,9 +143,29 @@ static void app_uart_set_apply_error(const char *error_key)
                     error_key != NULL ? error_key : "uart_apply_failed");
 }
 
-static const char *app_uart_get_apply_error(void)
+/* 只在驱动已安装且持有 UART 锁时读取。ESP-IDF 的停止位枚举不等于位数。 */
+static bool read_driver_params(app_uart_params_t *params)
 {
-    return s_uart.last_apply_error[0] != '\0' ? s_uart.last_apply_error : "uart_apply_failed";
+    uart_word_length_t bits;
+    uart_stop_bits_t stop;
+    if (uart_get_baudrate(UART_PORT, &params->baudrate) != ESP_OK ||
+        uart_get_word_length(UART_PORT, &bits) != ESP_OK ||
+        uart_get_stop_bits(UART_PORT, &stop) != ESP_OK ||
+        uart_get_parity(UART_PORT, &params->parity) != ESP_OK) {
+        return false;
+    }
+    switch (bits) {
+    case UART_DATA_5_BITS: params->data_bits = 5; break;
+    case UART_DATA_6_BITS: params->data_bits = 6; break;
+    case UART_DATA_7_BITS: params->data_bits = 7; break;
+    case UART_DATA_8_BITS: params->data_bits = 8; break;
+    default: return false;
+    }
+    if (stop != UART_STOP_BITS_1 && stop != UART_STOP_BITS_2) {
+        return false;
+    }
+    params->stop_bits = stop == UART_STOP_BITS_2 ? 2 : 1;
+    return true;
 }
 
 /* 只读快照:在 uart 锁内取,避免与 apply 的 driver delete/install 并发。 */
@@ -102,6 +179,7 @@ bool app_uart_get_status(app_uart_status_t *out)
         return false;
     }
     out->driver_installed = s_uart.driver_installed;
+    out->active_valid = out->driver_installed && read_driver_params(&out->active);
     out->rx_sequence = s_uart.rx_sequence;
     out->tx_sequence = s_uart.tx_sequence;
     out->last_bytes_sent = s_uart.last_bytes_sent;
@@ -180,29 +258,6 @@ void app_uart_unlock(void)
 {
     if (s_uart_op_mutex != NULL) {
         xSemaphoreGiveRecursive(s_uart_op_mutex);
-    }
-}
-
-static bool app_uart_data_bits_valid(uint8_t data_bits)
-{
-    return data_bits >= 5 && data_bits <= 8;
-}
-
-static bool app_uart_stop_bits_valid(uint8_t stop_bits)
-{
-    return stop_bits == 1 || stop_bits == 2;
-}
-
-static const char *app_uart_parity_to_string(uart_parity_t parity)
-{
-    switch (parity) {
-    case UART_PARITY_EVEN:
-        return "even";
-    case UART_PARITY_ODD:
-        return "odd";
-    case UART_PARITY_DISABLE:
-    default:
-        return "none";
     }
 }
 
@@ -293,7 +348,7 @@ static bool app_uart_prepare_payload(const char *data, const char *encoding,
 
 static esp_err_t app_uart_send_payload(const char *encoding, const char *data,
                                        const uint8_t *payload, size_t payload_len,
-                                       unsigned *bytes_sent)
+                                       unsigned *bytes_sent, bool command)
 {
     int written;
 
@@ -303,14 +358,22 @@ static esp_err_t app_uart_send_payload(const char *encoding, const char *data,
     if (!app_uart_lock(pdMS_TO_TICKS(200))) {
         return ESP_ERR_TIMEOUT;
     }
+    /* 等待串口锁时路由可能切换，交给驱动前再判一次。 */
+    if (command ? !data_pipe_uart_command_allowed() : !data_pipe_uart_dispatch_current()) {
+        app_uart_unlock();
+        return ESP_ERR_NOT_ALLOWED;
+    }
     /* 1.3-76:TX ring 余量不足时直接返回可重试错误,不阻塞 data_pipe 任务。
      * 官方 UART 文档:tx_buffer_size>0 时 write 只负责拷入 ring,ISR 搬 FIFO;
      * 这里先看 free_size,避免 uart_write_bytes 在 ring 满时阻塞。 */
     {
         size_t tx_free = 0;
 
-        if (uart_get_tx_buffer_free_size(UART_PORT, &tx_free) != ESP_OK ||
-            tx_free < payload_len) {
+        if (uart_get_tx_buffer_free_size(UART_PORT, &tx_free) != ESP_OK) {
+            app_uart_unlock();
+            return command ? ESP_ERR_NO_MEM : ESP_FAIL;
+        }
+        if (tx_free < payload_len) {
             app_uart_unlock();
             return ESP_ERR_NO_MEM;
         }
@@ -332,6 +395,7 @@ void app_uart_init(void)
 {
     /* 静态创建不会失败,锁在启动单线程期就绪 */
     s_uart_op_mutex = xSemaphoreCreateRecursiveMutexStatic(&s_uart_op_mutex_buf);
+    data_pipe_set_uart_rx_cutover(app_uart1_rx_cutover);
 }
 
 void app_uart_build_frame(char *buffer, size_t buffer_size,
@@ -373,6 +437,16 @@ uart_parity_t app_uart_parity_from_string(const char *value)
 void app_uart_reset_runtime_state(void)
 {
     app_uart_set_apply_error("");
+}
+
+/* TX ring 按整项归还空间。即使本次是短尾，也可能要等前面的整块
+ * 发完。预留两块线速时间和调度余量，正常速率沿用管道的 2 秒下限。 */
+static uint32_t app_uart_busy_ms(app_uart_params_t frame)
+{
+    if (!frame.baudrate) return DATA_PIPE_BUSY_MS;
+    unsigned bits = 1u + frame.data_bits + frame.stop_bits + (frame.parity != UART_PARITY_DISABLE);
+    uint64_t wire = 2ULL * DATA_PIPE_CHUNK_MAX * bits * 1000u;
+    return (uint32_t)((wire + frame.baudrate - 1) / frame.baudrate) + 250u;
 }
 
 static esp_err_t app_uart_apply_config_values(uint32_t baudrate, uint8_t data_bits,
@@ -448,8 +522,17 @@ static esp_err_t app_uart_apply_config_values(uint32_t baudrate, uint8_t data_bi
         }
 
         s_uart.driver_installed = true;
+        app_uart_params_t active;
+        if (!read_driver_params(&active) || !active.baudrate) {
+            active = (app_uart_params_t){
+                .baudrate = baudrate, .data_bits = data_bits, .parity = parity, .stop_bits = stop_bits,
+            };
+        }
+        data_pipe_set_uart_busy_ms(app_uart_busy_ms(active));
         app_uart_set_apply_error("");
-            uart_flush_input(UART_PORT);
+        uart_flush_input(UART_PORT);
+        s_old_bytes = 0;
+        s_rx_generation = data_pipe_input_snapshot(DATA_PORT_UART1).generation;
         app_uart1_rx_task_start_once();
         app_uart_unlock();
         return ESP_OK;
@@ -459,12 +542,23 @@ static esp_err_t app_uart_apply_config_values(uint32_t baudrate, uint8_t data_bi
     return err;
 }
 
+app_uart_params_t app_uart_saved_params(void)
+{
+    app_config_lock();
+    app_uart_params_t params = {
+        .baudrate = s_config.uart_baudrate,
+        .data_bits = s_config.uart_data_bits,
+        .stop_bits = s_config.uart_stop_bits,
+        .parity = (uart_parity_t)s_config.uart_parity_mode,
+    };
+    app_config_unlock();
+    return params;
+}
+
 esp_err_t app_uart_apply_config(void)
 {
-    return app_uart_apply_config_values(s_config.uart_baudrate,
-                                        s_config.uart_data_bits,
-                                        (uart_parity_t)s_config.uart_parity_mode,
-                                        s_config.uart_stop_bits);
+    app_uart_params_t saved = app_uart_saved_params();
+    return app_uart_apply_config_values(saved.baudrate, saved.data_bits, saved.parity, saved.stop_bits);
 }
 
 esp_err_t app_uart_send_data(const char *encoding, const char *data, unsigned *bytes_sent)
@@ -480,7 +574,7 @@ esp_err_t app_uart_send_data(const char *encoding, const char *data, unsigned *b
 
     return app_uart_send_payload(encoding != NULL ? encoding : "plain",
                                  data != NULL ? data : "",
-                                 payload, payload_len, bytes_sent);
+                                 payload, payload_len, bytes_sent, true);
 }
 
 /* ---------------------------------------------------------------------------
@@ -500,17 +594,19 @@ esp_err_t app_uart_send_bytes(const uint8_t *data, size_t len, unsigned *bytes_s
     memcpy(preview, data, preview_len);
     preview[preview_len] = '\0';
 
-    return app_uart_send_payload("plain", preview, data, len, bytes_sent);
+    return app_uart_send_payload("plain", preview, data, len, bytes_sent, false);
 }
 
-bool app_uart_dataplane_write(const uint8_t *data, size_t len, void *ctx)
+size_t app_uart_dataplane_write(const uint8_t *data, size_t len, void *ctx)
 {
     unsigned sent = 0;
 
     (void)ctx;
-    if (app_uart_send_bytes(data, len, &sent) != ESP_OK) {
-        return false;
+    esp_err_t err = app_uart_send_bytes(data, len, &sent);
+    /* 两条路径都发生在调用驱动写入之前。命令 uart.send 保持同步单次写。 */
+    if (err == ESP_ERR_NO_MEM || err == ESP_ERR_TIMEOUT) {
+        return DATA_PIPE_WRITE_BUSY;
     }
-    return sent == (unsigned)len;
+    return err == ESP_OK ? sent : 0;
 }
 

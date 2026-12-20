@@ -8,8 +8,10 @@ of the LKG snapshot.  The helper must read cfg->static_* only.
 """
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[2] / "main" / "wifi.c"
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "main" / "wifi.c"
 text = SRC.read_text(encoding="utf-8")
+PLAN = (ROOT / "main" / "sta_dns_plan.c").read_text(encoding="utf-8")
 
 
 def body_of(anchor: str, last: bool = False) -> str:
@@ -38,6 +40,14 @@ checks = {
         "app_wifi_apply_cfg(&lkg_copy, &stage)" in text,
     "BUILDER_COPIES_DNS":
         "out->static_dns1" in builder and "out->static_dns2" in builder,
+    # 2026-12-13 regression: IDF rejects esp_netif_set_dns_info(ANY)
+    "NO_ANY_DNS_CLEAR":
+        "STA_DNS_ACTION_CLEAR" not in text
+        and "STA_DNS_ACTION_CLEAR" not in PLAN
+        and "dhcpc_dns_clear" not in text
+        and "clear static dns" not in text,
+    "EMPTY_IS_SKIP":
+        "STA_DNS_ACTION_SKIP" in PLAN,
 }
 
 failed = 0

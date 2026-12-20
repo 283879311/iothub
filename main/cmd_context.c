@@ -27,10 +27,10 @@ bool app_cmd_ctx_valid(const app_cmd_context_t *ctx)
     if (ctx == NULL || ctx->source == APP_CMD_SOURCE_UNKNOWN) {
         return false;
     }
-    /* 结构性不变量:占位字段越界同样整包拒绝(fail-loud)。
-     * epoch 恒 0 是阶段 1 占位契约,阶段 3 接通道代数时同步放宽本判据。 */
+    /* 仅已认证 BLE 可携带入队会话号，回环提交在管道锁内校验。 */
     if ((unsigned)ctx->auth_level > (unsigned)APP_CMD_AUTH_LOCAL_TOKEN ||
-        ctx->channel_epoch != 0) {
+        (ctx->channel_epoch != 0 && (ctx->origin != APP_CMD_SOURCE_BLE ||
+                                     ctx->auth_level != APP_CMD_AUTH_LOCAL_TOKEN))) {
         return false;
     }
     if (ctx->exec_env == APP_CMD_EXEC_ENTRY) {

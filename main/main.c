@@ -64,6 +64,8 @@ void app_main(void)
     app_bootstrap_load_config();
     ESP_LOGI(TAG, "[boot-4a] config_apply_init");
     config_apply_init();
+    /* BLE 在转发任务之前启动，先恢复路由及串口独占策略。 */
+    (void)config_apply_domain_apply(CFG_DOMAIN_DATAPIPE);
     ESP_LOGI(TAG, "[boot-4a1] app_cmd_net_job_init");
     ESP_ERROR_CHECK(app_cmd_net_job_init());
     ESP_LOGI(TAG, "[boot-4a2] app_operation_init");
@@ -101,7 +103,6 @@ void app_main(void)
     if (data_pipe_init() == ESP_OK) {
         (void)data_pipe_register_port(DATA_PORT_UART1, app_uart_dataplane_write, NULL);
         data_pipe_set_enabled(true);
-        (void)config_apply_domain_apply(CFG_DOMAIN_DATAPIPE);   /* 落位 NVS 路由 */
     } else {
         ESP_LOGW(TAG, "data_pipe init failed; passthrough disabled");
     }

@@ -35,6 +35,10 @@ const char *app_cmd_v1_error_code(const char *v0)
         strcmp(v0, "unauthorized") == 0) {
         return "unauthorized";
     }
+    /* 路由独占是当前状态限制，保持其他命令原有的权限错误映射。 */
+    if (strcmp(v0, "uart_mqtt_exclusive") == 0) {
+        return "guard_rejected";
+    }
     if (strcmp(v0, "guard_rejected") == 0 ||
         strcmp(v0, "forbidden") == 0) {
         return "forbidden";

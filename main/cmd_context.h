@@ -49,12 +49,11 @@ typedef struct {
     app_cmd_auth_level_t auth_level;
     uint8_t depth;
     uint32_t trace_id;             /* 日志关联;派生继承父值(链路关联) */
-    uint32_t channel_epoch;        /* 阶段 1 恒 0 占位;阶段 3 接通道代数 */
+    uint32_t channel_epoch;        /* BLE 回环入队时的会话号，其余默认 0 */
 } app_cmd_context_t;
 
 /* 上下文合法性(评审 R1 收紧后):
- *   - source=UNKNOWN / auth_level 越界 / channel_epoch!=0 → 一律拒绝
- *     (epoch 恒 0 是阶段 1 占位契约,阶段 3 放宽并加真实校验);
+ *   - source=UNKNOWN / auth_level 越界 → 拒绝；非零 channel_epoch 仅限已认证 BLE 来源;
  *   - ENTRY:source 属于入口集合 MQTT..SERIAL(1..5)、source==origin、depth=0;
  *   - INTERNAL:source 恰为 INTERNAL、origin 属于入口集合、1<=depth<=上限;
  *   - exec_env 为其它任何值 → 拒绝。 */

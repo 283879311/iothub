@@ -1182,27 +1182,28 @@ static esp_err_t app_apply_sta_dns_plan(const sta_dns_plan_t *plan,
         return ESP_ERR_INVALID_STATE;
     }
     dns.ip.type = ESP_IPADDR_TYPE_V4;
-    dns.ip.u_addr.ip4.addr = plan->main_dns.action == STA_DNS_ACTION_SET
-                                 ? lwip_htonl(plan->main_dns.addr)
-                                 : 0;
-    err = esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_MAIN, &dns);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "set dns MAIN failed: %s", esp_err_to_name(err));
-        if (stage_out != NULL) {
-            *stage_out = fail_stage;
+    /* 空槽 = SKIP:IDF 拒绝 set_dns(ANY),不能写 0.0.0.0 清除。 */
+    if (plan->main_dns.action == STA_DNS_ACTION_SET) {
+        dns.ip.u_addr.ip4.addr = lwip_htonl(plan->main_dns.addr);
+        err = esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_MAIN, &dns);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "set dns MAIN failed: %s", esp_err_to_name(err));
+            if (stage_out != NULL) {
+                *stage_out = fail_stage;
+            }
+            return err;
         }
-        return err;
     }
-    dns.ip.u_addr.ip4.addr = plan->backup_dns.action == STA_DNS_ACTION_SET
-                                 ? lwip_htonl(plan->backup_dns.addr)
-                                 : 0;
-    err = esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_BACKUP, &dns);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "set dns BACKUP failed: %s", esp_err_to_name(err));
-        if (stage_out != NULL) {
-            *stage_out = fail_stage;
+    if (plan->backup_dns.action == STA_DNS_ACTION_SET) {
+        dns.ip.u_addr.ip4.addr = lwip_htonl(plan->backup_dns.addr);
+        err = esp_netif_set_dns_info(s_sta_netif, ESP_NETIF_DNS_BACKUP, &dns);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "set dns BACKUP failed: %s", esp_err_to_name(err));
+            if (stage_out != NULL) {
+                *stage_out = fail_stage;
+            }
+            return err;
         }
-        return err;
     }
     return ESP_OK;
 }
@@ -2960,7 +2961,6 @@ static const char *app_wifi_apply_stage_name(app_wifi_apply_stage_t stage)
     case APP_WIFI_APPLY_STAGE_STATIC_SET_DNS:     return "static_set_dns";
     case APP_WIFI_APPLY_STAGE_DHCPC_START:        return "dhcpc_start";
     case APP_WIFI_APPLY_STAGE_WIFI_START:         return "wifi_start";
-    case APP_WIFI_APPLY_STAGE_DHCPC_DNS_CLEAR:    return "dhcpc_dns_clear";
     default:                                      return "none";
     }
 }
@@ -3393,7 +3393,6 @@ static bool app_wifi_test_stage_from_name(const char *name, app_wifi_apply_stage
         {"static_set_ip", APP_WIFI_APPLY_STAGE_STATIC_SET_IP},
         {"static_set_dns", APP_WIFI_APPLY_STAGE_STATIC_SET_DNS},
         {"dhcpc_start", APP_WIFI_APPLY_STAGE_DHCPC_START},
-        {"dhcpc_dns_clear", APP_WIFI_APPLY_STAGE_DHCPC_DNS_CLEAR},
         {"wifi_start", APP_WIFI_APPLY_STAGE_WIFI_START},
     };
     if (name == NULL) return false;
@@ -3746,25 +3745,9 @@ static esp_err_t app_wifi_apply_cfg(const app_wifi_apply_cfg_t *cfg,
             goto out_fail;
         }
     } else {
-        /* M2-02:DHCP 模式先清除静态 DNS 槽位,避免 static→DHCP 切换后残留
-         * 旧 DNS;DHCP 下发(option 6)会重新填充。清除失败按 apply 失败处理,
-         * 避免"返回成功但 DNS 未按要求生效"。 */
-        sta_dns_plan_t dns_plan;
-
-        sta_dns_plan_clear(&dns_plan);
-        stage = APP_WIFI_APPLY_STAGE_DHCPC_DNS_CLEAR;
-#ifdef APP_WIFI_FAULT_INJECT
-        if (app_wifi_test_take_failure(APP_WIFI_APPLY_STAGE_DHCPC_DNS_CLEAR)) {
-            err = ESP_FAIL;
-            goto out_fail;
-        }
-#endif
-        err = app_apply_sta_dns_plan(&dns_plan,
-                                     APP_WIFI_APPLY_STAGE_DHCPC_DNS_CLEAR, &stage);
-        if (err != ESP_OK) {
-            ESP_LOGE(TAG, "apply_cfg: clear static dns failed: %s", esp_err_to_name(err));
-            goto out_fail;
-        }
+        /* M2-02 修正(2026-12-13):IDF 的 esp_netif_set_dns_info() 拒绝 ANY
+         * (0.0.0.0),无法在 DHCP 启动前清除静态 DNS;此步已移除。
+         * static→DHCP 的残留 DNS 记为已知限制,DHCP option 6 会覆盖可用值。 */
         /* A4(§10.7):DHCP client 启动硬错误属 apply 失败(阶段 dhcpc_start),
          * 不得带病返回成功 —— 救援语义要求 DHCP 真正启动。ALREADY_STARTED
          * 视为成功;netif 未 UP 时 IDF 返回 OK 并置 INIT(连接后启动)。 */

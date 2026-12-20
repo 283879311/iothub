@@ -16,6 +16,13 @@ make -C tests/cmd_context run
 # MQTT 事件身份与错误分类
 make -C tests/mqtt_event_guard run
 
+# 三通道数据网关（依赖见下文）
+make -C tests/data_pipe run routes
+make -C tests/uart_config run
+make -C tests/gateway run
+python3 tests/data_pipe/test_routes_contract.py
+python3 tests/uart_config/test_contract.py
+
 # CMD-09 GPIO shared apply/toggle helper
 make -C tests/cmd_gpio run
 
@@ -58,3 +65,20 @@ python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd
 ```
 
 以上目录和 Makefile 均以当前仓库树为准。此页不再引用不存在的 `cmd_policy`、`cmd_cfg_txn`、`cmd_error` 测试目录。
+
+## DP-05 三通道 Host 联调
+
+从仓库根目录执行上述网关命令。需要 Linux、C11、pthread、GNU Make、timeout、Python 3 和 OpenSSL 开发库。默认使用已配置的 `managed_components/espressif__cjson/cJSON`，也可以指定 `CJSON_DIR` 为 cJSON 源码的绝对目录。仅生成本地测试产物，无需网络、串口或设备。
+
+- `tests/gateway` 使用生产配置事务、v1 改参分支、MQTT 分片和收发函数、BLE 通知分片、UART 收发任务及数据管道。通过 `paths.py` 提取依赖 SDK 的函数体，配置入口与 DP-04 共用测试环境。模拟 NVS、时钟、重启调度、无线和 UART 驱动。OpenSSL 代替 SDK 的 Base64 编解码，覆盖合法测试向量。
+- 对两种 MQTT 后端分别跑六个方向和 20、256、600 B 载荷，逐字节比对所选出口并确认其他出口为空。100 轮并发每路各发送 600 B，同时提交未变的串口参数。检查丢弃与恢复、回环断开、跨路由分片、历史属性、发送乱序、模拟启动加载和 UART 单读者。
+- DP-07A 随 `make -C tests/gateway run` 执行。自定义 4096 B 与 TB 实时属性 600 B 各在首片后模拟 DATA 取消再订阅、断连后复用连接句柄。UART1 应完整，BLE 旧消息为 0 B，下一条 128 B 两端都正确。UART1 用例在读出 256 B、驱动余 344 B 时切换并追加 128 B，区分切到 MQTT、切回 BLE 和只修改其他来源。真实 ISR、串口线速、调度延迟和 BLE 到达仍需设备验证。
+- R2 同一目标增加 `PASS UART 120 B short reads`。每个模拟节拍释放 120 B，最后补 16 B。在累计读取 960、1920、2880、4080 B 时调度消费者。原先逐次占槽会在最后一个长窗口拒收两次 120 B。新用例要求 4096 B 逐字节相同，MTU 256 下 32 次通知，无入口溢出及额外丢弃。另测节拍回绕、缓慢输入、空闲尾块、半块切路由和换订阅。此为构造的 Host 调度窗口，实际吞吐、首轮稳定性待真机核验。
+- DP-07B 复用 `make -C tests/gateway run`。要求看到 `PASS DP-07B SDK stall` 和 `PASS DP-07B 300/1200/2400 baud`，并满足原有最终 PASS 与退出码判据。普通路径在管道让出执行权时模拟发送任务，阻塞用例用独立 pthread 暂停 SDK 入队，要求放行前 BLE→UART1 与 UART1→BLE 已完成。另查运行锁零等待、断线淘汰满包和短尾、失效通知、接收后异步失败与重复扇出。
+- 串口模拟按 8N1 线速每次释放 256 B，分别向 300、1200、2400 波特率下发 4096 B。持续不给空间时验证 300 8E2 超时和恢复 115200 8N1 后的 2 秒下限。Host 使用虚拟时间，不能证明实际硬件支持对应波特率、FreeRTOS 调度或弱网下的真实锁保持时长。执行方保存完整日志、首次失败及重跑结果。
+- DP-05A/B 的 `tests/gateway/test_tx.h` 随 `make -C tests/gateway run` 编译。自定义 MQTT→UART1 和 UART1→MQTT 各跑 10 轮 4096 B。下行同时检查 BLE，模拟 2048 B TX 环形缓冲逐步排空。上行模拟每包 32 B 开销，第 16 包遇到 4320 B 积压，虚拟时间跨 tick 回绕，1200 ms 后恢复。逐字节检查全部目标。
+- 覆盖两端同时暂忙后不同恢复顺序、等待中 A→B→A、UART 短写、MQTT `-2` 与普通失败、会话切换、尾包超时和恢复。两个后端分别暂停定时发送，核对 256+224+120 B 仅入队三包、20+256+20 B 连续完整，两次相同的 224 B 输入都保留。模拟时间和 SDK 返回值只验证固件控制流，不能判定 ESP-MQTT 重投、实测延迟或现场重复来源。
+- DP-06A 的 `tests/gateway/test_ble_tx.h` 和 `nimble_mock.h` 由同一网关目标编译。提取实际 GATT 通知分片、订阅变更和 CMD 回复函数，模拟 MSYS 分配、追加、通知返回值和缓冲释放。MTU 256 时在第 31、32 次通知分别注入一次资源不足，交替跑 30 轮 MQTT→BLE+UART1 的 4096 B 逐字节检查。UART1→BLE 分两批各 2048 B，连续 30 轮，模拟缓冲紧张时插入 300 B CMD 回复。
+- 另测 MTU 23、两来源竞争、超时回绕、断链复用句柄、取消后重新订阅、A→B→A、已构造但未提交的通知失效。8192 B 过载场景刻意暂停消费者，校验已有 8 个 UART1 槽接收 2048 B、溢出 6144 B、管理回复可发和恢复后 128 B 标记一致。Host 不覆盖真实控制器、空口、命令写入端 GATT 状态或持续吞吐。标准输出保留逐项结果。
+- 退出码为 0 且末行输出 `PASS DP-05 Host gateway integration` 才通过。标准输出给出队列峰值、字节计数和顺序。压力测试允许按预期拒收，恢复后不能混入旧字节。Host 无法证明实际链路、PUBACK、断电保持、物理串口或设备资源水位。
+- 可选检查使用 `ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 make -C tests/gateway run BUILD=build/asan EXTRA_FLAGS="-fsanitize=address,undefined -no-pie"`，不包含泄漏检测。

@@ -149,10 +149,17 @@ static void t_strict_validation(void)
     CHECK(app_cmd_ctx_valid(&child));
     child.auth_level = APP_CMD_AUTH_NONE;
 
-    child.channel_epoch = 1;                      /* epoch 恒 0 的占位契约 */
+    child.channel_epoch = 1;                      /* 未认证的 BLE 不能携带会话号 */
     CHECK(!app_cmd_ctx_valid(&child));
     child.channel_epoch = 0;
     CHECK(app_cmd_ctx_valid(&child));             /* 字段恢复后重新合法 */
+
+    parent.channel_epoch = 42;
+    CHECK(!app_cmd_ctx_valid(&parent));
+    parent.auth_level = APP_CMD_AUTH_LOCAL_TOKEN;
+    CHECK(app_cmd_ctx_valid(&parent));
+    parent.origin = parent.source = APP_CMD_SOURCE_MQTT;
+    CHECK(!app_cmd_ctx_valid(&parent));
 
     /* 已接线入口(MQTT/TOUCH)与预留入口(SERIAL)的 child 都合法 */
     for (i = 0; i < sizeof(wired) / sizeof(wired[0]); i++) {
