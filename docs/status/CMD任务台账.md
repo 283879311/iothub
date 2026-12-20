@@ -50,7 +50,7 @@
 | RC-16fe94a7 | 冒烟 | 主线正式候选 | PASS | C8E4 / `1cb358125`。Host 23/23、六向 18/18、两环各 10/10、TB 改参恢复及 601.293 秒观察通过。证据 `69b2d719`，脚本 `9dd1190c`。见[RC 真机冒烟验收](../reports/RC_16fe94a7_真机冒烟验收_2026-12-20.md)。 |
 | R-01 | P2 | UART 运行态计数 | PASS | 2026-12-21 C8E4 / `1.3-24485527-dirty` / `741022d8d`。Host 6/6 与 23/23、干净构建、镜像校验及 A–G 真机通过；`rx_sequence` 按驱动非空读取递增（4096 B 增量 47），直写/转发并发快照无交叉覆盖，MQTT 独占拒写统计不变。证据 `92effdb3`，脚本 `979d7076`。见[R-01 验收报告](../reports/R-01_UART运行态统计验收_2026-12-21.md)。 |
 | R-02 | P2 | 网关自动回归 | TODO | 将 `tests/data_pipe`、`tests/gateway`、`tests/uart_config` 接入 Host regression，验证 PR 检查实际执行三套用例。 |
-| R-03 | P2 | BLE 实际断链时的积压 | TODO | 用设备事件证明断开时仍有未提交通知，再验证重连无旧续发、新标记准确，扇出 UART1 数据完整。未建立积压时单列未覆盖。 |
+| R-03 | P2 | BLE 实际断链时的积压 | IN_PROGRESS | 测试方案已准备（[方案](../design/R-03_BLE断链积压验证方案_2026-12-21.md)）：MQTT→BLE 与 MQTT→BLE+UART1 各连续 3 轮，须用断链事件与 `pipe[1]` 快照证明真实未提交积压，重连旧续发 0、新 128 B 精确，双目标 UART1 4096 B 完整；未建立积压记 `NOT_COVERED`。当前仅静态核对 `main@76a55005` 与候选 `741022d8d` 源码一致，设备操作尚未授权/未执行。 |
 
 1. **CMD-15（P1，`TEST_PENDING`）**：C15-1 已 PASS；C15-2 仍为 PARTIAL。2026-12-13 BUSY 诊断未复现 BUSY（`NOT_REPRODUCED`，不代表已修复）；POKE 过时取消路径已有限定范围的设备 PASS，但 FORCED/defer 设备路径及原始 attributes/telemetry 与 hook 目标覆盖仍未闭环。完整分项和历史尝试见 §2.4，以及 [BUSY 诊断执行记录](../reviews/CMD/C15-2_BUSY诊断设备执行_2026-12-13.md)、[POKE 取消路径设备验证](../reviews/CMD/C15-2_poke_restart取消设备验证_2026-12-13.md)、[poke restart 观察](../reviews/CMD/C15-2_netcheck_poke_restart观察_2026-12-13.md)。
 2. **CMD-14（P1，`TODO`）**：先定义 `apply_async` 持 job 锁跨 NVS 的测量方法并取得相应授权；完成测量前，不因主观判断缩短临界区。

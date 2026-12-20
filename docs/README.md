@@ -23,6 +23,7 @@
 
 - [UART1、BLE、MQTT 三路数据转发与推进计划](design/data-pipe-plan-20261219.md)（PENDING，2026-12-20）。涵盖 MQTT 分片、分源队列、串口发送、路由查询、三路联调、DP-06B 长连接验收、DP-07 ThingsBoard 双向 RPC、DP-07A 接收边界与短读合并、DP-07B MQTT 发送隔离及低速串口。进度见 [CMD 台账](status/CMD任务台账.md) 中的 DP 专项。
 - [DP-07C 整合回归任务书](design/DP-07C-handoff.md)（HISTORICAL，2026-12-20）。第十轮首失败、两次诊断及第十一轮完整回归的执行条件和判据。
+- [R-03 BLE 实际断链积压验证方案](design/R-03_BLE断链积压验证方案_2026-12-21.md)（PENDING，2026-12-21）。MQTT→BLE 与 MQTT→BLE+UART1 两种断链积压场景、真实积压判据、3 轮连续验证及 NOT_COVERED 口径；仅测试方案，未授权设备操作。
 - [代码模块重构建议（2026-12-13）](design/代码模块重构建议_2026-12-13.md)：基于 `main@c3f53713` 的只读静态审查；列出 Wi-Fi/CMD 优先拆分建议、MQTT 后续评估项及暂不重构模块，不构成代码实施授权。
 - [CMD-04 快照方案总纲](design/CMD/CMD-04_status快照方案_2026-11-14.md)
 - [CMD-04a operation_status 设计](design/CMD/CMD-04a_operation_status快照清单与判定表_2026-11-14.md)
