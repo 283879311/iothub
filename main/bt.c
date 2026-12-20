@@ -193,14 +193,18 @@ static int app_bt_nimble_gap_cb(struct ble_gap_event *event, void *arg)
         app_ble_gatts_nimble_on_mtu(event->mtu.value);
         break;
     case BLE_GAP_EVENT_CONN_UPDATE: {
-        struct ble_gap_conn_desc desc = {0};
+        struct ble_gap_conn_desc desc;
+        uint16_t handle = event->conn_update.conn_handle;
+        int rc = ble_gap_conn_find(handle, &desc);
 
-        if (ble_gap_conn_find(event->conn_update.conn_handle, &desc) == 0) {
-            ESP_LOGI(TAG, "conn params: status=%d int=%ums latency=%u timeout=%ums",
-                     (int)event->conn_update.status,
-                     (unsigned)(desc.conn_itvl * 1250u / 1000u),
-                     (unsigned)desc.conn_latency,
-                     (unsigned)(desc.supervision_timeout * 10u));
+        if (rc == 0) {
+            ESP_LOGI(TAG, "conn params: status=%d conn=%u itvl_us=%u lat=%u sup=%ums",
+                     (int)event->conn_update.status, (unsigned)handle,
+                     (unsigned)desc.conn_itvl * 1250u, (unsigned)desc.conn_latency,
+                     (unsigned)desc.supervision_timeout * 10u);
+        } else {
+            ESP_LOGW(TAG, "conn params: status=%d conn=%u find_rc=%d",
+                     (int)event->conn_update.status, (unsigned)handle, rc);
         }
         break;
     }

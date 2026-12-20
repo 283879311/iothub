@@ -252,11 +252,8 @@ void app_ble_gatts_nimble_on_sync(void)
 
 void app_ble_gatts_nimble_on_connect(uint16_t conn_handle)
 {
-    struct ble_gap_upd_params cp = {0};
     struct ble_gap_conn_desc desc;
-    bool params_ok = false;
-    uint32_t itvl_ms = 0;
-    uint32_t sup_ms = 0;
+    int rc;
 
     s_conn_handle = conn_handle;
     s_connected = true;
@@ -271,7 +268,11 @@ void app_ble_gatts_nimble_on_connect(uint16_t conn_handle)
     /* 1.3-74:记录占用连接的 central 地址,便于定位"蓝牙被谁连着导致不广播"。
      * peer_ota 是空口地址(手机隐私地址常见 random),peer_id 是身份地址;
      * 地址按人类可读顺序(MSB→LSB)打印。 */
-    if (ble_gap_conn_find(conn_handle, &desc) == 0) {
+    /* DP-06B:沿用 central 建链参数。部分主机不应答外设发起的 LL 参数请求,
+     * 约 40s 后以 0x222 断链。读描述符只为诊断,失败也不发起协商。
+     * central 后续更新仍由 NimBLE 处理,bt.c 记录结果。 */
+    rc = ble_gap_conn_find(conn_handle, &desc);
+    if (rc == 0) {
         ESP_LOGI(TAG,
                  "central connected (conn=%u) peer_ota=%02X:%02X:%02X:%02X:%02X:%02X type=%u "
                  "peer_id=%02X:%02X:%02X:%02X:%02X:%02X type=%u",
@@ -284,40 +285,21 @@ void app_ble_gatts_nimble_on_connect(uint16_t conn_handle)
                  desc.peer_id_addr.val[3], desc.peer_id_addr.val[2],
                  desc.peer_id_addr.val[1], desc.peer_id_addr.val[0],
                  (unsigned)desc.peer_id_addr.type);
-        /* 1.3-94(P1-1 A/B 守卫):当前连接参数已满足共存策略时跳过参数更新请求。
-         * 背景:无条件发起 LL Connection Parameters Request,本宿主控制器不响应,
-         * 40s LL 过程响应超时到期即拆链(设备 0x222 / 中央 0x08,btmon 实证)。
-         * 策略=更新请求的目标:itvl 30-50ms / latency 0 / 监督超时 ≥4s;
-         * 中央初始参数已满足(如 BlueZ 50ms/0/6s)则跳过,手机默认 15ms 仍会触发请求。
-         * 描述符读取失败按不满足处理,回落原请求路径(安全默认)。 */
-        itvl_ms = (uint32_t)desc.conn_itvl * 5u / 4u;   /* 1.25ms 单位 → ms */
-        sup_ms = (uint32_t)desc.supervision_timeout * 10u;
-        params_ok = (itvl_ms >= 30 && itvl_ms <= 50) &&
-                    (desc.conn_latency == 0) && (sup_ms >= 4000);
-        ESP_LOGI(TAG, "conn params policy: itvl=%ums lat=%u sup=%ums -> %s",
-                 (unsigned)itvl_ms, (unsigned)desc.conn_latency,
-                 (unsigned)sup_ms,
-                 params_ok ? "satisfied, skip update request"
-                           : "out of policy, requesting update");
+        ESP_LOGI(TAG, "conn params policy: central-led conn=%u itvl_us=%u lat=%u sup=%ums",
+                 (unsigned)conn_handle, (unsigned)desc.conn_itvl * 1250u,
+                 (unsigned)desc.conn_latency, (unsigned)desc.supervision_timeout * 10u);
     } else {
-        ESP_LOGI(TAG, "central connected (conn_handle=%u) peer=unknown", (unsigned)conn_handle);
-    }
-    /* 主动请求更耐受 WiFi 共存的连接参数(1.3-24):
-     * 30-50ms / latency 0 / timeout 6s;central 可拒绝,无副作用 */
-    cp.itvl_min = 24;                /* 24 × 1.25ms = 30ms */
-    cp.itvl_max = 40;                /* 40 × 1.25ms = 50ms */
-    cp.latency = 0;
-    cp.supervision_timeout = 600;    /* 600 × 10ms = 6s */
-    cp.min_ce_len = 0;
-    cp.max_ce_len = 0;
-    if (!params_ok) {
-        (void)ble_gap_update_params(conn_handle, &cp);
+        ESP_LOGW(TAG, "central connected (conn_handle=%u) peer=unknown "
+                 "conn params policy: central-led find_rc=%d", (unsigned)conn_handle, rc);
     }
 }
 
 void app_ble_gatts_nimble_on_disconnect(int reason)
 {
-    ESP_LOGW(TAG, "central disconnected (reason=0x%x)", (unsigned)reason);
+    uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000);
+
+    ESP_LOGW(TAG, "central disconnected (reason=0x%x) conn=%u duration_ms=%u",
+             (unsigned)reason, (unsigned)s_conn_handle, (unsigned)(now_ms - s_conn_since_ms));
     s_connected = false;
     s_last_rx_ms = 0;
     s_last_tx_ms = 0;
