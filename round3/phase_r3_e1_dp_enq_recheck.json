@@ -1,0 +1,66 @@
+{
+ "E01A_UART-BLE-MQTT": {
+  "window": [
+   66111,
+   281007
+  ],
+  "pre_last_puback": {
+   "dev_ms": 59226,
+   "msg_id": 18668,
+   "total_published": 7,
+   "dp_enq_bytes": 0
+  },
+  "first_in_window": {
+   "dev_ms": 68346,
+   "msg_id": 24812,
+   "total_published": 7,
+   "dp_enq_bytes": 600
+  },
+  "last_in_window": {
+   "dev_ms": 279596,
+   "msg_id": 18915,
+   "total_published": 29,
+   "dp_enq_bytes": 60000
+  },
+  "puback_lines_in_window": 322,
+  "base_dp_enq": 0,
+  "end_dp_enq": 60000,
+  "dp_enq_delta": 60000,
+  "expected_uplink_bytes": 60000,
+  "target_received_bytes": 60000,
+  "local_duplicate_enqueue": false,
+  "note": "computed on boot epoch 2 segment only (after 115200 restore reboot); original E01B summary first_puback field was polluted by earlier boot epoch lines matching same device-ms range and is superseded by this recheck"
+ },
+ "E01B_UART-MQTT-BLE": {
+  "window": [
+   410905,
+   573299
+  ],
+  "pre_last_puback": {
+   "dev_ms": 409746,
+   "msg_id": 31343,
+   "total_published": 42,
+   "dp_enq_bytes": 75600
+  },
+  "first_in_window": {
+   "dev_ms": 412206,
+   "msg_id": 57640,
+   "total_published": 42,
+   "dp_enq_bytes": 76200
+  },
+  "last_in_window": {
+   "dev_ms": 570306,
+   "msg_id": 34994,
+   "total_published": 59,
+   "dp_enq_bytes": 135600
+  },
+  "puback_lines_in_window": 319,
+  "base_dp_enq": 75600,
+  "end_dp_enq": 135600,
+  "dp_enq_delta": 60000,
+  "expected_uplink_bytes": 60000,
+  "target_received_bytes": 60000,
+  "local_duplicate_enqueue": false,
+  "note": "computed on boot epoch 2 segment only (after 115200 restore reboot); original E01B summary first_puback field was polluted by earlier boot epoch lines matching same device-ms range and is superseded by this recheck"
+ }
+}

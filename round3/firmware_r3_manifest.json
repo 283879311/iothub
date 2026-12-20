@@ -1,0 +1,34 @@
+{
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-ae607a1f-dirty",
+ "build_sha": "350f3752c",
+ "source_base_commit": "ae607a1ffdff50f2bf6cc646704c36a05be1ec00",
+ "source_local_patch": "DP-05AB-ae607a1f.patch (uncommitted local patch; production tree/base commit unchanged)",
+ "local_build_root": "/tmp/dp05ab-20261220/firmware",
+ "bin_size": 1182544,
+ "bin_sha256": "5a52862203fdf15f306a62915c8e9de2b38b0e2c6ec2f0b7f4e012c4cc55af91",
+ "elf_sha256": "350f3752c5ebcf944b748e76a78c076bcbd15a29a48bd548c12ceaa571d2f54f",
+ "esp_idf": "v6.0.3-707-gdac489c6718",
+ "compile_time": "Dec 20 2026 08:41:18",
+ "flash_port": "/dev/ttyUSB0 (CP2102, 10c4:ea60)",
+ "flash_offset": "0x10000",
+ "flash_mode": "app-only, preserve NVS/partition/bootloader/other partitions",
+ "partition_before": {
+  "label": "ota_0",
+  "used": 1181824,
+  "ota_state": "valid"
+ },
+ "partition_after": {
+  "label": "ota_0",
+  "used": 1182544,
+  "ota_state": "valid"
+ },
+ "resource_vs_3eda2ed64": {
+  "bin_delta_bytes": 720,
+  "dram_data_delta": -16,
+  "dram_bss_delta": 24,
+  "dram_delta_total": 8,
+  "iram_text_delta": 0,
+  "new_tasks": 0
+ }
+}

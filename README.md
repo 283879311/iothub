@@ -47,3 +47,10 @@
 - 结果：A 启动/C DHCP/MQTT 等通过；B 六向 20/256/600×10 PASS，但扩展 4096 B 暴露 UART TX 丢弃与 MQTT 聚合重叠缺陷；D 自定义 MQTT 与 ThingsBoard 共享属性/遥测通过，ThingsBoard RPC v1 经标准 REST 包装不可用；E01A 第 29 轮并发失败、E01B 50/50 PASS；E02 拥塞恢复通过；F01 UART 4096 失败、F02/F05/F07/F08 复测通过（细节见报告）；G 原配置恢复通过，10 分钟在线观察见 `round2/phase_g_r2_observation.json`。
 - 第一轮失败记录（本目录根文件）保持保留；第二轮证据全部位于 `round2/`，包含 `firmware_r2_manifest.json`、`result_summary.json`、各阶段结果与 `SHA256SUMS`。
 - 更正：第一轮 `observation_ble_conn_timeout.txt` 中的约 14.6 s 观察与脚本关闭过程相关；第二轮复现确认 BLE 连接在约 **40.0 s**（连接参数更新过程超时，reason `0x222`）断开，详见 `round2/ble_40s_timeout_observation.txt`。
+
+## 第三轮验收（2026-12-20 上午，追加）
+
+- 部署：`ae607a1f` + 本地未提交增量补丁 `DP-05AB-ae607a1f.patch`（`1.3-ae607a1f-dirty` / `build_sha 350f3752c` / BIN 1,182,544 B / SHA-256 `5a528622…`），仅写 `0x10000`，保留 NVS；原工作区与生产源码未改，候选源码补丁未推送、未合入 `main`。
+- 结果：A 启动/身份/配置保持 PASS；MQTT↔UART 4096 B 在 115200/9600 复测各 10/10 PASS，D01、F05、F06 PASS，BLE→MQTT 3/3 PASS；**MQTT→BLE 4096 B 0/2 FAIL**（实收 3840/4093 B，`notify failed rc=0x6`，D5），F01 整体 PARTIAL/FAIL；E01A/E01B 各 100 轮（合计 200 轮，超过计划合计 100 轮下限）零缺失/零额外，MQTT 上行 60,000 B 与 `dp_enq_bytes` 增量 60,000 B 一致、DUP=0；E02 最终轮加压/恢复/管理命令/无旧字节/无重启 PASS（保留 D5 间歇管理命令 GATT `Insufficient Resource` 记录）；G 配置恢复 PASS，10 分钟在线观察见 `round3/phase_g_r3_observation.jsonl`。
+- D1/D2（第二轮 UART/MQTT 缺陷）第三轮复验通过；D3 未重测（仍按约 18 s 重连 BLE 规避，待 DP-06）；D4 仍 `NOT_COVERED`；新增 **D5**（BLE 通知资源不足/短写丢字节）；首轮 MQTT→UART 4082 B 保留为观察项 O1。
+- 第三轮脱敏证据全部位于 `round3/`（`README.md`、`result_summary.json`、`firmware_r3_manifest.json`、各阶段 JSONL/摘要、`phase_r3_pipe_snapshots.json`、`phase_r3_puback_epoch2.jsonl`、`SHA256SUMS`）；第一、二轮证据与记录保持保留。

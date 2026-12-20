@@ -1,0 +1,480 @@
+I (121596) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121606) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121616) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (127916) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:1883, client_id=iothub-<redacted-mac>, token_len=0, tls=no, will=none
+I (128526) mqtt: MQTT connected: requested RPC and live data subscriptions
+W (132586) bt_gatts: central disconnected (reason=0x213)
+W (139616) bt_gatts: central disconnected (reason=0x213)
+I (142446) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+W (146586) bt_gatts: central disconnected (reason=0x213)
+I (151616) diag: pipe[0] rx=0 peak=0 overrun=0 tx=4096 drop=0 busy_timeout=0
+I (151626) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151636) diag: pipe[2] rx=4096 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (156496) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+W (160626) bt_gatts: central disconnected (reason=0x213)
+W (167916) mqtt: low-prio publish deferred #1 (outbox): outbox=4254 free=37652 largest=36864
+W (168416) mqtt: low-prio publish deferred #2 (outbox): outbox=3674 free=36860 largest=34816
+W (168916) mqtt: low-prio publish deferred #3 (outbox): outbox=2353 free=38436 largest=34816
+I (181636) diag: pipe[0] rx=24576 peak=2 overrun=0 tx=4096 drop=0 busy_timeout=0
+I (181646) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181656) diag: pipe[2] rx=4096 peak=4 overrun=0 tx=24576 drop=0 busy_timeout=0
+I (201626) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+W (203166) bt_gatts: notify failed: rc=0x6
+I (209326) data_pipe: routes applied: uart1=0x0 ble=0x4 mqtt=0x0 (loopback=0)
+I (211656) diag: pipe[0] rx=40960 peak=2 overrun=0 tx=4096 drop=0 busy_timeout=0
+I (211666) diag: pipe[1] rx=2160 peak=1 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (211676) diag: pipe[2] rx=8192 peak=4 overrun=0 tx=43120 drop=0 busy_timeout=0
+I (223856) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (227626) bt_gatts: central disconnected (reason=0x213)
+I (241686) diag: pipe[0] rx=40960 peak=2 overrun=0 tx=4096 drop=0 busy_timeout=0
+I (241696) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (241706) diag: pipe[2] rx=8192 peak=4 overrun=0 tx=53248 drop=0 busy_timeout=0
+W (261136) iothub: config save took 73 ms (config lock held)
+I (261136) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+W (264616) bt_gatts: central disconnected (reason=0x213)
+I (271716) diag: pipe[0] rx=40960 peak=2 overrun=0 tx=8192 drop=0 busy_timeout=0
+I (271726) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (271736) diag: pipe[2] rx=12288 peak=4 overrun=0 tx=53248 drop=0 busy_timeout=0
+I (301756) diag: pipe[0] rx=40960 peak=2 overrun=0 tx=12288 drop=0 busy_timeout=0
+I (301766) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (301766) diag: pipe[2] rx=16384 peak=4 overrun=0 tx=53248 drop=0 busy_timeout=0
+I (331776) diag: pipe[0] rx=40960 peak=2 overrun=0 tx=12288 drop=0 busy_timeout=0
+I (331786) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (331796) diag: pipe[2] rx=16384 peak=4 overrun=0 tx=53248 drop=0 busy_timeout=0
+W (337606) bt_gatts: central disconnected (reason=0x213)
+I (359486) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (361806) diag: pipe[0] rx=40960 peak=2 overrun=0 tx=53248 drop=0 busy_timeout=0
+I (361816) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (361826) diag: pipe[2] rx=57344 peak=4 overrun=0 tx=53248 drop=0 busy_timeout=0
+W (363576) bt_gatts: central disconnected (reason=0x213)
+I (374336) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (377566) bt_gatts: central disconnected (reason=0x213)
+I (391836) diag: pipe[0] rx=45056 peak=2 overrun=0 tx=53248 drop=0 busy_timeout=0
+I (391846) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (391856) diag: pipe[2] rx=57344 peak=4 overrun=0 tx=57344 drop=0 busy_timeout=0
+I (400636) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+W (405586) bt_gatts: central disconnected (reason=0x213)
+I (421866) diag: pipe[0] rx=45440 peak=2 overrun=0 tx=53248 drop=0 busy_timeout=0
+I (421876) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (421886) diag: pipe[2] rx=57344 peak=4 overrun=0 tx=57728 drop=0 busy_timeout=0
+I (426256) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (429636) bt_gatts: central disconnected (reason=0x213)
+W (446636) bt_gatts: central disconnected (reason=0x213)
+I (451896) diag: pipe[0] rx=45440 peak=2 overrun=0 tx=53248 drop=0 busy_timeout=0
+I (451906) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=3840 drop=256 busy_timeout=0
+I (451916) diag: pipe[2] rx=57344 peak=4 overrun=0 tx=57728 drop=0 busy_timeout=0
+I (469156) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+W (472006) bt_gatts: notify failed: rc=0x6
+I (479006) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (481926) diag: pipe[0] rx=45440 peak=2 overrun=0 tx=53248 drop=0 busy_timeout=0
+I (481936) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=7933 drop=259 busy_timeout=0
+I (481946) diag: pipe[2] rx=61440 peak=4 overrun=0 tx=57728 drop=0 busy_timeout=0
+W (482586) bt_gatts: central disconnected (reason=0x213)
+I (509056) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (511956) diag: pipe[0] rx=45440 peak=2 overrun=0 tx=53248 drop=0 busy_timeout=0
+I (511966) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=7933 drop=259 busy_timeout=0
+I (511976) diag: pipe[2] rx=61440 peak=4 overrun=0 tx=57728 drop=0 busy_timeout=0
+W (517586) bt_gatts: central disconnected (reason=0x213)
+W (535586) bt_gatts: central disconnected (reason=0x213)
+I (541986) diag: pipe[0] rx=45440 peak=2 overrun=0 tx=53912 drop=0 busy_timeout=0
+I (541996) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=7933 drop=259 busy_timeout=0
+I (542006) diag: pipe[2] rx=62104 peak=4 overrun=0 tx=57728 drop=0 busy_timeout=0
+W (563496) iothub: config save took 62 ms (config lock held)
+I (563506) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (571146) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (572016) diag: pipe[0] rx=49112 peak=2 overrun=0 tx=58664 drop=0 busy_timeout=0
+I (572026) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=7933 drop=259 busy_timeout=0
+I (572036) diag: pipe[2] rx=66856 peak=4 overrun=0 tx=61400 drop=0 busy_timeout=0
+W (575586) bt_gatts: central disconnected (reason=0x213)
+I (602116) diag: pipe[0] rx=49112 peak=2 overrun=0 tx=58664 drop=0 busy_timeout=0
+I (602126) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=7933 drop=259 busy_timeout=0
+I (602126) diag: pipe[2] rx=66856 peak=4 overrun=0 tx=61400 drop=0 busy_timeout=0
+I (614406) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (615386) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (617556) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (618956) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (620906) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (622556) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+W (624496) iothub: config save took 62 ms (config lock held)
+I (624506) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (627846) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (631576) bt_gatts: central disconnected (reason=0x213)
+I (632156) diag: pipe[0] rx=49112 peak=2 overrun=0 tx=70952 drop=0 busy_timeout=0
+I (632166) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=8317 drop=259 busy_timeout=0
+I (632176) diag: pipe[2] rx=79528 peak=4 overrun=0 tx=61400 drop=0 busy_timeout=0
+I (662186) diag: pipe[0] rx=49112 peak=2 overrun=0 tx=70952 drop=0 busy_timeout=0
+I (662196) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=8317 drop=259 busy_timeout=0
+I (662206) diag: pipe[2] rx=79528 peak=4 overrun=0 tx=61400 drop=0 busy_timeout=0
+I (663536) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+W (664096) iothub: config save took 57 ms (config lock held)
+I (664096) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (665406) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (666016) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (667246) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (667756) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+W (671756) iothub: config save took 71 ms (config lock held)
+I (671756) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (675576) bt_gatts: central disconnected (reason=0x213)
+I (692216) diag: pipe[0] rx=49112 peak=2 overrun=0 tx=79656 drop=256 busy_timeout=0
+I (692226) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=8701 drop=259 busy_timeout=0
+I (692236) diag: pipe[2] rx=92200 peak=4 overrun=0 tx=61400 drop=0 busy_timeout=0
+I (714156) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+W (715696) bt_gatts: notify failed: rc=0x6
+W (715706) bt_gatts: notify failed: rc=0x6
+W (717526) bt_gatts: central disconnected (reason=0x213)
+I (722246) diag: pipe[0] rx=49112 peak=2 overrun=0 tx=79656 drop=256 busy_timeout=0
+I (722256) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=12413 drop=771 busy_timeout=0
+I (722266) diag: pipe[2] rx=96424 peak=4 overrun=0 tx=61400 drop=0 busy_timeout=0
+I (726346) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (729626) bt_gatts: central disconnected (reason=0x213)
+I (752276) diag: pipe[0] rx=49112 peak=2 overrun=0 tx=79656 drop=256 busy_timeout=0
+I (752286) diag: pipe[1] rx=12288 peak=2 overrun=0 tx=12413 drop=771 busy_timeout=0
+I (752296) diag: pipe[2] rx=96424 peak=4 overrun=0 tx=61400 drop=0 busy_timeout=0
+W (780186) iothub: config save took 53 ms (config lock held)
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (564) app_init: App version:      1.3-ae607a1f-dirty
+I (574) app_init: ELF file SHA256:  350f3752c...
+I (756) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1386) wifi: net_config_state=dhcp
+I (1496) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1496) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1516) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (9186) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8549ms from boot, 3216ms from connected)
+I (9206) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:1883, client_id=iothub-<redacted-mac>, token_len=0, tls=no, will=none
+I (9766) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (15006) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+W (19786) bt_gatts: central disconnected (reason=0x213)
+I (31516) diag: pipe[0] rx=0 peak=0 overrun=0 tx=9984 drop=0 busy_timeout=0
+I (31526) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31536) diag: pipe[2] rx=12288 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61536) diag: pipe[0] rx=0 peak=0 overrun=0 tx=31744 drop=0 busy_timeout=0
+I (61546) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61556) diag: pipe[2] rx=32768 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (82396) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+W (86826) bt_gatts: central disconnected (reason=0x213)
+I (91576) diag: pipe[0] rx=4096 peak=1 overrun=0 tx=40960 drop=0 busy_timeout=0
+I (91586) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91596) diag: pipe[2] rx=40960 peak=4 overrun=0 tx=4096 drop=0 busy_timeout=0
+I (121596) diag: pipe[0] rx=23000 peak=1 overrun=0 tx=40960 drop=0 busy_timeout=0
+I (121606) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121616) diag: pipe[2] rx=40960 peak=4 overrun=0 tx=23000 drop=0 busy_timeout=0
+I (151616) diag: pipe[0] rx=40960 peak=1 overrun=0 tx=40960 drop=0 busy_timeout=0
+I (151626) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151636) diag: pipe[2] rx=40960 peak=4 overrun=0 tx=40960 drop=0 busy_timeout=0
+I (155646) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (564) app_init: App version:      1.3-ae607a1f-dirty
+I (574) app_init: ELF file SHA256:  350f3752c...
+I (756) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1376) wifi: net_config_state=dhcp
+I (1496) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1496) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1516) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (9096) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8459ms from boot, 3244ms from connected)
+I (9116) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:1883, client_id=iothub-<redacted-mac>, token_len=0, tls=no, will=none
+I (9726) mqtt: MQTT connected: requested RPC and live data subscriptions
+W (17896) bt_gatts: central disconnected (reason=0x213)
+I (31516) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31526) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31526) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61536) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61546) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61556) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+W (61896) bt_gatts: central disconnected (reason=0x213)
+W (64996) iothub: config save took 53 ms (config lock held)
+I (64996) data_pipe: routes applied: uart1=0x2 ble=0x4 mqtt=0x1 (loopback=0)
+W (84896) bt_gatts: central disconnected (reason=0x213)
+I (91576) diag: pipe[0] rx=7200 peak=2 overrun=0 tx=7200 drop=0 busy_timeout=0
+I (91586) diag: pipe[1] rx=7200 peak=1 overrun=0 tx=7200 drop=0 busy_timeout=0
+I (91596) diag: pipe[2] rx=7200 peak=3 overrun=0 tx=7200 drop=0 busy_timeout=0
+W (108936) bt_gatts: central disconnected (reason=0x213)
+I (121596) diag: pipe[0] rx=16200 peak=2 overrun=0 tx=16200 drop=0 busy_timeout=0
+I (121606) diag: pipe[1] rx=15840 peak=1 overrun=0 tx=16200 drop=0 busy_timeout=0
+I (121616) diag: pipe[2] rx=16200 peak=3 overrun=0 tx=15840 drop=0 busy_timeout=0
+W (131936) bt_gatts: central disconnected (reason=0x213)
+I (151626) diag: pipe[0] rx=25200 peak=2 overrun=0 tx=25200 drop=0 busy_timeout=0
+I (151636) diag: pipe[1] rx=24840 peak=1 overrun=0 tx=25200 drop=0 busy_timeout=0
+I (151646) diag: pipe[2] rx=25200 peak=3 overrun=0 tx=24840 drop=0 busy_timeout=0
+W (154936) bt_gatts: central disconnected (reason=0x213)
+W (177936) bt_gatts: central disconnected (reason=0x213)
+I (181656) diag: pipe[0] rx=32400 peak=2 overrun=0 tx=32400 drop=0 busy_timeout=0
+I (181666) diag: pipe[1] rx=32400 peak=1 overrun=0 tx=32400 drop=0 busy_timeout=0
+I (181676) diag: pipe[2] rx=32400 peak=3 overrun=0 tx=32400 drop=0 busy_timeout=0
+W (201936) bt_gatts: central disconnected (reason=0x213)
+I (211696) diag: pipe[0] rx=41400 peak=2 overrun=0 tx=41400 drop=0 busy_timeout=0
+I (211696) diag: pipe[1] rx=41040 peak=1 overrun=0 tx=41400 drop=0 busy_timeout=0
+I (211706) diag: pipe[2] rx=41400 peak=3 overrun=0 tx=41040 drop=0 busy_timeout=0
+W (225936) bt_gatts: central disconnected (reason=0x213)
+I (241716) diag: pipe[0] rx=50400 peak=2 overrun=0 tx=50400 drop=0 busy_timeout=0
+I (241726) diag: pipe[1] rx=50400 peak=1 overrun=0 tx=50400 drop=0 busy_timeout=0
+I (241736) diag: pipe[2] rx=50400 peak=3 overrun=0 tx=50400 drop=0 busy_timeout=0
+W (248936) bt_gatts: central disconnected (reason=0x213)
+I (271746) diag: pipe[0] rx=58200 peak=2 overrun=0 tx=58200 drop=0 busy_timeout=0
+I (271756) diag: pipe[1] rx=58200 peak=1 overrun=0 tx=58200 drop=0 busy_timeout=0
+I (271766) diag: pipe[2] rx=58200 peak=3 overrun=0 tx=58200 drop=0 busy_timeout=0
+W (271936) bt_gatts: central disconnected (reason=0x213)
+W (285886) bt_gatts: central disconnected (reason=0x213)
+W (290936) bt_gatts: central disconnected (reason=0x213)
+I (294106) data_pipe: routes applied: uart1=0x4 ble=0x1 mqtt=0x2 (loopback=0)
+I (301776) diag: pipe[0] rx=63000 peak=2 overrun=0 tx=62640 drop=0 busy_timeout=0
+I (301786) diag: pipe[1] rx=62640 peak=1 overrun=0 tx=63000 drop=0 busy_timeout=0
+I (301796) diag: pipe[2] rx=63000 peak=3 overrun=0 tx=63000 drop=0 busy_timeout=0
+W (313936) bt_gatts: central disconnected (reason=0x213)
+I (331886) diag: pipe[0] rx=75000 peak=2 overrun=0 tx=74640 drop=0 busy_timeout=0
+I (331896) diag: pipe[1] rx=74640 peak=1 overrun=0 tx=74656 drop=0 busy_timeout=0
+I (331906) diag: pipe[2] rx=75000 peak=3 overrun=0 tx=75000 drop=0 busy_timeout=0
+W (336936) bt_gatts: central disconnected (reason=0x213)
+I (361906) diag: pipe[0] rx=75600 peak=2 overrun=0 tx=75600 drop=0 busy_timeout=0
+I (361916) diag: pipe[1] rx=75600 peak=1 overrun=0 tx=75600 drop=0 busy_timeout=0
+I (361926) diag: pipe[2] rx=75600 peak=3 overrun=0 tx=75600 drop=0 busy_timeout=0
+I (391936) diag: pipe[0] rx=75600 peak=2 overrun=0 tx=75600 drop=0 busy_timeout=0
+I (391946) diag: pipe[1] rx=75600 peak=1 overrun=0 tx=75600 drop=0 busy_timeout=0
+I (391956) diag: pipe[2] rx=75600 peak=3 overrun=0 tx=75600 drop=0 busy_timeout=0
+W (396936) bt_gatts: central disconnected (reason=0x213)
+W (405936) bt_gatts: central disconnected (reason=0x213)
+I (421996) diag: pipe[0] rx=81000 peak=2 overrun=0 tx=80400 drop=0 busy_timeout=0
+I (422006) diag: pipe[1] rx=80400 peak=1 overrun=0 tx=81000 drop=0 busy_timeout=0
+I (422016) diag: pipe[2] rx=81000 peak=3 overrun=0 tx=81000 drop=0 busy_timeout=0
+W (429986) bt_gatts: central disconnected (reason=0x213)
+I (452026) diag: pipe[0] rx=90600 peak=2 overrun=0 tx=90600 drop=0 busy_timeout=0
+I (452036) diag: pipe[1] rx=90600 peak=1 overrun=0 tx=90600 drop=0 busy_timeout=0
+I (452046) diag: pipe[2] rx=90600 peak=3 overrun=0 tx=90600 drop=0 busy_timeout=0
+W (452936) bt_gatts: central disconnected (reason=0x213)
+W (476936) bt_gatts: central disconnected (reason=0x213)
+I (482106) diag: pipe[0] rx=102000 peak=2 overrun=0 tx=101640 drop=0 busy_timeout=0
+I (482106) diag: pipe[1] rx=101640 peak=1 overrun=0 tx=102000 drop=0 busy_timeout=0
+I (482116) diag: pipe[2] rx=102000 peak=3 overrun=0 tx=102000 drop=0 busy_timeout=0
+W (498926) bt_gatts: central disconnected (reason=0x213)
+I (512126) diag: pipe[0] rx=114600 peak=2 overrun=0 tx=114240 drop=0 busy_timeout=0
+I (512136) diag: pipe[1] rx=114240 peak=1 overrun=0 tx=114600 drop=0 busy_timeout=0
+I (512146) diag: pipe[2] rx=114600 peak=3 overrun=0 tx=114600 drop=0 busy_timeout=0
+W (521926) bt_gatts: central disconnected (reason=0x213)
+I (542156) diag: pipe[0] rx=126600 peak=2 overrun=0 tx=126600 drop=0 busy_timeout=0
+I (542166) diag: pipe[1] rx=126600 peak=1 overrun=0 tx=126600 drop=0 busy_timeout=0
+I (542176) diag: pipe[2] rx=126600 peak=3 overrun=0 tx=126600 drop=0 busy_timeout=0
+W (544926) bt_gatts: central disconnected (reason=0x213)
+W (567876) bt_gatts: central disconnected (reason=0x213)
+I (572186) diag: pipe[0] rx=135600 peak=2 overrun=0 tx=135600 drop=0 busy_timeout=0
+I (572196) diag: pipe[1] rx=135600 peak=1 overrun=0 tx=135600 drop=0 busy_timeout=0
+I (572206) diag: pipe[2] rx=135600 peak=3 overrun=0 tx=135600 drop=0 busy_timeout=0
+W (577926) bt_gatts: central disconnected (reason=0x213)
+I (581196) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (584876) bt_gatts: central disconnected (reason=0x213)
+I (602286) diag: pipe[0] rx=135600 peak=2 overrun=0 tx=135600 drop=0 busy_timeout=0
+I (602296) diag: pipe[1] rx=135600 peak=1 overrun=0 tx=135600 drop=0 busy_timeout=0
+I (602296) diag: pipe[2] rx=135600 peak=3 overrun=0 tx=135600 drop=0 busy_timeout=0
+I (632326) diag: pipe[0] rx=135600 peak=2 overrun=0 tx=135600 drop=0 busy_timeout=0
+I (632336) diag: pipe[1] rx=135600 peak=1 overrun=0 tx=135600 drop=0 busy_timeout=0
+I (632346) diag: pipe[2] rx=135600 peak=3 overrun=0 tx=135600 drop=0 busy_timeout=0
+W (646486) iothub: config save took 52 ms (config lock held)
+I (646486) data_pipe: routes applied: uart1=0x0 ble=0x1 mqtt=0x0 (loopback=0)
+I (656196) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+W (658646) bt_gatts: notify failed: rc=0x6
+W (658676) bt_gatts: msys out of mbufs (len=3)
+W (658696) bt_gatts: notify failed: rc=0x6
+W (658716) bt_gatts: notify failed: rc=0x6
+W (658756) bt_gatts: notify failed: rc=0x6
+W (658776) bt_gatts: notify failed: rc=0x6
+W (658796) bt_gatts: notify failed: rc=0x6
+W (658856) bt_gatts: notify failed: rc=0x6
+W (658876) bt_gatts: notify failed: rc=0x6
+W (658916) bt_gatts: notify failed: rc=0x6
+W (658936) bt_gatts: notify failed: rc=0x6
+W (658956) bt_gatts: notify failed: rc=0x6
+W (659006) bt_gatts: notify failed: rc=0x6
+W (659026) bt_gatts: msys out of mbufs (len=16)
+I (662356) diag: pipe[0] rx=144048 peak=2 overrun=0 tx=143856 drop=0 busy_timeout=0
+I (662366) diag: pipe[1] rx=143856 peak=2 overrun=0 tx=141210 drop=2838 busy_timeout=0
+I (662376) diag: pipe[2] rx=135600 peak=3 overrun=0 tx=135600 drop=0 busy_timeout=0
+W (664976) bt_gatts: central disconnected (reason=0x213)
+I (668446) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+W (670836) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (671336) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (672576) data_pipe: queue full (port 2), dropped 1024 byte(s)
+I (675896) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x1 (loopback=0)
+W (678406) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (678496) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (678516) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (678536) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (678566) data_pipe: queue full (port 0), dropped 192 byte(s)
+W (678606) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (679006) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (679126) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (679266) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (679366) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (687926) bt_gatts: central disconnected (reason=0x213)
+I (692396) diag: pipe[0] rx=147440 peak=8 overrun=960 tx=163824 drop=0 busy_timeout=0
+I (692396) diag: pipe[1] rx=143856 peak=2 overrun=0 tx=141210 drop=2838 busy_timeout=0
+I (692406) diag: pipe[2] rx=155568 peak=4 overrun=9216 tx=138992 drop=0 busy_timeout=0
+I (692846) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (695926) bt_gatts: central disconnected (reason=0x213)
+W (706156) iothub: config save took 72 ms (config lock held)
+I (706156) data_pipe: routes applied: uart1=0x0 ble=0x1 mqtt=0x0 (loopback=0)
+I (715896) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+W (718356) bt_gatts: notify failed: rc=0x6
+W (718376) bt_gatts: msys out of mbufs (len=226)
+W (718396) bt_gatts: notify failed: rc=0x6
+W (718416) bt_gatts: msys out of mbufs (len=3)
+W (718436) bt_gatts: notify failed: rc=0x6
+W (718456) bt_gatts: notify failed: rc=0x6
+W (718476) bt_gatts: notify failed: rc=0x6
+W (718496) bt_gatts: msys out of mbufs (len=3)
+W (718516) bt_gatts: notify failed: rc=0x6
+W (718566) bt_gatts: notify failed: rc=0x6
+W (718616) bt_gatts: notify failed: rc=0x6
+W (718636) bt_gatts: notify failed: rc=0x6
+W (718656) bt_gatts: notify failed: rc=0x6
+W (718696) bt_gatts: notify failed: rc=0x6
+W (718716) bt_gatts: msys out of mbufs (len=30)
+W (721926) bt_gatts: central disconnected (reason=0x213)
+I (722416) diag: pipe[0] rx=155632 peak=8 overrun=960 tx=172080 drop=0 busy_timeout=0
+I (722426) diag: pipe[1] rx=152112 peak=2 overrun=0 tx=146577 drop=5663 busy_timeout=0
+I (722436) diag: pipe[2] rx=155568 peak=4 overrun=9216 tx=138992 drop=0 busy_timeout=0
+I (737846) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (743876) bt_gatts: central disconnected (reason=0x213)
+I (752446) diag: pipe[0] rx=155632 peak=8 overrun=960 tx=172080 drop=0 busy_timeout=0
+I (752456) diag: pipe[1] rx=152112 peak=2 overrun=0 tx=146577 drop=5663 busy_timeout=0
+I (752466) diag: pipe[2] rx=155568 peak=4 overrun=9216 tx=138992 drop=0 busy_timeout=0
+W (753786) iothub: config save took 54 ms (config lock held)
+I (753786) data_pipe: routes applied: uart1=0x0 ble=0x1 mqtt=0x0 (loopback=0)
+I (763596) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+W (766506) bt_gatts: notify failed: rc=0x6
+W (766516) bt_gatts: msys out of mbufs (len=3)
+W (766566) bt_gatts: msys out of mbufs (len=3)
+W (766606) bt_gatts: notify failed: rc=0x6
+W (766626) bt_gatts: notify failed: rc=0x6
+W (766656) bt_gatts: notify failed: rc=0x6
+W (766676) bt_gatts: notify failed: rc=0x6
+W (766696) bt_gatts: notify failed: rc=0x6
+W (766716) bt_gatts: notify failed: rc=0x6
+W (766756) bt_gatts: notify failed: rc=0x6
+W (766806) bt_gatts: notify failed: rc=0x6
+W (766836) bt_gatts: notify failed: rc=0x6
+W (766846) bt_gatts: notify failed: rc=0x6
+I (782476) diag: pipe[0] rx=164080 peak=8 overrun=960 tx=180336 drop=0 busy_timeout=0
+I (782486) diag: pipe[1] rx=160368 peak=2 overrun=0 tx=152456 drop=8232 busy_timeout=0
+I (782496) diag: pipe[2] rx=155568 peak=4 overrun=9216 tx=138992 drop=0 busy_timeout=0
+W (784926) bt_gatts: central disconnected (reason=0x213)
+I (795146) data_pipe: routes applied: uart1=0x0 ble=0x1 mqtt=0x0 (loopback=0)
+W (797236) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797236) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797246) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797246) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797246) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797256) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797266) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797266) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797446) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797446) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797446) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797466) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797466) data_pipe: queue full (port 1), dropped 200 byte(s)
+W (797466) data_pipe: queue full (port 1), dropped 200 byte(s)
+I (802096) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (807796) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+W (809696) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (809926) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (810196) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (810596) data_pipe: queue full (port 2), dropped 1024 byte(s)
+I (812506) diag: pipe[0] rx=172528 peak=8 overrun=960 tx=202176 drop=0 busy_timeout=0
+I (812516) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (812526) diag: pipe[2] rx=171952 peak=4 overrun=13312 tx=138992 drop=0 busy_timeout=0
+W (815926) bt_gatts: central disconnected (reason=0x213)
+W (819036) iothub: config save took 62 ms (config lock held)
+I (819036) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x1 (loopback=0)
+W (821256) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (821336) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (821366) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (821386) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (821406) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (821426) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (821446) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (821456) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (821656) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (821976) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (822176) data_pipe: queue full (port 2), dropped 1024 byte(s)
+W (822216) data_pipe: queue full (port 2), dropped 1024 byte(s)
+I (831896) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+W (834926) bt_gatts: central disconnected (reason=0x213)
+I (842536) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (842546) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (842556) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (861826) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:21883, client_id=iothub-<redacted-mac>, token_len=32, tls=no, will=v1/devices/me/attributes
+I (862346) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (872576) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (872576) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (872586) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (873976) bt_gatts: central disconnected (reason=0x213)
+W (888876) bt_gatts: central disconnected (reason=0x213)
+I (902596) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (902606) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (902616) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (932626) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (932636) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (932646) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (955076) bt_gatts: central disconnected (reason=0x213)
+I (962656) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (962666) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (962676) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (992686) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (992696) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (992706) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (1020916) bt_gatts: central disconnected (reason=0x213)
+I (1022716) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1022726) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1022736) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1052746) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1052756) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1052766) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1082776) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1082786) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1082796) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (1086926) bt_gatts: central disconnected (reason=0x213)
+I (1112806) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1112816) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1112826) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1142836) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1142846) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1142856) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (1152866) bt_gatts: central disconnected (reason=0x213)
+I (1172866) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1172876) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1172886) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1202966) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1202976) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1202986) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (1218916) bt_gatts: central disconnected (reason=0x213)
+I (1233006) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1233016) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1233026) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1263036) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1263046) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1263056) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (1285916) bt_gatts: central disconnected (reason=0x213)
+I (1293066) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1293076) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1293086) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1323096) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1323106) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1323116) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (1352916) bt_gatts: central disconnected (reason=0x213)
+I (1353126) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1353136) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1353146) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1383156) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1383166) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1383176) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1413186) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1413196) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1413206) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (1419966) bt_gatts: central disconnected (reason=0x213)
+I (1443226) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1443226) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1443236) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+I (1473246) diag: pipe[0] rx=175344 peak=8 overrun=2496 tx=204736 drop=0 busy_timeout=0
+I (1473256) diag: pipe[1] rx=165824 peak=4 overrun=2800 tx=160904 drop=8232 busy_timeout=0
+I (1473266) diag: pipe[2] rx=174512 peak=4 overrun=19456 tx=141808 drop=0 busy_timeout=0
+W (1486956) bt_gatts: central disconnected (reason=0x213)
+W (1498906) bt_gatts: central disconnected (reason=0x213)

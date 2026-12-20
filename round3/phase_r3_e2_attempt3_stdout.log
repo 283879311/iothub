@@ -1,0 +1,20 @@
+E02 BLE sent 8000 recv 8000 diff 0 recovery True old_tail 0 err None admin 4162.2
+Traceback (most recent call last):
+  File "/tmp/dp05-r3/r3_07_e2.py", line 253, in <module>
+    asyncio.run(main())
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/tmp/dp05-r3/r3_07_e2.py", line 226, in main
+    res.append(await run_uart_pressure(holder,uart))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp05-r3/r3_07_e2.py", line 115, in run_uart_pressure
+    'no_reboot':bool(before.get('uptime_ms') is not None and after.get('uptime_ms',0)>before.get('uptime_ms',0)),
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'int'
