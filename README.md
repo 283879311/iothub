@@ -64,5 +64,5 @@
 
 - 部署：`ae607a1f` + 本地未提交增量补丁 DP-05AB + DP-06A + DP-06B（`1.3-ae607a1f-dirty` / `build_sha 15930a89a` / BIN 1,183,552 B / SHA-256 `19f0c15e…`），仅写 `0x10000` 保留 NVS；原工作区与生产源码未改，未合 `main`。
 - 结果（当前主机参数 50ms/0/6000ms）：单一 BLE 物理连接 **1808.355 s**（设备 `duration_ms=1808355`，计划断开 reason `0x213`）；60 s 静默后通信正常；1–11min 598×64 B（38,272 B）UART→BLE 持续通知逐字节一致、598 条通知、597 s 无 GATT 命令；11–30min 22/22 管理命令成功（最大 1813.8 ms）、11/11 4096 B 样本精确；无 idle terminate/意外断链/重连/重启；`pipe[1] tx=83328 drop=0 busy_timeout=0`、`ble_tx deferred=53 partial=25 resumed=53`；G 最终配置与在线核验 `overall_ok=true`。
-- **环境差异（必须单列）**：当前 BlueZ 主机实际初始参数为 `itvl_us=50000 lat=0 sup=6000ms`，第二轮参考为 `45ms/0/420ms`；尝试清除该设备 BlueZ 缓存后仍为 50/6000；主机另有活动 LE 连接，未 reset 适配器。因此 **D3 原始 45/420 触发条件本轮 NOT_COVERED**，不得将当前 30 分钟通过直接表述为原触发窗口已复现关闭。详见 `round5/phase_r5_environment_override.md`。
+- **环境差异已解决**：Run1 初始参数 `50000us/0/6000ms` 源于主机内核残留 per-peer MGMT 参数；root 侧 `btusb` unbind/bind 后恢复 `45000us/0/420ms`。Run2 在原 45/420 触发条件下单一连接 `duration_ms=1806706`，598×64 B、11×4096 B、22/22 管理命令全部通过，计划断开 `0x213`，原触发条件已直接覆盖；详见 `round5/phase_r5_environment_override.md`。
 - 第五轮脱敏证据位于 `round5/`；前四轮证据与记录保持保留。

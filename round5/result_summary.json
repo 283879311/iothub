@@ -15,10 +15,10 @@
  "elf_sha256": "15930a89adebd752130c7dc295916fdf9044d25a47e6b6bbeb025607172f5113",
  "stages": {
   "A": "PASS (15930a89a identity; DHCP/GOT_IP; MQTT TB 21883 connected; 70s boot clean; original route 2/5/2, UART 115200 8N1, TB config preserved)",
-  "D3_long_session": "PASS under current host params 50ms/0/6000ms: single physical BLE connection host t_zero elapsed 1802.975s (device duration_ms=1808355); 60s silence PASS; UART->BLE 64B/s 598 samples 38272B exact over 597.004s with 598 notifications and zero GATT commands; 22/22 management commands success (max 1813.8ms during data); 11/11 4096B samples exact (9 with concurrent mgmt all success); final identity/4096 exact tail0; planned host disconnect reason 0x213; no idle terminate/unexpected disconnect/reconnect/reboot; pipe1 tx=83328=38272+11*4096, drop=0 busy_timeout=0; ble_tx deferred=53 partial=25 resumed=53.",
-  "D3_original_trigger": "NOT_COVERED: current host initial params 50ms/0/6000ms differ from Round2 45ms/0/420ms; BlueZ device remove and adapter power off/on did not restore (persisted per-peer MGMT conn params from prior host experiment); original 45/420 trigger not directly reproduced. See phase_r5_environment_override.md.",
+  "D3_long_session": "PASS under current host params 50ms/0/6000ms (Run1): host t_zero elapsed 1802.975s, device duration_ms=1808355; 598x64B exact, 22/22 mgmt, 11/11 4096B exact, planned disconnect 0x213, no unexpected disconnect/reboot.",
+  "D3_original_trigger": "PASS (Run2, covered): after host btusb unbind/bind cleared persisted per-peer MGMT params, initial params restored to 45ms/0/420ms (device log itvl_us=45000 lat=0 sup=420ms); single connection device duration_ms=1806706 (host t_zero 1802.342s); 60s silence PASS; 598x64B (38272B) exact with 598 notifications/597s no GATT commands; 22/22 mgmt ALL OK (max 1146.2ms, 9 concurrent success); 11/11 4096B exact; no idle terminate/unexpected disconnect/reconnect/reboot; planned host disconnect 0x213; final verification overall_ok=true.",
   "Data_regression": "PASS: 4096B x11 byte-exact; 64B x598 byte-exact; no missing/duplicate/extra; MQTT/network stayed online; no notify failed/msys out of mbufs/queue full.",
-  "G": "PASS: post-session verify and final_verify_r5 overall_ok=true; build_sha 15930a89a, partition ota_0 valid used 1183552, TB selfhost 21883 connected, UART 115200 8N1, routes 2/5/2, loopback false, network selected match pre; MQTT telemetry fresh (age 8.9s)."
+  "G": "PASS: post-session verify and refreshed final_verify_r5 overall_ok=true; build_sha 15930a89a, partition ota_0 valid used 1183552, TB selfhost 21883 connected, UART 115200 8N1, routes 2/5/2, loopback=false, network selected match pre; MQTT telemetry fresh (age 5.8s)."
  },
  "connection_events": [
   {
@@ -124,13 +124,13 @@
  "final_state": {
   "info_ok": true,
   "overall_ok": true,
-  "uptime_ms": 1966976,
+  "uptime_ms": 6470085,
   "reset_reason": "poweron",
   "mqtt_ok": true,
   "uart_ok": true,
   "routes_ok": true,
   "network_selected_match_pre": true,
-  "tb_latest_age_s": 8.9
+  "tb_latest_age_s": 5.8
  },
  "observation": "30-minute single-connection session itself provides online MQTT/BLE observation; no separate 10-minute observation required.",
  "host_param_environment": {
@@ -147,6 +147,33 @@
   "bluez_remove_restored": false,
   "adapter_power_cycle_restored": false,
   "probable_source": "kernel per-peer MGMT_LOAD_CONN_PARAM entry (30-50ms/0/6000ms) from prior host experiment; requires root to clear or host reboot",
-  "original_trigger_covered": false
+  "original_trigger_covered": true,
+  "btusb_rebind_restored": true,
+  "restored_params": {
+   "itvl_us": 45000,
+   "lat": 0,
+   "sup_ms": 420
+  }
+ },
+ "run2_summary": {
+  "host_t_zero_to_disconnect_s": 1802.342,
+  "host_conn_uptime_s": 1804.563,
+  "device_connection_duration_ms": 1806706,
+  "device_disconnect_reason": "213",
+  "mgmt_count": 22,
+  "mgmt_ok": 22,
+  "mgmt_max_latency_ms": 1146.2,
+  "sample4096_count": 11,
+  "sample4096_ok": 11,
+  "phase1_samples": 598,
+  "phase1_bytes": 38272,
+  "phase1_notifs": 598,
+  "final_tail_bytes": 0,
+  "initial_params": {
+   "itvl_us": 45000,
+   "lat": 0,
+   "sup_ms": 420
+  },
+  "no_unexpected_disconnect": true
  }
 }
