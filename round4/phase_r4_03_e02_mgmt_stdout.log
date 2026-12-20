@@ -1,0 +1,4 @@
+E02 0 ok True burst 2.472 recv 5304 during_cmds 1 after_cmds 3 allcmd_ok True rec True lat [2452.0, 767.9, 1001.3, 759.0]
+E02 1 ok True burst 2.365 recv 5312 during_cmds 1 after_cmds 3 allcmd_ok True rec True lat [2345.2, 777.8, 750.0, 1012.0]
+E02 2 ok True burst 2.874 recv 5810 during_cmds 1 after_cmds 3 allcmd_ok True rec True lat [2853.4, 870.5, 1010.4, 845.0]
+SUMMARY {"ok": true, "trials": [true, true, true], "during_cmds": [1, 1, 1], "lat": [[2452.0, 767.9, 1001.3, 759.0], [2345.2, 777.8, 750.0, 1012.0], [2853.4, 870.5, 1010.4, 845.0]]}

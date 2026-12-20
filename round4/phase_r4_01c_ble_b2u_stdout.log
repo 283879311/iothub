@@ -1,0 +1,7 @@
+B2U 0 ok 4096 s 3.497
+B2U 2 ok 4096 s 3.144
+B2U 4 ok 4096 s 3.445
+B2U 6 ok 4096 s 3.298
+B2U 8 ok 4096 s 3.447
+PHASE {'event': 'phase_summary', 'phase': 'BLE_B2U', 'rounds_completed': 10, 'ok': True, 'uptime_start': 402842, 'uptime_end': 437640}
+SUMMARY {"BLE_B2U": {"event": "phase_summary", "phase": "BLE_B2U", "rounds_completed": 10, "ok": true, "uptime_start": 402842, "uptime_end": 437640}}

@@ -1,0 +1,44 @@
+{
+ "mqtt_ok": true,
+ "uart_ok": true,
+ "rt_ok": true,
+ "routes_ok": true,
+ "network_config_selected_ok": true,
+ "overall_restore_ok": true,
+ "mqtt_reconnected": true,
+ "datapipe": {
+  "saved": {
+   "data_route_uart1": 2,
+   "data_route_ble": 5,
+   "data_route_mqtt": 2
+  },
+  "effective": {
+   "data_route_uart1": 2,
+   "data_route_ble": 5,
+   "data_route_mqtt": 2
+  },
+  "loopback": false,
+  "mqtt_exclusive": false
+ },
+ "tb_cleanup": {
+  "delete_data_status": 200,
+  "delete_probe_status": 200,
+  "shared_after": []
+ },
+ "tb_timeseries_keys": [
+  "active",
+  "io_source",
+  "bt_mode",
+  "net_mode",
+  "io_seq",
+  "online",
+  "uart_frame",
+  "uart_baudrate",
+  "relay_on",
+  "led_on",
+  "input_active",
+  "sta_has_ip",
+  "free_heap",
+  "data"
+ ]
+}

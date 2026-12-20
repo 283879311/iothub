@@ -1,0 +1,619 @@
+I (86632) bt_gatts: cmd TX subscribe on (handle=10)
+I (86732) bt_gatts: data TX subscribe on (handle=5)
+I (91612) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (91622) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91632) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91632) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (93932) bt_gatts: data TX subscribe off (handle=5)
+I (93932) bt_gatts: cmd TX subscribe off (handle=10)
+I (101232) bt_gatts: cmd TX subscribe on (handle=10)
+I (101432) bt_gatts: data TX subscribe on (handle=5)
+I (105062) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:1883, client_id=iothub-<redacted-mac>, token_len=0, tls=no, will=none
+I (105532) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (109882) bt_gatts: data TX subscribe off (handle=5)
+I (109882) bt_gatts: cmd TX subscribe off (handle=10)
+I (112632) bt_gatts: cmd TX subscribe on (handle=10)
+I (112732) bt_gatts: data TX subscribe on (handle=5)
+I (115702) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (121662) diag: ble_tx blocks deferred=15 partial=0 resumed=14
+I (121672) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121672) diag: pipe[1] rx=0 peak=0 overrun=0 tx=7680 drop=0 busy_timeout=0
+I (121682) diag: pipe[2] rx=8192 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151692) diag: ble_tx blocks deferred=119 partial=1 resumed=119
+I (151702) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151712) diag: pipe[1] rx=0 peak=0 overrun=0 tx=61440 drop=0 busy_timeout=0
+I (151712) diag: pipe[2] rx=61440 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181722) diag: ble_tx blocks deferred=225 partial=1 resumed=225
+I (181732) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181742) diag: pipe[1] rx=0 peak=0 overrun=0 tx=118784 drop=0 busy_timeout=0
+I (181742) diag: pipe[2] rx=118784 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (187922) bt_gatts: data TX subscribe off (handle=5)
+I (187922) bt_gatts: cmd TX subscribe off (handle=10)
+I (188872) bt_gatts: cmd TX subscribe on (handle=10)
+I (188972) bt_gatts: data TX subscribe on (handle=5)
+I (191742) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+I (211752) diag: ble_tx blocks deferred=297 partial=5 resumed=296
+I (211762) diag: pipe[0] rx=40960 peak=6 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211772) diag: pipe[1] rx=0 peak=0 overrun=0 tx=162816 drop=0 busy_timeout=0
+I (211772) diag: pipe[2] rx=122880 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241792) diag: ble_tx blocks deferred=406 partial=20 resumed=406
+I (241792) diag: pipe[0] rx=102400 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241802) diag: pipe[1] rx=0 peak=0 overrun=0 tx=225280 drop=0 busy_timeout=0
+I (241812) diag: pipe[2] rx=122880 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (255922) bt_gatts: data TX subscribe off (handle=5)
+I (255922) bt_gatts: cmd TX subscribe off (handle=10)
+I (257072) bt_gatts: cmd TX subscribe on (handle=10)
+I (257172) bt_gatts: data TX subscribe on (handle=5)
+I (260042) data_pipe: routes applied: uart1=0x0 ble=0x4 mqtt=0x0 (loopback=0)
+I (271812) diag: ble_tx blocks deferred=441 partial=26 resumed=441
+I (271822) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (271832) diag: pipe[1] rx=8192 peak=1 overrun=0 tx=245760 drop=0 busy_timeout=0
+I (271832) diag: pipe[2] rx=122880 peak=4 overrun=0 tx=8192 drop=0 busy_timeout=0
+I (291522) bt_gatts: cmd TX subscribe off (handle=10)
+I (291672) bt_gatts: data TX subscribe off (handle=5)
+I (301842) diag: ble_tx blocks deferred=441 partial=26 resumed=441
+I (301852) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (301862) diag: pipe[1] rx=24576 peak=1 overrun=0 tx=245760 drop=0 busy_timeout=0
+I (301862) diag: pipe[2] rx=122880 peak=4 overrun=0 tx=24576 drop=0 busy_timeout=0
+I (314472) bt_gatts: cmd TX subscribe on (handle=10)
+I (314582) bt_gatts: data TX subscribe on (handle=5)
+I (331872) diag: ble_tx blocks deferred=441 partial=26 resumed=441
+I (331882) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (331892) diag: pipe[1] rx=34208 peak=1 overrun=0 tx=245760 drop=0 busy_timeout=0
+I (331892) diag: pipe[2] rx=122880 peak=4 overrun=0 tx=34208 drop=0 busy_timeout=0
+I (361902) diag: ble_tx blocks deferred=441 partial=26 resumed=441
+I (361912) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (361922) diag: pipe[1] rx=61184 peak=1 overrun=0 tx=245760 drop=0 busy_timeout=0
+I (361932) diag: pipe[2] rx=122880 peak=4 overrun=0 tx=61184 drop=0 busy_timeout=0
+I (371922) bt_gatts: data TX subscribe off (handle=5)
+I (371922) bt_gatts: cmd TX subscribe off (handle=10)
+I (372672) bt_gatts: cmd TX subscribe on (handle=10)
+I (372772) bt_gatts: data TX subscribe on (handle=5)
+I (375542) data_pipe: routes applied: uart1=0x0 ble=0x2 mqtt=0x0 (loopback=0)
+I (387932) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (391922) bt_gatts: data TX subscribe off (handle=5)
+I (391922) bt_gatts: cmd TX subscribe off (handle=10)
+I (391972) diag: ble_tx blocks deferred=441 partial=26 resumed=441
+I (391982) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (391982) diag: pipe[1] rx=69632 peak=1 overrun=0 tx=249856 drop=0 busy_timeout=0
+I (391992) diag: pipe[2] rx=122880 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (398972) bt_gatts: cmd TX subscribe on (handle=10)
+I (399072) bt_gatts: data TX subscribe on (handle=5)
+I (401842) data_pipe: routes applied: uart1=0x0 ble=0x1 mqtt=0x0 (loopback=0)
+I (422002) diag: ble_tx blocks deferred=441 partial=26 resumed=441
+I (422012) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=22400 drop=0 busy_timeout=0
+I (422022) diag: pipe[1] rx=92032 peak=1 overrun=0 tx=249856 drop=0 busy_timeout=0
+I (422022) diag: pipe[2] rx=122880 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (439842) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (442922) bt_gatts: data TX subscribe off (handle=5)
+I (442922) bt_gatts: cmd TX subscribe off (handle=10)
+I (445972) bt_gatts: cmd TX subscribe on (handle=10)
+I (446122) bt_gatts: data TX subscribe on (handle=5)
+I (449542) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (450132) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (451662) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (452032) diag: ble_tx blocks deferred=441 partial=26 resumed=441
+I (452042) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=44032 drop=256 busy_timeout=0
+I (452052) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=249984 drop=0 busy_timeout=0
+I (452052) diag: pipe[2] rx=127104 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (452482) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (453802) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (454582) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (458872) bt_gatts: data TX subscribe off (handle=5)
+I (458872) bt_gatts: cmd TX subscribe off (handle=10)
+I (459972) bt_gatts: cmd TX subscribe on (handle=10)
+I (460072) bt_gatts: data TX subscribe on (handle=5)
+I (466202) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (468842) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (470332) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (472692) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (474192) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (476742) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (480872) bt_gatts: data TX subscribe off (handle=5)
+I (480872) bt_gatts: cmd TX subscribe off (handle=10)
+I (481872) bt_gatts: cmd TX subscribe on (handle=10)
+I (481972) bt_gatts: data TX subscribe on (handle=5)
+I (482062) diag: ble_tx blocks deferred=445 partial=26 resumed=443
+I (482072) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=50816 drop=512 busy_timeout=0
+I (482082) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=256893 drop=3 busy_timeout=0
+I (482082) diag: pipe[2] rx=148224 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (489922) bt_gatts: data TX subscribe off (handle=5)
+I (489922) bt_gatts: cmd TX subscribe off (handle=10)
+I (491772) bt_gatts: cmd TX subscribe on (handle=10)
+I (491872) bt_gatts: data TX subscribe on (handle=5)
+I (497872) bt_gatts: data TX subscribe off (handle=5)
+I (497872) bt_gatts: cmd TX subscribe off (handle=10)
+I (499022) bt_gatts: cmd TX subscribe on (handle=10)
+I (499172) bt_gatts: data TX subscribe on (handle=5)
+I (505922) bt_gatts: data TX subscribe off (handle=5)
+I (505922) bt_gatts: cmd TX subscribe off (handle=10)
+I (507522) bt_gatts: cmd TX subscribe on (handle=10)
+I (507622) bt_gatts: data TX subscribe on (handle=5)
+I (512092) diag: ble_tx blocks deferred=461 partial=26 resumed=459
+I (512102) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=50816 drop=512 busy_timeout=0
+I (512112) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=265341 drop=3 busy_timeout=0
+I (512112) diag: pipe[2] rx=156672 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (513922) bt_gatts: data TX subscribe off (handle=5)
+I (513922) bt_gatts: cmd TX subscribe off (handle=10)
+I (514772) bt_gatts: cmd TX subscribe on (handle=10)
+I (514922) bt_gatts: data TX subscribe on (handle=5)
+I (521922) bt_gatts: data TX subscribe off (handle=5)
+I (521922) bt_gatts: cmd TX subscribe off (handle=10)
+I (523622) bt_gatts: cmd TX subscribe on (handle=10)
+I (523722) bt_gatts: data TX subscribe on (handle=5)
+I (529972) bt_gatts: data TX subscribe off (handle=5)
+I (529972) bt_gatts: cmd TX subscribe off (handle=10)
+I (531372) bt_gatts: cmd TX subscribe on (handle=10)
+I (531472) bt_gatts: data TX subscribe on (handle=5)
+I (537222) bt_gatts: data TX subscribe off (handle=5)
+I (537922) bt_gatts: data TX subscribe on (handle=5)
+I (539472) bt_gatts: data TX subscribe off (handle=5)
+I (540272) bt_gatts: data TX subscribe on (handle=5)
+I (541722) bt_gatts: data TX subscribe off (handle=5)
+I (542122) diag: ble_tx blocks deferred=472 partial=26 resumed=468
+I (542132) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=50816 drop=512 busy_timeout=0
+I (542142) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=276989 drop=5123 busy_timeout=0
+I (542152) diag: pipe[2] rx=173440 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (542422) bt_gatts: data TX subscribe on (handle=5)
+I (546962) bt_gatts: data TX subscribe off (handle=5)
+I (546972) bt_gatts: cmd TX subscribe off (handle=10)
+I (547912) bt_gatts: cmd TX subscribe on (handle=10)
+I (548012) bt_gatts: data TX subscribe on (handle=5)
+I (550882) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (553912) bt_gatts: data TX subscribe off (handle=5)
+I (553922) bt_gatts: cmd TX subscribe off (handle=10)
+I (572152) diag: ble_tx blocks deferred=472 partial=26 resumed=468
+I (572162) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=50816 drop=512 busy_timeout=0
+I (572172) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=277117 drop=5123 busy_timeout=0
+I (572172) diag: pipe[2] rx=173568 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (584362) bt_gatts: cmd TX subscribe on (handle=10)
+I (584462) bt_gatts: data TX subscribe on (handle=5)
+I (587882) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (589422) bt_gatts: data TX subscribe off (handle=5)
+I (590262) bt_gatts: data TX subscribe on (handle=5)
+I (592632) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (595862) bt_gatts: data TX subscribe off (handle=5)
+I (595862) bt_gatts: cmd TX subscribe off (handle=10)
+I (602252) diag: ble_tx blocks deferred=474 partial=26 resumed=469
+I (602262) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=50816 drop=512 busy_timeout=0
+I (602262) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=279549 drop=6915 busy_timeout=0
+I (602272) diag: pipe[2] rx=177792 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (632302) diag: ble_tx blocks deferred=474 partial=26 resumed=469
+I (632312) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=50816 drop=512 busy_timeout=0
+I (632322) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=279549 drop=6915 busy_timeout=0
+I (632322) diag: pipe[2] rx=177792 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (636962) bt_gatts: cmd TX subscribe on (handle=10)
+I (637112) bt_gatts: data TX subscribe on (handle=5)
+I (639892) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x2 (loopback=0)
+I (642672) bt_gatts: data TX subscribe off (handle=5)
+I (643612) bt_gatts: data TX subscribe on (handle=5)
+I (645962) bt_gatts: data TX subscribe off (handle=5)
+I (646712) bt_gatts: data TX subscribe on (handle=5)
+I (648812) bt_gatts: data TX subscribe off (handle=5)
+I (649612) bt_gatts: data TX subscribe on (handle=5)
+I (653922) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (656962) bt_gatts: data TX subscribe off (handle=5)
+I (656962) bt_gatts: cmd TX subscribe off (handle=10)
+I (662332) diag: ble_tx blocks deferred=477 partial=26 resumed=470
+I (662342) diag: pipe[0] rx=122880 peak=7 overrun=0 tx=50816 drop=512 busy_timeout=0
+I (662352) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=286589 drop=12547 busy_timeout=0
+I (662362) diag: pipe[2] rx=190464 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (669162) bt_gatts: cmd TX subscribe on (handle=10)
+I (669262) bt_gatts: data TX subscribe on (handle=5)
+I (672282) data_pipe: routes applied: uart1=0x2 ble=0x0 mqtt=0x0 (loopback=0)
+W (675022) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675042) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675092) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675112) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675152) data_pipe: queue full (port 0), dropped 66 byte(s)
+W (675172) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675212) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675232) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675252) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675272) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675322) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675342) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (675362) data_pipe: queue full (port 0), dropped 6 byte(s)
+W (681022) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681042) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681062) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681102) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681122) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681142) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681172) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681202) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681222) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681242) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681262) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (681302) data_pipe: queue full (port 0), dropped 64 byte(s)
+W (686892) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (686912) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (686972) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (686992) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (687012) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (687052) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (687072) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (687092) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (687112) data_pipe: queue full (port 0), dropped 256 byte(s)
+W (687152) data_pipe: queue full (port 0), dropped 78 byte(s)
+I (692362) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (692372) diag: pipe[0] rx=139818 peak=8 overrun=8150 tx=50816 drop=512 busy_timeout=0
+I (692382) diag: pipe[1] rx=110592 peak=1 overrun=0 tx=303527 drop=12547 busy_timeout=0
+I (692392) diag: pipe[2] rx=190464 peak=4 overrun=0 tx=65536 drop=0 busy_timeout=0
+I (694932) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (697912) bt_gatts: data TX subscribe off (handle=5)
+I (697912) bt_gatts: cmd TX subscribe off (handle=10)
+I (709962) bt_gatts: cmd TX subscribe on (handle=10)
+I (710062) bt_gatts: data TX subscribe on (handle=5)
+I (713912) bt_gatts: data TX subscribe off (handle=5)
+I (713912) bt_gatts: cmd TX subscribe off (handle=10)
+I (714662) bt_gatts: cmd TX subscribe on (handle=10)
+I (714762) bt_gatts: data TX subscribe on (handle=5)
+I (716832) data_pipe: routes applied: uart1=0x2 ble=0x4 mqtt=0x1 (loopback=0)
+I (722392) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (722402) diag: pipe[0] rx=141874 peak=8 overrun=8150 tx=52616 drop=512 busy_timeout=0
+I (722412) diag: pipe[1] rx=112272 peak=1 overrun=0 tx=305583 drop=12547 busy_timeout=0
+I (722422) diag: pipe[2] rx=192264 peak=4 overrun=0 tx=67216 drop=0 busy_timeout=0
+I (736912) bt_gatts: data TX subscribe off (handle=5)
+I (736912) bt_gatts: cmd TX subscribe off (handle=10)
+I (737662) bt_gatts: cmd TX subscribe on (handle=10)
+I (737762) bt_gatts: data TX subscribe on (handle=5)
+I (752422) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (752432) diag: pipe[0] rx=152074 peak=8 overrun=8150 tx=62816 drop=512 busy_timeout=0
+I (752442) diag: pipe[1] rx=122592 peak=1 overrun=0 tx=315783 drop=12547 busy_timeout=0
+I (752452) diag: pipe[2] rx=202464 peak=4 overrun=0 tx=77536 drop=0 busy_timeout=0
+I (759912) bt_gatts: data TX subscribe off (handle=5)
+I (759912) bt_gatts: cmd TX subscribe off (handle=10)
+I (760662) bt_gatts: cmd TX subscribe on (handle=10)
+I (760762) bt_gatts: data TX subscribe on (handle=5)
+I (782452) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (782462) diag: pipe[0] rx=159874 peak=8 overrun=8150 tx=70616 drop=512 busy_timeout=0
+I (782472) diag: pipe[1] rx=130392 peak=1 overrun=0 tx=323583 drop=12547 busy_timeout=0
+I (782482) diag: pipe[2] rx=210264 peak=4 overrun=0 tx=85336 drop=0 busy_timeout=0
+I (782862) bt_gatts: data TX subscribe off (handle=5)
+I (782862) bt_gatts: cmd TX subscribe off (handle=10)
+I (783762) bt_gatts: cmd TX subscribe on (handle=10)
+I (783862) bt_gatts: data TX subscribe on (handle=5)
+I (805962) bt_gatts: data TX subscribe off (handle=5)
+I (805962) bt_gatts: cmd TX subscribe off (handle=10)
+I (806762) bt_gatts: cmd TX subscribe on (handle=10)
+I (806912) bt_gatts: data TX subscribe on (handle=5)
+I (812482) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (812492) diag: pipe[0] rx=168274 peak=8 overrun=8150 tx=79016 drop=512 busy_timeout=0
+I (812502) diag: pipe[1] rx=138792 peak=1 overrun=0 tx=331983 drop=12547 busy_timeout=0
+I (812512) diag: pipe[2] rx=218664 peak=4 overrun=0 tx=93736 drop=0 busy_timeout=0
+I (828912) bt_gatts: data TX subscribe off (handle=5)
+I (828912) bt_gatts: cmd TX subscribe off (handle=10)
+I (829662) bt_gatts: cmd TX subscribe on (handle=10)
+I (829762) bt_gatts: data TX subscribe on (handle=5)
+I (842522) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (842532) diag: pipe[0] rx=178474 peak=8 overrun=8150 tx=89216 drop=512 busy_timeout=0
+I (842542) diag: pipe[1] rx=148872 peak=1 overrun=0 tx=342183 drop=12547 busy_timeout=0
+I (842552) diag: pipe[2] rx=228864 peak=4 overrun=0 tx=103816 drop=0 busy_timeout=0
+I (850912) bt_gatts: data TX subscribe off (handle=5)
+I (850912) bt_gatts: cmd TX subscribe off (handle=10)
+I (851762) bt_gatts: cmd TX subscribe on (handle=10)
+I (851912) bt_gatts: data TX subscribe on (handle=5)
+I (872552) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (872562) diag: pipe[0] rx=186874 peak=8 overrun=8150 tx=97616 drop=512 busy_timeout=0
+I (872572) diag: pipe[1] rx=157392 peak=1 overrun=0 tx=350583 drop=12547 busy_timeout=0
+I (872582) diag: pipe[2] rx=237264 peak=4 overrun=0 tx=112336 drop=0 busy_timeout=0
+I (874912) bt_gatts: data TX subscribe off (handle=5)
+I (874912) bt_gatts: cmd TX subscribe off (handle=10)
+I (875762) bt_gatts: cmd TX subscribe on (handle=10)
+I (875862) bt_gatts: data TX subscribe on (handle=5)
+I (898962) bt_gatts: data TX subscribe off (handle=5)
+I (898962) bt_gatts: cmd TX subscribe off (handle=10)
+I (899712) bt_gatts: cmd TX subscribe on (handle=10)
+I (899812) bt_gatts: data TX subscribe on (handle=5)
+I (902582) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (902592) diag: pipe[0] rx=195274 peak=8 overrun=8150 tx=106016 drop=512 busy_timeout=0
+I (902602) diag: pipe[1] rx=165792 peak=1 overrun=0 tx=358983 drop=12547 busy_timeout=0
+I (902612) diag: pipe[2] rx=245664 peak=4 overrun=0 tx=120736 drop=0 busy_timeout=0
+I (923902) bt_gatts: data TX subscribe off (handle=5)
+I (923912) bt_gatts: cmd TX subscribe off (handle=10)
+I (924852) bt_gatts: cmd TX subscribe on (handle=10)
+I (924952) bt_gatts: data TX subscribe on (handle=5)
+I (926922) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (929902) bt_gatts: data TX subscribe off (handle=5)
+I (929902) bt_gatts: cmd TX subscribe off (handle=10)
+I (932612) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (932622) diag: pipe[0] rx=200074 peak=8 overrun=8150 tx=110816 drop=512 busy_timeout=0
+I (932632) diag: pipe[1] rx=170592 peak=1 overrun=0 tx=363783 drop=12547 busy_timeout=0
+I (932642) diag: pipe[2] rx=250464 peak=4 overrun=0 tx=125536 drop=0 busy_timeout=0
+I (935352) bt_gatts: cmd TX subscribe on (handle=10)
+I (935452) bt_gatts: data TX subscribe on (handle=5)
+I (938902) bt_gatts: data TX subscribe off (handle=5)
+I (938902) bt_gatts: cmd TX subscribe off (handle=10)
+I (939702) bt_gatts: cmd TX subscribe on (handle=10)
+I (939802) bt_gatts: data TX subscribe on (handle=5)
+I (941812) data_pipe: routes applied: uart1=0x4 ble=0x1 mqtt=0x2 (loopback=0)
+I (960902) bt_gatts: data TX subscribe off (handle=5)
+I (960902) bt_gatts: cmd TX subscribe off (handle=10)
+I (961702) bt_gatts: cmd TX subscribe on (handle=10)
+I (961802) bt_gatts: data TX subscribe on (handle=5)
+I (962642) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (962652) diag: pipe[0] rx=209674 peak=8 overrun=8150 tx=120416 drop=512 busy_timeout=0
+I (962662) diag: pipe[1] rx=180192 peak=1 overrun=0 tx=373383 drop=12547 busy_timeout=0
+I (962672) diag: pipe[2] rx=260064 peak=4 overrun=0 tx=135136 drop=0 busy_timeout=0
+I (982852) bt_gatts: data TX subscribe off (handle=5)
+I (982852) bt_gatts: cmd TX subscribe off (handle=10)
+I (983752) bt_gatts: cmd TX subscribe on (handle=10)
+I (983952) bt_gatts: data TX subscribe on (handle=5)
+I (992722) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (992732) diag: pipe[0] rx=225274 peak=8 overrun=8150 tx=135416 drop=512 busy_timeout=0
+I (992732) diag: pipe[1] rx=195192 peak=1 overrun=0 tx=388983 drop=12547 busy_timeout=0
+I (992742) diag: pipe[2] rx=275664 peak=4 overrun=0 tx=150736 drop=0 busy_timeout=0
+I (1005902) bt_gatts: data TX subscribe off (handle=5)
+I (1005902) bt_gatts: cmd TX subscribe off (handle=10)
+I (1006702) bt_gatts: cmd TX subscribe on (handle=10)
+I (1006852) bt_gatts: data TX subscribe on (handle=5)
+I (1022762) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (1022762) diag: pipe[0] rx=242074 peak=8 overrun=8150 tx=152696 drop=512 busy_timeout=0
+I (1022772) diag: pipe[1] rx=212472 peak=1 overrun=0 tx=405783 drop=12547 busy_timeout=0
+I (1022782) diag: pipe[2] rx=292464 peak=4 overrun=0 tx=167536 drop=0 busy_timeout=0
+I (1028902) bt_gatts: data TX subscribe off (handle=5)
+I (1028902) bt_gatts: cmd TX subscribe off (handle=10)
+I (1029602) bt_gatts: cmd TX subscribe on (handle=10)
+I (1029702) bt_gatts: data TX subscribe on (handle=5)
+I (1050902) bt_gatts: data TX subscribe off (handle=5)
+I (1050902) bt_gatts: cmd TX subscribe off (handle=10)
+I (1051802) bt_gatts: cmd TX subscribe on (handle=10)
+I (1051902) bt_gatts: data TX subscribe on (handle=5)
+I (1052782) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (1052792) diag: pipe[0] rx=254674 peak=8 overrun=8150 tx=165416 drop=512 busy_timeout=0
+I (1052802) diag: pipe[1] rx=225192 peak=1 overrun=0 tx=418383 drop=12547 busy_timeout=0
+I (1052812) diag: pipe[2] rx=305064 peak=4 overrun=0 tx=180136 drop=0 busy_timeout=0
+I (1068902) bt_gatts: data TX subscribe off (handle=5)
+I (1068902) bt_gatts: cmd TX subscribe off (handle=10)
+I (1069752) bt_gatts: cmd TX subscribe on (handle=10)
+I (1069852) bt_gatts: data TX subscribe on (handle=5)
+I (1071972) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1074902) bt_gatts: data TX subscribe off (handle=5)
+I (1074902) bt_gatts: cmd TX subscribe off (handle=10)
+I (1082812) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (1082822) diag: pipe[0] rx=260074 peak=8 overrun=8150 tx=170816 drop=512 busy_timeout=0
+I (1082832) diag: pipe[1] rx=230592 peak=1 overrun=0 tx=423783 drop=12547 busy_timeout=0
+I (1082842) diag: pipe[2] rx=310464 peak=4 overrun=0 tx=185536 drop=0 busy_timeout=0
+I (1093252) bt_gatts: cmd TX subscribe on (handle=10)
+I (1093352) bt_gatts: data TX subscribe on (handle=5)
+I (1097402) bt_gatts: cmd TX subscribe off (handle=10)
+I (1097512) bt_gatts: data TX subscribe off (handle=5)
+I (1101002) bt_gatts: cmd TX subscribe on (handle=10)
+I (1101102) bt_gatts: data TX subscribe on (handle=5)
+I (1105922) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (1110902) bt_gatts: data TX subscribe off (handle=5)
+I (1110902) bt_gatts: cmd TX subscribe off (handle=10)
+I (1112842) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (1112852) diag: pipe[0] rx=260074 peak=8 overrun=8150 tx=177728 drop=512 busy_timeout=0
+I (1112862) diag: pipe[1] rx=230592 peak=1 overrun=0 tx=423783 drop=12547 busy_timeout=0
+I (1112872) diag: pipe[2] rx=318656 peak=4 overrun=0 tx=185536 drop=0 busy_timeout=0
+I (1127652) bt_gatts: cmd TX subscribe on (handle=10)
+I (1127762) bt_gatts: data TX subscribe on (handle=5)
+I (1131852) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (1136902) bt_gatts: data TX subscribe off (handle=5)
+I (1136902) bt_gatts: cmd TX subscribe off (handle=10)
+I (1142872) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (1142882) diag: pipe[0] rx=268266 peak=8 overrun=8150 tx=211776 drop=512 busy_timeout=0
+I (1142892) diag: pipe[1] rx=230592 peak=1 overrun=0 tx=423783 drop=12547 busy_timeout=0
+I (1142902) diag: pipe[2] rx=351424 peak=4 overrun=0 tx=193728 drop=0 busy_timeout=0
+I (1171552) bt_gatts: cmd TX subscribe on (handle=10)
+I (1171702) bt_gatts: data TX subscribe on (handle=5)
+I (1172902) diag: ble_tx blocks deferred=513 partial=46 resumed=506
+I (1172912) diag: pipe[0] rx=301034 peak=8 overrun=8150 tx=211776 drop=512 busy_timeout=0
+I (1172922) diag: pipe[1] rx=230592 peak=1 overrun=0 tx=423783 drop=12547 busy_timeout=0
+I (1172932) diag: pipe[2] rx=351424 peak=4 overrun=0 tx=226496 drop=0 busy_timeout=0
+I (1175422) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+E (1181582) transport_base: tcp_read error, errno=Software caused connection abort
+E (1181582) mqtt_client: esp_mqtt_handle_transport_read_error: transport_read() error: errno=113
+E (1181602) mqtt: MQTT_EVENT_ERROR current=1 type=1 conn_rc=0 tls_last=0 tls_stack=0 tls_flags=0 sock_errno=113 gen=1 class=socket_error
+E (1181612) mqtt_client: mqtt_process_receive: mqtt_message_receive() returned -2
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (565) app_init: App version:      1.3-ae607a1f-dirty
+I (575) app_init: ELF file SHA256:  a86e6ce8f...
+I (752) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1452) wifi: net_config_state=dhcp
+I (1572) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (1572) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1592) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1592) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (6972) bt_gatts: cmd TX subscribe on (handle=10)
+I (7112) bt_gatts: data TX subscribe on (handle=5)
+I (9152) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8514ms from boot, 3222ms from connected)
+I (9172) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:1883, client_id=iothub-<redacted-mac>, token_len=0, tls=no, will=none
+I (9782) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (13832) data_pipe: routes applied: uart1=0x0 ble=0x0 mqtt=0x1 (loopback=0)
+I (18212) bt_gatts: data TX subscribe off (handle=5)
+I (18212) bt_gatts: cmd TX subscribe off (handle=10)
+I (31612) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (31622) diag: pipe[0] rx=0 peak=0 overrun=0 tx=11520 drop=0 busy_timeout=0
+I (31622) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31632) diag: pipe[2] rx=12288 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61642) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (61652) diag: pipe[0] rx=0 peak=0 overrun=0 tx=32768 drop=0 busy_timeout=0
+I (61662) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61662) diag: pipe[2] rx=32768 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (77312) bt_gatts: cmd TX subscribe on (handle=10)
+I (77462) bt_gatts: data TX subscribe on (handle=5)
+I (81132) data_pipe: routes applied: uart1=0x4 ble=0x0 mqtt=0x0 (loopback=0)
+I (86212) bt_gatts: data TX subscribe off (handle=5)
+I (86212) bt_gatts: cmd TX subscribe off (handle=10)
+I (91682) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (91692) diag: pipe[0] rx=4096 peak=1 overrun=0 tx=40960 drop=0 busy_timeout=0
+I (91702) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91702) diag: pipe[2] rx=40960 peak=4 overrun=0 tx=4096 drop=0 busy_timeout=0
+I (121712) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (121722) diag: pipe[0] rx=22640 peak=1 overrun=0 tx=40960 drop=0 busy_timeout=0
+I (121732) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121732) diag: pipe[2] rx=40960 peak=4 overrun=0 tx=22640 drop=0 busy_timeout=0
+I (151742) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (151752) diag: pipe[0] rx=40960 peak=1 overrun=0 tx=40960 drop=0 busy_timeout=0
+I (151762) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151762) diag: pipe[2] rx=40960 peak=4 overrun=0 tx=40960 drop=0 busy_timeout=0
+I (152712) bt_gatts: cmd TX subscribe on (handle=10)
+I (152812) bt_gatts: data TX subscribe on (handle=5)
+I (156692) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+E (162952) transport_base: tcp_read error, errno=Software caused connection abort
+E (162972) mqtt_client: esp_mqtt_handle_transport_read_error: transport_read() error: errno=113
+E (162982) mqtt: MQTT_EVENT_ERROR current=1 type=1 conn_rc=0 tls_last=0 tls_stack=0 tls_flags=0 sock_errno=113 gen=1 class=socket_error
+E (162992) mqtt_client: mqtt_process_receive: mqtt_message_receive() returned -2
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (541) boot: Loaded app from partition at offset 0x10000
+I (565) app_init: App version:      1.3-ae607a1f-dirty
+I (575) app_init: ELF file SHA256:  a86e6ce8f...
+I (752) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (1392) wifi: net_config_state=dhcp
+I (1512) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (1512) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (6812) bt_gatts: cmd TX subscribe on (handle=10)
+I (6912) bt_gatts: data TX subscribe on (handle=5)
+I (9322) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8686ms from boot, 3456ms from connected)
+I (9342) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:1883, client_id=iothub-<redacted-mac>, token_len=0, tls=no, will=none
+I (9902) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (17162) bt_gatts: data TX subscribe off (handle=5)
+I (17162) bt_gatts: cmd TX subscribe off (handle=10)
+I (25612) bt_gatts: cmd TX subscribe on (handle=10)
+I (25762) bt_gatts: data TX subscribe on (handle=5)
+I (31542) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (31552) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31552) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31562) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (33002) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:21883, client_id=iothub-<redacted-mac>, token_len=32, tls=no, will=v1/devices/me/attributes
+I (33452) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (46212) bt_gatts: data TX subscribe off (handle=5)
+I (46212) bt_gatts: cmd TX subscribe off (handle=10)
+I (51462) bt_gatts: cmd TX subscribe on (handle=10)
+I (51562) bt_gatts: data TX subscribe on (handle=5)
+I (56162) bt_gatts: data TX subscribe off (handle=5)
+I (56162) bt_gatts: cmd TX subscribe off (handle=10)
+I (61572) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (61582) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61592) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61592) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91612) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (91622) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91632) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91632) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (117662) bt_gatts: cmd TX subscribe on (handle=10)
+I (117762) bt_gatts: data TX subscribe on (handle=5)
+I (121642) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (121652) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121662) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121662) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (122162) bt_gatts: data TX subscribe off (handle=5)
+I (122162) bt_gatts: cmd TX subscribe off (handle=10)
+I (151672) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (151682) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151692) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151692) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181702) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (181712) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181722) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181722) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (184412) bt_gatts: cmd TX subscribe on (handle=10)
+I (184562) bt_gatts: data TX subscribe on (handle=5)
+I (189162) bt_gatts: data TX subscribe off (handle=5)
+I (189162) bt_gatts: cmd TX subscribe off (handle=10)
+I (211732) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (211742) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211752) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211752) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241762) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (241772) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241782) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241782) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (250602) bt_gatts: cmd TX subscribe on (handle=10)
+I (250702) bt_gatts: data TX subscribe on (handle=5)
+I (255152) bt_gatts: data TX subscribe off (handle=5)
+I (255152) bt_gatts: cmd TX subscribe off (handle=10)
+I (271792) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (271802) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (271812) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (271812) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (301822) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (301832) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (301842) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (301842) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (316752) bt_gatts: cmd TX subscribe on (handle=10)
+I (316852) bt_gatts: data TX subscribe on (handle=5)
+I (321152) bt_gatts: data TX subscribe off (handle=5)
+I (321152) bt_gatts: cmd TX subscribe off (handle=10)
+I (331852) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (331862) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (331872) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (331872) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (361882) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (361892) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (361902) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (361902) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (382552) bt_gatts: cmd TX subscribe on (handle=10)
+I (382652) bt_gatts: data TX subscribe on (handle=5)
+I (387252) bt_gatts: data TX subscribe off (handle=5)
+I (387252) bt_gatts: cmd TX subscribe off (handle=10)
+I (391912) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (391922) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (391932) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (391932) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (421942) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (421952) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (421962) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (421962) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (448752) bt_gatts: cmd TX subscribe on (handle=10)
+I (448852) bt_gatts: data TX subscribe on (handle=5)
+I (451972) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (451982) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (451992) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (451992) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (453102) bt_gatts: data TX subscribe off (handle=5)
+I (453102) bt_gatts: cmd TX subscribe off (handle=10)
+I (482002) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (482012) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (482022) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (482022) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (512032) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (512042) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (512052) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (512052) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (514652) bt_gatts: cmd TX subscribe on (handle=10)
+I (514752) bt_gatts: data TX subscribe on (handle=5)
+I (519152) bt_gatts: data TX subscribe off (handle=5)
+I (519152) bt_gatts: cmd TX subscribe off (handle=10)
+I (542062) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (542072) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (542082) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (542082) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (572092) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (572102) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (572112) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (572112) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (580702) bt_gatts: cmd TX subscribe on (handle=10)
+I (580852) bt_gatts: data TX subscribe on (handle=5)
+I (585152) bt_gatts: data TX subscribe off (handle=5)
+I (585152) bt_gatts: cmd TX subscribe off (handle=10)
+I (602192) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (602202) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (602202) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (602212) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (632232) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (632242) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (632252) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (632252) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (647442) bt_gatts: cmd TX subscribe on (handle=10)
+I (647642) bt_gatts: data TX subscribe on (handle=5)
+I (652142) bt_gatts: data TX subscribe off (handle=5)
+I (652142) bt_gatts: cmd TX subscribe off (handle=10)
+I (657392) bt_gatts: cmd TX subscribe on (handle=10)
+I (657492) bt_gatts: data TX subscribe on (handle=5)
+I (661892) bt_gatts: cmd TX subscribe off (handle=10)
+I (661992) bt_gatts: data TX subscribe off (handle=5)
+I (662262) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (662272) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (662282) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (662282) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (666492) bt_gatts: cmd TX subscribe on (handle=10)
+I (666592) bt_gatts: data TX subscribe on (handle=5)
+I (673192) bt_gatts: data TX subscribe off (handle=5)
+I (673192) bt_gatts: cmd TX subscribe off (handle=10)

@@ -1,0 +1,15 @@
+UART 115200 M2U 0 ok True len 4096 s 1.63
+UART 115200 M2U 5 ok True len 4096 s 1.54
+M2U 115200 115200 combo True 10
+UART 115200 U2M 0 ok True len 4096 msgs 16 s 3.45
+UART 115200 U2M 5 ok True len 4096 msgs 16 s 3.52
+U2M 115200 115200 combo True 10
+UART set to_9600 True baud 9600 frame 8N1 mqtt True
+UART 9600 M2U 0 ok True len 4096 s 5.69
+UART 9600 M2U 5 ok True len 4096 s 5.64
+M2U 9600 9600 combo True 10
+UART 9600 U2M 0 ok True len 4096 msgs 19 s 6.62
+UART 9600 U2M 5 ok True len 4096 msgs 17 s 6.13
+U2M 9600 9600 combo True 10
+UART set restore_115200 True baud 115200 frame 8N1 mqtt True
+SUMMARY {"M2U_115200": {"ok": true, "rounds": 10, "uptime_start": 1106924, "uptime_end": 1129573}, "U2M_115200": {"ok": true, "rounds": 10, "uptime_start": 1133024, "uptime_end": 1173472}, "M2U_9600": {"ok": true, "rounds": 10, "uptime_start": 14834, "uptime_end": 79185}, "U2M_9600": {"ok": true, "rounds": 10, "uptime_start": 82233, "uptime_end": 154582}, "uart_restored_115200_8N1": true, "mqtt_custom_connected": true, "routes_restored_2_5_2": true}

@@ -1,0 +1,8 @@
+pre_len 256 t 0.439 prefix? True
+stop_notify_done_s 0.001 buf_at_stop 256
+during_len 256 since_stop 0.802 prefix? True
+start_notify_done_s 0.245
+old_after_resub_len 256 since_start 0.746
+old_first64_offset_in_p 2048 old_is_subseq True old_is_prefix False
+logs_after_resub_mark [(0.046, 253), (0.046, 3)]
+new_len 128 new_ok True tail 0

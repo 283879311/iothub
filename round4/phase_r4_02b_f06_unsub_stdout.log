@@ -1,0 +1,4 @@
+F06_UNSUB_R2 0 ok True pre 256 early 768 quiet 0 new 128 True early_off {'offset': 1536, 'len': 768, 'sha256': 'bd7d2abb85f7866aacaa57083aa2502da3b31d76cd57250e6b56027a90ed24f4'}
+F06_UNSUB_R2 1 ok True pre 256 early 0 quiet 0 new 128 True early_off None
+F06_UNSUB_R2 2 ok True pre 256 early 256 quiet 0 new 128 True early_off {'offset': 1792, 'len': 256, 'sha256': 'b96cc624fdd9715fc4e7b8240bfd54052fad08b3006bd0ccc9f6512fa90e114a'}
+SUMMARY {"ok": true, "trials": [true, true, true], "early_lens": [768, 0, 256], "quiet_lens": [0, 0, 0], "new_ok": [true, true, true]}

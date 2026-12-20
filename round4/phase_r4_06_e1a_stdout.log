@@ -1,0 +1,2 @@
+RING E01A_UART-BLE-MQTT completed 100 fail 0 mqtt_target_bytes 60000 msgs 300 elapsed 202.81 admin 20 ok True
+SUMMARY {"E01A": {"rounds_completed": 100, "failures": 0, "mqtt_target_bytes": 60000, "mqtt_target_msgs": 300, "admin_all_ok": true, "elapsed_s": 202.81}, "dp_enq_check": {"base_dp_enq": 65536, "end_dp_enq": 125536, "delta": 60000, "puback_lines_in_window": 325, "expected": 60000, "target_received": 60000}, "ble_reconnects": 10}

@@ -54,3 +54,9 @@
 - 结果：A 启动/身份/配置保持 PASS；MQTT↔UART 4096 B 在 115200/9600 复测各 10/10 PASS，D01、F05、F06 PASS，BLE→MQTT 3/3 PASS；**MQTT→BLE 4096 B 0/2 FAIL**（实收 3840/4093 B，`notify failed rc=0x6`，D5），F01 整体 PARTIAL/FAIL；E01A/E01B 各 100 轮（合计 200 轮，超过计划合计 100 轮下限）零缺失/零额外，MQTT 上行 60,000 B 与 `dp_enq_bytes` 增量 60,000 B 一致、DUP=0；E02 最终轮加压/恢复/管理命令/无旧字节/无重启 PASS（保留 D5 间歇管理命令 GATT `Insufficient Resource` 记录）；G 配置恢复 PASS，10 分钟在线观察见 `round3/phase_g_r3_observation.jsonl`。
 - D1/D2（第二轮 UART/MQTT 缺陷）第三轮复验通过；D3 未重测（仍按约 18 s 重连 BLE 规避，待 DP-06）；D4 仍 `NOT_COVERED`；新增 **D5**（BLE 通知资源不足/短写丢字节）；首轮 MQTT→UART 4082 B 保留为观察项 O1。
 - 第三轮脱敏证据全部位于 `round3/`（`README.md`、`result_summary.json`、`firmware_r3_manifest.json`、各阶段 JSONL/摘要、`phase_r3_pipe_snapshots.json`、`phase_r3_puback_epoch2.jsonl`、`SHA256SUMS`）；第一、二轮证据与记录保持保留。
+## 第四轮 DP-06A 验收（2026-12-20，追加）
+
+- 部署：`ae607a1f` + 本地未提交增量补丁 DP-05AB + DP-06A（`1.3-ae607a1f-dirty` / `build_sha a86e6ce8f` / BIN 1,183,504 B / SHA-256 `bd77dd72…`），仅写 `0x10000` 保留 NVS；原工作区与生产源码未改，候选源码补丁未推送、未合入 `main`。
+- 结果：A 启动/身份/配置保持 PASS；F01 **PASS**（MTU 256；MQTT→BLE 4096 B 30/30、UART→BLE 4096 B 30/30、BLE→MQTT 10/10、BLE→UART 10/10，逐字节一致、无收尾/未选端多余，逐通知明细留存；30+30 阶段 `pipe[1] tx=245760=60×4096, drop=0, busy_timeout=0`，`ble_tx deferred=441 partial=26 resumed=441`）；F05/F06 **PASS**（含取消/恢复订阅串口确认复测 3/3）；E02 **PASS**（UART→BLE 8192 B 突发 3/3，管理命令期间/之后全部成功，恢复 256 B 精确）；E01A/E01B 各 100 轮 **PASS**（目标 60,000 B 与 `dp_enq_bytes` 增量一致、DUP=0）；115200/9600 UART↔MQTT 4096 B 各 10/10 **PASS**；G 恢复 + 10 分钟在线观察 **PASS**（40/40 TB HTTP 200、10/10 BLE 采样、无重启/断线）。
+- D5 第四轮复验通过：未出现 `notify failed rc=0x6`、`msys out of mbufs` 或 BLE GATT `Insufficient Resource`；`ble_tx` deferred/partial/resumed 与 `pipe` 计数按启动段留存。D3 长连接与 D4 ThingsBoard RPC 按计划另行推进（本轮未重测）。
+- 第四轮脱敏证据全部位于 `round4/`；第一至三轮证据与记录保持保留。

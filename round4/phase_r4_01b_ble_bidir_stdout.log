@@ -1,0 +1,9 @@
+B2M 0 ok 4096 s 5.83
+B2M 2 ok 4096 s 4.503
+B2M 4 ok 4096 s 4.486
+B2M 6 ok 4096 s 4.812
+B2M 8 ok 4096 s 5.531
+PHASE {'event': 'phase_summary', 'phase': 'BLE_B2M', 'rounds_completed': 10, 'ok': True, 'uptime_start': 318542, 'uptime_end': 368195}
+FAIL B2U 0 0
+PHASE {'event': 'phase_summary', 'phase': 'BLE_B2U', 'rounds_completed': 1, 'ok': False, 'uptime_start': 376641, 'uptime_end': 385842}
+SUMMARY {"BLE_B2M": {"event": "phase_summary", "phase": "BLE_B2M", "rounds_completed": 10, "ok": true, "uptime_start": 318542, "uptime_end": 368195}, "BLE_B2U": {"event": "phase_summary", "phase": "BLE_B2U", "rounds_completed": 1, "ok": false, "uptime_start": 376641, "uptime_end": 385842}}

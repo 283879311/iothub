@@ -1,0 +1,13 @@
+F05_UART 0 ok True uart 3072 prefix True stale_ble 0 sw_ms 257.1
+F05_UART 1 ok True uart 2816 prefix True stale_ble 0 sw_ms 325.7
+F05_UART 2 ok True uart 3584 prefix True stale_ble 0 sw_ms 327.2
+F05_BLE 0 ok True pre 256 ble_total 2560 prefix True new_ok True sw_ms 304.6
+F05_BLE 1 ok True pre 256 ble_total 2304 prefix True new_ok True sw_ms 243.9
+F05_BLE 2 ok True pre 256 ble_total 1789 prefix True new_ok True sw_ms 304.8
+F06_DISC 0 ok True pre 256 old 0 new 128 True
+F06_DISC 1 ok True pre 256 old 0 new 128 True
+F06_DISC 2 ok True pre 256 old 0 new 128 True
+F06_UNSUB 0 ok False pre 256 old 1283 new 128 True
+F06_UNSUB 1 ok False pre 256 old 1536 new 128 True
+F06_UNSUB 2 ok False pre 256 old 1536 new 128 True
+SUMMARY {"F05_UART_BACKLOG": {"trial_results": [true, true, true], "ok": true, "uptime_start": 448092, "uptime_end": 455640}, "F05_BLE_ROUTE_SWITCH": {"trial_results": [true, true, true], "ok": true, "uptime_start": 464440, "uptime_end": 477749, "conn_gen": 2}, "F06_DISCONNECT": {"trial_results": [true, true, true], "ok": true, "uptime_start": 485938, "uptime_end": 525940}, "F06_UNSUB_RESUB": {"trial_results": [false, false, false], "ok": false, "uptime_start": 535437, "uptime_end": 543539, "conn_gen": 9}}
