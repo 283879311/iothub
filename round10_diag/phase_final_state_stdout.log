@@ -1,0 +1,1 @@
+{"overall_ok": true, "id_ok": true, "mqtt_ok": true, "uart_ok": true, "uart_runtime_ok": true, "routes_ok": true, "network_match_baseline": true, "shared_attrs_empty": true, "no_reboot": true, "tb_latest_age_s": 3.2}

@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-20",
+ "mode": "DP-07C section 6 targeted diagnosis",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-c0c212ba-dirty",
+ "build_sha": "9a7f2504c",
+ "source_integration_head": "0ca91282d0c33198fa04289a83f38df379b4478d",
+ "source_product_commit": "da134461",
+ "image_reuse": "复用第十轮部署镜像 9a7f2504c；未重建、未重烧、未改 UART 参数",
+ "script_source_commit": "972b82f6（第十轮脚本归档独立副本）",
+ "payloads": [
+  {
+   "round": 0,
+   "tag": "R10|A|u2b|R0|",
+   "seed": "r10a-u2b-0",
+   "sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e"
+  },
+  {
+   "round": 1,
+   "tag": "R10|A|u2b|R1|",
+   "seed": "r10a-u2b-1",
+   "sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4"
+  }
+ ],
+ "connection": {
+  "mtu": 256,
+  "subscription_generation": 1,
+  "conn_gen": 1,
+  "policy_lines": [
+   "I (2455102) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0",
+   "I (2455102) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms",
+   "I (2456222) bt_gatts: data TX subscribe on (handle=5)"
+  ],
+  "uptime_ms": 2457574,
+  "reset_reason": "software"
+ },
+ "scope": "仅 UART1→BLE、原测试后端、115200 8N1、2/0/0、同一 BLE 连接/订阅、原两轮载荷顺序；最多5对；未执行 Stage B–F，未修改生产源码。",
+ "wire_observation": "NOT_AVAILABLE（无被动 GPIO/HCI 独立采线授权）；ser.write 返回值不作为线上字节证明。"
+}

@@ -1,0 +1,347 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07C section 6 targeted diagnosis",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-c0c212ba-dirty",
+ "build_sha": "9a7f2504c",
+ "source_integration_head": "0ca91282d0c33198fa04289a83f38df379b4478d",
+ "source_product_commit": "da134461",
+ "conclusion": "NO_REPRODUCTION：5对（10轮）全部逐字节一致，未复现第十轮 UART1→BLE 首失败；DP-07C 仍 FAIL/TEST_PENDING，根因仍未确定。未执行 B–F。",
+ "baseline": {
+  "image_verified": true,
+  "routes_initial": [
+   2,
+   5,
+   2
+  ],
+  "uart_initial": "115200 8N1",
+  "tb_online": true,
+  "shared_attrs_initial": [],
+  "network_baseline_saved": true
+ },
+ "setup": {
+  "custom_backend_switched": true,
+  "route_test": [
+   2,
+   0,
+   0
+  ],
+  "uart": "115200 8N1",
+  "mtu": 256,
+  "subscription_generation": 1,
+  "conn_gen": 1,
+  "policy_lines": [
+   "I (2455102) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0",
+   "I (2455102) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms",
+   "I (2456222) bt_gatts: data TX subscribe on (handle=5)"
+  ]
+ },
+ "results": {
+  "completed_pairs": 5,
+  "total_rounds": 10,
+  "all_rounds_ok": true,
+  "failed": false,
+  "first_pair_ok": true,
+  "per_pair": [
+   {
+    "pair": 0,
+    "r0_ok": true,
+    "r1_ok": true
+   },
+   {
+    "pair": 1,
+    "r0_ok": true,
+    "r1_ok": true
+   },
+   {
+    "pair": 2,
+    "r0_ok": true,
+    "r1_ok": true
+   },
+   {
+    "pair": 3,
+    "r0_ok": true,
+    "r1_ok": true
+   },
+   {
+    "pair": 4,
+    "r0_ok": true,
+    "r1_ok": true
+   }
+  ],
+  "per_round": [
+   {
+    "pair": 0,
+    "pair_index_1based": 1,
+    "round": 0,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "got_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1638549749,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 0,
+    "pair_index_1based": 1,
+    "round": 1,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "got_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1866114037,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 1,
+    "pair_index_1based": 2,
+    "round": 0,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "got_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1641108931,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 1,
+    "pair_index_1based": 2,
+    "round": 1,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "got_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1698858341,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 2,
+    "pair_index_1based": 3,
+    "round": 0,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "got_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1643335886,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 2,
+    "pair_index_1based": 3,
+    "round": 1,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "got_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1671115681,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 3,
+    "pair_index_1based": 4,
+    "round": 0,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "got_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1905485182,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 3,
+    "pair_index_1based": 4,
+    "round": 1,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "got_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1964398292,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 4,
+    "pair_index_1based": 5,
+    "round": 0,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "got_sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1680455945,
+    "write_return_len": 4096
+   },
+   {
+    "pair": 4,
+    "pair_index_1based": 5,
+    "round": 1,
+    "ok": true,
+    "sent_len": 4096,
+    "got_len": 4096,
+    "sent_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "got_sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4",
+    "tail_len": 0,
+    "got_concat_ok": true,
+    "tail_concat_ok": true,
+    "first_diff": null,
+    "diff_byte_count": 0,
+    "diff_intervals": [],
+    "notification_count": 32,
+    "reached_rel_ns": 1837035768,
+    "write_return_len": 4096
+   }
+  ]
+ },
+ "raw_verification": {
+  "raw_files": 80,
+  "per_round_dirs": 10,
+  "saved": "sent.bin/got.bin/tail.bin/got_concat.bin/tail_concat.bin/total_concat.bin/notifications.jsonl/extra_uart.bin",
+  "diff_intervals_all_rounds_empty": true
+ },
+ "serial_same_boot": {
+  "pipe_delta": {
+   "0": {
+    "rx": 40960,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 40960,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "2": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "ble_tx_lines": [
+   "I (2434532) diag: ble_tx blocks deferred=194 partial=13 resumed=179",
+   "I (2464592) diag: ble_tx blocks deferred=194 partial=13 resumed=179",
+   "I (2494642) diag: ble_tx blocks deferred=241 partial=13 resumed=225",
+   "I (2524672) diag: ble_tx blocks deferred=259 partial=13 resumed=244"
+  ],
+  "data_notify_handle5_count": 320,
+  "errors": {
+   "count_Guru": 0,
+   "count_WDT": 0,
+   "count_panic": 0,
+   "count_notify failed": 0,
+   "count_msys out of mbufs": 0,
+   "count_queue full": 0,
+   "count_ble cmd rate limited": 0,
+   "count_MQTT_EVENT_ERROR": 0,
+   "count_tcp_read": 0,
+   "count_assert": 0
+  }
+ },
+ "original_round10_failure": "第十轮 UART1→BLE R1 first_diff=360（期望字节0x8E，第3条通知片内偏移104；发送/接收SHA-256不同）；该轮原始接收字节未保存，不能与本次原始字节直接比对。本次同一两轮载荷及顺序复测5对均无差异。",
+ "limitations": [
+  "本次未复现，无法区分UART物理链路/驱动、短读合并/数据管道、BLE通知或主机回调/缓存中的原始原因。",
+  "缺少独立线上观测点（GPIO/HCI被动采集不可用）；写入返回值不代表线上字节。",
+  "未执行B–F；未修改生产源码；后续B–F与完整回归等待开发方处理/授权。"
+ ],
+ "restore": {
+  "device_left_on": "tb_selfhost:21883",
+  "mqtt_ok": true,
+  "uart_ok": true,
+  "uart_runtime_ok": true,
+  "routes": {
+   "data_route_uart1": 2,
+   "data_route_ble": 5,
+   "data_route_mqtt": 2
+  },
+  "routes_ok": true,
+  "network_match_baseline": true,
+  "shared_attrs_empty": true,
+  "no_reboot": true,
+  "tb_latest_age_s": 3.2,
+  "overall_ok": true
+ },
+ "result_flags": {
+  "diagnosis_executed": "PASS",
+  "reproduced_round10_failure": "NO",
+  "bytes_all_exact": "PASS",
+  "restore": "PASS"
+ }
+}

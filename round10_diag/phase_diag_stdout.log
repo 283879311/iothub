@@ -1,0 +1,11 @@
+DIAG pair 1 r 0 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1638549749 notif 32
+DIAG pair 1 r 1 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1866114037 notif 32
+DIAG pair 2 r 0 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1641108931 notif 32
+DIAG pair 2 r 1 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1698858341 notif 32
+DIAG pair 3 r 0 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1643335886 notif 32
+DIAG pair 3 r 1 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1671115681 notif 32
+DIAG pair 4 r 0 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1905485182 notif 32
+DIAG pair 4 r 1 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1964398292 notif 32
+DIAG pair 5 r 0 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1680455945 notif 32
+DIAG pair 5 r 1 ok True sent 4096 got 4096 tail 0 first_diff None diffbytes 0 ret 4096 reached_rel_ns 1837035768 notif 32
+SUMMARY completed_pairs 5 failed False rounds 10

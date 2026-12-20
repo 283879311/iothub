@@ -1,0 +1,13 @@
+2026-12-20T20:31:59+08:00
+总计 0
+lrwxrwxrwx 1 root root 13 12月 19 22:01 usb-1a86_USB_Serial-if00-port0 -> ../../ttyUSB1
+lrwxrwxrwx 1 root root 13 12月 19 21:59 usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0 -> ../../ttyUSB0
+[/dev/ttyUSB0]
+ID_MODEL_ID=ea60
+ID_SERIAL_SHORT=0001
+ID_VENDOR_ID=10c4
+ID_PATH=pci-0000:00:14.0-usb-0:2:1.0
+[/dev/ttyUSB1]
+ID_MODEL_ID=7523
+ID_VENDOR_ID=1a86
+ID_PATH=pci-0000:00:14.0-usb-0:1:1.0

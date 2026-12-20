@@ -1,0 +1,115 @@
+{
+ "bytes": 47094,
+ "lines": 1282,
+ "count_Guru": 0,
+ "count_WDT": 0,
+ "count_panic": 0,
+ "count_notify failed": 0,
+ "count_msys out of mbufs": 0,
+ "count_queue full": 0,
+ "count_ble cmd rate limited": 0,
+ "count_MQTT_EVENT_ERROR": 0,
+ "count_tcp_read": 0,
+ "count_assert": 0,
+ "data_notify_handle5_count": 320,
+ "pipe_snapshots_count": 12,
+ "pipe_pre": {
+  "0": {
+   "dev_ms": 2464592,
+   "port": 0,
+   "rx": 180096,
+   "peak": 8,
+   "overrun": 2552,
+   "tx": 121952,
+   "drop": 0,
+   "busy_timeout": 0
+  },
+  "1": {
+   "dev_ms": 2464612,
+   "port": 1,
+   "rx": 60384,
+   "peak": 1,
+   "overrun": 0,
+   "tx": 203087,
+   "drop": 28425,
+   "busy_timeout": 0
+  },
+  "2": {
+   "dev_ms": 2464622,
+   "port": 2,
+   "rx": 203584,
+   "peak": 4,
+   "overrun": 0,
+   "tx": 124528,
+   "drop": 0,
+   "busy_timeout": 0
+  }
+ },
+ "pipe_post": {
+  "0": {
+   "dev_ms": 2524682,
+   "port": 0,
+   "rx": 221056,
+   "peak": 8,
+   "overrun": 2552,
+   "tx": 121952,
+   "drop": 0,
+   "busy_timeout": 0
+  },
+  "1": {
+   "dev_ms": 2524692,
+   "port": 1,
+   "rx": 60384,
+   "peak": 1,
+   "overrun": 0,
+   "tx": 244047,
+   "drop": 28425,
+   "busy_timeout": 0
+  },
+  "2": {
+   "dev_ms": 2524702,
+   "port": 2,
+   "rx": 203584,
+   "peak": 4,
+   "overrun": 0,
+   "tx": 124528,
+   "drop": 0,
+   "busy_timeout": 0
+  }
+ },
+ "pipe_delta": {
+  "0": {
+   "rx": 40960,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 0,
+   "drop": 0,
+   "busy_timeout": 0
+  },
+  "1": {
+   "rx": 0,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 40960,
+   "drop": 0,
+   "busy_timeout": 0
+  },
+  "2": {
+   "rx": 0,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 0,
+   "drop": 0,
+   "busy_timeout": 0
+  }
+ },
+ "ble_tx_lines": [
+  "I (2434532) diag: ble_tx blocks deferred=194 partial=13 resumed=179",
+  "I (2464592) diag: ble_tx blocks deferred=194 partial=13 resumed=179",
+  "I (2494642) diag: ble_tx blocks deferred=241 partial=13 resumed=225",
+  "I (2524672) diag: ble_tx blocks deferred=259 partial=13 resumed=244"
+ ],
+ "policy_lines": [
+  "I (2455102) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms"
+ ]
+}
