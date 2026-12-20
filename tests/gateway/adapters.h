@@ -20,6 +20,7 @@ static bool mqtt_lock_busy;
 static size_t tx_space = 2048, tx_drain;
 static bool paced_uart;
 static unsigned tx_short, waits;
+static int tx_write_result = 1; /* <= 0 injects a driver failure or zero progress. */
 static void (*on_wait)(void);
 static TickType_t ticks;
 /* The reader's simulated 100 Hz clock must not consume the worker's TX budget. */
@@ -164,6 +165,7 @@ esp_err_t uart_get_tx_buffer_free_size(int port, size_t *n)
 int uart_write_bytes(int port, const void *data, size_t n)
 {
     assert(port == UART_PORT && n <= tx_space);
+    if (tx_write_result <= 0) return tx_write_result;
     if (tx_short && n > tx_short) n = tx_short;
     if (tx_drain || paced_uart) tx_space -= n;
     capture(UART, data, n);

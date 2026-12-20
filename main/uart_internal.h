@@ -15,9 +15,7 @@ typedef struct {
     int64_t last_send_at_ms;
     char last_apply_error[48];
     char last_tx_encoding[8];
-    char last_tx_data[UART_TX_BUFFER_SIZE];
     char last_tx_preview[UART_TX_PREVIEW_SIZE];
-    char last_tx_hex[UART_TX_HEX_TEXT_SIZE];
     char rx_plain[UART_CONSOLE_PLAIN_SIZE];
     char rx_hex[UART_CONSOLE_HEX_SIZE];
 } uart_runtime_t;

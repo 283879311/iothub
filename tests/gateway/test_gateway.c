@@ -493,6 +493,7 @@ int main(void)
     puts("PASS 10 x 4096 B each way, transient UART ring and MQTT outbox pressure");
     test_ble_tx();
     uart_short_reads();
+    uart_runtime_stats();
     mqtt_input_cutover();
     uart_input_cutover();
     sdk_stall();

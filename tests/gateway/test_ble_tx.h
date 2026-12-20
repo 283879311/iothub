@@ -293,12 +293,19 @@ static void uart_short_reads(void)
     assert(b.overrun[UART] == a.overrun[UART] && b.dropped[BLE] == a.dropped[BLE]);
     assert(b.rx[UART] - a.rx[UART] == sizeof(burst) && notify_calls - before == 32);
 
+    app_uart_status_t rx_before, rx_after;
+    assert(app_uart_get_status(&rx_before));
     run_uart_slices(1, trickle_uart);
     expect(BLE, burst, 5);
+    /* Five positive reads, despite idle polls and delivery in two batches. */
+    assert(app_uart_get_status(&rx_after));
+    assert(rx_after.rx_sequence - rx_before.rx_sequence == 5);
     data_pipe_get_stats(&a);
     run_uart_slices(120, cutover_partial_route);
     data_pipe_get_stats(&b);
     assert(b.stale_input[UART] - a.stale_input[UART] == 120);
+    assert(app_uart_get_status(&rx_after));
+    assert(rx_after.rx_sequence - rx_before.rx_sequence == 7); /* stale 120 + fresh 128 */
     expect(BLE, NULL, 0);
     expect(MQTT, burst + 120, 128);
 

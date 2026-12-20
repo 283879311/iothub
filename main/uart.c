@@ -76,7 +76,11 @@ static int app_uart1_rx_read(data_pipe_input_t *input, size_t used)
         input->generation = s_old_generation;
     }
     int n = uart_read_bytes(UART_PORT, s_uart1_rx_buf + used, limit, 0);
-    if (n > 0 && s_old_bytes) s_old_bytes -= (size_t)n;
+    if (n > 0) {
+        /* 计驱动非空读取次数，先于短读合并、过期淘汰和管道入队。 */
+        s_uart.rx_sequence++;
+        if (s_old_bytes) s_old_bytes -= (size_t)n;
+    }
     return n;
 }
 
@@ -229,21 +233,16 @@ static void app_uart_build_preview_text(char *buffer, size_t buffer_size,
     buffer[offset] = '\0';
 }
 
-static void app_uart_record_send(const char *encoding, const char *data,
-                                 const uint8_t *payload, size_t payload_len,
-                                 unsigned written)
+/* 与驱动写入共用 UART 锁。短写只记录驱动实际接受的前缀。 */
+static void app_uart_record_send_locked(const char *encoding,
+                                        const uint8_t *payload, unsigned written)
 {
-    s_uart.tx_sequence += 1;
+    s_uart.tx_sequence++;
     s_uart.last_bytes_sent = written;
     s_uart.last_send_at_ms = esp_timer_get_time() / 1000;
-    app_copy_string(s_uart.last_tx_encoding, sizeof(s_uart.last_tx_encoding),
-                    encoding != NULL ? encoding : "plain");
-    app_copy_string(s_uart.last_tx_data, sizeof(s_uart.last_tx_data),
-                    data != NULL ? data : "");
+    app_copy_string(s_uart.last_tx_encoding, sizeof(s_uart.last_tx_encoding), encoding);
     app_uart_build_preview_text(s_uart.last_tx_preview, sizeof(s_uart.last_tx_preview),
-                                payload, payload_len);
-    app_format_hex_bytes(payload, payload_len,
-                         s_uart.last_tx_hex, sizeof(s_uart.last_tx_hex), ' ');
+                                payload, written);
 }
 
 bool app_uart_lock(TickType_t wait_ticks)
@@ -346,7 +345,7 @@ static bool app_uart_prepare_payload(const char *data, const char *encoding,
     return *payload_len > 0;
 }
 
-static esp_err_t app_uart_send_payload(const char *encoding, const char *data,
+static esp_err_t app_uart_send_payload(const char *encoding,
                                        const uint8_t *payload, size_t payload_len,
                                        unsigned *bytes_sent, bool command)
 {
@@ -379,12 +378,14 @@ static esp_err_t app_uart_send_payload(const char *encoding, const char *data,
         }
     }
     written = uart_write_bytes(UART_PORT, payload, payload_len);
+    if (written > 0) {
+        app_uart_record_send_locked(encoding, payload, (unsigned)written);
+    }
     app_uart_unlock();
     if (written < 0) {
         return ESP_FAIL;
     }
 
-    app_uart_record_send(encoding, data, payload, payload_len, (unsigned)written);
     if (bytes_sent != NULL) {
         *bytes_sent = (unsigned)written;
     }
@@ -573,7 +574,6 @@ esp_err_t app_uart_send_data(const char *encoding, const char *data, unsigned *b
     }
 
     return app_uart_send_payload(encoding != NULL ? encoding : "plain",
-                                 data != NULL ? data : "",
                                  payload, payload_len, bytes_sent, true);
 }
 
@@ -583,18 +583,10 @@ esp_err_t app_uart_send_data(const char *encoding, const char *data, unsigned *b
  * ------------------------------------------------------------------------- */
 esp_err_t app_uart_send_bytes(const uint8_t *data, size_t len, unsigned *bytes_sent)
 {
-    char preview[UART_TX_PREVIEW_SIZE];
-    size_t preview_len;
-
     if (data == NULL || len == 0) {
         return ESP_ERR_INVALID_ARG;
     }
-    /* preview 只用于日志/调试台显示;payload 传原始字节,hex 记录完整 */
-    preview_len = (len < sizeof(preview) - 1) ? len : sizeof(preview) - 1;
-    memcpy(preview, data, preview_len);
-    preview[preview_len] = '\0';
-
-    return app_uart_send_payload("plain", preview, data, len, bytes_sent, false);
+    return app_uart_send_payload("plain", data, len, bytes_sent, false);
 }
 
 size_t app_uart_dataplane_write(const uint8_t *data, size_t len, void *ctx)
