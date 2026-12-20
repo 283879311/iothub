@@ -1,0 +1,6 @@
+=== [6] make -C tests/uart_config run ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/uart_config”
+timeout 30 build/test_uart_config
+PASS DP-04 BLE, TB/custom RPC, persistence, runtime, invalid patches and 100 concurrent pairs
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/uart_config”
+RC=0

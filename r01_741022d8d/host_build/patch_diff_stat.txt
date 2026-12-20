@@ -1,0 +1,11 @@
+ ...215\217\350\256\256\350\247\204\350\214\203.md" |  6 ++
+ ...273\273\345\212\241\345\217\260\350\264\246.md" |  2 +-
+ main/constants.h                                   |  1 -
+ main/uart.c                                        | 40 +++++--------
+ main/uart_internal.h                               |  2 -
+ tests/README.md                                    |  1 +
+ tests/gateway/adapters.h                           |  2 +
+ tests/gateway/test_ble_tx.h                        |  7 +++
+ tests/gateway/test_gateway.c                       |  1 +
+ tests/gateway/test_tx.h                            | 69 ++++++++++++++++++++++
+ 10 files changed, 103 insertions(+), 28 deletions(-)

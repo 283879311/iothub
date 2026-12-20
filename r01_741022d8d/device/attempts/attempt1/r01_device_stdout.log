@@ -1,0 +1,23 @@
+STAGE_B ok True snaps 3 core {'rx_sequence': 0, 'tx_sequence': 0, 'last_bytes_sent': 0, 'last_send_at_ms': 0, 'last_tx_encoding': '', 'last_tx_preview': ''}
+STAGE_C size 1 ok True ble 1 fd None rxdelta 1 txdelta 0
+STAGE_C size 64 ok True ble 64 fd None rxdelta 1 txdelta 0
+STAGE_C size 600 ok True ble 600 fd None rxdelta 7 txdelta 0
+STAGE_C size 4096 ok True ble 4096 fd None rxdelta 46 txdelta 0
+STAGE_D forward64 ok True uart 64 fd None txdelta 1 preview_ok True
+STAGE_D send text ok True uart 3 fd None sent 3 txdelta 1 prev_ok True
+STAGE_D send hex ok True uart 5 fd None sent 5 txdelta 1 prev_ok True
+STAGE_E op 0 F0 ok True tx_before 3 tx_after 4 tuple_ok True
+STAGE_E op 1 T1 ok True tx_before 4 tx_after 5 tuple_ok True
+STAGE_E op 2 F1 ok True tx_before 5 tx_after 6 tuple_ok True
+STAGE_E op 3 H1 ok True tx_before 6 tx_after 7 tuple_ok True
+STAGE_E op 4 F2 ok True tx_before 7 tx_after 8 tuple_ok True
+STAGE_E op 5 T2 ok True tx_before 8 tx_after 9 tuple_ok True
+STAGE_E op 6 F3 ok True tx_before 9 tx_after 10 tuple_ok True
+STAGE_E op 7 H2 ok True tx_before 10 tx_after 11 tuple_ok True
+STAGE_E summary ok False tx 3 -> 11 out 240 tb_snaps 54 tb_progress 50 bad 5
+EXCEPTION E RuntimeError: Stage E failed
+Traceback (most recent call last):
+  File "/tmp/dp07-r01-device-20261221/r01_runtime_verify.py", line 387, in main
+    if not e_ok: raise RuntimeError('Stage E failed')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Stage E failed

@@ -1,0 +1,1 @@
+3601a1c0f3cef9c9b2c5420b4a6ce5cda6632aff790d4d7127bed447e14d9530  /tmp/dp07-r01-device-20261221/artifacts/iothub.bin

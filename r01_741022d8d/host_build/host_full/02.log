@@ -1,0 +1,19 @@
+=== [2] make -C tests/token_store audit ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/token_store”
+python3 audit_critical_sections.py
+auth_token.c 静态审计
+
+  PASS  A1 临界区 enter/exit 逐个配对、无嵌套
+  PASS  A2 临界区内无日志/随机数/时间/分配/阻塞调用
+  PASS  A3 无 memcmp/strcmp 等短路比较
+  PASS  A4 比较为定长 APP_TOKEN_HEX_LEN 次异或、无提前退出
+  PASS  A5 过期判断用 >=(到点即失效,不是 >)
+  PASS  A6 isxdigit 参数已转 unsigned char(避免负值 UB)
+  PASS  A7 issue 回包取自局部缓冲,未二次读槽位
+  PASS  A8 clear_all 在单次临界区内一次清完(不会清一半被打断)
+  PASS  A9 常量时间比较发生在锁内(未复制出锁再比较)
+  PASS  A10 清槽辅助函数只在持锁状态下被调用
+
+10 项:10 通过 / 0 失败
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/token_store”
+RC=0

@@ -1,0 +1,3 @@
+=== [5] python3 tests/data_pipe/test_routes_contract.py ===
+PASS DP-03 v1 sources, fields, guard error and protocol examples
+RC=0

@@ -1,0 +1,29 @@
+STAGE_B ok True snaps 3 core {'rx_sequence': 168, 'tx_sequence': 25, 'last_bytes_sent': 5, 'last_send_at_ms': 295419, 'last_tx_encoding': 'hex', 'last_tx_preview': '\\x00\\xFF\\x0D\\x0A\\x5C'}
+STAGE_C size 1 ok True ble 1 fd None rxdelta 1 txdelta 0
+STAGE_C size 64 ok True ble 64 fd None rxdelta 1 txdelta 0
+STAGE_C size 600 ok True ble 600 fd None rxdelta 6 txdelta 0
+STAGE_C size 4096 ok True ble 4096 fd None rxdelta 44 txdelta 0
+STAGE_D forward64 ok True uart 64 fd None txdelta 1 preview_ok True
+STAGE_D send text ok True uart 3 fd None sent 3 txdelta 1 prev_ok True
+STAGE_D send hex ok True uart 5 fd None sent 5 txdelta 1 prev_ok True
+STAGE_E op 0 F0 ok True tx_before 28 tx_after 29 tuple_ok True
+STAGE_E op 1 T1 ok True tx_before 29 tx_after 30 tuple_ok True
+STAGE_E op 2 F1 ok True tx_before 30 tx_after 31 tuple_ok True
+STAGE_E op 3 H1 ok True tx_before 31 tx_after 32 tuple_ok True
+STAGE_E op 4 F2 ok True tx_before 32 tx_after 33 tuple_ok True
+STAGE_E op 5 T2 ok True tx_before 33 tx_after 34 tuple_ok True
+STAGE_E op 6 F3 ok True tx_before 34 tx_after 35 tuple_ok True
+STAGE_E op 7 H2 ok True tx_before 35 tx_after 36 tuple_ok True
+STAGE_E summary ok True tx 28 -> 36 out 240 tb_snaps 65 tb_progress 61 bad 0
+STAGE_F ok True resp_rejected True err guard_rejected uart_out 0 stats_same True excl True
+EXCEPTION G TypeError: 'coroutine' object is not subscriptable
+Traceback (most recent call last):
+  File "/tmp/dp07-r01-device-20261221/r01_runtime_verify.py", line 460, in main
+    t1=asyncio.create_task(tel_loop()); t2=asyncio.create_task(ble_loop()); await asyncio.gather(t1,t2)
+                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp07-r01-device-20261221/r01_runtime_verify.py", line 441, in tel_loop
+    advanced=bool(last_ts['v'] is not None and t['latest_ts_ms']>last_ts['v']); prev=last_ts['v']; last_ts['v']=t['latest_ts_ms']
+                                               ~^^^^^^^^^^^^^^^^
+TypeError: 'coroutine' object is not subscriptable
+sys:1: RuntimeWarning: coroutine 'tb_telemetry_once' was never awaited
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback

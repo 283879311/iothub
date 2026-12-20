@@ -1,0 +1,7 @@
+time=2026-12-21T06:09:08+0800
+serial_logger_processes=0
+r01_harness_processes=0
+residual_process_lines=0
+serial_r01_log_size=387332
+serial_r01_log_sha256=9cc5a95fc6dbf3284ec3a7641b4713f265f04ad6b25295f795b726e4892df2f6
+note=R-01 device stages A-G complete; continuous serial capture stopped; no residual harness processes; full raw serial log not committed (contains sensitive console lines); filtered events saved sanitized.

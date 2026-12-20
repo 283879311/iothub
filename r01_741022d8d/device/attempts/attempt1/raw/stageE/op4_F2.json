@@ -1,0 +1,47 @@
+{
+ "event": "stageE_op",
+ "index": 4,
+ "name": "F2",
+ "kind": "forward",
+ "encoding": "plain",
+ "payload_len": 32,
+ "payload_sha256": "c79c1ed560c7c7d0e1c8e0b1e0f13c6709674010b9465f0ed97855c26ccb9405",
+ "expected_preview": "\\x00\\xFF\\x0D\\x0AE|F2|\\x00\\xFF\\x0D\\x0A\\xF0\\x0F\\xFC\\xFA~\\x12\\xEF\\xB0\\xE8A\\xFA\\xF2.\\x99 |\\x16\\x00\\x1C",
+ "before_core": {
+  "rx_sequence": 55,
+  "tx_sequence": 7,
+  "last_bytes_sent": 3,
+  "last_send_at_ms": 151559,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "ABC"
+ },
+ "after_core": {
+  "rx_sequence": 55,
+  "tx_sequence": 8,
+  "last_bytes_sent": 32,
+  "last_send_at_ms": 153756,
+  "last_tx_encoding": "plain",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0AE|F2|\\x00\\xFF\\x0D\\x0A\\xF0\\x0F\\xFC\\xFA~\\x12\\xEF\\xB0\\xE8A\\xFA\\xF2.\\x99 |\\x16\\x00\\x1C"
+ },
+ "result": {
+  "kind": "forward",
+  "sent_len": 32,
+  "resp_ok": true
+ },
+ "target_len": 32,
+ "target_sha256": "c79c1ed560c7c7d0e1c8e0b1e0f13c6709674010b9465f0ed97855c26ccb9405",
+ "target_compare": {
+  "a_len": 32,
+  "b_len": 32,
+  "length_equal": true,
+  "a_sha256": "c79c1ed560c7c7d0e1c8e0b1e0f13c6709674010b9465f0ed97855c26ccb9405",
+  "b_sha256": "c79c1ed560c7c7d0e1c8e0b1e0f13c6709674010b9465f0ed97855c26ccb9405",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "step_tx_expected": 8,
+ "step_ok": true
+}

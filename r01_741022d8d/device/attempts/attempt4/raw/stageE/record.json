@@ -1,0 +1,44 @@
+{
+ "event": "stageE_summary",
+ "ok": true,
+ "ops": 8,
+ "ops_ok": 8,
+ "start_tx_sequence": 28,
+ "final_tx_sequence": 36,
+ "expected_tx_sequence": 36,
+ "start_rx_sequence": 220,
+ "final_rx_sequence": 220,
+ "tf_out_len": 240,
+ "expected_out_len": 240,
+ "out_compare": {
+  "a_len": 240,
+  "b_len": 240,
+  "length_equal": true,
+  "a_sha256": "88135513c61f054aa32fe4a1292dfcd74537ede2f1fae2555e256bd549694785",
+  "b_sha256": "88135513c61f054aa32fe4a1292dfcd74537ede2f1fae2555e256bd549694785",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "out_tail_len": 0,
+ "ble_unselected_len": 0,
+ "snapshot_count": 81,
+ "tb_snapshot_count": 65,
+ "tb_concurrent_progress_snapshots": 61,
+ "snap_bad_count": 0,
+ "snap_bad": [],
+ "final_ble_tb_compare": {
+  "equal": true,
+  "diff": {}
+ },
+ "final_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 36,
+  "last_bytes_sent": 5,
+  "last_send_at_ms": 374664,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+ },
+ "final_stable": true
+}

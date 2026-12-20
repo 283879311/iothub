@@ -1,0 +1,66 @@
+{
+ "event": "stageD_uart_send",
+ "case": "text",
+ "args": {
+  "data": "A\\B",
+  "encoding": "text"
+ },
+ "response_masked": {
+  "id": 27,
+  "ok": true,
+  "data": {
+   "sent": 3
+  }
+ },
+ "resp_ok": true,
+ "sent_expected": 3,
+ "response_sent": 3,
+ "target_len": 3,
+ "target_sha256": "edc0916552f4dbb224da7a63ebb17d9c54453ca43548cf109ca26389c39fbf0e",
+ "target_compare": {
+  "a_len": 3,
+  "b_len": 3,
+  "length_equal": true,
+  "a_sha256": "edc0916552f4dbb224da7a63ebb17d9c54453ca43548cf109ca26389c39fbf0e",
+  "b_sha256": "edc0916552f4dbb224da7a63ebb17d9c54453ca43548cf109ca26389c39fbf0e",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "ble_unselected_len": 0,
+ "before_core": {
+  "rx_sequence": 168,
+  "tx_sequence": 15,
+  "last_bytes_sent": 64,
+  "last_send_at_ms": 265129,
+  "last_tx_encoding": "plain",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0AD|BLE2UART|\\x00\\xFF\\x0D\\x0A\\x9F\\x98\\x11\\xB4\\xCA\\xAF:\\xD0b\\xC8k\\xF12_\\xD56\\x16I\\xF0\\xA4e\\xA0R\\xCE\\xDE\\xF9i\\xDD\\xDA\\x1A\\xD5\\xA5^]E\\xCA\\x1Bd\\xEE%\\x9C\\x97\"\\xD9Y"
+ },
+ "after_core": {
+  "rx_sequence": 168,
+  "tx_sequence": 16,
+  "last_bytes_sent": 3,
+  "last_send_at_ms": 267562,
+  "last_tx_encoding": "text",
+  "last_tx_preview": "A\\x5CB"
+ },
+ "stable_core": {
+  "rx_sequence": 168,
+  "tx_sequence": 16,
+  "last_bytes_sent": 3,
+  "last_send_at_ms": 267562,
+  "last_tx_encoding": "text",
+  "last_tx_preview": "A\\x5CB"
+ },
+ "tx_sequence_delta": 1,
+ "rx_sequence_delta": 0,
+ "expected_encoding": "text",
+ "expected_preview": "A\\x5CB",
+ "actual_preview": "A\\x5CB",
+ "actual_encoding": "text",
+ "actual_last_bytes_sent": 3,
+ "uart_segment_count": 1,
+ "ok": true
+}

@@ -1,0 +1,162 @@
+{
+ "date": "2026-12-21",
+ "task": "R-01 UART runtime stats",
+ "main_commit": "244855277e24b3b0d52ff95cb449ab925d283587",
+ "device": "IotHub-C8E4",
+ "candidate_version": "1.3-24485527-dirty",
+ "build_sha": "741022d8d",
+ "bin_size": 1184160,
+ "bin_sha256": "3601a1c0f3cef9c9b2c5420b4a6ce5cda6632aff790d4d7127bed447e14d9530",
+ "elf_sha256": "741022d8db36db4d305bb806b101b7938a52306999cd89e444b710d4d7fc2a2b",
+ "flash": "app-only 0x10000; bootloader/partition/otadata/NVS untouched",
+ "dirty_note": "补丁未提交构建，版本串为 1.3-24485527-dirty；测试通过后由开发方提交源码。",
+ "host_handoff": [
+  [
+   "01",
+   "0",
+   "make -C tests/gateway run"
+  ],
+  [
+   "02",
+   "0",
+   "make -C tests/uart_config run"
+  ],
+  [
+   "03",
+   "0",
+   "make -C tests/data_pipe run routes"
+  ],
+  [
+   "04",
+   "0",
+   "python3 tests/uart_config/test_contract.py"
+  ],
+  [
+   "05",
+   "0",
+   "python3 tests/data_pipe/test_routes_contract.py"
+  ],
+  [
+   "06",
+   "0",
+   "python3 tools/ble_p0/check_v1_only.py"
+  ]
+ ],
+ "host_full": [
+  [
+   "01",
+   "0",
+   "make -C tests/token_store run"
+  ],
+  [
+   "02",
+   "0",
+   "make -C tests/token_store audit"
+  ],
+  [
+   "03",
+   "0",
+   "make -C tests/cmd_context run"
+  ],
+  [
+   "04",
+   "0",
+   "make -C tests/mqtt_event_guard run"
+  ],
+  [
+   "05",
+   "0",
+   "make -C tests/data_pipe run routes"
+  ],
+  [
+   "06",
+   "0",
+   "make -C tests/uart_config run"
+  ],
+  [
+   "07",
+   "0",
+   "make -C tests/gateway run"
+  ],
+  [
+   "08",
+   "0",
+   "python3 tests/data_pipe/test_routes_contract.py"
+  ],
+  [
+   "09",
+   "0",
+   "python3 tests/uart_config/test_contract.py"
+  ],
+  [
+   "10",
+   "0",
+   "make -C tests/cmd_gpio run"
+  ],
+  [
+   "11",
+   "0",
+   "make -C tests/cmd_net_job run"
+  ],
+  [
+   "12",
+   "0",
+   "make -C tests/operation_host run"
+  ],
+  [
+   "13",
+   "0",
+   "make -C tests/operation_host falsify"
+  ],
+  [
+   "14",
+   "0",
+   "make -C tests/c15_hook run"
+  ],
+  [
+   "15",
+   "0",
+   "make -C tests/wifi_owner run"
+  ],
+  [
+   "16",
+   "0",
+   "make -C tests/cleanup_obligation run"
+  ],
+  [
+   "17",
+   "0",
+   "make -C tests/netcheck run"
+  ],
+  [
+   "18",
+   "0",
+   "make -C tests/config_validate run"
+  ],
+  [
+   "19",
+   "0",
+   "make -C tests/sta_dns_plan run"
+  ],
+  [
+   "20",
+   "0",
+   "make -C tests/ip_conflict run"
+  ],
+  [
+   "21",
+   "0",
+   "/home/tc/esp/workspace/iothub/.venv-bleak/bin/python tests/s6_gate/test_gate.py"
+  ],
+  [
+   "22",
+   "0",
+   "python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd.c"
+  ],
+  [
+   "23",
+   "0",
+   "/home/tc/esp/workspace/iothub/.venv-bleak/bin/python tools/ble_p0/check_v1_only.py"
+  ]
+ ]
+}

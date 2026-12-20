@@ -1,0 +1,12 @@
+=== [5] make -C tests/data_pipe run routes ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/data_pipe”
+timeout 30 build/test_data_pipe
+port 0 admitted 16896 B, overrun 239104 B
+port 1 admitted 1220 B, overrun 18780 B
+port 2 admitted 26400 B, overrun 573600 B
+PASS 64 route combinations, 192 inputs and 576 destination checks
+PASS data_pipe admission, isolation, MQTT, publication, fanout and concurrency
+timeout 30 build/test_route_config
+PASS route patch, rollback, readback, restore, exclusivity and wire error
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/data_pipe”
+RC=0

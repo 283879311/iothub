@@ -1,0 +1,3 @@
+=== [4] python3 tests/uart_config/test_contract.py ===
+PASS DP-04 v1 JSON, sources, errors, UART fields, reboot effect and examples
+RC=0

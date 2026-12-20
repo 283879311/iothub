@@ -1,0 +1,47 @@
+{
+ "event": "stageE_op",
+ "index": 0,
+ "name": "F0",
+ "kind": "forward",
+ "encoding": "plain",
+ "payload_len": 64,
+ "payload_sha256": "e36e3c60efbb2990c9e527ff83c117f34c741ffe8208b7a699b17c1ffe6129bd",
+ "expected_preview": "\\x00\\xFF\\x0D\\x0AE|F0|\\x00\\xFF\\x0D\\x0A\\x96\\xEA\\x1C{\\x0B\\x16{'\\xA8\\xABLG\\xDD\\x80I\\x5CAN'\\x98\\xB87-\\x90\\xEE\\x0D\\x04\\xE8lF\\xB0,\\x9B\\xAC\\xD4\\x86:\\xABta\\x0F\\xCBCF\\xCE\\xF5\\xAD\\xC2\\x02\\x87\\x7F",
+ "before_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 28,
+  "last_bytes_sent": 5,
+  "last_send_at_ms": 349956,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+ },
+ "after_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 29,
+  "last_bytes_sent": 64,
+  "last_send_at_ms": 354231,
+  "last_tx_encoding": "plain",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0AE|F0|\\x00\\xFF\\x0D\\x0A\\x96\\xEA\\x1C{\\x0B\\x16{'\\xA8\\xABLG\\xDD\\x80I\\x5CAN'\\x98\\xB87-\\x90\\xEE\\x0D\\x04\\xE8lF\\xB0,\\x9B\\xAC\\xD4\\x86:\\xABta\\x0F\\xCBCF\\xCE\\xF5\\xAD\\xC2\\x02\\x87\\x7F"
+ },
+ "result": {
+  "kind": "forward",
+  "sent_len": 64,
+  "resp_ok": true
+ },
+ "target_len": 64,
+ "target_sha256": "e36e3c60efbb2990c9e527ff83c117f34c741ffe8208b7a699b17c1ffe6129bd",
+ "target_compare": {
+  "a_len": 64,
+  "b_len": 64,
+  "length_equal": true,
+  "a_sha256": "e36e3c60efbb2990c9e527ff83c117f34c741ffe8208b7a699b17c1ffe6129bd",
+  "b_sha256": "e36e3c60efbb2990c9e527ff83c117f34c741ffe8208b7a699b17c1ffe6129bd",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "step_tx_expected": 29,
+ "step_ok": true
+}

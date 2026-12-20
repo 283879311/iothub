@@ -1,0 +1,1 @@
+R-01 device run attempt 3: B 3/3, C 4/4, D 3/3, E 8/8 ops all passed; Stage E remaining validation flagged 4 pre-E snapshots because start_rt tuple insertion did not apply due string mismatch. Device output 240 B exact, tx 17->25, rx stable, 54 concurrent TB progress snapshots, BLE/TB final equal. Validation script bug only; route restored 2/5/2; rerun required.

@@ -1,0 +1,47 @@
+esptool v5.6.0
+Image size: 1184160 bytes
+
+ESP32 Image Header
+==================
+Image version: 1
+Entry point: 0x400816ac
+Segments: 6
+Flash size: 4MB
+Flash freq: 40m
+Flash mode: DIO
+
+ESP32 Extended Image Header
+===========================
+WP pin: 0xee (disabled)
+Flash pins drive settings: clk_drv: 0x0, q_drv: 0x0, d_drv: 0x0, cs0_drv: 0x0, hd_drv: 0x0, wp_drv: 0x0
+Chip ID: 0 (ESP32)
+Minimal chip revision: v0.0, (legacy min_rev = 0)
+Maximal chip revision: v3.99
+
+Segments Information
+====================
+Segment   Length   Load addr   File offs  Memory types
+-------  -------  ----------  ----------  ------------
+      0  0x34d38  0x3f400020  0x00000018  DROM
+      1  0x06378  0x3ffbdb60  0x00034d58  BYTE_ACCESSIBLE, DRAM
+      2  0x04f38  0x40080000  0x0003b0d8  IRAM
+      3  0xc8f7c  0x400d0020  0x00040018  IROM
+      4  0x1819c  0x40084f38  0x00108f9c  IRAM
+      5  0x00028  0x50000000  0x00121140  RTC_DATA
+
+ESP32 Image Footer
+==================
+Checksum: 0x70 (valid)
+Validation hash: edc650f7300c8ce6e62345af2fe54896a9766399f16d426f2e2f6d7a0fba8438 (valid)
+
+Application Information
+=======================
+Project name: iothub
+App version: 1.3-24485527-dirty
+Compile time: Dec 21 2026 04:36:00
+ELF file SHA256: 741022d8db36db4d305bb806b101b7938a52306999cd89e444b710d4d7fc2a2b
+ESP-IDF: v6.0.3-707-gdac489c6718
+Minimal eFuse block revision: 0.0
+Maximal eFuse block revision: 0.99
+MMU page size: 64 KB
+Secure version: 0

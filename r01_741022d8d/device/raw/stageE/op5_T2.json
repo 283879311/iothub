@@ -1,0 +1,58 @@
+{
+ "event": "stageE_op",
+ "index": 5,
+ "name": "T2",
+ "kind": "send",
+ "encoding": "text",
+ "payload_len": 2,
+ "payload_sha256": "183499aaeec2b9ca37bd647ae892902fd61b9a1dd8867a54287fd2c19ee97ed7",
+ "expected_preview": "E3",
+ "before_core": {
+  "rx_sequence": 276,
+  "tx_sequence": 44,
+  "last_bytes_sent": 32,
+  "last_send_at_ms": 463349,
+  "last_tx_encoding": "plain",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0AE|F2|\\x00\\xFF\\x0D\\x0A\\xF0\\x0F\\xFC\\xFA~\\x12\\xEF\\xB0\\xE8A\\xFA\\xF2.\\x99 |\\x16\\x00\\x1C"
+ },
+ "after_core": {
+  "rx_sequence": 276,
+  "tx_sequence": 45,
+  "last_bytes_sent": 2,
+  "last_send_at_ms": 466728,
+  "last_tx_encoding": "text",
+  "last_tx_preview": "E3"
+ },
+ "result": {
+  "kind": "send",
+  "args": {
+   "data": "E3",
+   "encoding": "text"
+  },
+  "response_masked": {
+   "id": 48,
+   "ok": true,
+   "data": {
+    "sent": 2
+   }
+  },
+  "resp_ok": true,
+  "response_sent": 2
+ },
+ "target_len": 2,
+ "target_sha256": "183499aaeec2b9ca37bd647ae892902fd61b9a1dd8867a54287fd2c19ee97ed7",
+ "target_compare": {
+  "a_len": 2,
+  "b_len": 2,
+  "length_equal": true,
+  "a_sha256": "183499aaeec2b9ca37bd647ae892902fd61b9a1dd8867a54287fd2c19ee97ed7",
+  "b_sha256": "183499aaeec2b9ca37bd647ae892902fd61b9a1dd8867a54287fd2c19ee97ed7",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "step_tx_expected": 45,
+ "step_ok": true
+}

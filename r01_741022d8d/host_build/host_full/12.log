@@ -1,0 +1,87 @@
+=== [12] make -C tests/operation_host run ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/operation_host”
+cc -Istub -I../../main -DAPP_C1_TEST_HOOKS=1 -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -o operation_window_test test_operation_window.c rtos_shim.c ../../main/operation.c ../../main/operation_state.c
+./operation_window_test
+SCN S1_cancel: 50/50 iterations passed
+SCN S2_expire: 50/50 iterations passed
+SCN S3_success: 50/50 iterations passed
+SCN S4_cleanup_fail: 50/50 iterations passed
+SCN S5_negative_control: 50/50 iterations passed
+
+=== 逐项断言汇总 ===
+  A1  100/100
+  A2  100/100
+  A3  100/100
+  A4  50/50
+  A5  50/50
+  A5h 50/50
+  A7  50/50
+
+RESULT: PASS
+make -C finish_stale run
+make[1]: 进入目录“/tmp/dp07-r01-20261221-src/tests/operation_host/finish_stale”
+mkdir -p build
+cc -I.. -I../stub -I../../../main -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -o build/test_finish_stale test_operation_finish_stale.c ../rtos_shim.c ../../../main/operation_state.c ../../../main/operation.c
+./build/test_finish_stale
+START_OP1=PASS
+OP1_GOT_IP=PASS
+FINISH_RESULT=3 STALE_CALLED=1
+FINISH_STALE=PASS
+STATE_AFTER_STALE=6 ERROR_AFTER_STALE=4 DEADLINE=0 TERMINAL=1000
+STATE_TERMINAL=PASS
+ERROR_CLEANUP_FAILED=PASS
+DEADLINE_CLEARED=PASS
+TERMINAL_TIME_SET=PASS
+SECOND_FINISH=2
+SECOND_FINISH_REJECTED=PASS
+CANCEL_RC=259
+CANCEL_REJECTED=PASS
+SET_STATE_RC=259
+SET_STATE_REJECTED=PASS
+CLEANUP_COMPLETE_NO_REVIVE=PASS
+NEW_START_RC=0
+NEW_START_ALLOWED=PASS
+OP2_GOT_IP=PASS
+OP2_FINISH=PASS
+START_OP3=PASS
+OP3_GOT_IP=PASS
+OP3_FINISH=PASS
+START_OP4=PASS
+OP4_GOT_IP=PASS
+OP4_FINISH=PASS
+START_OP5_REUSE=PASS
+OP5_GOT_IP=PASS
+OP5_GENERATION=2 OLD_GENERATION=1
+GENERATION_BUMPED=PASS
+STALE_HANDLE_FINISH=3
+STALE_HANDLE_REJECTED=PASS
+OP5_AFTER_STALE_HANDLE=3 ERROR=0
+OP5_NOT_OVERWRITTEN=PASS
+OP5_FINISH=PASS
+START_OP6=PASS
+CALLBACK_WINDOW_ENTERED=PASS
+CALLBACK_WINDOW_START_BLOCKED=PASS
+CALLBACK_WINDOW_CANCEL_BLOCKED=PASS
+CALLBACK_WINDOW_SET_STATE_BLOCKED=PASS
+CALLBACK_WINDOW_STILL_GOT_IP=PASS
+CALLBACK_WINDOW_STALE=PASS
+OP6_AFTER_CALLBACK=6 ERROR=4
+CALLBACK_WINDOW_CONVERGED=PASS
+RESULT: PASS (0 failures)
+make[1]: 离开目录“/tmp/dp07-r01-20261221-src/tests/operation_host/finish_stale”
+make -C defer_busy run
+make[1]: 进入目录“/tmp/dp07-r01-20261221-src/tests/operation_host/defer_busy”
+mkdir -p build
+cc -I.. -I../stub -I../../../main -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -o build/test_defer_busy test_defer_busy.c ../rtos_shim.c ../../../main/operation.c ../../../main/operation_state.c
+./build/test_defer_busy
+DEFER_ACTIVE_REJECTED=PASS
+DEFER_ACTIVE_NO_OPERATION=PASS
+DEFER_BEGIN_ATTEMPTED=PASS
+DEFER_END_NOT_CALLED=PASS
+DEFER_RELEASED_ACCEPTED=PASS
+DEFER_RELEASED_OPERATION_FOUND=PASS
+DEFER_BEGIN_COUNT=PASS
+RESULT: PASS (0 failures)
+make[1]: 离开目录“/tmp/dp07-r01-20261221-src/tests/operation_host/defer_busy”
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/operation_host”
+RC=0

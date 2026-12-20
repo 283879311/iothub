@@ -1,0 +1,291 @@
+{
+ "event": "stageE_summary",
+ "ok": false,
+ "ops": 8,
+ "ops_ok": 8,
+ "start_tx_sequence": 3,
+ "final_tx_sequence": 11,
+ "expected_tx_sequence": 11,
+ "start_rx_sequence": 55,
+ "final_rx_sequence": 55,
+ "tf_out_len": 240,
+ "expected_out_len": 240,
+ "out_compare": {
+  "a_len": 240,
+  "b_len": 240,
+  "length_equal": true,
+  "a_sha256": "88135513c61f054aa32fe4a1292dfcd74537ede2f1fae2555e256bd549694785",
+  "b_sha256": "88135513c61f054aa32fe4a1292dfcd74537ede2f1fae2555e256bd549694785",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "out_tail_len": 0,
+ "ble_unselected_len": 0,
+ "snapshot_count": 70,
+ "tb_snapshot_count": 54,
+ "tb_concurrent_progress_snapshots": 50,
+ "snap_bad_count": 5,
+ "snap_bad": [
+  {
+   "source": "tb",
+   "index": 1,
+   "request_start_ns": 378842760976455,
+   "response_end_ns": 378843076997108,
+   "resp_ok": true,
+   "core": {
+    "rx_sequence": 55,
+    "tx_sequence": 3,
+    "last_bytes_sent": 5,
+    "last_send_at_ms": 138324,
+    "last_tx_encoding": "hex",
+    "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+   },
+   "tuple": [
+    5,
+    "hex",
+    "A\\x00\\xFF\\x0D\\x0A"
+   ],
+   "response_masked": {
+    "id": "r01-tb-1797804039577-4",
+    "ok": true,
+    "data": {
+     "runtime_available": true,
+     "baudrate": 115200,
+     "data_bits": 8,
+     "stop_bits": 1,
+     "parity": 0,
+     "frame": "8N1",
+     "rx_pin": 18,
+     "tx_pin": 17,
+     "active": {
+      "baudrate": 115201,
+      "data_bits": 8,
+      "stop_bits": 1,
+      "parity": 0,
+      "frame": "8N1"
+     },
+     "driver_installed": true,
+     "rx_sequence": 55,
+     "tx_sequence": 3,
+     "last_bytes_sent": 5,
+     "last_send_at_ms": 138324,
+     "last_apply_error": "",
+     "last_tx_encoding": "hex",
+     "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+    }
+   }
+  },
+  {
+   "source": "tb",
+   "index": 2,
+   "request_start_ns": 378843127478115,
+   "response_end_ns": 378843294302701,
+   "resp_ok": true,
+   "core": {
+    "rx_sequence": 55,
+    "tx_sequence": 3,
+    "last_bytes_sent": 5,
+    "last_send_at_ms": 138324,
+    "last_tx_encoding": "hex",
+    "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+   },
+   "tuple": [
+    5,
+    "hex",
+    "A\\x00\\xFF\\x0D\\x0A"
+   ],
+   "response_masked": {
+    "id": "r01-tb-1797804039943-5",
+    "ok": true,
+    "data": {
+     "runtime_available": true,
+     "baudrate": 115200,
+     "data_bits": 8,
+     "stop_bits": 1,
+     "parity": 0,
+     "frame": "8N1",
+     "rx_pin": 18,
+     "tx_pin": 17,
+     "active": {
+      "baudrate": 115201,
+      "data_bits": 8,
+      "stop_bits": 1,
+      "parity": 0,
+      "frame": "8N1"
+     },
+     "driver_installed": true,
+     "rx_sequence": 55,
+     "tx_sequence": 3,
+     "last_bytes_sent": 5,
+     "last_send_at_ms": 138324,
+     "last_apply_error": "",
+     "last_tx_encoding": "hex",
+     "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+    }
+   }
+  },
+  {
+   "source": "tb",
+   "index": 3,
+   "request_start_ns": 378843346179693,
+   "response_end_ns": 378843589336340,
+   "resp_ok": true,
+   "core": {
+    "rx_sequence": 55,
+    "tx_sequence": 3,
+    "last_bytes_sent": 5,
+    "last_send_at_ms": 138324,
+    "last_tx_encoding": "hex",
+    "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+   },
+   "tuple": [
+    5,
+    "hex",
+    "A\\x00\\xFF\\x0D\\x0A"
+   ],
+   "response_masked": {
+    "id": "r01-tb-1797804040162-6",
+    "ok": true,
+    "data": {
+     "runtime_available": true,
+     "baudrate": 115200,
+     "data_bits": 8,
+     "stop_bits": 1,
+     "parity": 0,
+     "frame": "8N1",
+     "rx_pin": 18,
+     "tx_pin": 17,
+     "active": {
+      "baudrate": 115201,
+      "data_bits": 8,
+      "stop_bits": 1,
+      "parity": 0,
+      "frame": "8N1"
+     },
+     "driver_installed": true,
+     "rx_sequence": 55,
+     "tx_sequence": 3,
+     "last_bytes_sent": 5,
+     "last_send_at_ms": 138324,
+     "last_apply_error": "",
+     "last_tx_encoding": "hex",
+     "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+    }
+   }
+  },
+  {
+   "source": "ble",
+   "index": 0,
+   "request_start_ns": 378842760822814,
+   "response_end_ns": 378843794563091,
+   "resp_ok": true,
+   "core": {
+    "rx_sequence": 55,
+    "tx_sequence": 3,
+    "last_bytes_sent": 5,
+    "last_send_at_ms": 138324,
+    "last_tx_encoding": "hex",
+    "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+   },
+   "tuple": [
+    5,
+    "hex",
+    "A\\x00\\xFF\\x0D\\x0A"
+   ],
+   "response_masked": {
+    "id": 35,
+    "ok": true,
+    "data": {
+     "runtime_available": true,
+     "baudrate": 115200,
+     "data_bits": 8,
+     "stop_bits": 1,
+     "parity": 0,
+     "frame": "8N1",
+     "rx_pin": 18,
+     "tx_pin": 17,
+     "active": {
+      "baudrate": 115201,
+      "data_bits": 8,
+      "stop_bits": 1,
+      "parity": 0,
+      "frame": "8N1"
+     },
+     "driver_installed": true,
+     "rx_sequence": 55,
+     "tx_sequence": 3,
+     "last_bytes_sent": 5,
+     "last_send_at_ms": 138324,
+     "last_apply_error": "",
+     "last_tx_encoding": "hex",
+     "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+    }
+   },
+   "phase": "before_op0"
+  },
+  {
+   "source": "tb",
+   "index": 4,
+   "request_start_ns": 378843639771827,
+   "response_end_ns": 378843873037909,
+   "resp_ok": true,
+   "core": {
+    "rx_sequence": 55,
+    "tx_sequence": 3,
+    "last_bytes_sent": 5,
+    "last_send_at_ms": 138324,
+    "last_tx_encoding": "hex",
+    "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+   },
+   "tuple": [
+    5,
+    "hex",
+    "A\\x00\\xFF\\x0D\\x0A"
+   ],
+   "response_masked": {
+    "id": "r01-tb-1797804040455-7",
+    "ok": true,
+    "data": {
+     "runtime_available": true,
+     "baudrate": 115200,
+     "data_bits": 8,
+     "stop_bits": 1,
+     "parity": 0,
+     "frame": "8N1",
+     "rx_pin": 18,
+     "tx_pin": 17,
+     "active": {
+      "baudrate": 115201,
+      "data_bits": 8,
+      "stop_bits": 1,
+      "parity": 0,
+      "frame": "8N1"
+     },
+     "driver_installed": true,
+     "rx_sequence": 55,
+     "tx_sequence": 3,
+     "last_bytes_sent": 5,
+     "last_send_at_ms": 138324,
+     "last_apply_error": "",
+     "last_tx_encoding": "hex",
+     "last_tx_preview": "A\\x00\\xFF\\x0D\\x0A"
+    }
+   }
+  }
+ ],
+ "final_ble_tb_compare": {
+  "equal": true,
+  "diff": {}
+ },
+ "final_core": {
+  "rx_sequence": 55,
+  "tx_sequence": 11,
+  "last_bytes_sent": 5,
+  "last_send_at_ms": 162405,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+ },
+ "final_stable": true
+}

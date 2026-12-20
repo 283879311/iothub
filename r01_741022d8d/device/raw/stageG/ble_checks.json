@@ -1,0 +1,110 @@
+[
+ {
+  "event": "stageG_ble",
+  "index": 1,
+  "scheduled_s": 20,
+  "host_rel_s": 21.3,
+  "uptime_ms": 508675,
+  "uptime_prev_ms": 487388,
+  "reset_reason": "poweron",
+  "reset_reason_start": "poweron",
+  "mqtt_connected": true,
+  "network_selected": {
+   "sta_connected": true,
+   "sta_has_ip": true,
+   "cfg_state": "dhcp",
+   "mqtt_connected": true
+  },
+  "ok": true
+ },
+ {
+  "event": "stageG_ble",
+  "index": 2,
+  "scheduled_s": 40,
+  "host_rel_s": 41.401,
+  "uptime_ms": 528788,
+  "uptime_prev_ms": 508675,
+  "reset_reason": "poweron",
+  "reset_reason_start": "poweron",
+  "mqtt_connected": true,
+  "network_selected": {
+   "sta_connected": true,
+   "sta_has_ip": true,
+   "cfg_state": "dhcp",
+   "mqtt_connected": true
+  },
+  "ok": true
+ },
+ {
+  "event": "stageG_ble",
+  "index": 3,
+  "scheduled_s": 60,
+  "host_rel_s": 61.289,
+  "uptime_ms": 548677,
+  "uptime_prev_ms": 528788,
+  "reset_reason": "poweron",
+  "reset_reason_start": "poweron",
+  "mqtt_connected": true,
+  "network_selected": {
+   "sta_connected": true,
+   "sta_has_ip": true,
+   "cfg_state": "dhcp",
+   "mqtt_connected": true
+  },
+  "ok": true
+ },
+ {
+  "event": "stageG_ble",
+  "index": 4,
+  "scheduled_s": 80,
+  "host_rel_s": 81.307,
+  "uptime_ms": 568701,
+  "uptime_prev_ms": 548677,
+  "reset_reason": "poweron",
+  "reset_reason_start": "poweron",
+  "mqtt_connected": true,
+  "network_selected": {
+   "sta_connected": true,
+   "sta_has_ip": true,
+   "cfg_state": "dhcp",
+   "mqtt_connected": true
+  },
+  "ok": true
+ },
+ {
+  "event": "stageG_ble",
+  "index": 5,
+  "scheduled_s": 100,
+  "host_rel_s": 101.422,
+  "uptime_ms": 588771,
+  "uptime_prev_ms": 568701,
+  "reset_reason": "poweron",
+  "reset_reason_start": "poweron",
+  "mqtt_connected": true,
+  "network_selected": {
+   "sta_connected": true,
+   "sta_has_ip": true,
+   "cfg_state": "dhcp",
+   "mqtt_connected": true
+  },
+  "ok": true
+ },
+ {
+  "event": "stageG_ble",
+  "index": 6,
+  "scheduled_s": 120,
+  "host_rel_s": 121.363,
+  "uptime_ms": 608751,
+  "uptime_prev_ms": 588771,
+  "reset_reason": "poweron",
+  "reset_reason_start": "poweron",
+  "mqtt_connected": true,
+  "network_selected": {
+   "sta_connected": true,
+   "sta_has_ip": true,
+   "cfg_state": "dhcp",
+   "mqtt_connected": true
+  },
+  "ok": true
+ }
+]

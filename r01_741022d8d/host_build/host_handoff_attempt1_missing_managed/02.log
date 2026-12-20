@@ -1,0 +1,5 @@
+=== [2] make -C tests/uart_config run ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/uart_config”
+make: *** 没有规则可制作目标“../../managed_components/espressif__cjson/cJSON/cJSON.c”，由“build/test_uart_config” 需求。 停止。
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/uart_config”
+RC=2

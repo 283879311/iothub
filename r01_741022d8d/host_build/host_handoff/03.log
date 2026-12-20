@@ -1,0 +1,14 @@
+=== [3] make -C tests/data_pipe run routes ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/data_pipe”
+timeout 30 build/test_data_pipe
+port 0 admitted 30976 B, overrun 225024 B
+port 1 admitted 3440 B, overrun 16560 B
+port 2 admitted 22800 B, overrun 577200 B
+PASS 64 route combinations, 192 inputs and 576 destination checks
+PASS data_pipe admission, isolation, MQTT, publication, fanout and concurrency
+mkdir -p build
+cc -Istub -include stub/sdkconfig.h -I../../main -I../netcheck/lifecycle/stub -I../operation_host/stub -I../../managed_components/espressif__cjson/cJSON -std=c11 -O2 -g -Wall -Wextra -Werror -pthread  test_route_config.c ../../main/config_apply.c ../../main/cfg_ipv4.c ../../main/cmd_data_routes.c ../../main/cmd_error.c ../../main/data_pipe.c ../../managed_components/espressif__cjson/cJSON/cJSON.c -lm -o build/test_route_config
+timeout 30 build/test_route_config
+PASS route patch, rollback, readback, restore, exclusivity and wire error
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/data_pipe”
+RC=0

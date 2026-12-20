@@ -1,0 +1,35 @@
+=== [17] make -C tests/netcheck run ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/netcheck”
+cc -I../../main -std=c11 -O2 -g -Wall -Wextra -Werror -o netcheck_policy_test test_netcheck_policy.c ../../main/netcheck_policy.c
+./netcheck_policy_test
+netcheck_policy: PASS
+make -C lifecycle run
+make[1]: 进入目录“/tmp/dp07-r01-20261221-src/tests/netcheck/lifecycle”
+mkdir -p build
+cp ../../../main/netcheck.c build/netcheck_under_test.c
+source copy matches main/netcheck.c (58d116f12b3cfa766d4aed136029aed35e72a10d19cb7cb32eccaffcbd57bb0e)
+cc -Istub -I../../operation_host/stub -I../../../main -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -o build/netcheck_lifecycle_test test_netcheck_lifecycle.c build/netcheck_under_test.c ../../../main/netcheck_policy.c
+./build/netcheck_lifecycle_test
+TASK_GATE PASS
+summary: 0 failed
+make[1]: 离开目录“/tmp/dp07-r01-20261221-src/tests/netcheck/lifecycle”
+make -C dns_race run
+make[1]: 进入目录“/tmp/dp07-r01-20261221-src/tests/netcheck/dns_race”
+mkdir -p build
+cp ../../../main/netcheck.c build/netcheck_under_test.c
+source copy matches main/netcheck.c (58d116f12b3cfa766d4aed136029aed35e72a10d19cb7cb32eccaffcbd57bb0e)
+cc -I../lifecycle/stub -I../../operation_host/stub -I../../../main -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -o build/netcheck_dns_race_test test_netcheck_dns_race.c build/netcheck_under_test.c ../../../main/netcheck_policy.c
+./build/netcheck_dns_race_test
+DNS_GEN_RACE PASS
+make[1]: 离开目录“/tmp/dp07-r01-20261221-src/tests/netcheck/dns_race”
+# TSan 是明确回归步骤，不静默跳过；old 反例不在 run 中。
+make -C dns_race tsan
+make[1]: 进入目录“/tmp/dp07-r01-20261221-src/tests/netcheck/dns_race”
+source copy matches main/netcheck.c (58d116f12b3cfa766d4aed136029aed35e72a10d19cb7cb32eccaffcbd57bb0e)
+cc -I../lifecycle/stub -I../../operation_host/stub -I../../../main -std=c11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=thread -fno-omit-frame-pointer -o build/netcheck_dns_poll_race_tsan test_netcheck_dns_poll_race.c \
+  build/netcheck_under_test.c ../../../main/netcheck_policy.c
+TSAN_OPTIONS=halt_on_error=1:exitcode=66 setarch x86_64 -R build/netcheck_dns_poll_race_tsan
+DNS_POLL_RACE PASS
+make[1]: 离开目录“/tmp/dp07-r01-20261221-src/tests/netcheck/dns_race”
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/netcheck”
+RC=0

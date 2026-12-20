@@ -1,0 +1,65 @@
+{
+ "event": "stageF_mqtt_exclusive",
+ "response_masked": {
+  "id": 60,
+  "ok": false,
+  "error": {
+   "code": "guard_rejected",
+   "message": "uart_mqtt_exclusive"
+  }
+ },
+ "error_code": "guard_rejected",
+ "resp_rejected": true,
+ "route": {
+  "saved": {
+   "data_route_uart1": 0,
+   "data_route_ble": 0,
+   "data_route_mqtt": 1
+  },
+  "effective": {
+   "data_route_uart1": 0,
+   "data_route_ble": 0,
+   "data_route_mqtt": 1
+  },
+  "loopback": false,
+  "mqtt_exclusive": true
+ },
+ "route_exclusive_ok": true,
+ "uart_output_len": 0,
+ "ble_unselected_len": 0,
+ "before_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 36,
+  "last_bytes_sent": 5,
+  "last_send_at_ms": 374664,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+ },
+ "after_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 36,
+  "last_bytes_sent": 5,
+  "last_send_at_ms": 374664,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+ },
+ "before_tb_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 36,
+  "last_bytes_sent": 5,
+  "last_send_at_ms": 374664,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+ },
+ "after_tb_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 36,
+  "last_bytes_sent": 5,
+  "last_send_at_ms": 374664,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+ },
+ "stats_same": true,
+ "uart_segment_count": 0,
+ "ok": true
+}

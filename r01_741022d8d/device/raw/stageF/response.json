@@ -1,0 +1,8 @@
+{
+ "id": 60,
+ "ok": false,
+ "error": {
+  "code": "guard_rejected",
+  "message": "uart_mqtt_exclusive"
+ }
+}

@@ -1,0 +1,7 @@
+=== [16] make -C tests/cleanup_obligation run ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/cleanup_obligation”
+cc -I../../main -DCLEANUP_OBLIGATION_TEST=1 -std=c11 -O2 -g -Wall -Wextra -Werror -o cleanup_obligation_test test_cleanup_obligation.c ../../main/cleanup_obligation.c
+./cleanup_obligation_test
+cleanup_obligation: 439 passed, 0 failed
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/cleanup_obligation”
+RC=0

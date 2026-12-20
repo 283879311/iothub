@@ -1,0 +1,43 @@
+{
+ "event": "stageD_forward",
+ "dir": "BLE2UART",
+ "sent_len": 64,
+ "sent_sha256": "308c7966610d928e29149536fb8530b27d992da26a067409e3d720db3c70eae0",
+ "target_len": 64,
+ "target_sha256": "308c7966610d928e29149536fb8530b27d992da26a067409e3d720db3c70eae0",
+ "target_compare": {
+  "a_len": 64,
+  "b_len": 64,
+  "length_equal": true,
+  "a_sha256": "308c7966610d928e29149536fb8530b27d992da26a067409e3d720db3c70eae0",
+  "b_sha256": "308c7966610d928e29149536fb8530b27d992da26a067409e3d720db3c70eae0",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "ble_unselected_len": 0,
+ "before_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 25,
+  "last_bytes_sent": 5,
+  "last_send_at_ms": 295419,
+  "last_tx_encoding": "hex",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+ },
+ "after_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 26,
+  "last_bytes_sent": 64,
+  "last_send_at_ms": 344102,
+  "last_tx_encoding": "plain",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0AD|BLE2UART|\\x00\\xFF\\x0D\\x0A\\x9F\\x98\\x11\\xB4\\xCA\\xAF:\\xD0b\\xC8k\\xF12_\\xD56\\x16I\\xF0\\xA4e\\xA0R\\xCE\\xDE\\xF9i\\xDD\\xDA\\x1A\\xD5\\xA5^]E\\xCA\\x1Bd\\xEE%\\x9C\\x97\"\\xD9Y"
+ },
+ "tx_sequence_delta": 1,
+ "rx_sequence_delta": 0,
+ "expected_encoding": "plain",
+ "expected_preview": "\\x00\\xFF\\x0D\\x0AD|BLE2UART|\\x00\\xFF\\x0D\\x0A\\x9F\\x98\\x11\\xB4\\xCA\\xAF:\\xD0b\\xC8k\\xF12_\\xD56\\x16I\\xF0\\xA4e\\xA0R\\xCE\\xDE\\xF9i\\xDD\\xDA\\x1A\\xD5\\xA5^]E\\xCA\\x1Bd\\xEE%\\x9C\\x97\"\\xD9Y",
+ "uart_segment_count": 2,
+ "ok": true
+}

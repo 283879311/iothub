@@ -1,0 +1,428 @@
+{
+ "date": "2026-12-21",
+ "task": "R-01 UART runtime stats",
+ "main_commit": "244855277e24b3b0d52ff95cb449ab925d283587",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-24485527-dirty",
+ "build_sha": "741022d8d",
+ "acceptance_conclusion": "R-01 真机验收通过（HOST_PASS / BUILD_PASS / DEVICE_PASS）。",
+ "result_flags": {
+  "A_flash_identity_config": "PASS",
+  "B_runtime_silence": "PASS",
+  "C_uart_to_ble": "PASS",
+  "D_ble_and_direct": "PASS",
+  "E_alternating_concurrent": "PASS",
+  "F_mqtt_exclusive": "PASS",
+  "G_restore_observe_120s": "PASS",
+  "Host_handoff_6": "PASS",
+  "Host_full_23": "PASS",
+  "Build_image": "PASS"
+ },
+ "A_flash": {
+  "preflash_ok": true,
+  "postflash_identity": {
+   "id": 1,
+   "ok": true,
+   "data": {
+    "model": "iothub",
+    "firmware": "1.3-24485527-dirty",
+    "build_sha": "741022d8d",
+    "device_id": "IotHub-C8E4",
+    "build_variant": "mqtt_net_txn=on",
+    "protocol_versions": [
+     "1.0"
+    ],
+    "security": {
+     "link_encrypted": false,
+     "bonded": false,
+     "l2_ready": false,
+     "sensitive_writes_allowed": false
+    }
+   }
+  },
+  "config_preserved": true,
+  "startup_checks": [
+   {
+    "host_s": 2,
+    "uptime_ms": 17862,
+    "reset_reason": "poweron",
+    "mqtt_connected": true,
+    "sta_connected": true,
+    "ok": true
+   },
+   {
+    "host_s": 4,
+    "uptime_ms": 20608,
+    "reset_reason": "poweron",
+    "mqtt_connected": true,
+    "sta_connected": true,
+    "ok": true
+   },
+   {
+    "host_s": 6,
+    "uptime_ms": 23262,
+    "reset_reason": "poweron",
+    "mqtt_connected": true,
+    "sta_connected": true,
+    "ok": true
+   }
+  ],
+  "uart_counters_start": {
+   "rx_sequence": 0,
+   "tx_sequence": 0,
+   "last_bytes_sent": 0,
+   "last_send_at_ms": 0,
+   "last_tx_encoding": "",
+   "last_tx_preview": ""
+  },
+  "summary_ok": true
+ },
+ "B_silence": {
+  "ok": true,
+  "snapshots": 3,
+  "silence_counters": {
+   "rx_sequence": 220,
+   "tx_sequence": 36,
+   "last_bytes_sent": 5,
+   "last_send_at_ms": 374664,
+   "last_tx_encoding": "hex",
+   "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+  },
+  "note": "最终干净轮在同一启动段内因此前 harness 尝试导致起点计数非零；Stage A 刚刷入后计数为 0/0，B 期间无 UART 数据且 BLE/TB 三组快照字段完全一致。"
+ },
+ "C_uart_to_ble": {
+  "ok": true,
+  "cases": [
+   {
+    "size": 1,
+    "ok": true,
+    "rx_delta": 1,
+    "tx_delta": 0,
+    "target_len": 1
+   },
+   {
+    "size": 64,
+    "ok": true,
+    "rx_delta": 1,
+    "tx_delta": 0,
+    "target_len": 64
+   },
+   {
+    "size": 600,
+    "ok": true,
+    "rx_delta": 7,
+    "tx_delta": 0,
+    "target_len": 600
+   },
+   {
+    "size": 4096,
+    "ok": true,
+    "rx_delta": 47,
+    "tx_delta": 0,
+    "target_len": 4096
+   }
+  ],
+  "note": "4 种长度字节完整；1/64/600/4096 B 的 rx_sequence 增量分别 1/1/7/47（按非空驱动读取次数，不与字节数/发送次数等同）；tx 不变。"
+ },
+ "D_ble_direct": {
+  "ok": true,
+  "forward64": {
+   "sent": 64,
+   "got": 64,
+   "first_diff": null,
+   "tx_delta": 1,
+   "encoding": "plain",
+   "preview_match": true
+  },
+  "uart_send": [
+   {
+    "case": "text",
+    "response_sent": 3,
+    "target_len": 3,
+    "first_diff": null,
+    "tx_delta": 1,
+    "encoding": "text",
+    "preview": "A\\x5CB",
+    "preview_match": true,
+    "ok": true
+   },
+   {
+    "case": "hex",
+    "response_sent": 5,
+    "target_len": 5,
+    "first_diff": null,
+    "tx_delta": 1,
+    "encoding": "hex",
+    "preview": "A\\x00\\xFF\\x0D\\x0A",
+    "preview_match": true,
+    "ok": true
+   }
+  ]
+ },
+ "E_alternating": {
+  "ok": true,
+  "ops_ok": 8,
+  "ops": 8,
+  "tx_sequence": [
+   39,
+   47
+  ],
+  "rx_sequence": [
+   276,
+   276
+  ],
+  "uart_out_len": 240,
+  "out_first_diff": null,
+  "out_tail_len": 0,
+  "snapshots": 70,
+  "tb_snapshots": 54,
+  "tb_concurrent_progress_snapshots": 51,
+  "snap_bad_count": 0,
+  "final_ble_tb_equal": true,
+  "final_core": {
+   "rx_sequence": 276,
+   "tx_sequence": 47,
+   "last_bytes_sent": 5,
+   "last_send_at_ms": 472263,
+   "last_tx_encoding": "hex",
+   "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+  }
+ },
+ "F_mqtt_exclusive": {
+  "ok": true,
+  "response": {
+   "id": 60,
+   "ok": false,
+   "error": {
+    "code": "guard_rejected",
+    "message": "uart_mqtt_exclusive"
+   }
+  },
+  "error_code": "guard_rejected",
+  "uart_output_len": 0,
+  "stats_same": true,
+  "route": {
+   "saved": {
+    "data_route_uart1": 0,
+    "data_route_ble": 0,
+    "data_route_mqtt": 1
+   },
+   "effective": {
+    "data_route_uart1": 0,
+    "data_route_ble": 0,
+    "data_route_mqtt": 1
+   },
+   "loopback": false,
+   "mqtt_exclusive": true
+  },
+  "before_core": {
+   "rx_sequence": 276,
+   "tx_sequence": 47,
+   "last_bytes_sent": 5,
+   "last_send_at_ms": 472263,
+   "last_tx_encoding": "hex",
+   "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+  },
+  "after_core": {
+   "rx_sequence": 276,
+   "tx_sequence": 47,
+   "last_bytes_sent": 5,
+   "last_send_at_ms": 472263,
+   "last_tx_encoding": "hex",
+   "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+  }
+ },
+ "G_restore_observe": {
+  "ok": true,
+  "restore": {
+   "event": "stageG_restore",
+   "uart": {
+    "uart_baudrate": 115200,
+    "uart_data_bits": 8,
+    "uart_stop_bits": 1,
+    "uart_parity_mode": "none",
+    "uart_rx_gpio": 18,
+    "uart_tx_gpio": 17
+   },
+   "routes": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "mqtt": {
+    "mqtt_backend": "tb_selfhost",
+    "mqtt_host": "<redacted>",
+    "mqtt_port": 21883,
+    "mqtt_use_tls": false,
+    "mqtt_token_set": true,
+    "connected": true,
+    "publish_count": 49,
+    "outbox": 0,
+    "last_error": ""
+   },
+   "network_match": true,
+   "shared_attrs": [],
+   "uart_runtime": {
+    "runtime_available": true,
+    "baudrate": 115200,
+    "data_bits": 8,
+    "stop_bits": 1,
+    "parity": 0,
+    "frame": "8N1",
+    "rx_pin": 18,
+    "tx_pin": 17,
+    "active": {
+     "baudrate": 115201,
+     "data_bits": 8,
+     "stop_bits": 1,
+     "parity": 0,
+     "frame": "8N1"
+    },
+    "driver_installed": true,
+    "rx_sequence": 276,
+    "tx_sequence": 47,
+    "last_bytes_sent": 5,
+    "last_send_at_ms": 472263,
+    "last_apply_error": "",
+    "last_tx_encoding": "hex",
+    "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+   },
+   "ok": true,
+   "ts": "2026-12-21T06:06:24+0800"
+  },
+  "observation": {
+   "duration_s": 121.363,
+   "telemetry_checks": 12,
+   "telemetry_ok": 12,
+   "ble_checks": 6,
+   "ble_ok": 6,
+   "serial_boot_markers": 0,
+   "serial_ble_disconnects": 0,
+   "serial_mqtt_disconnects": 0,
+   "serial_network_disconnects": 0
+  },
+  "final_readback": {
+   "device_info": {
+    "id": 74,
+    "ok": true,
+    "data": {
+     "model": "iothub",
+     "firmware": "1.3-24485527-dirty",
+     "build_sha": "741022d8d",
+     "device_id": "IotHub-C8E4",
+     "build_variant": "mqtt_net_txn=on",
+     "protocol_versions": [
+      "1.0"
+     ],
+     "security": {
+      "link_encrypted": false,
+      "bonded": false,
+      "l2_ready": false,
+      "sensitive_writes_allowed": false
+     }
+    }
+   },
+   "id_ok": true,
+   "status_mqtt": {
+    "connected": true,
+    "connecting": false,
+    "last_error": "",
+    "outbox": 0,
+    "telemetry_shed": 0
+   },
+   "uptime_start": 487388,
+   "uptime_final": 611090,
+   "reset_reason_start": "poweron",
+   "reset_reason_final": "poweron",
+   "no_reboot": true,
+   "uart": {
+    "uart_baudrate": 115200,
+    "uart_data_bits": 8,
+    "uart_stop_bits": 1,
+    "uart_parity_mode": "none",
+    "uart_rx_gpio": 18,
+    "uart_tx_gpio": 17
+   },
+   "uart_runtime": {
+    "runtime_available": true,
+    "baudrate": 115200,
+    "data_bits": 8,
+    "stop_bits": 1,
+    "parity": 0,
+    "frame": "8N1",
+    "rx_pin": 18,
+    "tx_pin": 17,
+    "active": {
+     "baudrate": 115201,
+     "data_bits": 8,
+     "stop_bits": 1,
+     "parity": 0,
+     "frame": "8N1"
+    },
+    "driver_installed": true,
+    "rx_sequence": 276,
+    "tx_sequence": 47,
+    "last_bytes_sent": 5,
+    "last_send_at_ms": 472263,
+    "last_apply_error": "",
+    "last_tx_encoding": "hex",
+    "last_tx_preview": "\\x00\\xFF\\x0D\\x0A\\x5C"
+   },
+   "uart_frame_ok": true,
+   "routes": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "routes_ok": true,
+   "mqtt": {
+    "mqtt_backend": "tb_selfhost",
+    "mqtt_host": "<redacted>",
+    "mqtt_port": 21883,
+    "mqtt_use_tls": false,
+    "mqtt_token_set": true,
+    "connected": true,
+    "publish_count": 62,
+    "outbox": 0,
+    "last_error": ""
+   },
+   "mqtt_match": true,
+   "network_match": true,
+   "shared_attrs": [],
+   "shared_attrs_empty": true,
+   "telemetry_final": {
+    "http_status": 200,
+    "latest_ts_ms": 1797804507129,
+    "age_s": 3.88,
+    "points": 14,
+    "query_elapsed_ms": 78.5
+   },
+   "runtime_stable": true,
+   "final_cfg_ok": true,
+   "final_ok": true
+  }
+ },
+ "notes": [
+  "短写、零写入及精确线程交接在真实设备无法稳定构造，沿用 Host 故障注入通过记录；本轮真机验证完整写入及并发快照。",
+  "R-01 设备运行前四次尝试仅由测试脚本统计/异步调用问题中止，原始日志与 raw 保存在 device/attempts/；最终第 5 次 A–G 全通过。",
+  "设备计数在测试尝试期间累计，最终干净运行以相对增量核验；Stage A 刷入启动时计数为 0/0。"
+ ]
+}

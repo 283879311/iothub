@@ -1,0 +1,1 @@
+R-01 device run attempt 2: Stage B 3/3, Stage C 4/4, Stage D 3/3 passed; Stage E aborted before any op due script UnboundLocalError inserting start_rt tuple before start_rt assignment. No Stage E data traffic occurred; route restored 2/5/2. Script validation fix only; rerun required.

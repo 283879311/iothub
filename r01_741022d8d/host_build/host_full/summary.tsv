@@ -1,0 +1,23 @@
+01	0	make -C tests/token_store run
+02	0	make -C tests/token_store audit
+03	0	make -C tests/cmd_context run
+04	0	make -C tests/mqtt_event_guard run
+05	0	make -C tests/data_pipe run routes
+06	0	make -C tests/uart_config run
+07	0	make -C tests/gateway run
+08	0	python3 tests/data_pipe/test_routes_contract.py
+09	0	python3 tests/uart_config/test_contract.py
+10	0	make -C tests/cmd_gpio run
+11	0	make -C tests/cmd_net_job run
+12	0	make -C tests/operation_host run
+13	0	make -C tests/operation_host falsify
+14	0	make -C tests/c15_hook run
+15	0	make -C tests/wifi_owner run
+16	0	make -C tests/cleanup_obligation run
+17	0	make -C tests/netcheck run
+18	0	make -C tests/config_validate run
+19	0	make -C tests/sta_dns_plan run
+20	0	make -C tests/ip_conflict run
+21	0	/home/tc/esp/workspace/iothub/.venv-bleak/bin/python tests/s6_gate/test_gate.py
+22	0	python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd.c
+23	0	/home/tc/esp/workspace/iothub/.venv-bleak/bin/python tools/ble_p0/check_v1_only.py

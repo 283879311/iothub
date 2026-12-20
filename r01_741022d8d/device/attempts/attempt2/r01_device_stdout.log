@@ -1,0 +1,14 @@
+STAGE_B ok True snaps 3 core {'rx_sequence': 55, 'tx_sequence': 11, 'last_bytes_sent': 5, 'last_send_at_ms': 162405, 'last_tx_encoding': 'hex', 'last_tx_preview': '\\x00\\xFF\\x0D\\x0A\\x5C'}
+STAGE_C size 1 ok True ble 1 fd None rxdelta 1 txdelta 0
+STAGE_C size 64 ok True ble 64 fd None rxdelta 1 txdelta 0
+STAGE_C size 600 ok True ble 600 fd None rxdelta 7 txdelta 0
+STAGE_C size 4096 ok True ble 4096 fd None rxdelta 47 txdelta 0
+STAGE_D forward64 ok True uart 64 fd None txdelta 1 preview_ok True
+STAGE_D send text ok True uart 3 fd None sent 3 txdelta 1 prev_ok True
+STAGE_D send hex ok True uart 5 fd None sent 5 txdelta 1 prev_ok True
+EXCEPTION E UnboundLocalError: cannot access local variable 'start_rt' where it is not associated with a value
+Traceback (most recent call last):
+  File "/tmp/dp07-r01-device-20261221/r01_runtime_verify.py", line 323, in main
+    if rt_tuple(start_rt) is not None: allowed_tuples.add(rt_tuple(start_rt))
+                ^^^^^^^^
+UnboundLocalError: cannot access local variable 'start_rt' where it is not associated with a value

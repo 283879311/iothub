@@ -1,0 +1,47 @@
+{
+ "event": "stageE_op",
+ "index": 6,
+ "name": "F3",
+ "kind": "forward",
+ "encoding": "plain",
+ "payload_len": 80,
+ "payload_sha256": "fdf92186313064807e19b67ead68d98eb7cd086d1008d1a3eef32f0d36c975db",
+ "expected_preview": "\\x00\\xFF\\x0D\\x0AE|F3|\\x00\\xFF\\x0D\\x0A\\x10\\x85Y\\xEA\\xF9\\xE5\\x90\\x01^\\x10\\x7FU\\x06-\\xFFD\\x16\\x0C\\xDF\\x83a\\x05?\\xEB\\xCA\\xEEF\\x83\\xC3>\\xF4\\x97^\\xBC\\xFA\\x81r\\xCBl\\x5C\\x8F\\x7Fr|\\x15h\\xC8Dg\\xE9\\x89t",
+ "before_core": {
+  "rx_sequence": 55,
+  "tx_sequence": 9,
+  "last_bytes_sent": 2,
+  "last_send_at_ms": 156774,
+  "last_tx_encoding": "text",
+  "last_tx_preview": "E3"
+ },
+ "after_core": {
+  "rx_sequence": 55,
+  "tx_sequence": 10,
+  "last_bytes_sent": 80,
+  "last_send_at_ms": 159164,
+  "last_tx_encoding": "plain",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0AE|F3|\\x00\\xFF\\x0D\\x0A\\x10\\x85Y\\xEA\\xF9\\xE5\\x90\\x01^\\x10\\x7FU\\x06-\\xFFD\\x16\\x0C\\xDF\\x83a\\x05?\\xEB\\xCA\\xEEF\\x83\\xC3>\\xF4\\x97^\\xBC\\xFA\\x81r\\xCBl\\x5C\\x8F\\x7Fr|\\x15h\\xC8Dg\\xE9\\x89t"
+ },
+ "result": {
+  "kind": "forward",
+  "sent_len": 80,
+  "resp_ok": true
+ },
+ "target_len": 80,
+ "target_sha256": "fdf92186313064807e19b67ead68d98eb7cd086d1008d1a3eef32f0d36c975db",
+ "target_compare": {
+  "a_len": 80,
+  "b_len": 80,
+  "length_equal": true,
+  "a_sha256": "fdf92186313064807e19b67ead68d98eb7cd086d1008d1a3eef32f0d36c975db",
+  "b_sha256": "fdf92186313064807e19b67ead68d98eb7cd086d1008d1a3eef32f0d36c975db",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "step_tx_expected": 10,
+ "step_ok": true
+}

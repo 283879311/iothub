@@ -1,0 +1,9 @@
+=== [3] make -C tests/cmd_context run ===
+make: 进入目录“/tmp/dp07-r01-20261221-src/tests/cmd_context”
+cc -I. -I../../main -std=c11 -O2 -g -Wall -Wextra -Werror -pthread -o cmd_context_test test_cmd_context.c ../../main/cmd_context.c
+./cmd_context_test
+cmd_context 单测 · cmd_context.c (DEPTH_MAX=2)
+
+结果:88 通过 / 0 失败
+make: 离开目录“/tmp/dp07-r01-20261221-src/tests/cmd_context”
+RC=0

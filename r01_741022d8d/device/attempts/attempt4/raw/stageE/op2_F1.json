@@ -1,0 +1,47 @@
+{
+ "event": "stageE_op",
+ "index": 2,
+ "name": "F1",
+ "kind": "forward",
+ "encoding": "plain",
+ "payload_len": 48,
+ "payload_sha256": "69572ab85b48ce79a4cf0d78267f0e92aebdcd1de76422a1e553988074783b92",
+ "expected_preview": "\\x00\\xFF\\x0D\\x0AE|F1|\\x00\\xFF\\x0D\\x0A\\xCDfd\\x5C\\xA1\\xC3}z%6z\\xC6U@-\\x85\\x82\\xE0#'!\\xFC\\x12DZ\\xAF\\xBA\\x04\\xBE\\xEA\\xF4f\\x0A\\x1E\\xFF",
+ "before_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 30,
+  "last_bytes_sent": 6,
+  "last_send_at_ms": 357425,
+  "last_tx_encoding": "text",
+  "last_tx_preview": "E-txt1"
+ },
+ "after_core": {
+  "rx_sequence": 220,
+  "tx_sequence": 31,
+  "last_bytes_sent": 48,
+  "last_send_at_ms": 359718,
+  "last_tx_encoding": "plain",
+  "last_tx_preview": "\\x00\\xFF\\x0D\\x0AE|F1|\\x00\\xFF\\x0D\\x0A\\xCDfd\\x5C\\xA1\\xC3}z%6z\\xC6U@-\\x85\\x82\\xE0#'!\\xFC\\x12DZ\\xAF\\xBA\\x04\\xBE\\xEA\\xF4f\\x0A\\x1E\\xFF"
+ },
+ "result": {
+  "kind": "forward",
+  "sent_len": 48,
+  "resp_ok": true
+ },
+ "target_len": 48,
+ "target_sha256": "69572ab85b48ce79a4cf0d78267f0e92aebdcd1de76422a1e553988074783b92",
+ "target_compare": {
+  "a_len": 48,
+  "b_len": 48,
+  "length_equal": true,
+  "a_sha256": "69572ab85b48ce79a4cf0d78267f0e92aebdcd1de76422a1e553988074783b92",
+  "b_sha256": "69572ab85b48ce79a4cf0d78267f0e92aebdcd1de76422a1e553988074783b92",
+  "first_diff": null,
+  "last_diff": null,
+  "diff_byte_count": 0,
+  "diff_intervals": []
+ },
+ "tail_len": 0,
+ "step_tx_expected": 31,
+ "step_ok": true
+}

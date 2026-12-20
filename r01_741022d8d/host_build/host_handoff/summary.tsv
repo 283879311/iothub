@@ -1,0 +1,6 @@
+01	0	make -C tests/gateway run
+02	0	make -C tests/uart_config run
+03	0	make -C tests/data_pipe run routes
+04	0	python3 tests/uart_config/test_contract.py
+05	0	python3 tests/data_pipe/test_routes_contract.py
+06	0	python3 tools/ble_p0/check_v1_only.py
