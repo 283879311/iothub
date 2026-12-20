@@ -31,6 +31,7 @@ int uart_read_bytes(int p, void *buf, uint32_t n, uint32_t ticks)
 { (void)p; (void)buf; (void)n; (void)ticks; abort(); }
 esp_err_t uart_get_buffered_data_len(int p, size_t *n)
 { assert(p == UART_PORT); *n = 0; return ESP_OK; }
+void data_pipe_set_uart_busy_ms(uint32_t ms) { assert(ms); }
 void data_pipe_set_uart_rx_cutover(void (*cutover)(void)) { assert(cutover); }
 data_pipe_input_t data_pipe_input_snapshot(data_port_t p)
 { assert(p == DATA_PORT_UART1); return (data_pipe_input_t){0}; }

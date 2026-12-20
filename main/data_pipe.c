@@ -65,6 +65,7 @@ typedef struct {
 
 /* 唯一出站任务同步调用 UART 回调，拿到 UART 锁后可再检查一次。 */
 static dispatch_t s_uart_dispatch;
+static TickType_t s_uart_busy_ticks = pdMS_TO_TICKS(DATA_PIPE_BUSY_MS);
 static void (*s_uart_rx_cutover)(void);
 
 static void record_depth_locked(data_port_t port)
@@ -325,6 +326,7 @@ static void dispatch_block(pending_t *block)
             return;
         }
         if (dst == DATA_PORT_UART1) s_uart_dispatch = *route;
+        TickType_t limit = dst == DATA_PORT_UART1 ? s_uart_busy_ticks : pdMS_TO_TICKS(DATA_PIPE_BUSY_MS);
         data_pipe_port_t p = s_ports[dst];
         portEXIT_CRITICAL(&s_lock);
 
@@ -335,7 +337,6 @@ static void dispatch_block(pending_t *block)
         size_t sent = p.write ? p.write(block->data, block->len, p.ctx) : 0;
         bool busy = sent == DATA_PIPE_WRITE_BUSY;
         if (busy) {
-            TickType_t limit = pdMS_TO_TICKS(DATA_PIPE_BUSY_MS);
             if (xTaskGetTickCount() - block->since < limit) continue;
             sent = 0;
         }
@@ -422,6 +423,15 @@ bool data_pipe_port_registered(data_port_t port)
     bool ok = (unsigned)port < DATA_PORT_MAX && s_ports[port].write != NULL;
     portEXIT_CRITICAL(&s_lock);
     return ok;
+}
+
+void data_pipe_set_uart_busy_ms(uint32_t ms)
+{
+    if (ms < DATA_PIPE_BUSY_MS) ms = DATA_PIPE_BUSY_MS;
+    TickType_t ticks = pdMS_TO_TICKS(ms);
+    portENTER_CRITICAL(&s_lock);
+    s_uart_busy_ticks = ticks;
+    portEXIT_CRITICAL(&s_lock);
 }
 
 void data_pipe_set_uart_rx_cutover(void (*cutover)(void))

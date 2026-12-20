@@ -16,7 +16,9 @@ typedef struct { size_t n; uint8_t buf[8192]; } stream_t;
 static stream_t output[3];
 static TaskFunction_t rx_task, pipe_task;
 static pthread_mutex_t serial = PTHREAD_MUTEX_INITIALIZER;
+static bool mqtt_lock_busy;
 static size_t tx_space = 2048, tx_drain;
+static bool paced_uart;
 static unsigned tx_short, waits;
 static void (*on_wait)(void);
 static TickType_t ticks;
@@ -42,6 +44,15 @@ static pthread_mutex_t wake_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
 static bool run_worker;
 static unsigned pending;
+static bool sender_pending;
+static void service_sender(void);
+static void advance_tick(void)
+{
+    ticks++;
+    assert(++waits < 500000);
+    tx_space += tx_drain;
+    if (on_wait) on_wait();
+}
 
 BaseType_t xTaskCreate(TaskFunction_t fn, const char *name, uint32_t stack, void *arg,
                        UBaseType_t prio, TaskHandle_t *out)
@@ -60,6 +71,10 @@ BaseType_t xTaskCreate(TaskFunction_t fn, const char *name, uint32_t stack, void
 }
 void xTaskNotifyGive(TaskHandle_t task)
 {
+    if (task == &sender_pending) {
+        sender_pending = true;
+        return;
+    }
     assert(task == &pipe_task);
     pthread_mutex_lock(&wake_lock);
     pending++;
@@ -69,11 +84,10 @@ void xTaskNotifyGive(TaskHandle_t task)
 uint32_t ulTaskNotifyTake(BaseType_t clear, TickType_t wait)
 {
     assert(clear && wait);
+    service_sender();
     if (wait != portMAX_DELAY) {
-        ticks += wait;
-        assert(++waits < 50000);
-        tx_space += tx_drain;
-        if (on_wait) on_wait();
+        assert(wait == 1);
+        advance_tick();
         return 0;
     }
     pthread_mutex_lock(&wake_lock);
@@ -81,7 +95,13 @@ uint32_t ulTaskNotifyTake(BaseType_t clear, TickType_t wait)
     unsigned count = pending;
     pending = 0;
     pthread_mutex_unlock(&wake_lock);
-    if (!count) pthread_exit(NULL);
+    if (!count) {
+        while (sender_pending) {
+            advance_tick();
+            service_sender();
+        }
+        pthread_exit(NULL);
+    }
     return count;
 }
 void vTaskDelay(TickType_t delay)
@@ -95,7 +115,13 @@ app_mem_level_t app_mem_level(void) { return APP_MEM_NORMAL; }
 SemaphoreHandle_t xSemaphoreCreateRecursiveMutexStatic(StaticSemaphore_t *p)
 { (void)p; return &serial; }
 int xSemaphoreTakeRecursive(SemaphoreHandle_t m, TickType_t t)
-{ (void)t; return !pthread_mutex_lock(m); }
+{
+    if (m == &mqtt_lock_busy) {
+        assert(t == 0);
+        return !mqtt_lock_busy;
+    }
+    return !pthread_mutex_lock(m);
+}
 int xSemaphoreGiveRecursive(SemaphoreHandle_t m)
 {
     int ok = !pthread_mutex_unlock(m);
@@ -139,7 +165,7 @@ int uart_write_bytes(int port, const void *data, size_t n)
 {
     assert(port == UART_PORT && n <= tx_space);
     if (tx_short && n > tx_short) n = tx_short;
-    if (tx_drain) tx_space -= n;
+    if (tx_drain || paced_uart) tx_space -= n;
     capture(UART, data, n);
     return (int)n;
 }
@@ -153,7 +179,8 @@ typedef struct {
     int topic_len, data_len, current_data_offset, total_data_len, msg_id;
     bool retain;
 } event_t, *esp_mqtt_event_handle_t;
-static struct { bool connected; void *client; } s_mqtt = {true, &s_mqtt};
+static struct { bool connected; void *client; SemaphoreHandle_t lock; }
+    s_mqtt = {true, &s_mqtt, &mqtt_lock_busy};
 static bool tb;
 static int outbox, enqueue_error;
 static bool charge_outbox;
@@ -186,6 +213,13 @@ static int mbedtls_base64_decode(unsigned char *dst, size_t cap, size_t *len,
 }
 static int esp_mqtt_client_enqueue(void *, const char *, const char *, int, int, int, bool);
 #include "transport.inc"
+
+/* Model the dedicated sender at yield points. The blocking SDK case runs it
+ * on a separate pthread, with the release controlled by the pipe worker. */
+static void service_sender(void)
+{
+    if (sender_pending) sender_pending = app_mqtt_dp_flush(false) == DP_BUSY;
+}
 
 static bool hold_send, in_send, release_send;
 static pthread_mutex_t barrier = PTHREAD_MUTEX_INITIALIZER;

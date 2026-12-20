@@ -111,29 +111,32 @@ static void enqueue_boundaries(void)
     assert(enqueue_calls - calls == 1);
     expect(MQTT, NULL, 0);
 
-    assert(app_mqtt_dataplane_write(burst, 224, NULL) == 224);
+    assert(app_mqtt_dataplane_write(burst, 224, s_dp_sender) == 224);
     outbox = APP_MQTT_DP_OUTBOX_LIMIT + 1;
-    assert(app_mqtt_dp_flush());
+    assert(app_mqtt_dp_flush(true) == DP_BUSY);
     expect(MQTT, NULL, 0);
     outbox = 0;
-    assert(app_mqtt_dp_flush() && app_mqtt_dp_flush());
+    assert(app_mqtt_dp_flush(true) == DP_SENT && app_mqtt_dp_flush(true) == DP_SENT);
     expect(MQTT, burst, 224);
     clear_output();
-    assert(app_mqtt_dataplane_write(burst, 20, NULL) == 20);
+    assert(app_mqtt_dataplane_write(burst, 20, s_dp_sender) == 20);
     atomic_fetch_add(&s_dp_session, 1);
     feed(UART, 20);
     drain();
     expect(MQTT, payload[UART], 20);
     clear_output();
     unsigned failed = s_dp_flush_fail_bytes;
-    assert(app_mqtt_dataplane_write(burst, 120, NULL) == 120);
+    assert(app_mqtt_dataplane_write(burst, 120, s_dp_sender) == 120);
     outbox = APP_MQTT_DP_OUTBOX_LIMIT + 1;
-    for (unsigned i = 0; i < DATA_PIPE_BUSY_MS / APP_MQTT_DP_FLUSH_PERIOD_MS; ++i)
-        assert(app_mqtt_dp_flush());
-    assert(!app_mqtt_dp_flush());
+    ticks = UINT32_MAX - 10;
+    assert(app_mqtt_dp_flush(true) == DP_BUSY);
+    ticks += pdMS_TO_TICKS(DATA_PIPE_BUSY_MS) - 1;
+    assert(app_mqtt_dp_flush(true) == DP_BUSY);
+    ticks++;
+    assert(app_mqtt_dp_flush(true) == DP_FAILED);
     assert(s_dp_flush_fail_bytes - failed == 120);
     outbox = 0;
-    assert(app_mqtt_dp_flush());
+    assert(app_mqtt_dp_flush(true) == DP_SENT);
     expect(MQTT, NULL, 0);
     puts("PASS -2 rollback, terminal failure, timer pressure and reconnect");
 }
@@ -183,7 +186,7 @@ static void flush_overlap(void)
     /* Baseline accepted only 276 of these 296 bytes while the timer was busy. */
     routes(4, 0, 0);
     clear_output();
-    assert(app_mqtt_dataplane_write(burst, 20, NULL) == 20);
+    assert(app_mqtt_dataplane_write(burst, 20, s_dp_sender) == 20);
     hold_timer();
     assert(data_pipe_feed(UART, burst + 20, 256));
     assert(data_pipe_feed(UART, burst + 276, 20));
@@ -214,7 +217,7 @@ static void recover_one_destination(void)
         else outbox = 0;
         return;
     }
-    expect(UART, burst, uart_first ? 256 : 0);
+    expect(UART, burst, uart_first ? 384 : 0);
     expect(MQTT, burst, uart_first ? 0 : 256);
     if (ticks - busy_start == 10) {
         tx_space = 2048;
@@ -242,4 +245,111 @@ static void staggered_fanout(void)
         expect(BLE, NULL, 0);
     }
     puts("PASS simultaneous UART/MQTT pressure, both recovery orders, no duplicate fan-out");
+}
+
+/* DP-07B: freeze the sender inside SDK enqueue. The data_pipe pthread must
+ * complete both ready legs before the test will release that SDK call. */
+static void release_sdk_after_local_io(void)
+{
+    expect(UART, payload[BLE], 128);
+    expect(BLE, payload[UART], 256);
+    expect(MQTT, NULL, 0);
+    finish_timer();
+}
+
+static void sdk_stall(void)
+{
+    routes(6, 1, 0);
+    clear_output();
+    unsigned calls = enqueue_calls;
+    mqtt_lock_busy = true;
+    assert(app_mqtt_dataplane_write(burst, 256, s_dp_sender) == DATA_PIPE_WRITE_BUSY);
+    mqtt_lock_busy = false;
+    assert(app_mqtt_dataplane_write(burst, 256, s_dp_sender) == 256);
+    assert(enqueue_calls == calls && sender_pending);
+    sender_pending = false;
+    hold_timer();
+    on_wait = release_sdk_after_local_io;
+    feed(UART, 256);
+    feed(BLE, 128);
+    drain();
+    assert(!on_wait && enqueue_calls == calls + 2);
+    expect(UART, payload[BLE], 128);
+    expect(BLE, payload[UART], 256);
+    assert(output[MQTT].n == 512 && !memcmp(output[MQTT].buf, burst, 256));
+    assert(!memcmp(output[MQTT].buf + 256, payload[UART], 256));
+
+    /* Reconnect before processing a full packet plus its suffix. */
+    clear_output();
+    assert(app_mqtt_dataplane_write(burst, 224, s_dp_sender) == 224);
+    assert(app_mqtt_dataplane_write(burst + 224, 256, s_dp_sender) == 256);
+    unsigned failed = s_dp_flush_fail_bytes;
+    atomic_fetch_add(&s_dp_session, 1);
+    service_sender();
+    assert(s_dp_flush_fail_bytes - failed == 480 && !sender_pending);
+    expect(MQTT, NULL, 0);
+    assert(app_mqtt_dataplane_write(burst, 20, s_dp_sender) == 20);
+    assert(app_mqtt_dp_flush(false) == DP_SENT); /* late wake must not flush new tail */
+    expect(MQTT, NULL, 0);
+    assert(app_mqtt_dp_flush(true) == DP_SENT);
+    expect(MQTT, burst, 20);
+    puts("PASS DP-07B SDK stall, local bidirectional progress and session change");
+}
+
+static TickType_t wire_ticks, last_release;
+
+static void drain_uart_item(void)
+{
+    if (ticks - last_release >= wire_ticks) {
+        last_release = ticks;
+        tx_space += 256;
+    }
+}
+
+static void slow_uart(void)
+{
+    routes(0, 0, 1);
+    const unsigned baud[] = {300, 1200, 2400};
+    for (unsigned i = 0; i < sizeof(baud)/sizeof(baud[0]); ++i) {
+        s_config.uart_baudrate = baud[i];
+        s_config.uart_parity_mode = UART_PARITY_DISABLE;
+        s_config.uart_stop_bits = 1;
+        assert(app_uart_apply_config() == ESP_OK);
+        clear_output();
+        tx_space = 2048;
+        paced_uart = true;
+        ticks = last_release = UINT32_MAX - 100;
+        wire_ticks = pdMS_TO_TICKS((256u * 10 * 1000 + baud[i] - 1) / baud[i]);
+        on_wait = drain_uart_item;
+        data_pipe_stats_t a, b;
+        data_pipe_get_stats(&a);
+        publish(s_data_down_topic, burst, sizeof(burst));
+        drain();
+        data_pipe_get_stats(&b);
+        assert(b.busy_timeout[UART] == a.busy_timeout[UART] && b.dropped[UART] == a.dropped[UART]);
+        expect(UART, burst, sizeof(burst));
+        on_wait = NULL;
+        paced_uart = false;
+    }
+    /* A short tail may still have to wait for a full preceding 8E2 block.
+     * Check the actual finite deadline and restore the standard 2 s budget. */
+    for (int slow = 1; slow >= 0; --slow) {
+        s_config.uart_baudrate = slow ? 300 : 115200;
+        s_config.uart_parity_mode = slow ? UART_PARITY_EVEN : UART_PARITY_DISABLE;
+        s_config.uart_stop_bits = slow ? 2 : 1;
+        assert(app_uart_apply_config() == ESP_OK);
+        clear_output();
+        tx_space = 0;
+        busy_start = ticks;
+        data_pipe_stats_t a, b;
+        data_pipe_get_stats(&a);
+        feed(MQTT, 20);
+        drain();
+        data_pipe_get_stats(&b);
+        assert(ticks - busy_start == pdMS_TO_TICKS(slow ? 20730 : 2000));
+        assert(b.busy_timeout[UART] - a.busy_timeout[UART] == 20);
+        expect(UART, NULL, 0);
+    }
+    tx_space = 2048;
+    puts("PASS DP-07B 300/1200/2400 baud 4096 B, 8E2 deadline and 115200 restore");
 }

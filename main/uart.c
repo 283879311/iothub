@@ -439,6 +439,16 @@ void app_uart_reset_runtime_state(void)
     app_uart_set_apply_error("");
 }
 
+/* TX ring 按整项归还空间。即使本次是短尾，也可能要等前面的整块
+ * 发完。预留两块线速时间和调度余量，正常速率沿用管道的 2 秒下限。 */
+static uint32_t app_uart_busy_ms(app_uart_params_t frame)
+{
+    if (!frame.baudrate) return DATA_PIPE_BUSY_MS;
+    unsigned bits = 1u + frame.data_bits + frame.stop_bits + (frame.parity != UART_PARITY_DISABLE);
+    uint64_t wire = 2ULL * DATA_PIPE_CHUNK_MAX * bits * 1000u;
+    return (uint32_t)((wire + frame.baudrate - 1) / frame.baudrate) + 250u;
+}
+
 static esp_err_t app_uart_apply_config_values(uint32_t baudrate, uint8_t data_bits,
                                               uart_parity_t parity, uint8_t stop_bits)
 {
@@ -512,6 +522,13 @@ static esp_err_t app_uart_apply_config_values(uint32_t baudrate, uint8_t data_bi
         }
 
         s_uart.driver_installed = true;
+        app_uart_params_t active;
+        if (!read_driver_params(&active) || !active.baudrate) {
+            active = (app_uart_params_t){
+                .baudrate = baudrate, .data_bits = data_bits, .parity = parity, .stop_bits = stop_bits,
+            };
+        }
+        data_pipe_set_uart_busy_ms(app_uart_busy_ms(active));
         app_uart_set_apply_error("");
         uart_flush_input(UART_PORT);
         s_old_bytes = 0;

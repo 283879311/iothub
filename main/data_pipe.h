@@ -75,6 +75,8 @@ typedef struct {
 void data_pipe_get_routes(data_pipe_routes_t *out);
 bool data_pipe_uart_command_allowed(void);
 bool data_pipe_uart_dispatch_current(void);
+/* 驱动安装后更新 UART1 目的端单块预算，其他端口仍使用 DATA_PIPE_BUSY_MS。 */
+void data_pipe_set_uart_busy_ms(uint32_t ms);
 /* 启动期注册。仅在 UART1 有效路由变化后，在管道临界区外通知单读者模块。 */
 void data_pipe_set_uart_rx_cutover(void (*cutover)(void));
 

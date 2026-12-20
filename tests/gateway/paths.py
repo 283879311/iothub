@@ -16,7 +16,7 @@ emit(ble, "#define NUS_NOTIFY_CHUNK_CAP", "\n")
 emit(ble, "void app_ble_gatts_nimble_on_subscribe(", "void app_ble_gatts_nimble_on_mtu(")
 emit(ble, "static bool ble_data_should_yield(", "bool app_ble_gatts_connected(")
 emit(mqtt, "static char s_data_up_topic", "static void app_mqtt_build_data_topics")
-emit(mqtt, "#define APP_MQTT_DP_AGG_BYTES", "static void app_mqtt_dp_flush_task(")
+emit(mqtt, "static bool app_mqtt_dp_try_online(", "static void app_mqtt_dp_flush_task(")
 emit(mqtt, "static void app_mqtt_apply_shared_attrs(", "static void app_mqtt_republish_boost_task(")
 emit(mqtt, "static app_mqtt_rx_t s_rx;", "static void app_mqtt_event_handler(")
 for event in ("CONNECTED", "DISCONNECTED"):

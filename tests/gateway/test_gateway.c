@@ -17,7 +17,8 @@ static void begin(void)
     assert(data_pipe_init() == ESP_OK);
     assert(app_ble_dataplane_start() == ESP_OK);
     assert(data_pipe_register_port(UART, app_uart_dataplane_write, NULL) == ESP_OK);
-    assert(data_pipe_register_port(MQTT, app_mqtt_dataplane_write, NULL) == ESP_OK);
+    s_dp_sender = &sender_pending;
+    assert(data_pipe_register_port(MQTT, app_mqtt_dataplane_write, s_dp_sender) == ESP_OK);
     data_pipe_set_enabled(true);
 }
 
@@ -33,7 +34,7 @@ static void drain(void)
     pthread_t worker;
     assert(!pthread_create(&worker, NULL, consume, NULL));
     assert(!pthread_join(worker, NULL));
-    assert(app_mqtt_dp_flush());
+    assert(app_mqtt_dp_flush(true) == DP_SENT);
 }
 static void clear_output(void)
 {
@@ -159,7 +160,7 @@ static void matrix(void)
 static void *timer(void *arg)
 {
     (void)arg;
-    assert(app_mqtt_dp_flush());
+    assert(app_mqtt_dp_flush(true) == DP_SENT);
     return NULL;
 }
 static void partial_notify(void)
@@ -286,15 +287,18 @@ static void congestion(void)
     routes(6, 1, 0);
     clear_output();
     tx_space = 0;
+    unsigned failed = s_dp_flush_fail_bytes;
     outbox = APP_MQTT_DP_OUTBOX_LIMIT+1;
     feed(BLE, 20);
     feed(UART, 256);
     drain();
     data_pipe_get_stats(&a);
     assert(a.busy_timeout[UART]-b.busy_timeout[UART] == 20);
-    assert(a.busy_timeout[MQTT]-b.busy_timeout[MQTT] == 256);
+    /* Local handoff succeeded. Only the asynchronous sender times out. */
+    assert(a.busy_timeout[MQTT] == b.busy_timeout[MQTT]);
+    assert(a.tx[MQTT] - b.tx[MQTT] == 256 && s_dp_flush_fail_bytes - failed == 256);
     assert(a.dropped[UART]-b.dropped[UART] == 20);
-    assert(a.dropped[MQTT]-b.dropped[MQTT] == 256);
+    assert(a.dropped[MQTT] == b.dropped[MQTT]);
     expect(UART, NULL, 0);
     expect(MQTT, NULL, 0);
     expect(BLE, payload[UART], 256);
@@ -348,7 +352,7 @@ static void concurrent(void)
         pthread_cond_signal(&wake);
         pthread_mutex_unlock(&wake_lock);
         assert(!pthread_join(worker, NULL));
-        assert(app_mqtt_dp_flush());
+        assert(app_mqtt_dp_flush(true) == DP_SENT);
         for (int src = 0; src < 3; src++) expect((src+step)%3, payload[src], 600);
     }
     assert(!pthread_barrier_destroy(&go));
@@ -491,6 +495,8 @@ int main(void)
     uart_short_reads();
     mqtt_input_cutover();
     uart_input_cutover();
+    sdk_stall();
+    slow_uart();
     held_route();
     staggered_fanout();
     enqueue_boundaries();
