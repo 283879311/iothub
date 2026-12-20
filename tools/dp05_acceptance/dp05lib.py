@@ -40,6 +40,8 @@ class BleClient:
         self.token = None
         self.data_buf = bytearray()
         self.data_notifications = []
+        self.data_log = []
+        self.subscription_generation = 1
         self.last_cmd_time = 0.0
 
     @classmethod
@@ -110,6 +112,7 @@ class BleClient:
     def _on_data(self, _c, data):
         b = bytes(data)
         self.data_notifications.append(b)
+        self.data_log.append({'t': time.time(), 'len': len(b), 'data': b, 'sub_gen': self.subscription_generation})
         self.data_buf.extend(b)
 
     def clear_data(self):
@@ -121,6 +124,12 @@ class BleClient:
         self.data_buf.clear()
         self.data_notifications.clear()
         return b
+
+    def data_log_mark(self):
+        return len(self.data_log)
+
+    def data_log_since(self, idx):
+        return list(self.data_log[idx:])
 
     async def wait_data(self, n, timeout=3.0, settle=0.05):
         deadline = time.time() + timeout

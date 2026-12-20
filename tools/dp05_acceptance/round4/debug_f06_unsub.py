@@ -1,0 +1,42 @@
+import asyncio,sys,json,time
+sys.path.insert(0,'/tmp/dp06a-r4')
+from r3lib import *
+EV=Evidence('/tmp/dp06a-r4/evidence/debug_f06_unsub.jsonl',reset=True)
+async def main():
+    uart=Uart(env('IOTHUB_UART_PORT','/dev/ttyUSB1')); uart.configure(115200,8,'none',1)
+    pc=MqttPc(env('IOTHUB_CUSTOM_HOST'),int(env('IOTHUB_CUSTOM_PORT','1883')),name='dbgf06'); pc.connect(8); pc.subscribe(UP_TOPIC,1,5)
+    c=await open_session(); await c.login(); await set_routes(c,0,0,2,EV,'DBG_F06_route')
+    p=make_payload(4096,'R4DBG|F06UNSUB|',seed='r4dbgf06')
+    c.clear_data(); lm=c.data_log_mark(); mark=pc.mark(); t0=time.time()
+    pc.publish(DOWN_TOPIC,p,qos=1,timeout=5)
+    while time.time()-t0<2 and len(c.data_buf)<256: await asyncio.sleep(0.001)
+    pre=bytes(c.data_buf); print('pre_len',len(pre),'t',round(time.time()-t0,3),'prefix?',p.startswith(pre))
+    t_stop0=time.time(); await c.cli.stop_notify(DATA_TX); c.subscription_generation+=1; t_stop1=time.time()
+    print('stop_notify_done_s',round(t_stop1-t_stop0,3),'buf_at_stop',len(c.data_buf))
+    await asyncio.sleep(0.8)
+    during=c.take_data(); t_during=time.time()
+    print('during_len',len(during),'since_stop',round(t_during-t_stop0,3),'prefix?',p.startswith(during))
+    c.clear_data(); lm2=c.data_log_mark(); t_start0=time.time()
+    await c.cli.start_notify(DATA_TX,c._on_data); c.subscription_generation+=1; t_start1=time.time()
+    print('start_notify_done_s',round(t_start1-t_start0,3))
+    await asyncio.sleep(0.5)
+    old=c.take_data(); t_old=time.time()
+    print('old_after_resub_len',len(old),'since_start',round(t_old-t_start0,3))
+    # compare old to p segments
+    off=p.find(old[:64]) if old else None
+    print('old_first64_offset_in_p',off,'old_is_subseq', (old in p) if old else None,'old_is_prefix',p.startswith(old) if old else None)
+    # notification log entries
+    logs=c.data_log_since(lm2)
+    print('logs_after_resub_mark',[(round(x['t']-t_start0,3),x['len']) for x in logs])
+    open('/tmp/dp06a-r4/evidence/debug_f06_old.bin','wb').write(old)
+    open('/tmp/dp06a-r4/evidence/debug_f06_pre.bin','wb').write(pre)
+    open('/tmp/dp06a-r4/evidence/debug_f06_during.bin','wb').write(during)
+    open('/tmp/dp06a-r4/evidence/debug_f06_sent.bin','wb').write(p)
+    p2=make_payload(128,'R4DBG|F06UNSUBNEW|',seed='r4dbgf06new')
+    pc.publish(DOWN_TOPIC,p2,qos=1,timeout=5)
+    dl=time.time()+3
+    while time.time()<dl and len(c.data_buf)<128: await asyncio.sleep(0.001)
+    await asyncio.sleep(0.2); got=c.take_data()
+    print('new_len',len(got),'new_ok',got==p2,'tail',len(got)-128)
+    await set_routes(c,2,5,2,EV,'DBG_F06_restore'); await c.close(); uart.close(); pc.close()
+asyncio.run(main())
