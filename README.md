@@ -26,6 +26,7 @@ Web/HTTP 与 Classic Bluetooth/SPP 的移除是面向有限 RAM/heap 的产品�
 - **配置管理**：`config.get`、`config.set`；读取按 domain 过滤并脱敏。写入走配置应用/事务路径，不由 BLE 或 MQTT 传输代码直接写 NVS。
 - **GPIO 控制**：`io.get`、`io.set`、`led.set/toggle`、`relay.set/toggle`。触摸输入事件复用同一设备控制逻辑；引脚默认值来自 Kconfig。
 - **网络管理**：`network.status`、`network.scan`、`network.profile.list/delete`、`network.reconnect`、`network.tryconnect/apply/cancel`、`operation.get`。扫描、profile 管理和手动重连为 BLE 本地管理能力；MQTT 的 tryconnect/apply/cancel 受 `APP_CMD_MQTT_NET_TXN_ENABLE` 控制。当前源码头文件默认值为 `1`，因此默认策略允许 MQTT 网络事务，但只能操作 MQTT 自身拥有的 operation；实际镜像仍须核对编译宏/构建变体及设备回归证据。
+- **三通道路由** 支持上位机通过 BLE CMD 或 MQTT RPC 设置 UART1、BLE 和 MQTT 的转发方向。路由单独修改无需重启。用 `config.get` 显式查询 `datapipe` 可对照保存值、生效值、回环和独占状态。
 - **UART1** 支持通过 BLE CMD 和 MQTT RPC 设置波特率、数据位、校验位和停止位。参数改变并保存后整机重启。`config.get` 读取保存值，`uart.runtime.active` 读取驱动值。工业数据由单一 RX 任务读取，命令直写 `uart.send` 仅限 BLE 并遵守路由独占规则。
 - **链路诊断**：`data.loopback` 用于 BLE 数据通道诊断，不是 MQTT 远程控制功能。
 - **恢复出厂**：BOOT(GPIO0) 长按触发本地恢复流程；现场恢复能力不依赖 Web 门户。
@@ -157,6 +158,7 @@ GPIO 默认值由 `main/Kconfig.projbuild` 配置并写入 `sdkconfig`：继电�
 
 - **架构**：[BLE](docs/architecture/BLE_架构与验收总览.md) · [CMD](docs/architecture/CMD共享命令架构与权限边界.md) · [MQTT](docs/architecture/MQTT_架构与验收总览.md) · [Wi-Fi](docs/architecture/WIFI-OP-RESOURCE-RACE_主文档.md) · [OTA](docs/architecture/OTA_架构与验收总览.md)
 - **协议**：[BLE v1 命令协议](docs/protocol/BLE命令协议规范.md) · [微信小程序交互参考](docs/protocol/BLE微信小程序交互协议_T4_2026-10-24.md)
+- **三通道网关** [设计与推进计划](docs/design/data-pipe-plan-20261219.md) · [六轮真机验收报告](docs/reports/DP05_三通道数据网关真机功能验收报告_2026-12-19.md)
 - **验证与待办**：[CMD 台账](docs/status/CMD任务台账.md) · [S6 现场验收状态](docs/status/S6现场验收总览.md)
 - **设备报告**：[R-NET（历史）](docs/archive/2026-11/R-NET设备验收报告_2026-11-07.md) · [S6 阶段 A](docs/reports/S6阶段A回归结果_R1R2R3R5_2026-11-15.md)
 - **文档基线**：[固件 1.3 文档基线](docs/baseline/固件1.3文档基线_2026-11-18.md)
