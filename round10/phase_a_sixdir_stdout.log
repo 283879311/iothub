@@ -1,0 +1,20 @@
+A u2b R 0 ok True got 4096 fd None reached 1.267309402988758 notifs 32 up_msgs 0 extra 0 0 0
+A u2b R 1 ok False got 4096 fd 360 reached 1.4410579460090958 notifs 32 up_msgs 0 extra 0 0 0
+Traceback (most recent call last):
+  File "/tmp/dp07c-20261220/round10_stageA_sixdir.py", line 142, in <module>
+    asyncio.run(main())
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/tmp/dp07c-20261220/round10_stageA_sixdir.py", line 133, in main
+    res.append(await run_direction(c,uart,pc,label,src,dst,route,3))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp07c-20261220/round10_stageA_sixdir.py", line 118, in run_direction
+    raise RuntimeError(f'Stage A failed {label} round {r}')
+RuntimeError: Stage A failed u2b round 1

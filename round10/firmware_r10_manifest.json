@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07C 第十轮",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-c0c212ba-dirty",
+ "build_sha": "9a7f2504c",
+ "source_integration_head": "0ca91282d0c33198fa04289a83f38df379b4478d",
+ "source_product_commit": "da134461",
+ "image_reuse": "按 DP-07C 任务书优先复用第九轮部署镜像 1.3-c0c212ba-dirty / 9a7f2504c；本轮未重建、未重烧；round9 构建/Host 记录沿用 commit cd441998/round9 与脚本 29066530（任务书注明交接点与第九轮构建目录225个相关文件一致）。",
+ "build_identity_from_round9": {
+  "bin_size": 1184336,
+  "bin_sha256": "dc9d6f1222db3c5ed1b746148b99241eee684d3c440b2df6f9ad25e86d76b525",
+  "elf_sha256": "9a7f2504ca49fdcf2428be2d26e026b6de9d329fee9f9462508dbae9a7bdfe6b",
+  "version": "1.3-c0c212ba-dirty",
+  "compile_time": "Dec 20 2026 19:38:59"
+ },
+ "round10_baseline_ok": true,
+ "round10_new_build": false,
+ "round10_flash": false
+}
