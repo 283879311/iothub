@@ -53,7 +53,7 @@
 
 ## 设备报告与原始证据
 
-- [DP-05 三通道数据网关真机功能验收报告（2026-12-19）](reports/DP05_三通道数据网关真机功能验收报告_2026-12-19.md)：第一轮 C8E4 / `1.3-bab82b4e-dirty`（`93bb8365f`）因缺 `e9c42d85` 阻断；第二轮部署 `1.3-ae607a1f`（`3eda2ed64`）：A 启动、C MQTT 改参、D 自定义/TB 共享属性+遥测、F02/F05/F07/F08、G 恢复通过；暴露 D1 UART TX 大消息丢块、D2 MQTT 聚合重叠丢块、D3 BLE 40s 连接参数超时；E01A 第 29 轮失败；TB v1 RPC 配置 `NOT_COVERED`；G 配置恢复与 10 分钟在线观察 PASS。
+- [DP-05 三通道数据网关真机功能验收报告（2026-12-19）](reports/DP05_三通道数据网关真机功能验收报告_2026-12-19.md)：第一轮 C8E4 / `1.3-bab82b4e-dirty`（`93bb8365f`）因缺 `e9c42d85` 阻断；第二轮部署 `1.3-ae607a1f`（`3eda2ed64`）：A 启动、C MQTT 改参、D 自定义/TB 共享属性+遥测、F02/F05/F07/F08、G 恢复通过；暴露 D1 UART TX 大消息丢块、D2 MQTT 聚合重叠丢块、D3 BLE 40s 连接参数超时；E01A 第 29 轮失败；TB v1 RPC 配置 `NOT_COVERED`；G 配置恢复与 10 分钟在线观察 PASS。**第三轮**（`1.3-ae607a1f-dirty` / `350f3752c`）：MQTT↔UART 4096 B（115200/9600）复测、D01、E01A/B 各 100 轮、F05/F06、E02、G 恢复与在线观察通过；暴露 D5 BLE 通知资源不足（MQTT→BLE 4096 失败、F01 PARTIAL/FAIL、管理命令间歇 GATT Insufficient Resource）。
 - [S6 阶段 A owner 回归结果](reports/S6阶段A回归结果_R1R2R3R5_2026-11-15.md)
 - [S6 阶段 A 烧录事故记录](reports/S6烧录事故记录_2026-11-15.md)
 - [CMD-02/15 联合验证执行记录](reports/CMD-02_15_执行记录_2026-11-16.md)：阶段 1/2 执行事实；阶段 3 见 2026-11-26 报告。
