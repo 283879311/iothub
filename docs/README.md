@@ -21,7 +21,7 @@
 
 ## 设计与审查依据
 
-- [UART1、BLE、MQTT 三路数据转发与推进计划](design/data-pipe-plan-20261219.md)（PENDING，2026-12-20）。涵盖 MQTT 分片、分源队列、串口发送、路由查询、三路联调、DP-06B 长连接验收及 DP-07 ThingsBoard 双向 RPC 接口与验收目标。进度见 [CMD 台账](status/CMD任务台账.md) 中的 DP 专项。
+- [UART1、BLE、MQTT 三路数据转发与推进计划](design/data-pipe-plan-20261219.md)（PENDING，2026-12-20）。涵盖 MQTT 分片、分源队列、串口发送、路由查询、三路联调、DP-06B 长连接验收、DP-07 ThingsBoard 双向 RPC 和 DP-07A 跨订阅、跨路由接收边界及 UART1 短读合并。进度见 [CMD 台账](status/CMD任务台账.md) 中的 DP 专项。
 - [代码模块重构建议（2026-12-13）](design/代码模块重构建议_2026-12-13.md)：基于 `main@c3f53713` 的只读静态审查；列出 Wi-Fi/CMD 优先拆分建议、MQTT 后续评估项及暂不重构模块，不构成代码实施授权。
 - [CMD-04 快照方案总纲](design/CMD/CMD-04_status快照方案_2026-11-14.md)
 - [CMD-04a operation_status 设计](design/CMD/CMD-04a_operation_status快照清单与判定表_2026-11-14.md)
@@ -53,7 +53,7 @@
 
 ## 设备报告与原始证据
 
-- [DP-05 三通道数据网关真机功能验收报告（六轮）](reports/DP05_三通道数据网关真机功能验收报告_2026-12-19.md)。第 16 节记录 C8E4 / `7c370682c` 的 ThingsBoard 双向 RPC 验收及 BIN 摘要勘误。D4 已关闭。第五轮 30 分钟 BLE 结果见第 15 节。F10 断电保持尚未覆盖。
+- [DP-05 三通道数据网关真机功能验收报告（八轮）](reports/DP05_三通道数据网关真机功能验收报告_2026-12-19.md)。第 18 节记录 DP-07A R2 复验通过和通知长度勘误，第 17 节保留首版串口入口溢出。第 16 节记录 C8E4 / `7c370682c` 的 ThingsBoard 双向 RPC 验收及 BIN 摘要勘误。D4 已关闭。第五轮 30 分钟 BLE 结果见第 15 节。F10 断电保持尚未覆盖。
 - [S6 阶段 A owner 回归结果](reports/S6阶段A回归结果_R1R2R3R5_2026-11-15.md)
 - [S6 阶段 A 烧录事故记录](reports/S6烧录事故记录_2026-11-15.md)
 - [CMD-02/15 联合验证执行记录](reports/CMD-02_15_执行记录_2026-11-16.md)：阶段 1/2 执行事实；阶段 3 见 2026-11-26 报告。
