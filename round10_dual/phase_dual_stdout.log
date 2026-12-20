@@ -1,0 +1,7 @@
+DUAL pair 1 r 0 ok True ble 4096 mqtt 4096 ble_fd None mqtt_fd None tailB 0 tailM 0 mqmsgs 16
+DUAL pair 1 r 1 ok True ble 4096 mqtt 4096 ble_fd None mqtt_fd None tailB 0 tailM 0 mqmsgs 16
+DUAL pair 2 r 0 ok True ble 4096 mqtt 4096 ble_fd None mqtt_fd None tailB 0 tailM 0 mqmsgs 16
+DUAL pair 2 r 1 ok True ble 4096 mqtt 4096 ble_fd None mqtt_fd None tailB 0 tailM 0 mqmsgs 16
+DUAL pair 3 r 0 ok True ble 4096 mqtt 4096 ble_fd None mqtt_fd None tailB 0 tailM 0 mqmsgs 16
+DUAL pair 3 r 1 ok True ble 4096 mqtt 4096 ble_fd None mqtt_fd None tailB 0 tailM 0 mqmsgs 16
+SUMMARY overall True pairs 3 rounds_ok 6 stats_ok True failed False delta {'0': {'rx': 24576, 'peak': 0, 'overrun': 0, 'tx': 0, 'drop': 0, 'busy_timeout': 0}, '1': {'rx': 0, 'peak': 0, 'overrun': 0, 'tx': 24576, 'drop': 0, 'busy_timeout': 0}, '2': {'rx': 0, 'peak': 0, 'overrun': 0, 'tx': 24576, 'drop': 0, 'busy_timeout': 0}, 'ble_tx': {'deferred': 40, 'partial': 3, 'resumed': 40}, 'puback': {'dp_enq_bytes': 24576, 'dp_fail_bytes': 0, 'pre_dev_ms': 3159412, 'post_dev_ms': 3207162}}

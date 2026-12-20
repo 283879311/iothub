@@ -1,0 +1,30 @@
+{
+ "bytes": 58232,
+ "lines": 1215,
+ "count_Guru": 0,
+ "count_WDT": 0,
+ "count_panic": 0,
+ "count_notify failed": 0,
+ "count_msys out of mbufs": 0,
+ "count_queue full": 0,
+ "count_ble cmd rate limited": 0,
+ "count_MQTT_EVENT_ERROR": 0,
+ "count_tcp_read": 0,
+ "count_assert": 0,
+ "data_notify_handle5_count": 192,
+ "pipe_lines": 18,
+ "ble_tx_lines": 6,
+ "policy_lines": [
+  "I (3148892) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms",
+  "I (3232642) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms"
+ ],
+ "route_lines": [
+  "I (3159122) data_pipe: routes applied: uart1=0x6 ble=0x0 mqtt=0x0 (loopback=0)",
+  "I (3218352) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)"
+ ],
+ "puback_last": [
+  "I (3224842) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=46122 total_published=343 dp_enq_bytes=149104 dp_fail_bytes=0",
+  "I (3231292) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=23070 total_published=344 dp_enq_bytes=149104 dp_fail_bytes=0",
+  "I (3241262) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=22722 total_published=345 dp_enq_bytes=149104 dp_fail_bytes=0"
+ ]
+}

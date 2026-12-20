@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-20",
+ "mode": "DP-07C section 7 dual-target diagnosis",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-c0c212ba-dirty",
+ "build_sha": "9a7f2504c",
+ "source_integration_head": "0ca91282d0c33198fa04289a83f38df379b4478d",
+ "source_product_commit": "da134461",
+ "image_reuse": "复用第十轮部署镜像 9a7f2504c；未重建、未重烧、未改 UART 参数、未写共享属性",
+ "script_source_commit": "c726eccd（第6节脚本归档独立副本）",
+ "payloads": [
+  {
+   "round": 0,
+   "tag": "R10|A|u2b|R0|",
+   "seed": "r10a-u2b-0",
+   "sha256": "7679dcea93e699266158f921b364a138b4efabfa6bbb84196aea2b514401c39e"
+  },
+  {
+   "round": 1,
+   "tag": "R10|A|u2b|R1|",
+   "seed": "r10a-u2b-1",
+   "sha256": "cb6a74711b61c445b2ce97ed1260947da4689050636ec193c4e8e93ef4dea7a4"
+  }
+ ],
+ "connection": {
+  "mtu": 256,
+  "subscription_generation": 1,
+  "conn_gen": 1,
+  "policy_lines": [
+   "I (3148892) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0",
+   "I (3148892) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms",
+   "I (3150152) bt_gatts: data TX subscribe on (handle=5)"
+  ],
+  "mqtt_suback": [
+   1
+  ],
+  "mqtt_conn_gen": 1,
+  "retained_count": 0,
+  "pre_test_msg_count": 0
+ },
+ "scope": "仅 UART1→BLE+MQTT、路由6/0/0、原测试后端、115200 8N1、同一 BLE 连接/订阅；最多3对；未执行B–F；未修改生产源码。"
+}
