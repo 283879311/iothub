@@ -1,0 +1,22 @@
+I (565) app_init: App version:      1.3-ae607a1f-dirty
+I (575) app_init: ELF file SHA256:  15930a89a...
+I (705) esp_core_dump_flash: Found core dump 26272 bytes in flash @ 0x3e0000
+I (1392) wifi: net_config_state=dhcp
+I (1482) diag: heap free=60056 min=60052 largest=59392 level=normal | wifi mode=1 ch=1/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (1512) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (1512) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1532) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (9012) wifi: IP_EVENT_STA_GOT_IP: <redacted-lan-ip> (t=8374ms from boot, 3134ms from connected)
+I (9032) mqtt: Starting MQTT: uri=mqtt://139.9.93.245:21883, client_id=iothub-<redacted-mac>, token_len=32, tls=no, will=v1/devices/me/attributes
+I (9612) mqtt: MQTT connected: requested RPC and live data subscriptions
+I (31542) diag: heap free=42800 min=34384 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (31542) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (31552) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31552) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (31562) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61572) diag: heap free=42808 min=34384 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (61572) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (61582) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61592) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (61592) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0

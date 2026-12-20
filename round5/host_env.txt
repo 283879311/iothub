@@ -1,0 +1,8 @@
+date: 2026-12-20T10:54:17+08:00
+kernel: 7.0.0-44-generic
+bluez: bluetoothctl: 5.72
+python_client: bleak=3.0.2, paho-mqtt=2.1.0, pyserial=3.5
+hci0: hci0:	Type: Primary  Bus: USB 	BD Address: <redacted>  ACL MTU: 1024:8  SCO MTU: 50:8 	UP RUNNING  	RX bytes:4601341 acl:185648 sco:0 events:34625 errors:0 	TX bytes:1169737 acl:22735 sco:0 commands:6678 errors:0  
+ports:
+  /dev/ttyUSB0: ID_MODEL=CP2102_USB_to_UART_Bridge_Controller ID_MODEL_ID=ea60 ID_VENDOR_ID=10c4 ID_PATH=pci-0000:00:14.0-usb-0:2:1.0 
+  /dev/ttyUSB1: ID_MODEL=USB_Serial ID_MODEL_ID=7523 ID_VENDOR_ID=1a86 ID_PATH=pci-0000:00:14.0-usb-0:1:1.0 

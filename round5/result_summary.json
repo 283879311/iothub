@@ -1,0 +1,136 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-06B",
+ "device": "IotHub-C8E4",
+ "firmware": "1.3-ae607a1f-dirty",
+ "build_sha": "15930a89a",
+ "source_base_commit": "ae607a1ffdff50f2bf6cc646704c36a05be1ec00",
+ "local_patches": [
+  "DP-05AB-ae607a1f.patch",
+  "DP-06A-on-350f3752c.patch",
+  "DP-06B-on-a86e6ce8f.patch"
+ ],
+ "bin_size": 1183552,
+ "bin_sha256": "19f0c15e35a074ab13aa232e8dbb4c87bfadfaec36335419f8d4f9e23ce41dd4",
+ "elf_sha256": "15930a89adebd752130c7dc295916fdf9044d25a47e6b6bbeb025607172f5113",
+ "stages": {
+  "A": "PASS (15930a89a identity; DHCP/GOT_IP; MQTT TB 21883 connected; 70s boot clean; original route 2/5/2, UART 115200 8N1, TB config preserved)",
+  "D3_long_session": "PASS under current host params 50ms/0/6000ms: single physical BLE connection host t_zero elapsed 1802.975s (device duration_ms=1808355); 60s silence PASS; UART->BLE 64B/s 598 samples 38272B exact over 597.004s with 598 notifications and zero GATT commands; 22/22 management commands success (max 1813.8ms during data); 11/11 4096B samples exact (9 with concurrent mgmt all success); final identity/4096 exact tail0; planned host disconnect reason 0x213; no idle terminate/unexpected disconnect/reconnect/reboot; pipe1 tx=83328=38272+11*4096, drop=0 busy_timeout=0; ble_tx deferred=53 partial=25 resumed=53.",
+  "D3_original_trigger": "NOT_COVERED: current host initial params 50ms/0/6000ms differ from Round2 45ms/0/420ms; bluez remove did not restore; adapter reset not performed due other active LE connection. No active param-update events observed; original 45/420 trigger not directly reproduced. See phase_r5_environment_override.md.",
+  "Data_regression": "PASS: 4096B x11 byte-exact; 64B x598 byte-exact; no missing/duplicate/extra; MQTT/network stayed online; no notify failed/msys out of mbufs/queue full.",
+  "G": "PASS: post-session verify and final_verify_r5 overall_ok=true; build_sha 15930a89a, partition ota_0 valid used 1183552, TB selfhost 21883 connected, UART 115200 8N1, routes 2/5/2, loopback false, network selected match pre; MQTT telemetry fresh (age 8.9s)."
+ },
+ "connection_events": [
+  {
+   "line": 94,
+   "dev_ms": 85752,
+   "event": "disconnected",
+   "reason": "213",
+   "conn": 0,
+   "duration_ms": 8696
+  },
+  {
+   "line": 3948,
+   "dev_ms": 1901862,
+   "event": "disconnected",
+   "reason": "213",
+   "conn": 0,
+   "duration_ms": 1808355
+  },
+  {
+   "line": 4050,
+   "dev_ms": 1910812,
+   "event": "disconnected",
+   "reason": "213",
+   "conn": 0,
+   "duration_ms": 7501
+  },
+  {
+   "line": 4122,
+   "dev_ms": 1927812,
+   "event": "disconnected",
+   "reason": "213",
+   "conn": 0,
+   "duration_ms": 6248
+  },
+  {
+   "line": 4235,
+   "dev_ms": 1972762,
+   "event": "disconnected",
+   "reason": "213",
+   "conn": 0,
+   "duration_ms": 8952
+  }
+ ],
+ "policy_events": [
+  {
+   "line": 1,
+   "dev_ms": 77062,
+   "conn": 0,
+   "itvl_us": 50000,
+   "lat": 0,
+   "sup_ms": 6000
+  },
+  {
+   "line": 111,
+   "dev_ms": 93502,
+   "conn": 0,
+   "itvl_us": 50000,
+   "lat": 0,
+   "sup_ms": 6000
+  },
+  {
+   "line": 3958,
+   "dev_ms": 1903312,
+   "conn": 0,
+   "itvl_us": 50000,
+   "lat": 0,
+   "sup_ms": 6000
+  },
+  {
+   "line": 4062,
+   "dev_ms": 1921562,
+   "conn": 0,
+   "itvl_us": 50000,
+   "lat": 0,
+   "sup_ms": 6000
+  },
+  {
+   "line": 4143,
+   "dev_ms": 1963802,
+   "conn": 0,
+   "itvl_us": 50000,
+   "lat": 0,
+   "sup_ms": 6000
+  }
+ ],
+ "idle_events": [],
+ "param_update_events": [],
+ "long_session_summary": {
+  "host_t_zero_to_disconnect_s": 1802.975,
+  "host_conn_uptime_s": 1805.996,
+  "device_connection_duration_ms": 1808355,
+  "device_disconnect_reason": "213",
+  "mgmt_count": 22,
+  "mgmt_ok": 22,
+  "mgmt_max_latency_ms": 1813.8,
+  "sample4096_count": 11,
+  "sample4096_ok": 11,
+  "phase1_samples": 598,
+  "phase1_bytes": 38272,
+  "phase1_notifs": 598,
+  "final_tail_bytes": 0
+ },
+ "final_state": {
+  "info_ok": true,
+  "overall_ok": true,
+  "uptime_ms": 1966976,
+  "reset_reason": "poweron",
+  "mqtt_ok": true,
+  "uart_ok": true,
+  "routes_ok": true,
+  "network_selected_match_pre": true,
+  "tb_latest_age_s": 8.9
+ },
+ "observation": "30-minute single-connection session itself provides online MQTT/BLE observation; no separate 10-minute observation required."
+}

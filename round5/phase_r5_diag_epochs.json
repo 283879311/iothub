@@ -1,0 +1,2511 @@
+{
+"epochs": [
+{
+"epoch": 0,
+"line_range": [
+0,
+4259
+],
+"pipe_snapshots": [
+{
+"dev_ms": 91622,
+"port": 0,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 91632,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 91632,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 121652,
+"port": 0,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 121662,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 121662,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 151682,
+"port": 0,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 151692,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 151692,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 181712,
+"port": 0,
+"rx": 5632,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 181722,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 5632,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 181722,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 211742,
+"port": 0,
+"rx": 7552,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 211752,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 7552,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 211752,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 241772,
+"port": 0,
+"rx": 9472,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 241782,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 9472,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 241782,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 271802,
+"port": 0,
+"rx": 11392,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 271812,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 11392,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 271812,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 301832,
+"port": 0,
+"rx": 13312,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 301842,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 13312,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 301842,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 331862,
+"port": 0,
+"rx": 15232,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 331872,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 15232,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 331872,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 361892,
+"port": 0,
+"rx": 17152,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 361902,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 17152,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 361902,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 391922,
+"port": 0,
+"rx": 19072,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 391932,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 19072,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 391932,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 421952,
+"port": 0,
+"rx": 20992,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 421962,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 20992,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 421962,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 451982,
+"port": 0,
+"rx": 22912,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 451992,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 22912,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 451992,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 482012,
+"port": 0,
+"rx": 24832,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 482022,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 24832,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 482022,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 512042,
+"port": 0,
+"rx": 26752,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 512052,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 26752,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 512052,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 542072,
+"port": 0,
+"rx": 28672,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 542082,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 28672,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 542082,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 572102,
+"port": 0,
+"rx": 30592,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 572112,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 30592,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 572112,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 602202,
+"port": 0,
+"rx": 32512,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 602202,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 32512,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 602212,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 632242,
+"port": 0,
+"rx": 34432,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 632252,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 34432,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 632252,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 662272,
+"port": 0,
+"rx": 36352,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 662282,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 36352,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 662282,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 692302,
+"port": 0,
+"rx": 38272,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 692312,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 38272,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 692312,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 722332,
+"port": 0,
+"rx": 40192,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 722342,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 40192,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 722342,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 752362,
+"port": 0,
+"rx": 42112,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 752372,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 42112,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 752372,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 782392,
+"port": 0,
+"rx": 42368,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 782402,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 42368,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 782402,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 812422,
+"port": 0,
+"rx": 42368,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 812432,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 42368,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 812432,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 842452,
+"port": 0,
+"rx": 46464,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 842462,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 46464,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 842462,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 872482,
+"port": 0,
+"rx": 46464,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 872492,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 46464,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 872492,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 902512,
+"port": 0,
+"rx": 46464,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 902522,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 46464,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 902522,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 932542,
+"port": 0,
+"rx": 46464,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 932552,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 46464,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 932552,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 962572,
+"port": 0,
+"rx": 50560,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 962582,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 50560,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 962582,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 992602,
+"port": 0,
+"rx": 50560,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 992612,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 50560,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 992612,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1022632,
+"port": 0,
+"rx": 50560,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1022642,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 50560,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1022642,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1052662,
+"port": 0,
+"rx": 50560,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1052672,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 50560,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1052672,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1082692,
+"port": 0,
+"rx": 54656,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1082702,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 54656,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1082702,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1112722,
+"port": 0,
+"rx": 54656,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1112732,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 54656,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1112732,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1142752,
+"port": 0,
+"rx": 54656,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1142762,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 54656,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1142762,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1172782,
+"port": 0,
+"rx": 54656,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1172792,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 54656,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1172792,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1202882,
+"port": 0,
+"rx": 58752,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1202882,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 58752,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1202892,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1232922,
+"port": 0,
+"rx": 58752,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1232932,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 58752,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1232932,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1262952,
+"port": 0,
+"rx": 58752,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1262962,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 58752,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1262962,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1292982,
+"port": 0,
+"rx": 58752,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1292992,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 58752,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1292992,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1323012,
+"port": 0,
+"rx": 62848,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1323022,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 62848,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1323022,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1353042,
+"port": 0,
+"rx": 62848,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1353052,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 62848,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1353052,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1383072,
+"port": 0,
+"rx": 62848,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1383082,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 62848,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1383082,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1413102,
+"port": 0,
+"rx": 62848,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1413112,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 62848,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1413112,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1443132,
+"port": 0,
+"rx": 66944,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1443142,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 66944,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1443142,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1473162,
+"port": 0,
+"rx": 66944,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1473172,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 66944,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1473172,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1503192,
+"port": 0,
+"rx": 66944,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1503202,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 66944,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1503202,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1533222,
+"port": 0,
+"rx": 66944,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1533232,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 66944,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1533232,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1563252,
+"port": 0,
+"rx": 71040,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1563262,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 71040,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1563262,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1593282,
+"port": 0,
+"rx": 71040,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1593292,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 71040,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1593292,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1623312,
+"port": 0,
+"rx": 71040,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1623322,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 71040,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1623322,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1653342,
+"port": 0,
+"rx": 71040,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1653352,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 71040,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1653352,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1683372,
+"port": 0,
+"rx": 75136,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1683382,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 75136,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1683382,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1713402,
+"port": 0,
+"rx": 75136,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1713412,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 75136,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1713412,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1743432,
+"port": 0,
+"rx": 75136,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1743442,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 75136,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1743442,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1773462,
+"port": 0,
+"rx": 75136,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1773472,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 75136,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1773472,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1803562,
+"port": 0,
+"rx": 79232,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1803562,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 79232,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1803572,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1833602,
+"port": 0,
+"rx": 79232,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1833612,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 79232,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1833612,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1863632,
+"port": 0,
+"rx": 79232,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1863642,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 79232,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1863642,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1893662,
+"port": 0,
+"rx": 79232,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1893672,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 79232,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1893682,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1923692,
+"port": 0,
+"rx": 83328,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1923702,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 83328,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1923702,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1953722,
+"port": 0,
+"rx": 83328,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1953732,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 83328,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1953732,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1983752,
+"port": 0,
+"rx": 83328,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1983762,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 83328,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 1983762,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 2013782,
+"port": 0,
+"rx": 83328,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 2013792,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 83328,
+"drop": 0,
+"busy_timeout": 0
+},
+{
+"dev_ms": 2013792,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+}
+],
+"ble_tx_snapshots": [
+{
+"dev_ms": 91612,
+"deferred": 0,
+"partial": 0,
+"resumed": 0
+},
+{
+"dev_ms": 121642,
+"deferred": 0,
+"partial": 0,
+"resumed": 0
+},
+{
+"dev_ms": 151672,
+"deferred": 0,
+"partial": 0,
+"resumed": 0
+},
+{
+"dev_ms": 181702,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 211732,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 241762,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 271792,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 301822,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 331852,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 361882,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 391912,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 421942,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 451972,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 482002,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 512032,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 542062,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 572092,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 602192,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 632232,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 662262,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 692292,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 722322,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 752352,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 782382,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 812412,
+"deferred": 7,
+"partial": 1,
+"resumed": 7
+},
+{
+"dev_ms": 842442,
+"deferred": 13,
+"partial": 3,
+"resumed": 13
+},
+{
+"dev_ms": 872472,
+"deferred": 13,
+"partial": 3,
+"resumed": 13
+},
+{
+"dev_ms": 902502,
+"deferred": 13,
+"partial": 3,
+"resumed": 13
+},
+{
+"dev_ms": 932542,
+"deferred": 13,
+"partial": 3,
+"resumed": 13
+},
+{
+"dev_ms": 962562,
+"deferred": 19,
+"partial": 8,
+"resumed": 19
+},
+{
+"dev_ms": 992592,
+"deferred": 19,
+"partial": 8,
+"resumed": 19
+},
+{
+"dev_ms": 1022622,
+"deferred": 19,
+"partial": 8,
+"resumed": 19
+},
+{
+"dev_ms": 1052652,
+"deferred": 19,
+"partial": 8,
+"resumed": 19
+},
+{
+"dev_ms": 1082682,
+"deferred": 26,
+"partial": 11,
+"resumed": 26
+},
+{
+"dev_ms": 1112712,
+"deferred": 26,
+"partial": 11,
+"resumed": 26
+},
+{
+"dev_ms": 1142742,
+"deferred": 26,
+"partial": 11,
+"resumed": 26
+},
+{
+"dev_ms": 1172772,
+"deferred": 26,
+"partial": 11,
+"resumed": 26
+},
+{
+"dev_ms": 1202872,
+"deferred": 34,
+"partial": 16,
+"resumed": 34
+},
+{
+"dev_ms": 1232912,
+"deferred": 34,
+"partial": 16,
+"resumed": 34
+},
+{
+"dev_ms": 1262942,
+"deferred": 34,
+"partial": 16,
+"resumed": 34
+},
+{
+"dev_ms": 1292972,
+"deferred": 34,
+"partial": 16,
+"resumed": 34
+},
+{
+"dev_ms": 1323002,
+"deferred": 40,
+"partial": 20,
+"resumed": 40
+},
+{
+"dev_ms": 1353032,
+"deferred": 40,
+"partial": 20,
+"resumed": 40
+},
+{
+"dev_ms": 1383062,
+"deferred": 40,
+"partial": 20,
+"resumed": 40
+},
+{
+"dev_ms": 1413092,
+"deferred": 40,
+"partial": 20,
+"resumed": 40
+},
+{
+"dev_ms": 1443122,
+"deferred": 46,
+"partial": 22,
+"resumed": 46
+},
+{
+"dev_ms": 1473152,
+"deferred": 46,
+"partial": 22,
+"resumed": 46
+},
+{
+"dev_ms": 1503182,
+"deferred": 46,
+"partial": 22,
+"resumed": 46
+},
+{
+"dev_ms": 1533212,
+"deferred": 46,
+"partial": 22,
+"resumed": 46
+},
+{
+"dev_ms": 1563242,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1593272,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1623302,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1653332,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1683362,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1713392,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1743422,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1773452,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1803552,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1833592,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1863622,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1893662,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1923682,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1953712,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 1983742,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+{
+"dev_ms": 2013772,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+}
+],
+"summary": {
+"ble_tx": {
+"dev_ms": 2013772,
+"deferred": 53,
+"partial": 25,
+"resumed": 53
+},
+"pipe_latest": {
+"0": {
+"dev_ms": 2013782,
+"port": 0,
+"rx": 83328,
+"peak": 7,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+},
+"1": {
+"dev_ms": 2013792,
+"port": 1,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 83328,
+"drop": 0,
+"busy_timeout": 0
+},
+"2": {
+"dev_ms": 2013792,
+"port": 2,
+"rx": 0,
+"peak": 0,
+"overrun": 0,
+"tx": 0,
+"drop": 0,
+"busy_timeout": 0
+}
+}
+}
+}
+],
+"connection_events": [
+{
+"line": 0,
+"dev_ms": 77062,
+"event": "connected",
+"conn": 0
+},
+{
+"line": 94,
+"dev_ms": 85752,
+"event": "disconnected",
+"reason": "213",
+"conn": 0,
+"duration_ms": 8696
+},
+{
+"line": 110,
+"dev_ms": 93502,
+"event": "connected",
+"conn": 0
+},
+{
+"line": 3948,
+"dev_ms": 1901862,
+"event": "disconnected",
+"reason": "213",
+"conn": 0,
+"duration_ms": 1808355
+},
+{
+"line": 3957,
+"dev_ms": 1903302,
+"event": "connected",
+"conn": 0
+},
+{
+"line": 4050,
+"dev_ms": 1910812,
+"event": "disconnected",
+"reason": "213",
+"conn": 0,
+"duration_ms": 7501
+},
+{
+"line": 4061,
+"dev_ms": 1921562,
+"event": "connected",
+"conn": 0
+},
+{
+"line": 4122,
+"dev_ms": 1927812,
+"event": "disconnected",
+"reason": "213",
+"conn": 0,
+"duration_ms": 6248
+},
+{
+"line": 4142,
+"dev_ms": 1963802,
+"event": "connected",
+"conn": 0
+},
+{
+"line": 4235,
+"dev_ms": 1972762,
+"event": "disconnected",
+"reason": "213",
+"conn": 0,
+"duration_ms": 8952
+}
+],
+"policy_events": [
+{
+"line": 1,
+"dev_ms": 77062,
+"conn": 0,
+"itvl_us": 50000,
+"lat": 0,
+"sup_ms": 6000
+},
+{
+"line": 111,
+"dev_ms": 93502,
+"conn": 0,
+"itvl_us": 50000,
+"lat": 0,
+"sup_ms": 6000
+},
+{
+"line": 3958,
+"dev_ms": 1903312,
+"conn": 0,
+"itvl_us": 50000,
+"lat": 0,
+"sup_ms": 6000
+},
+{
+"line": 4062,
+"dev_ms": 1921562,
+"conn": 0,
+"itvl_us": 50000,
+"lat": 0,
+"sup_ms": 6000
+},
+{
+"line": 4143,
+"dev_ms": 1963802,
+"conn": 0,
+"itvl_us": 50000,
+"lat": 0,
+"sup_ms": 6000
+}
+],
+"param_update_events": [],
+"idle_events": []
+}

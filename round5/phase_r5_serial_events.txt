@@ -1,0 +1,275 @@
+I (77062) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (77062) bt_gatts: conn params policy: central-led conn=0 itvl_us=50000 lat=0 sup=6000ms
+W (85752) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=8696
+I (91612) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (91622) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91632) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (91632) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (93502) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (93502) bt_gatts: conn params policy: central-led conn=0 itvl_us=50000 lat=0 sup=6000ms
+I (121642) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (121652) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121662) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (121662) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151672) diag: ble_tx blocks deferred=0 partial=0 resumed=0
+I (151682) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151692) diag: pipe[1] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (151692) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181702) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (181712) diag: pipe[0] rx=5632 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (181722) diag: pipe[1] rx=0 peak=0 overrun=0 tx=5632 drop=0 busy_timeout=0
+I (181722) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211732) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (211742) diag: pipe[0] rx=7552 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (211752) diag: pipe[1] rx=0 peak=0 overrun=0 tx=7552 drop=0 busy_timeout=0
+I (211752) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241762) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (241772) diag: pipe[0] rx=9472 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241782) diag: pipe[1] rx=0 peak=0 overrun=0 tx=9472 drop=0 busy_timeout=0
+I (241782) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (271792) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (271802) diag: pipe[0] rx=11392 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (271812) diag: pipe[1] rx=0 peak=0 overrun=0 tx=11392 drop=0 busy_timeout=0
+I (271812) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (301822) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (301832) diag: pipe[0] rx=13312 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (301842) diag: pipe[1] rx=0 peak=0 overrun=0 tx=13312 drop=0 busy_timeout=0
+I (301842) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (331852) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (331862) diag: pipe[0] rx=15232 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (331872) diag: pipe[1] rx=0 peak=0 overrun=0 tx=15232 drop=0 busy_timeout=0
+I (331872) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (361882) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (361892) diag: pipe[0] rx=17152 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (361902) diag: pipe[1] rx=0 peak=0 overrun=0 tx=17152 drop=0 busy_timeout=0
+I (361902) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (391912) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (391922) diag: pipe[0] rx=19072 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (391932) diag: pipe[1] rx=0 peak=0 overrun=0 tx=19072 drop=0 busy_timeout=0
+I (391932) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (421942) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (421952) diag: pipe[0] rx=20992 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (421962) diag: pipe[1] rx=0 peak=0 overrun=0 tx=20992 drop=0 busy_timeout=0
+I (421962) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (451972) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (451982) diag: pipe[0] rx=22912 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (451992) diag: pipe[1] rx=0 peak=0 overrun=0 tx=22912 drop=0 busy_timeout=0
+I (451992) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (482002) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (482012) diag: pipe[0] rx=24832 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (482022) diag: pipe[1] rx=0 peak=0 overrun=0 tx=24832 drop=0 busy_timeout=0
+I (482022) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (512032) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (512042) diag: pipe[0] rx=26752 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (512052) diag: pipe[1] rx=0 peak=0 overrun=0 tx=26752 drop=0 busy_timeout=0
+I (512052) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (542062) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (542072) diag: pipe[0] rx=28672 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (542082) diag: pipe[1] rx=0 peak=0 overrun=0 tx=28672 drop=0 busy_timeout=0
+I (542082) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (572092) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (572102) diag: pipe[0] rx=30592 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (572112) diag: pipe[1] rx=0 peak=0 overrun=0 tx=30592 drop=0 busy_timeout=0
+I (572112) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (602192) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (602202) diag: pipe[0] rx=32512 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (602202) diag: pipe[1] rx=0 peak=0 overrun=0 tx=32512 drop=0 busy_timeout=0
+I (602212) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (632232) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (632242) diag: pipe[0] rx=34432 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (632252) diag: pipe[1] rx=0 peak=0 overrun=0 tx=34432 drop=0 busy_timeout=0
+I (632252) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (662262) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (662272) diag: pipe[0] rx=36352 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (662282) diag: pipe[1] rx=0 peak=0 overrun=0 tx=36352 drop=0 busy_timeout=0
+I (662282) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (692292) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (692302) diag: pipe[0] rx=38272 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (692312) diag: pipe[1] rx=0 peak=0 overrun=0 tx=38272 drop=0 busy_timeout=0
+I (692312) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (722322) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (722332) diag: pipe[0] rx=40192 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (722342) diag: pipe[1] rx=0 peak=0 overrun=0 tx=40192 drop=0 busy_timeout=0
+I (722342) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (752352) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (752362) diag: pipe[0] rx=42112 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (752372) diag: pipe[1] rx=0 peak=0 overrun=0 tx=42112 drop=0 busy_timeout=0
+I (752372) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (782382) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (782392) diag: pipe[0] rx=42368 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (782402) diag: pipe[1] rx=0 peak=0 overrun=0 tx=42368 drop=0 busy_timeout=0
+I (782402) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (812412) diag: ble_tx blocks deferred=7 partial=1 resumed=7
+I (812422) diag: pipe[0] rx=42368 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (812432) diag: pipe[1] rx=0 peak=0 overrun=0 tx=42368 drop=0 busy_timeout=0
+I (812432) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (842442) diag: ble_tx blocks deferred=13 partial=3 resumed=13
+I (842452) diag: pipe[0] rx=46464 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (842462) diag: pipe[1] rx=0 peak=0 overrun=0 tx=46464 drop=0 busy_timeout=0
+I (842462) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (872472) diag: ble_tx blocks deferred=13 partial=3 resumed=13
+I (872482) diag: pipe[0] rx=46464 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (872492) diag: pipe[1] rx=0 peak=0 overrun=0 tx=46464 drop=0 busy_timeout=0
+I (872492) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (902502) diag: ble_tx blocks deferred=13 partial=3 resumed=13
+I (902512) diag: pipe[0] rx=46464 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (902522) diag: pipe[1] rx=0 peak=0 overrun=0 tx=46464 drop=0 busy_timeout=0
+I (902522) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (932542) diag: ble_tx blocks deferred=13 partial=3 resumed=13
+I (932542) diag: pipe[0] rx=46464 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (932552) diag: pipe[1] rx=0 peak=0 overrun=0 tx=46464 drop=0 busy_timeout=0
+I (932552) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (962562) diag: ble_tx blocks deferred=19 partial=8 resumed=19
+I (962572) diag: pipe[0] rx=50560 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (962582) diag: pipe[1] rx=0 peak=0 overrun=0 tx=50560 drop=0 busy_timeout=0
+I (962582) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (992592) diag: ble_tx blocks deferred=19 partial=8 resumed=19
+I (992602) diag: pipe[0] rx=50560 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (992612) diag: pipe[1] rx=0 peak=0 overrun=0 tx=50560 drop=0 busy_timeout=0
+I (992612) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1022622) diag: ble_tx blocks deferred=19 partial=8 resumed=19
+I (1022632) diag: pipe[0] rx=50560 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1022642) diag: pipe[1] rx=0 peak=0 overrun=0 tx=50560 drop=0 busy_timeout=0
+I (1022642) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1052652) diag: ble_tx blocks deferred=19 partial=8 resumed=19
+I (1052662) diag: pipe[0] rx=50560 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1052672) diag: pipe[1] rx=0 peak=0 overrun=0 tx=50560 drop=0 busy_timeout=0
+I (1052672) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1082682) diag: ble_tx blocks deferred=26 partial=11 resumed=26
+I (1082692) diag: pipe[0] rx=54656 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1082702) diag: pipe[1] rx=0 peak=0 overrun=0 tx=54656 drop=0 busy_timeout=0
+I (1082702) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1112712) diag: ble_tx blocks deferred=26 partial=11 resumed=26
+I (1112722) diag: pipe[0] rx=54656 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1112732) diag: pipe[1] rx=0 peak=0 overrun=0 tx=54656 drop=0 busy_timeout=0
+I (1112732) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1142742) diag: ble_tx blocks deferred=26 partial=11 resumed=26
+I (1142752) diag: pipe[0] rx=54656 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1142762) diag: pipe[1] rx=0 peak=0 overrun=0 tx=54656 drop=0 busy_timeout=0
+I (1142762) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1172772) diag: ble_tx blocks deferred=26 partial=11 resumed=26
+I (1172782) diag: pipe[0] rx=54656 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1172792) diag: pipe[1] rx=0 peak=0 overrun=0 tx=54656 drop=0 busy_timeout=0
+I (1172792) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1202872) diag: ble_tx blocks deferred=34 partial=16 resumed=34
+I (1202882) diag: pipe[0] rx=58752 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1202882) diag: pipe[1] rx=0 peak=0 overrun=0 tx=58752 drop=0 busy_timeout=0
+I (1202892) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1232912) diag: ble_tx blocks deferred=34 partial=16 resumed=34
+I (1232922) diag: pipe[0] rx=58752 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1232932) diag: pipe[1] rx=0 peak=0 overrun=0 tx=58752 drop=0 busy_timeout=0
+I (1232932) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1262942) diag: ble_tx blocks deferred=34 partial=16 resumed=34
+I (1262952) diag: pipe[0] rx=58752 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1262962) diag: pipe[1] rx=0 peak=0 overrun=0 tx=58752 drop=0 busy_timeout=0
+I (1262962) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1292972) diag: ble_tx blocks deferred=34 partial=16 resumed=34
+I (1292982) diag: pipe[0] rx=58752 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1292992) diag: pipe[1] rx=0 peak=0 overrun=0 tx=58752 drop=0 busy_timeout=0
+I (1292992) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1323002) diag: ble_tx blocks deferred=40 partial=20 resumed=40
+I (1323012) diag: pipe[0] rx=62848 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1323022) diag: pipe[1] rx=0 peak=0 overrun=0 tx=62848 drop=0 busy_timeout=0
+I (1323022) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1353032) diag: ble_tx blocks deferred=40 partial=20 resumed=40
+I (1353042) diag: pipe[0] rx=62848 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1353052) diag: pipe[1] rx=0 peak=0 overrun=0 tx=62848 drop=0 busy_timeout=0
+I (1353052) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1383062) diag: ble_tx blocks deferred=40 partial=20 resumed=40
+I (1383072) diag: pipe[0] rx=62848 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1383082) diag: pipe[1] rx=0 peak=0 overrun=0 tx=62848 drop=0 busy_timeout=0
+I (1383082) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1413092) diag: ble_tx blocks deferred=40 partial=20 resumed=40
+I (1413102) diag: pipe[0] rx=62848 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1413112) diag: pipe[1] rx=0 peak=0 overrun=0 tx=62848 drop=0 busy_timeout=0
+I (1413112) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1443122) diag: ble_tx blocks deferred=46 partial=22 resumed=46
+I (1443132) diag: pipe[0] rx=66944 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1443142) diag: pipe[1] rx=0 peak=0 overrun=0 tx=66944 drop=0 busy_timeout=0
+I (1443142) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1473152) diag: ble_tx blocks deferred=46 partial=22 resumed=46
+I (1473162) diag: pipe[0] rx=66944 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1473172) diag: pipe[1] rx=0 peak=0 overrun=0 tx=66944 drop=0 busy_timeout=0
+I (1473172) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1503182) diag: ble_tx blocks deferred=46 partial=22 resumed=46
+I (1503192) diag: pipe[0] rx=66944 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1503202) diag: pipe[1] rx=0 peak=0 overrun=0 tx=66944 drop=0 busy_timeout=0
+I (1503202) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1533212) diag: ble_tx blocks deferred=46 partial=22 resumed=46
+I (1533222) diag: pipe[0] rx=66944 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1533232) diag: pipe[1] rx=0 peak=0 overrun=0 tx=66944 drop=0 busy_timeout=0
+I (1533232) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1563242) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1563252) diag: pipe[0] rx=71040 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1563262) diag: pipe[1] rx=0 peak=0 overrun=0 tx=71040 drop=0 busy_timeout=0
+I (1563262) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1593272) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1593282) diag: pipe[0] rx=71040 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1593292) diag: pipe[1] rx=0 peak=0 overrun=0 tx=71040 drop=0 busy_timeout=0
+I (1593292) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1623302) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1623312) diag: pipe[0] rx=71040 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1623322) diag: pipe[1] rx=0 peak=0 overrun=0 tx=71040 drop=0 busy_timeout=0
+I (1623322) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1653332) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1653342) diag: pipe[0] rx=71040 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1653352) diag: pipe[1] rx=0 peak=0 overrun=0 tx=71040 drop=0 busy_timeout=0
+I (1653352) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1683362) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1683372) diag: pipe[0] rx=75136 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1683382) diag: pipe[1] rx=0 peak=0 overrun=0 tx=75136 drop=0 busy_timeout=0
+I (1683382) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1713392) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1713402) diag: pipe[0] rx=75136 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1713412) diag: pipe[1] rx=0 peak=0 overrun=0 tx=75136 drop=0 busy_timeout=0
+I (1713412) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1743422) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1743432) diag: pipe[0] rx=75136 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1743442) diag: pipe[1] rx=0 peak=0 overrun=0 tx=75136 drop=0 busy_timeout=0
+I (1743442) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1773452) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1773462) diag: pipe[0] rx=75136 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1773472) diag: pipe[1] rx=0 peak=0 overrun=0 tx=75136 drop=0 busy_timeout=0
+I (1773472) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1803552) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1803562) diag: pipe[0] rx=79232 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1803562) diag: pipe[1] rx=0 peak=0 overrun=0 tx=79232 drop=0 busy_timeout=0
+I (1803572) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1833592) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1833602) diag: pipe[0] rx=79232 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1833612) diag: pipe[1] rx=0 peak=0 overrun=0 tx=79232 drop=0 busy_timeout=0
+I (1833612) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1863622) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1863632) diag: pipe[0] rx=79232 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1863642) diag: pipe[1] rx=0 peak=0 overrun=0 tx=79232 drop=0 busy_timeout=0
+I (1863642) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1893662) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1893662) diag: pipe[0] rx=79232 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1893672) diag: pipe[1] rx=0 peak=0 overrun=0 tx=79232 drop=0 busy_timeout=0
+I (1893682) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+W (1901862) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=1808355
+I (1903302) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1903312) bt_gatts: conn params policy: central-led conn=0 itvl_us=50000 lat=0 sup=6000ms
+W (1910812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=7501
+I (1921562) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1921562) bt_gatts: conn params policy: central-led conn=0 itvl_us=50000 lat=0 sup=6000ms
+I (1923682) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1923692) diag: pipe[0] rx=83328 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1923702) diag: pipe[1] rx=0 peak=0 overrun=0 tx=83328 drop=0 busy_timeout=0
+I (1923702) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+W (1927812) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=6248
+I (1953712) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1953722) diag: pipe[0] rx=83328 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1953732) diag: pipe[1] rx=0 peak=0 overrun=0 tx=83328 drop=0 busy_timeout=0
+I (1953732) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1963802) bt_gatts: central connected (conn=0) peer_ota=<redacted-mac> type=0 peer_id=<redacted-mac> type=0
+I (1963802) bt_gatts: conn params policy: central-led conn=0 itvl_us=50000 lat=0 sup=6000ms
+W (1972762) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=8952
+I (1983742) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (1983752) diag: pipe[0] rx=83328 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1983762) diag: pipe[1] rx=0 peak=0 overrun=0 tx=83328 drop=0 busy_timeout=0
+I (1983762) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (2013772) diag: ble_tx blocks deferred=53 partial=25 resumed=53
+I (2013782) diag: pipe[0] rx=83328 peak=7 overrun=0 tx=0 drop=0 busy_timeout=0
+I (2013792) diag: pipe[1] rx=0 peak=0 overrun=0 tx=83328 drop=0 busy_timeout=0
+I (2013792) diag: pipe[2] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0

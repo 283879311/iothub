@@ -1,0 +1,36 @@
+MGMT initial_identity ok True lat 902.6 ms
+MGMT t60_identity ok True lat 344.6 ms
+SAMPLE4096 t60_first ok True len 4096 first_diff None notifs 32 t 60.504
+PHASE1 True samples 598 sent 38272 got 38272 firstdiff None notifs 598 dur 597.004
+MGMT min660 ok True lat 439.8 ms
+MGMT during_send_min720 ok True lat 1477.6 ms
+SAMPLE4096 min720 ok True len 4096 first_diff None notifs 32 t 720.073
+MGMT min780 ok True lat 533.2 ms
+MGMT during_send_min840 ok True lat 1622.5 ms
+SAMPLE4096 min840 ok True len 4096 first_diff None notifs 32 t 840.064
+MGMT min900 ok True lat 365.8 ms
+MGMT during_send_min960 ok True lat 1605.1 ms
+SAMPLE4096 min960 ok True len 4096 first_diff None notifs 32 t 960.068
+MGMT min1020 ok True lat 510.9 ms
+MGMT during_send_min1080 ok True lat 1784.4 ms
+SAMPLE4096 min1080 ok True len 4096 first_diff None notifs 32 t 1080.081
+MGMT min1140 ok True lat 651.4 ms
+MGMT during_send_min1200 ok True lat 1738.6 ms
+SAMPLE4096 min1200 ok True len 4096 first_diff None notifs 32 t 1200.066
+MGMT min1260 ok True lat 347.9 ms
+MGMT during_send_min1320 ok True lat 1813.8 ms
+SAMPLE4096 min1320 ok True len 4096 first_diff None notifs 32 t 1320.088
+MGMT min1380 ok True lat 589.5 ms
+MGMT during_send_min1440 ok True lat 1425.9 ms
+SAMPLE4096 min1440 ok True len 4096 first_diff None notifs 32 t 1440.067
+MGMT min1500 ok True lat 480.2 ms
+MGMT during_send_min1560 ok True lat 243.4 ms
+SAMPLE4096 min1560 ok True len 4096 first_diff None notifs 32 t 1560.052
+MGMT min1620 ok True lat 281.0 ms
+MGMT during_send_min1680 ok True lat 321.6 ms
+SAMPLE4096 min1680 ok True len 4096 first_diff None notifs 32 t 1680.077
+MGMT min1740 ok True lat 273.0 ms
+MGMT final_identity_1800 ok True lat 464.0 ms
+SAMPLE4096 final_1800 ok True len 4096 first_diff None notifs 32 t 1800.942
+PLANNED_DISCONNECT elapsed 1802.975 ident True sample True tail 0
+POST_VERIFY info 15930a89a uptime 1905330 mqtt True

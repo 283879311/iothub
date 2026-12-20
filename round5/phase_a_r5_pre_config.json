@@ -1,0 +1,147 @@
+{
+ "event": "A_pre_r5",
+ "ts": "2026-12-20T10:53:02+0800",
+ "info": {
+  "id": 1,
+  "ok": true,
+  "data": {
+   "model": "iothub",
+   "firmware": "1.3-ae607a1f-dirty",
+   "build_sha": "a86e6ce8f",
+   "device_id": "IotHub-C8E4",
+   "build_variant": "mqtt_net_txn=on",
+   "protocol_versions": [
+    "1.0"
+   ],
+   "security": {
+    "link_encrypted": false,
+    "bonded": false,
+    "l2_ready": false,
+    "sensitive_writes_allowed": false
+   }
+  }
+ },
+ "status": {
+  "uptime_ms": 1914936,
+  "reset_reason": "software",
+  "partition": {
+   "label": "ota_0",
+   "address": 65536,
+   "size": 1966080,
+   "used": 1183504,
+   "free": 782576,
+   "flash_total": 4194304,
+   "ota_state": "valid"
+  },
+  "mqtt": {
+   "connected": true,
+   "connecting": false,
+   "last_error": "",
+   "outbox": 0,
+   "telemetry_shed": 0
+  },
+  "network": {
+   "sta_connected": true,
+   "sta_has_ip": true,
+   "cfg_state": "dhcp",
+   "mqtt_connected": true,
+   "internet_verified": true
+  },
+  "ble": {
+   "advertising": false,
+   "connected": true,
+   "mtu": 256,
+   "adv_retry_count": 0,
+   "runtime_mode": 1,
+   "last_error": "",
+   "conn_find": 0,
+   "rx_age_ms": 12
+  },
+  "heap": {
+   "free": 41484,
+   "min_free": 35240,
+   "largest": 36864,
+   "internal_largest": 36864
+  }
+ },
+ "config": {
+  "id": 3,
+  "ok": true,
+  "data": {
+   "datapipe": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "network": {
+    "net_mode": "sta",
+    "sta_ssid": "<redacted>",
+    "sta_password_set": true,
+    "sta_use_static": false,
+    "sta_static_ip": "<redacted>",
+    "sta_static_gateway": "<redacted>",
+    "sta_static_netmask": "<redacted>",
+    "sta_static_dns1": "<redacted>",
+    "sta_static_dns2": "<redacted>",
+    "sta_connected": true,
+    "sta_has_ip": true,
+    "sta_ip": "<redacted>",
+    "last_disconnect": "none"
+   },
+   "mqtt": {
+    "mqtt_backend": "tb_selfhost",
+    "mqtt_host": "<redacted-host>",
+    "mqtt_port": 21883,
+    "mqtt_use_tls": false,
+    "mqtt_token_set": true,
+    "connected": true,
+    "publish_count": 198,
+    "outbox": 0,
+    "last_error": ""
+   },
+   "bluetooth": {
+    "bt_role": "ble",
+    "bt_device_name": "<redacted>",
+    "runtime_mode": "ble",
+    "adv_active": false,
+    "connected": true,
+    "adv_retry_count": 0,
+    "last_error": ""
+   },
+   "uart": {
+    "uart_baudrate": 115200,
+    "uart_data_bits": 8,
+    "uart_stop_bits": 1,
+    "uart_parity_mode": "none",
+    "uart_rx_gpio": 18,
+    "uart_tx_gpio": 17
+   }
+  }
+ },
+ "uart_runtime": {
+  "runtime_available": true,
+  "baudrate": 115200,
+  "data_bits": 8,
+  "stop_bits": 1,
+  "parity": 0,
+  "frame": "8N1",
+  "active": {
+   "baudrate": 115201,
+   "data_bits": 8,
+   "stop_bits": 1,
+   "parity": 0,
+   "frame": "8N1"
+  },
+  "driver_installed": true,
+  "last_apply_error": ""
+ }
+}

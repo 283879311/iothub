@@ -60,3 +60,9 @@
 - 结果：A 启动/身份/配置保持 PASS；F01 **PASS**（MTU 256；MQTT→BLE 4096 B 30/30、UART→BLE 4096 B 30/30、BLE→MQTT 10/10、BLE→UART 10/10，逐字节一致、无收尾/未选端多余，逐通知明细留存；30+30 阶段 `pipe[1] tx=245760=60×4096, drop=0, busy_timeout=0`，`ble_tx deferred=441 partial=26 resumed=441`）；F05/F06 **PASS**（含取消/恢复订阅串口确认复测 3/3）；E02 **PASS**（UART→BLE 8192 B 突发 3/3，管理命令期间/之后全部成功，恢复 256 B 精确）；E01A/E01B 各 100 轮 **PASS**（目标 60,000 B 与 `dp_enq_bytes` 增量一致、DUP=0）；115200/9600 UART↔MQTT 4096 B 各 10/10 **PASS**；G 恢复 + 10 分钟在线观察 **PASS**（40/40 TB HTTP 200、10/10 BLE 采样、无重启/断线）。
 - D5 第四轮复验通过：未出现 `notify failed rc=0x6`、`msys out of mbufs` 或 BLE GATT `Insufficient Resource`；`ble_tx` deferred/partial/resumed 与 `pipe` 计数按启动段留存。D3 长连接与 D4 ThingsBoard RPC 按计划另行推进（本轮未重测）。
 - 第四轮脱敏证据全部位于 `round4/`；第一至三轮证据与记录保持保留。
+## 第五轮 DP-06B 验收（2026-12-20，追加）
+
+- 部署：`ae607a1f` + 本地未提交增量补丁 DP-05AB + DP-06A + DP-06B（`1.3-ae607a1f-dirty` / `build_sha 15930a89a` / BIN 1,183,552 B / SHA-256 `19f0c15e…`），仅写 `0x10000` 保留 NVS；原工作区与生产源码未改，未合 `main`。
+- 结果（当前主机参数 50ms/0/6000ms）：单一 BLE 物理连接 **1808.355 s**（设备 `duration_ms=1808355`，计划断开 reason `0x213`）；60 s 静默后通信正常；1–11min 598×64 B（38,272 B）UART→BLE 持续通知逐字节一致、598 条通知、597 s 无 GATT 命令；11–30min 22/22 管理命令成功（最大 1813.8 ms）、11/11 4096 B 样本精确；无 idle terminate/意外断链/重连/重启；`pipe[1] tx=83328 drop=0 busy_timeout=0`、`ble_tx deferred=53 partial=25 resumed=53`；G 最终配置与在线核验 `overall_ok=true`。
+- **环境差异（必须单列）**：当前 BlueZ 主机实际初始参数为 `itvl_us=50000 lat=0 sup=6000ms`，第二轮参考为 `45ms/0/420ms`；尝试清除该设备 BlueZ 缓存后仍为 50/6000；主机另有活动 LE 连接，未 reset 适配器。因此 **D3 原始 45/420 触发条件本轮 NOT_COVERED**，不得将当前 30 分钟通过直接表述为原触发窗口已复现关闭。详见 `round5/phase_r5_environment_override.md`。
+- 第五轮脱敏证据位于 `round5/`；前四轮证据与记录保持保留。
