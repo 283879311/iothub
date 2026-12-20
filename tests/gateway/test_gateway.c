@@ -160,32 +160,6 @@ static void *timer(void *arg)
     assert(app_mqtt_dp_flush());
     return NULL;
 }
-static void flush_overlap(void)
-{
-    /* Freeze the periodic flush at the enqueue boundary, then fill the next batch. */
-    clear_output();
-    hold_send = true;
-    in_send = release_send = false;
-    assert(app_mqtt_dataplane_write(payload[UART], 20, NULL) == 20);
-    pthread_t tick;
-    assert(!pthread_create(&tick, NULL, timer, NULL));
-    pthread_mutex_lock(&barrier);
-    while (!in_send) pthread_cond_wait(&ready, &barrier);
-    pthread_mutex_unlock(&barrier);
-    assert(app_mqtt_dataplane_write(payload[UART]+20, 256, NULL) == 256);
-    assert(app_mqtt_dataplane_write(payload[UART]+276, 20, NULL) == 0);
-    pthread_mutex_lock(&barrier);
-    release_send = true;
-    pthread_cond_broadcast(&ready);
-    pthread_mutex_unlock(&barrier);
-    assert(!pthread_join(tick, NULL));
-    assert(app_mqtt_dp_flush());
-    printf("overlap: %zu bytes, original order=%d\n", output[MQTT].n,
-           !memcmp(output[MQTT].buf, payload[UART], 276));
-    expect(MQTT, payload[UART], 276);
-    hold_send = false;
-}
-
 static void partial_notify(void)
 {
     data_pipe_stats_t before, after;
@@ -315,6 +289,8 @@ static void congestion(void)
     feed(UART, 256);
     drain();
     data_pipe_get_stats(&a);
+    assert(a.busy_timeout[UART]-b.busy_timeout[UART] == 20);
+    assert(a.busy_timeout[MQTT]-b.busy_timeout[MQTT] == 256);
     assert(a.dropped[UART]-b.dropped[UART] == 20);
     assert(a.dropped[MQTT]-b.dropped[MQTT] == 256);
     expect(UART, NULL, 0);
@@ -407,6 +383,8 @@ static void boot_restore(void)
     puts("PASS mock startup reload, 9600 8E1, UART/MQTT both directions, single UART reader");
 }
 
+#include "test_tx.h"
+
 int main(void)
 {
     setbuf(stdout, NULL);
@@ -416,6 +394,14 @@ int main(void)
         payload[i][5] = 0;
     }
     matrix();
+    for (unsigned i = 0; i < 10; i++) {
+        long_downlink();
+        long_uplink();
+    }
+    puts("PASS 10 x 4096 B each way, transient UART ring and MQTT outbox pressure");
+    held_route();
+    staggered_fanout();
+    enqueue_boundaries();
     partial_notify();
     initial_snapshot();
     switch_and_recover();

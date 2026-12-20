@@ -16,7 +16,11 @@ typedef struct { size_t n; uint8_t buf[8192]; } stream_t;
 static stream_t output[3];
 static TaskFunction_t rx_task, pipe_task;
 static pthread_mutex_t serial = PTHREAD_MUTEX_INITIALIZER;
-static size_t tx_space = 2048;
+static size_t tx_space = 2048, tx_drain;
+static unsigned tx_short, waits;
+static void (*on_wait)(void);
+static TickType_t ticks;
+TickType_t xTaskGetTickCount(void) { return ticks; }
 static const uint8_t *serial_bytes;
 static size_t serial_left;
 
@@ -59,7 +63,14 @@ void xTaskNotifyGive(TaskHandle_t task)
 }
 uint32_t ulTaskNotifyTake(BaseType_t clear, TickType_t wait)
 {
-    assert(clear && wait == portMAX_DELAY);
+    assert(clear && wait);
+    if (wait != portMAX_DELAY) {
+        ticks += wait;
+        assert(++waits < 50000);
+        tx_space += tx_drain;
+        if (on_wait) on_wait();
+        return 0;
+    }
     pthread_mutex_lock(&wake_lock);
     while (!pending && run_worker) pthread_cond_wait(&wake, &wake_lock);
     unsigned count = pending;
@@ -99,6 +110,8 @@ esp_err_t uart_get_tx_buffer_free_size(int port, size_t *n)
 int uart_write_bytes(int port, const void *data, size_t n)
 {
     assert(port == UART_PORT && n <= tx_space);
+    if (tx_short && n > tx_short) n = tx_short;
+    if (tx_drain) tx_space -= n;
     capture(UART, data, n);
     return (int)n;
 }
@@ -125,7 +138,9 @@ typedef struct {
 } event_t, *esp_mqtt_event_handle_t;
 static struct { bool connected; void *client; } s_mqtt = {true, &s_mqtt};
 static bool tb;
-static int outbox;
+static int outbox, enqueue_error;
+static bool charge_outbox;
+static unsigned enqueue_calls;
 static void app_mqtt_lock(void) {}
 static void app_mqtt_unlock(void) {}
 static bool app_mqtt_connected_safe(void) { return s_mqtt.connected; }
@@ -163,6 +178,13 @@ static int esp_mqtt_client_enqueue(void *client, const char *topic, const char *
 {
     assert(client == s_mqtt.client && n > 0 && qos == 1 && !retain && store);
     pthread_mutex_lock(&barrier);
+    enqueue_calls++;
+    if (enqueue_error) {
+        int error = enqueue_error;
+        enqueue_error = 0;
+        pthread_mutex_unlock(&barrier);
+        return error;
+    }
     if (hold_send && !in_send) {
         in_send = true;
         pthread_cond_broadcast(&ready);
@@ -181,6 +203,7 @@ static int esp_mqtt_client_enqueue(void *client, const char *topic, const char *
     } else {
         assert(!strcmp(topic, s_data_up_topic));
         capture(MQTT, data, n);
+        if (charge_outbox) outbox += n + 32; /* topic, packet id and header */
     }
     pthread_mutex_unlock(&barrier);
     return 1;

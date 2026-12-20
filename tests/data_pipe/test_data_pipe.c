@@ -34,6 +34,7 @@ static unsigned delays;
 
 void host_log_sink(const char *tag, const char *fmt, ...) { (void)tag; (void)fmt; }
 app_mem_level_t app_mem_level(void) { return pressure; }
+TickType_t xTaskGetTickCount(void) { return 0; }
 void vTaskDelay(TickType_t ticks) { assert(ticks == pdMS_TO_TICKS(10)); delays++; }
 
 BaseType_t xTaskCreate(TaskFunction_t fn, const char *name, uint32_t stack,

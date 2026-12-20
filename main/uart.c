@@ -312,8 +312,11 @@ static esp_err_t app_uart_send_payload(const char *encoding, const char *data,
     {
         size_t tx_free = 0;
 
-        if (uart_get_tx_buffer_free_size(UART_PORT, &tx_free) != ESP_OK ||
-            tx_free < payload_len) {
+        if (uart_get_tx_buffer_free_size(UART_PORT, &tx_free) != ESP_OK) {
+            app_uart_unlock();
+            return command ? ESP_ERR_NO_MEM : ESP_FAIL;
+        }
+        if (tx_free < payload_len) {
             app_uart_unlock();
             return ESP_ERR_NO_MEM;
         }
@@ -522,9 +525,11 @@ size_t app_uart_dataplane_write(const uint8_t *data, size_t len, void *ctx)
     unsigned sent = 0;
 
     (void)ctx;
-    if (app_uart_send_bytes(data, len, &sent) != ESP_OK) {
-        return 0;
+    esp_err_t err = app_uart_send_bytes(data, len, &sent);
+    /* 两条路径都发生在调用驱动写入之前。命令 uart.send 保持同步单次写。 */
+    if (err == ESP_ERR_NO_MEM || err == ESP_ERR_TIMEOUT) {
+        return DATA_PIPE_WRITE_BUSY;
     }
-    return sent;
+    return err == ESP_OK ? sent : 0;
 }
 

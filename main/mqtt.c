@@ -411,8 +411,13 @@ static void app_mqtt_build_data_topics(void)
 
 static uint8_t s_dp_agg[APP_MQTT_DP_AGG_BYTES];
 static size_t s_dp_agg_len;
-static bool s_dp_flushing;
-static portMUX_TYPE s_dp_agg_mux = portMUX_INITIALIZER_UNLOCKED;
+_Static_assert(DATA_PIPE_CHUNK_MAX <= APP_MQTT_DP_AGG_BYTES, "one full packet per write");
+static atomic_flag s_dp_owner = ATOMIC_FLAG_INIT;
+static atomic_uint s_dp_session;
+static atomic_uint s_dp_enqueued_bytes;  /* 原始数据累计值，区别于编码长度和 PUBACK */
+static unsigned s_dp_agg_session;
+static unsigned s_dp_busy_periods;
+typedef enum { DP_SENT, DP_BUSY, DP_FAILED } dp_send_result_t;
 
 /* 1.3-82 诊断:把 data_pipe 的 dropped_mqtt 拆成可解释原因。data_pipe 只看到
  * app_mqtt_dataplane_write 的接收字节数,无法区分 outbox 满、未连接、编码失败或
@@ -448,7 +453,7 @@ static void app_mqtt_dp_note_drop(const char *reason, size_t bytes, int outbox, 
     }
 }
 
-static bool app_mqtt_dp_send(const uint8_t *data, size_t len)
+static dp_send_result_t app_mqtt_dp_send(const uint8_t *data, size_t len)
 {
     esp_mqtt_client_handle_t client;
     const char *topic;
@@ -457,27 +462,27 @@ static bool app_mqtt_dp_send(const uint8_t *data, size_t len)
     size_t olen = 0;
 
     if (data == NULL || len == 0 || len > 0x7FFFFFFFu) {
-        return false;
+        return DP_FAILED;
     }
     /* 1.3-53:借出引用(client 销毁被挂起),直到本帧 enqueue 完毕才归还 */
     client = app_mqtt_client_acquire();
-    if (client == NULL || !app_mqtt_connected_safe()) {
+    if (client == NULL || !app_mqtt_connected_safe() ||
+        s_dp_agg_session != atomic_load(&s_dp_session)) {
         if (client != NULL) {
             app_mqtt_client_release();
         }
         app_mqtt_dp_note_drop("notconn", len, -1, 0);
-        return false;
+        return DP_FAILED;
     }
 
     /* 字节口径的 outbox 背压:遥测/属性/数据面 QoS1 都占 outbox。
-     * 超过 4KB 才丢,避免原 >16 字节的误判;outbox 满时 enqueue 返回 -2。 */
+     * 超过 4KB 时让路。SDK 的 -2 也发生在真正入队前。 */
     {
         int outbox = esp_mqtt_client_get_outbox_size(client);
 
         if (outbox > APP_MQTT_DP_OUTBOX_LIMIT) {
-            app_mqtt_dp_note_drop("outbox", len, outbox, 0);
             app_mqtt_client_release();
-            return false;
+            return DP_BUSY;
         }
     }
 
@@ -491,14 +496,14 @@ static bool app_mqtt_dp_send(const uint8_t *data, size_t len)
         if (rc != 0 || olen >= sizeof(s_b64_buf)) {
             app_mqtt_dp_note_drop("encode", len, -1, rc);
             app_mqtt_client_release();
-            return false;
+            return DP_FAILED;
         }
         s_b64_buf[olen] = '\0';
         n = snprintf(s_telemetry_buf, sizeof(s_telemetry_buf), "{\"data\":\"%s\"}", s_b64_buf);
         if (n < 0 || (size_t)n >= sizeof(s_telemetry_buf)) {
             app_mqtt_dp_note_drop("encode", len, -1, n);
             app_mqtt_client_release();
-            return false;
+            return DP_FAILED;
         }
         topic = "v1/devices/me/telemetry";
         body = s_telemetry_buf;
@@ -513,80 +518,96 @@ static bool app_mqtt_dp_send(const uint8_t *data, size_t len)
     {
         int rc = esp_mqtt_client_enqueue(client, topic, body, (int)body_len,
                                          APP_MQTT_DP_QOS, 0, APP_MQTT_DP_STORE);
-        bool ok = (rc > 0);   /* enqueue 返回 message id;0/-1/-2 都不是成功 */
-
-        if (!ok) {
+        if (rc > 0) {
+            atomic_fetch_add(&s_dp_enqueued_bytes, (unsigned)len);
+            ESP_LOGD(TAG, "dataplane enqueue mid=%d bytes=%u", rc, (unsigned)len);
+        } else if (rc != -2) {
             app_mqtt_dp_note_drop("enqueue", len, esp_mqtt_client_get_outbox_size(client), rc);
         }
         app_mqtt_client_release();
-        return ok;
+        if (rc == -2) return DP_BUSY;
+        return rc > 0 ? DP_SENT : DP_FAILED;
     }
 }
 
-/* 定时发送和满包发送共用一个发送者。出锁后编码、入 outbox，
- * 在此期间填满的下一包由当前发送者接着取，防止后包抢先或覆盖编码缓冲。 */
+/* 定时任务与管道任务互斥使用聚合区和编码缓冲。抢占失败不自旋，
+ * 管道保留尚未提交的队头，定时任务留给下一拍。 */
+static bool app_mqtt_dp_enter(void)
+{
+    if (atomic_flag_test_and_set(&s_dp_owner)) return false;
+    unsigned session = atomic_load(&s_dp_session);
+    if (s_dp_agg_session != session) {
+        if (s_dp_agg_len) {
+            app_mqtt_dp_note_drop("notconn", s_dp_agg_len, -1, 0);
+            s_dp_flush_fail_bytes += s_dp_agg_len;
+        }
+        s_dp_agg_len = 0;
+        s_dp_busy_periods = 0;
+        s_dp_agg_session = session;
+    }
+    return true;
+}
+
 static bool app_mqtt_dp_flush(void)
 {
-    uint8_t buf[APP_MQTT_DP_AGG_BYTES];
-    bool ok = true;
-
-    portENTER_CRITICAL(&s_dp_agg_mux);
-    if (s_dp_flushing || s_dp_agg_len == 0) {
-        portEXIT_CRITICAL(&s_dp_agg_mux);
-        return true;
-    }
-    s_dp_flushing = true;
-    do {
-        size_t n = s_dp_agg_len;
-        memcpy(buf, s_dp_agg, n);
-        s_dp_agg_len = 0;
-        portEXIT_CRITICAL(&s_dp_agg_mux);
-
-        if (!app_mqtt_dp_send(buf, n)) {
-            ok = false;
-            s_dp_flush_fail_bytes += (uint32_t)n;
-            if ((s_dp_flush_fail_bytes % 2048u) < (uint32_t)n) {
-                ESP_LOGW(TAG, "dataplane flush failed (%uB), total=%uB",
-                         (unsigned)n, (unsigned)s_dp_flush_fail_bytes);
-            }
+    if (!app_mqtt_dp_enter()) return true;
+    dp_send_result_t result = DP_SENT;
+    if (s_dp_agg_len) {
+        result = app_mqtt_dp_send(s_dp_agg, s_dp_agg_len);
+        /* 只有已经被聚合区接受的尾包由定时任务保留。按周期限制等待。 */
+        if (result == DP_BUSY &&
+            ++s_dp_busy_periods * APP_MQTT_DP_FLUSH_PERIOD_MS > DATA_PIPE_BUSY_MS) {
+            app_mqtt_dp_note_drop("outbox", s_dp_agg_len, -1, -2);
+            result = DP_FAILED;
         }
-
-        portENTER_CRITICAL(&s_dp_agg_mux);
-    } while (s_dp_agg_len == sizeof(s_dp_agg));
-    s_dp_flushing = false;
-    portEXIT_CRITICAL(&s_dp_agg_mux);
-    return ok;
+        if (result != DP_BUSY) {
+            if (result == DP_FAILED) s_dp_flush_fail_bytes += s_dp_agg_len;
+            s_dp_agg_len = 0;
+            s_dp_busy_periods = 0;
+        }
+    }
+    atomic_flag_clear(&s_dp_owner);
+    return result != DP_FAILED;
 }
 
 static size_t app_mqtt_dataplane_write(const uint8_t *data, size_t len, void *ctx)
 {
-    size_t off = 0;
     (void)ctx;
-    if (data == NULL || len > DATA_PIPE_CHUNK_MAX) {
-        return 0;
+    if (!data || !len || len > sizeof(s_dp_agg)) return 0;
+    if (!app_mqtt_dp_enter()) return DATA_PIPE_WRITE_BUSY;
+
+    size_t accepted = len;
+    size_t space = sizeof(s_dp_agg) - s_dp_agg_len;
+    if (!app_mqtt_connected_safe()) {
+        app_mqtt_dp_note_drop("notconn", len + s_dp_agg_len, -1, 0);
+        s_dp_flush_fail_bytes += s_dp_agg_len;
+        s_dp_agg_len = 0;
+        s_dp_busy_periods = 0;
+        accepted = 0;
+    } else if (len < space) {
+        memcpy(s_dp_agg + s_dp_agg_len, data, len);
+        s_dp_agg_len += len;
+    } else {
+        /* 每次最多形成一个满包。先拼入空闲区，入队成功后才提交长度。
+         * 暂忙时原前缀仍有效，当前输入一个字节也未受理。 */
+        memcpy(s_dp_agg + s_dp_agg_len, data, space);
+        dp_send_result_t result = app_mqtt_dp_send(s_dp_agg, sizeof(s_dp_agg));
+        if (result == DP_BUSY) {
+            accepted = DATA_PIPE_WRITE_BUSY;
+        } else {
+            if (result == DP_SENT) {
+                s_dp_agg_len = len - space;
+                if (s_dp_agg_len) memcpy(s_dp_agg, data + space, s_dp_agg_len);
+            } else {
+                s_dp_flush_fail_bytes += s_dp_agg_len;
+                s_dp_agg_len = 0;
+                accepted = 0;
+            }
+            s_dp_busy_periods = 0;
+        }
     }
-    while (off < len) {
-        portENTER_CRITICAL(&s_dp_agg_mux);
-        size_t space = sizeof(s_dp_agg) - s_dp_agg_len;
-        size_t n = len - off;
-        if (n > space && s_dp_flushing) {
-            /* 下一包也放不下时，立即返回，不阻塞另外两个目的端。 */
-            portEXIT_CRITICAL(&s_dp_agg_mux);
-            return off;
-        }
-        if (n > space) {
-            n = space;
-        }
-        memcpy(s_dp_agg + s_dp_agg_len, data + off, n);
-        s_dp_agg_len += n;
-        bool full = s_dp_agg_len == sizeof(s_dp_agg);
-        portEXIT_CRITICAL(&s_dp_agg_mux);
-        if (full && !app_mqtt_dp_flush()) {
-            return off;
-        }
-        off += n;
-    }
-    return off;
+    atomic_flag_clear(&s_dp_owner);
+    return accepted;
 }
 
 static void app_mqtt_dp_flush_task(void *arg)
@@ -1515,6 +1536,7 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
         if (is_current_client) {
             app_mqtt_rx_reset(&s_rx);
             s_mqtt_connecting = false;
+            atomic_fetch_add(&s_dp_session, 1);
             s_mqtt.connected = true;
             s_mqtt.fatal_error = false;
             /* DEF-NET-001 会话归属:CONNACK 属于此刻的链路,打上代次;
@@ -1582,8 +1604,8 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
         app_mqtt_ack_gate_on_published(event->msg_id);
         app_mqtt_lock();
         s_mqtt.last_msg_id = event->msg_id;
-        ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED: broker ACK msg_id=%d total_published=%u",
-                 event->msg_id, (unsigned)s_mqtt.publish_count);
+        ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED: broker ACK msg_id=%d total_published=%u dp_enq_bytes=%u",
+                 event->msg_id, (unsigned)s_mqtt.publish_count, atomic_load(&s_dp_enqueued_bytes));
         app_mqtt_unlock();
         break;
     case MQTT_EVENT_DATA:
@@ -1852,7 +1874,7 @@ esp_err_t app_mqtt_apply_config(void)
      * 发送失败/客户端反复重连;恢复到 512(代价仅 +256B)。 */
     mqtt_cfg.buffer.out_size = 512;
     /* 1.3-76:官方 esp-mqtt 的 outbox.limit 是字节预算;给 QoS1 遥测/属性
-     * 留 8KB;数据面 QoS1 仍走字节阈值(4KB),outbox 满则丢并计数。 */
+     * 留 8KB;数据面 QoS1 仍走字节阈值(4KB),暂满时保留未提交块并有界等待。 */
     mqtt_cfg.outbox.limit = 8192;
     /* 1.3-43:非 TLS 任务栈 6144→4096,省 2KB 常驻堆(文章建议 4096;
      * TLS 保持 6144,mbedtls 握手栈需求)。此前曾随快路径实验一并回退,
@@ -1860,6 +1882,9 @@ esp_err_t app_mqtt_apply_config(void)
     mqtt_cfg.task.stack_size = cfg.use_tls ? 6144 : 4096;
     mqtt_cfg.session.disable_clean_session = false;
     mqtt_cfg.network.timeout_ms = 5000;
+    /* ESP-MQTT 的 QUEUED 消息从入队时计时，默认 1 s 读轮询就可能耗尽
+     * 默认 1 s 重投窗口。给排队和 PUBACK 留出时间，仍保留 QoS1 重投。 */
+    mqtt_cfg.session.message_retransmit_timeout = mqtt_cfg.network.timeout_ms;
     mqtt_cfg.network.reconnect_timeout_ms = 5000;   /* 已由 disable_auto_reconnect 接管,保留仅为兼容 */
     mqtt_cfg.network.disable_auto_reconnect = true;
     mqtt_cfg.credentials.client_id = s_mqtt.client_id;

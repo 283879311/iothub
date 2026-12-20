@@ -77,6 +77,14 @@ static void app_diag_dump(void)
                  app_mqtt_outbox_size(),
                  (unsigned)app_mqtt_tele_shed_count(),
                  (unsigned)dp_stats.yielded);
+        /* 复用周期快照，0/1/2 为 UART1/BLE/MQTT。rx/peak/overrun 按来源，
+         * tx/drop/busy_timeout 按目的地，超时字节已经包含在 drop 中。 */
+        for (unsigned i = 0; i < DATA_PORT_MAX; ++i) {
+            ESP_LOGI(TAG, "pipe[%u] rx=%u peak=%u overrun=%u tx=%u drop=%u busy_timeout=%u",
+                     i, (unsigned)dp_stats.rx[i], (unsigned)dp_stats.queue_peak[i],
+                     (unsigned)dp_stats.overrun[i], (unsigned)dp_stats.tx[i],
+                     (unsigned)dp_stats.dropped[i], (unsigned)dp_stats.busy_timeout[i]);
+        }
     }
 }
 

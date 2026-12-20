@@ -33,13 +33,17 @@ typedef enum {
 #define DATA_PIPE_CHUNK_MAX   256
 #define DATA_PIPE_MQTT_MAX   4096  /* DP-01 自定义下行，超出 4 槽的尾部按需分配 */
 
-/* 返回本次端口接受的字节数，范围 0..len。计入发送缓冲不代表对端已收到。 */
+/* 返回接受字节数 0..len，短写和 0 均为终态。仅当确定整块未受理且可稍后
+ * 重试时才能返回 BUSY。计入本地缓冲不代表对端已收到。 */
+#define DATA_PIPE_WRITE_BUSY SIZE_MAX
+#define DATA_PIPE_BUSY_MS 2000u  /* 单块等待，不占用新的队列或任务 */
 typedef size_t (*data_port_write_fn)(const uint8_t *data, size_t len, void *ctx);
 
 typedef struct {
     uint32_t rx[DATA_PORT_MAX];      /* 成功入队字节 */
     uint32_t tx[DATA_PORT_MAX];      /* 各端口接受的字节（含已交给聚合缓冲的字节） */
     uint32_t dropped[DATA_PORT_MAX]; /* 端口未接受的字节，含部分发送的剩余字节 */
+    uint32_t busy_timeout[DATA_PORT_MAX]; /* dropped 中因持续暂忙放弃的字节 */
     uint32_t overrun[DATA_PORT_MAX]; /* 超过容量或队列满，按整条字节计 */
     uint32_t yielded;                /* 1.3-44:出站让渡延时次数(页面流/内存紧张时主动减速) */
     uint16_t queue_depth;            /* 队列容量(块) */

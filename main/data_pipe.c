@@ -176,94 +176,126 @@ bool data_pipe_feed_at(data_port_t port, const uint8_t *data, size_t len, uint32
     return feed(port, data, len, &generation);
 }
 
-/* 单消费者。每次最多复制 256 B，下一次从下一个来源开始找。 */
-static size_t take_next(uint8_t *data, dispatch_t *route)
-{
-    static unsigned next;
-    uint8_t *retired = NULL;
-    size_t n = 0;
+/* 唯一消费者持有队头直到本块所有目的端处理完成。生产者只写未占用的槽，
+ * 因此可以直接引用槽和 MQTT 长消息的尾部，无需额外拷贝或再开一组队列。 */
+typedef struct {
+    const uint8_t *data;
+    size_t len;
+    dispatch_t route;
+    TickType_t since;
+} pending_t;
 
+static bool peek_block(unsigned src, pending_t *block)
+{
+    data_pipe_queue_t *q = &s_queues[src];
     portENTER_CRITICAL(&s_lock);
-    for (unsigned i = 0; i < DATA_PORT_MAX; ++i) {
-        unsigned src = (next + i) % DATA_PORT_MAX;
-        data_pipe_queue_t *q = &s_queues[src];
-        data_pipe_slot_t *slot = &q->slots[q->head];
-        if (q->used == 0 || slot->len == 0) {
-            continue;
-        }
-        n = slot->len - slot->offset;
-        if (n > DATA_PIPE_CHUNK_MAX) {
-            n = DATA_PIPE_CHUNK_MAX;
-        }
-        const uint8_t *bytes = slot->offset == 0 ? slot->data :
-                               s_mqtt_tail + (slot->offset - DATA_PIPE_CHUNK_MAX);
-        memcpy(data, bytes, n);
-        slot->offset += n;
-        if (slot->offset == slot->len) {
-            if (slot->len > DATA_PIPE_CHUNK_MAX) {
-                retired = s_mqtt_tail;
-                s_mqtt_tail = NULL;
-            }
-            q->head = (q->head + 1) % q->capacity;
-            q->used--;
-            record_depth_locked(src);
-        }
-        *route = (dispatch_t){src, slot->generation, s_ports[src].route_mask};
-        if (slot->generation != s_ports[src].generation) {
-            s_stats.stale[src] += n;
-            route->mask = 0;
-        }
-        next = (src + 1) % DATA_PORT_MAX;
-        break;
+    data_pipe_slot_t *slot = &q->slots[q->head];
+    if (!q->used || !slot->len) {
+        portEXIT_CRITICAL(&s_lock);
+        return false;
+    }
+    size_t left = slot->len - slot->offset;
+    block->len = left < DATA_PIPE_CHUNK_MAX ? left : DATA_PIPE_CHUNK_MAX;
+    block->data = slot->offset == 0 ? slot->data :
+                  s_mqtt_tail + (slot->offset - DATA_PIPE_CHUNK_MAX);
+    block->route = (dispatch_t){src, slot->generation, s_ports[src].route_mask};
+    if (slot->generation != s_ports[src].generation) {
+        s_stats.stale[src] += block->len;
+        block->route.mask = 0;
     }
     portEXIT_CRITICAL(&s_lock);
-    if (retired != NULL) {
-        free(retired);
+    block->since = xTaskGetTickCount();
+    return true;
+}
+
+static void release_block(pending_t *block)
+{
+    unsigned src = block->route.src;
+    data_pipe_queue_t *q = &s_queues[src];
+    uint8_t *retired = NULL;
+    portENTER_CRITICAL(&s_lock);
+    data_pipe_slot_t *slot = &q->slots[q->head];
+    slot->offset += block->len;
+    if (slot->offset == slot->len) {
+        if (slot->len > DATA_PIPE_CHUNK_MAX) {
+            retired = s_mqtt_tail;
+            s_mqtt_tail = NULL;
+        }
+        q->head = (q->head + 1) % q->capacity;
+        q->used--;
+        record_depth_locked(src);
     }
-    return n;
+    portEXIT_CRITICAL(&s_lock);
+    if (retired) free(retired);
+    block->len = 0;
+}
+
+/* 只对明确没有接收任何字节的临时忙让路。短写、失败、已接受的扇出目标
+ * 都不能整块重发。预算针对当前块，低速串口发送整条消息可以超过该时间。 */
+static void dispatch_block(pending_t *block)
+{
+    dispatch_t *route = &block->route;
+    for (unsigned dst = 0; dst < DATA_PORT_MAX; ++dst) {
+        uint32_t bit = DATA_PORT_MASK(dst);
+        if (!(route->mask & bit)) continue;
+        portENTER_CRITICAL(&s_lock);
+        if (s_ports[route->src].generation != route->generation) {
+            s_stats.stale[route->src] += block->len;
+            route->mask = 0;
+            portEXIT_CRITICAL(&s_lock);
+            return;
+        }
+        if (dst == DATA_PORT_UART1) s_uart_dispatch = *route;
+        data_pipe_port_t p = s_ports[dst];
+        portEXIT_CRITICAL(&s_lock);
+
+        size_t sent = p.write ? p.write(block->data, block->len, p.ctx) : 0;
+        bool busy = sent == DATA_PIPE_WRITE_BUSY;
+        if (busy) {
+            TickType_t limit = pdMS_TO_TICKS(DATA_PIPE_BUSY_MS);
+            if (xTaskGetTickCount() - block->since < limit) continue;
+            sent = 0;
+        }
+        route->mask &= ~bit;
+        portENTER_CRITICAL(&s_lock);
+        s_stats.tx[dst] += sent;
+        s_stats.dropped[dst] += block->len - sent;
+        if (busy) s_stats.busy_timeout[dst] += block->len;
+        portEXIT_CRITICAL(&s_lock);
+    }
 }
 
 static void data_pipe_task(void *arg)
 {
-    uint8_t data[DATA_PIPE_CHUNK_MAX];
+    pending_t pending[DATA_PORT_MAX] = {0};
+    unsigned first = 0;
     (void)arg;
     for (;;) {
-        dispatch_t route;
-        size_t n = take_next(data, &route);
-        if (n == 0) {
-            /* 先查队列，再等通知。空检查与等待之间的入队通知也会保留。 */
-            ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-            continue;
-        }
-        if (!route.mask) {
-            continue;
-        }
-        if (app_mem_level() == APP_MEM_CRITICAL) {
-            vTaskDelay(pdMS_TO_TICKS(10));
-            portENTER_CRITICAL(&s_lock);
-            s_stats.yielded++;
-            portEXIT_CRITICAL(&s_lock);
-        }
-        for (unsigned dst = 0; dst < DATA_PORT_MAX; ++dst) {
-            if ((route.mask & DATA_PORT_MASK(dst)) == 0) {
-                continue;
+        bool progressed = false, waiting = false;
+        for (unsigned i = 0; i < DATA_PORT_MAX; ++i) {
+            unsigned src = (first + i) % DATA_PORT_MAX;
+            pending_t *block = &pending[src];
+            if (!block->len) {
+                if (!peek_block(src, block)) continue;
+                if (block->route.mask && app_mem_level() == APP_MEM_CRITICAL) {
+                    vTaskDelay(pdMS_TO_TICKS(10));
+                    portENTER_CRITICAL(&s_lock);
+                    s_stats.yielded++;
+                    portEXIT_CRITICAL(&s_lock);
+                }
             }
-            portENTER_CRITICAL(&s_lock);
-            if (s_ports[route.src].generation != route.generation) {
-                s_stats.stale[route.src] += n;
-                portEXIT_CRITICAL(&s_lock);
-                break;
+            dispatch_block(block);
+            if (block->route.mask) {
+                waiting = true;
+            } else {
+                release_block(block);
+                progressed = true;
             }
-            if (dst == DATA_PORT_UART1) {
-                s_uart_dispatch = route;
-            }
-            data_pipe_port_t p = s_ports[dst];
-            portEXIT_CRITICAL(&s_lock);
-            size_t sent = p.write != NULL ? p.write(data, n, p.ctx) : 0;
-            portENTER_CRITICAL(&s_lock);
-            s_stats.tx[dst] += sent;
-            s_stats.dropped[dst] += n - sent;
-            portEXIT_CRITICAL(&s_lock);
+        }
+        if (!progressed) {
+            /* 空闲时无限等待。有暂忙目标时最多等一拍，新来源通知可提前唤醒。 */
+            ulTaskNotifyTake(pdTRUE, waiting ? 1 : portMAX_DELAY);
+            first = (first + 1) % DATA_PORT_MAX;
         }
     }
 }

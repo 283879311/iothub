@@ -37,6 +37,7 @@ void app_mqtt_clear_fatal(void) { abort(); }
 bool app_mqtt_schedule_restart_forced(void) { abort(); }
 uint8_t app_network_mode_from_string(const char *mode) { (void)mode; abort(); }
 app_mem_level_t app_mem_level(void) { abort(); }
+TickType_t xTaskGetTickCount(void) { return 0; }
 void vTaskDelay(TickType_t ticks) { (void)ticks; abort(); }
 void xTaskNotifyGive(TaskHandle_t handle) { (void)handle; abort(); }
 uint32_t ulTaskNotifyTake(BaseType_t c, TickType_t w) { (void)c; (void)w; abort(); }

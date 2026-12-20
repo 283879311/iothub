@@ -72,5 +72,7 @@ python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd
 
 - `tests/gateway` 使用生产配置事务、v1 改参分支、MQTT 分片和收发函数、BLE 通知分片、UART 收发任务及数据管道。通过 `paths.py` 提取依赖 SDK 的函数体，配置入口与 DP-04 共用测试环境。模拟 NVS、时钟、重启调度、无线和 UART 驱动。OpenSSL 代替 SDK 的 Base64 编解码，覆盖合法测试向量。
 - 对两种 MQTT 后端分别跑六个方向和 20、256、600 B 载荷，逐字节比对所选出口并确认其他出口为空。100 轮并发每路各发送 600 B，同时提交未变的串口参数。检查丢弃与恢复、回环断开、跨路由分片、历史属性、发送乱序、模拟启动加载和 UART 单读者。
+- DP-05A/B 的 `tests/gateway/test_tx.h` 随 `make -C tests/gateway run` 编译。自定义 MQTT→UART1 和 UART1→MQTT 各跑 10 轮 4096 B。下行同时检查 BLE，模拟 2048 B TX 环形缓冲逐步排空。上行模拟每包 32 B 开销，第 16 包遇到 4320 B 积压，虚拟时间跨 tick 回绕，1200 ms 后恢复。逐字节检查全部目标。
+- 覆盖两端同时暂忙后不同恢复顺序、等待中 A→B→A、UART 短写、MQTT `-2` 与普通失败、会话切换、尾包超时和恢复。两个后端分别暂停定时发送，核对 256+224+120 B 仅入队三包、20+256+20 B 连续完整，两次相同的 224 B 输入都保留。模拟时间和 SDK 返回值只验证固件控制流，不能判定 ESP-MQTT 重投、实测延迟或现场重复来源。
 - 退出码为 0 且末行输出 `PASS DP-05 Host gateway integration` 才通过。标准输出给出队列峰值、字节计数和顺序。压力测试允许按预期拒收，恢复后不能混入旧字节。Host 无法证明实际链路、PUBACK、断电保持、物理串口或设备资源水位。
 - 可选检查使用 `ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 make -C tests/gateway run BUILD=build/asan EXTRA_FLAGS="-fsanitize=address,undefined -no-pie"`，不包含泄漏检测。
