@@ -353,3 +353,72 @@ static void slow_uart(void)
     tx_space = 2048;
     puts("PASS DP-07B 300/1200/2400 baud 4096 B, 8E2 deadline and 115200 restore");
 }
+
+/* R-01: pause a forwarding write exactly at unlock. A command on a second
+ * thread must observe the complete first record and remain the latest writer. */
+static app_uart_status_t uart_at_handoff;
+
+static void *command_after_forward(void *arg)
+{
+    (void)arg;
+    assert(app_uart_get_status(&uart_at_handoff));
+    unsigned sent = 0;
+    assert(app_uart_send_data("hex", "42 43 44", &sent) == ESP_OK && sent == 3);
+    return NULL;
+}
+
+static void handoff_at_uart_unlock(void)
+{
+    pthread_t command;
+    tx_short = 0;
+    assert(!pthread_create(&command, NULL, command_after_forward, NULL));
+    assert(!pthread_join(command, NULL));
+}
+
+static void uart_runtime_stats(void)
+{
+    const uint8_t input[] = {'A', 0, 'X'};
+    const uint8_t delivered[] = {'A', 0, 'B', 'C', 'D'};
+    app_uart_status_t before, last;
+    routes(0, 1, 0);
+    clear_output();
+    assert(app_uart_get_status(&before));
+    size_t saved_space = tx_space;
+    tx_space = 2048;
+    tx_short = 2;
+    assert(data_pipe_feed(BLE, input, sizeof(input)));
+    after_serial_unlock = handoff_at_uart_unlock;
+    drain();
+    assert(!after_serial_unlock && !tx_short);
+    expect(UART, delivered, sizeof(delivered));
+    assert(uart_at_handoff.tx_sequence - before.tx_sequence == 1);
+    assert(uart_at_handoff.last_bytes_sent == 2);
+    assert(!strcmp(uart_at_handoff.last_tx_encoding, "plain"));
+    assert(!strcmp(uart_at_handoff.last_tx_preview, "A\\x00"));
+    assert(app_uart_get_status(&last));
+    assert(last.tx_sequence - before.tx_sequence == 2);
+    assert(last.last_send_at_ms > uart_at_handoff.last_send_at_ms);
+
+    /* Preserve the last accepted write across backpressure, errors and zero writes. */
+    tx_space = 0;
+    assert(app_uart_send_data("text", "busy", NULL) == ESP_ERR_NO_MEM);
+    tx_space = 2048;
+    tx_write_result = -1;
+    assert(app_uart_send_data("text", "fail", NULL) == ESP_FAIL);
+    tx_write_result = 0;
+    unsigned sent = 42;
+    assert(app_uart_send_data("text", "empty", &sent) == ESP_OK && sent == 0);
+    tx_write_result = 1;
+    tx_space = saved_space;
+    cJSON *r = app_cmd_build_uart_runtime();
+    assert(r && cJSON_GetNumberValue(GET(r, "rx_sequence")) == before.rx_sequence);
+    assert(cJSON_GetNumberValue(GET(r, "tx_sequence")) == last.tx_sequence);
+    assert(cJSON_GetNumberValue(GET(r, "last_bytes_sent")) == 3);
+    assert(cJSON_GetNumberValue(GET(r, "last_send_at_ms")) == (double)last.last_send_at_ms);
+    assert(!strcmp(cJSON_GetStringValue(GET(r, "last_tx_encoding")), "hex"));
+    assert(!strcmp(cJSON_GetStringValue(GET(r, "last_tx_preview")), "BCD"));
+    cJSON_Delete(r);
+    expect(UART, delivered, sizeof(delivered));
+    clear_output();
+    puts("PASS R-01 UART read counts, short write, command handoff and runtime snapshot");
+}

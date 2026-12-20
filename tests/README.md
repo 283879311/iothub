@@ -72,6 +72,7 @@ python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd
 
 - `tests/gateway` 使用生产配置事务、v1 改参分支、MQTT 分片和收发函数、BLE 通知分片、UART 收发任务及数据管道。通过 `paths.py` 提取依赖 SDK 的函数体，配置入口与 DP-04 共用测试环境。模拟 NVS、时钟、重启调度、无线和 UART 驱动。OpenSSL 代替 SDK 的 Base64 编解码，覆盖合法测试向量。
 - 对两种 MQTT 后端分别跑六个方向和 20、256、600 B 载荷，逐字节比对所选出口并确认其他出口为空。100 轮并发每路各发送 600 B，同时提交未变的串口参数。检查丢弃与恢复、回环断开、跨路由分片、历史属性、发送乱序、模拟启动加载和 UART 单读者。
+- R-01 复用 `make -C tests/gateway run`，新增输出 `PASS R-01 UART read counts, short write, command handoff and runtime snapshot`。检查 5 次非空短读、空轮询、切换时旧前缀与新数据的计数。转发短写后在释放 UART 锁的时点让第二线程读状态并直写，再核对 `uart.runtime` 的序号、长度、时间、编码及预览。驱动忙、失败和零写入均不得改写最后一次成功记录。该用例控制线程交接顺序，真实中断和串口时序需另行验证。
 - DP-07A 随 `make -C tests/gateway run` 执行。自定义 4096 B 与 TB 实时属性 600 B 各在首片后模拟 DATA 取消再订阅、断连后复用连接句柄。UART1 应完整，BLE 旧消息为 0 B，下一条 128 B 两端都正确。UART1 用例在读出 256 B、驱动余 344 B 时切换并追加 128 B，区分切到 MQTT、切回 BLE 和只修改其他来源。真实 ISR、串口线速、调度延迟和 BLE 到达仍需设备验证。
 - R2 同一目标增加 `PASS UART 120 B short reads`。每个模拟节拍释放 120 B，最后补 16 B。在累计读取 960、1920、2880、4080 B 时调度消费者。原先逐次占槽会在最后一个长窗口拒收两次 120 B。新用例要求 4096 B 逐字节相同，MTU 256 下 32 次通知，无入口溢出及额外丢弃。另测节拍回绕、缓慢输入、空闲尾块、半块切路由和换订阅。此为构造的 Host 调度窗口，实际吞吐、首轮稳定性待真机核验。
 - DP-07B 复用 `make -C tests/gateway run`。要求看到 `PASS DP-07B SDK stall` 和 `PASS DP-07B 300/1200/2400 baud`，并满足原有最终 PASS 与退出码判据。普通路径在管道让出执行权时模拟发送任务，阻塞用例用独立 pthread 暂停 SDK 入队，要求放行前 BLE→UART1 与 UART1→BLE 已完成。另查运行锁零等待、断线淘汰满包和短尾、失效通知、接收后异步失败与重复扇出。
