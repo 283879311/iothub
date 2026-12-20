@@ -1,0 +1,7 @@
+Successfully created ESP32 image.
+Generated /tmp/dp07b-20261220/fw/build/bootloader/bootloader.bin
+Bootloader binary size 0x65c0 bytes. 0xa40 bytes (9%) free.
+Successfully created ESP32 image.
+Generated /tmp/dp07b-20261220/fw/build/iothub.bin
+iothub.bin binary size 0x121250 bytes. Smallest app partition is 0x1e0000 bytes. 0xbedb0 bytes (40%) free.
+Project build complete. To flash, run:

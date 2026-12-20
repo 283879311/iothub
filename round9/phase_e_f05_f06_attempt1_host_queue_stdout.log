@@ -1,0 +1,14 @@
+CUSTOM {"switched": false, "mqtt": {"mqtt_backend": "custom", "mqtt_host": "<redacted>", "mqtt_port": 1883, "mqtt_use_tls": false, "mqtt_token_set": false, "connected": true, "publish_count": 17, "outbox": 0, "last_error": ""}}
+F05_UART 0 ok True uart 3840 prefix True stale_ble 0 sw_ms 358.7
+F05_UART 1 ok True uart 2816 prefix True stale_ble 0 sw_ms 281.5
+F05_UART 2 ok True uart 2816 prefix True stale_ble 0 sw_ms 280.2
+F05_BLE 0 ok True pre 256 ble_total 2304 prefix True new_ok True sw_ms 233.9
+F05_BLE 1 ok False pre 256 ble_total 2048 prefix True new_ok False sw_ms 303.8
+F05_BLE 2 ok False pre 256 ble_total 2048 prefix True new_ok False sw_ms 257.6
+F06_DISC 0 ok True pre 256 old 0 new 128 True
+F06_DISC 1 ok True pre 256 old 0 new 128 True
+F06_DISC 2 ok True pre 256 old 0 new 128 True
+F06_UNSUB 0 ok True pre 256 during 256 early 512 quiet 0 new 128 True notify_after_off 19
+F06_UNSUB 1 ok True pre 256 during 256 early 512 quiet 0 new 128 True notify_after_off 9
+F06_UNSUB 2 ok True pre 256 during 256 early 512 quiet 0 new 128 True notify_after_off 10
+SUMMARY {"overall_ok": false, "results": {"F05_UART_BACKLOG": true, "F05_BLE_ROUTE_SWITCH": false, "F06_DISCONNECT": true, "F06_UNSUB_RESUB": true}}

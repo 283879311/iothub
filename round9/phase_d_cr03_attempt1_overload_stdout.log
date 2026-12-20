@@ -1,0 +1,2 @@
+CR03 0 ok False B2U_ms 106.0 U2B_ms 12348.1 MQTT_ms 38006.4 mqttlen 5896 local_before_mqtt True
+SUMMARY {"overall_ok": false, "trials": [false]}

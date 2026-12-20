@@ -1,0 +1,172 @@
+{
+ "bytes": 673529,
+ "lines": 15240,
+ "count_Guru": 0,
+ "count_WDT": 0,
+ "count_panic": 0,
+ "count_notify failed": 0,
+ "count_msys out of mbufs": 0,
+ "count_queue full": 10,
+ "count_ble cmd rate limited": 0,
+ "count_MQTT_EVENT_ERROR": 4,
+ "count_tcp_read": 4,
+ "count_assert": 0,
+ "queue_full_events": [
+  {
+   "dev_ms": 51722,
+   "port": 0,
+   "bytes": 256
+  },
+  {
+   "dev_ms": 51742,
+   "port": 0,
+   "bytes": 256
+  },
+  {
+   "dev_ms": 51802,
+   "port": 0,
+   "bytes": 248
+  },
+  {
+   "dev_ms": 51822,
+   "port": 0,
+   "bytes": 256
+  },
+  {
+   "dev_ms": 51842,
+   "port": 0,
+   "bytes": 256
+  },
+  {
+   "dev_ms": 51882,
+   "port": 0,
+   "bytes": 256
+  },
+  {
+   "dev_ms": 51902,
+   "port": 0,
+   "bytes": 256
+  },
+  {
+   "dev_ms": 51922,
+   "port": 0,
+   "bytes": 256
+  },
+  {
+   "dev_ms": 51972,
+   "port": 0,
+   "bytes": 256
+  },
+  {
+   "dev_ms": 51982,
+   "port": 0,
+   "bytes": 256
+  }
+ ],
+ "queue_full_total_bytes": 2552,
+ "boots": 4,
+ "boot_versions": [
+  "I (565) app_init: App version:      1.3-c0c212ba-dirty",
+  "I (570) app_init: Compile time:     Dec 20 2026 19:38:59",
+  "I (575) app_init: ELF file SHA256:  9a7f2504c...",
+  "I (565) app_init: App version:      1.3-c0c212ba-dirty",
+  "I (570) app_init: Compile time:     Dec 20 2026 19:38:59",
+  "I (575) app_init: ELF file SHA256:  9a7f2504c...",
+  "I (565) app_init: App version:      1.3-c0c212ba-dirty",
+  "I (570) app_init: Compile time:     Dec 20 2026 19:38:59",
+  "I (575) app_init: ELF file SHA256:  9a7f2504c...",
+  "I (565) app_init: App version:      1.3-c0c212ba-dirty",
+  "I (570) app_init: Compile time:     Dec 20 2026 19:38:59",
+  "I (575) app_init: ELF file SHA256:  9a7f2504c..."
+ ],
+ "stack_water": [
+  "I (61572) diag: stack water: min=mqtt_boost:908B low:mqtt_task=1928B mqtt_telemetry=1504B mqtt_boost=908B mqtt_restart=1488B app_diag=1616B Tmr Svc=1660B IDLE0=980B IDLE1=976B",
+  "I (61592) diag: stack water: min=mqtt_boost:884B low:mqtt_task=1956B mqtt_telemetry=1504B mqtt_boost=884B mqtt_restart=1488B app_diag=1616B Tmr Svc=1660B IDLE0=980B IDLE1=976B",
+  "I (61612) diag: stack water: min=IDLE1:976B low:mqtt_task=1960B mqtt_telemetry=1504B mqtt_boost=1012B mqtt_restart=1488B app_diag=1616B Tmr Svc=1660B IDLE0=980B IDLE1=976B",
+  "I (61572) diag: stack water: min=IDLE1:976B low:mqtt_task=1956B mqtt_telemetry=1504B mqtt_boost=996B mqtt_restart=1488B app_diag=1616B Tmr Svc=1660B IDLE0=980B IDLE1=976B",
+  "I (602342) diag: stack water: min=mqtt_task:772B low:tcpip=2024B mqtt_task=772B mqtt_telemetry=1328B mqtt_boost=996B mqtt_restart=1488B app_diag=1616B esp_timer=1804B Tmr Svc=1660B IDLE0=980B IDLE1=976B"
+ ],
+ "route_applied_count": 71,
+ "connects": 53,
+ "disconnects": 49,
+ "policy_unique": [
+  [
+   "45000",
+   "0",
+   "420"
+  ]
+ ],
+ "last_boot_pipe_snapshots": {
+  "0": {
+   "dev_ms": 872692,
+   "rx": 171904,
+   "peak": 8,
+   "overrun": 2552,
+   "tx": 121952,
+   "drop": 0,
+   "busy_timeout": 0
+  },
+  "1": {
+   "dev_ms": 872702,
+   "rx": 60384,
+   "peak": 1,
+   "overrun": 0,
+   "tx": 194895,
+   "drop": 28425,
+   "busy_timeout": 0
+  },
+  "2": {
+   "dev_ms": 872702,
+   "rx": 203584,
+   "peak": 4,
+   "overrun": 0,
+   "tx": 124528,
+   "drop": 0,
+   "busy_timeout": 0
+  }
+ },
+ "last_boot_puback_stats_last": [
+  {
+   "dev_ms": 861162,
+   "dp_enq_bytes": 124528,
+   "dp_fail_bytes": 0
+  },
+  {
+   "dev_ms": 862192,
+   "dp_enq_bytes": 124528,
+   "dp_fail_bytes": 0
+  },
+  {
+   "dev_ms": 863252,
+   "dp_enq_bytes": 124528,
+   "dp_fail_bytes": 0
+  },
+  {
+   "dev_ms": 863722,
+   "dp_enq_bytes": 124528,
+   "dp_fail_bytes": 0
+  },
+  {
+   "dev_ms": 873692,
+   "dp_enq_bytes": 124528,
+   "dp_fail_bytes": 0
+  }
+ ],
+ "last_boot_puback_stats_first": [
+  {
+   "dev_ms": 9732,
+   "dp_enq_bytes": 0,
+   "dp_fail_bytes": 0
+  },
+  {
+   "dev_ms": 9822,
+   "dp_enq_bytes": 0,
+   "dp_fail_bytes": 0
+  },
+  {
+   "dev_ms": 12832,
+   "dp_enq_bytes": 0,
+   "dp_fail_bytes": 0
+  }
+ ]
+}

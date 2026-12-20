@@ -1,0 +1,5 @@
+TB_RPC device.info True http 200 suffix 26
+TB_RPC config.get True http 200 suffix 27
+TB_RPC uart.runtime True http 200 suffix 28
+TB_LIVE_ATTR True clean True http 200 got 96
+FINAL {"overall_ok": true, "id_ok": true, "mqtt_ok": true, "uart_ok": true, "uart_runtime_ok": true, "routes_ok": true, "network_match_baseline": true, "shared_attrs_empty": true, "tb_rpc_results": {"device.info": true, "config.get": true, "uart.runtime": true}, "tb_live_attr_ok": true, "no_reboot": true, "tb_latest_age_s": 1.3}

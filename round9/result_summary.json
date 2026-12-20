@@ -1,0 +1,596 @@
+{
+ "date": "2026-12-20",
+ "round": "DP-07B",
+ "device": "IotHub-C8E4",
+ "firmware_version": "1.3-c0c212ba-dirty",
+ "build_sha": "9a7f2504c",
+ "bin_size": 1184336,
+ "bin_sha256": "dc9d6f1222db3c5ed1b746148b99241eee684d3c440b2df6f9ad25e86d76b525",
+ "elf_sha256": "9a7f2504ca49fdcf2428be2d26e026b6de9d329fee9f9462508dbae9a7bdfe6b",
+ "source_base_commit": "c0c212ba9c62131ef9e0b5809cd3f24324649830",
+ "patch": "DP-07B-on-c0c212ba.patch（应用/反向检查及 14 文件交付快照一致）",
+ "acceptance_conclusion": "PASS（DP-07B 本轮真机验收通过）；待开发方更新文档/台账后关闭 CR-03/CR-04。",
+ "stages": {
+  "Host_Contract": "PASS：required 全部 RC=0，出现 PASS DP-07B SDK stall, local bidirectional progress and session change 与 PASS DP-07B 300/1200/2400 baud 4096 B, 8E2 deadline and 115200 restore；extra 全部 PASS。",
+  "Build_Flash_Boot": "PASS：1.3-c0c212ba-dirty / 9a7f2504c；BIN 1,184,336 B；较 R2 BIN +336 B、Flash Code +324 B、Flash Data +16 B、DRAM/BSS +264 B、IRAM 0、总镜像 +340 B、无新增任务；app-only 0x10000 保留 NVS，启动版本/ELF/MQTT 正常；既有 core dump 26272 B 未清空。",
+  "Sender_stack": "发送任务 mqtt_dp_flush 复用既有 2560 B 栈未变，无新增任务；diag stack-watch 表不含该任务，无法读取其高水位；末次启动记录 mqtt_task 最小余量 772 B，无栈溢出/panic。",
+  "CR03_host": "PASS：Host 独立 pthread 暂停 SDK 入队，放行前 BLE→UART1 与 UART1→BLE 已完成，覆盖断线淘汰/失效通知/异步失败/重复扇出。",
+  "CR03_device": "PARTIAL_COVERAGE：无法在授权测试环境确定性冻结真实 SDK 内部锁；Host 故障注入 PASS。真机以 6/1/0 路由、MQTT 上行压力下验证局部路径：2/2 轮 BLE→UART1 128B 与 UART1→BLE 256B 在 MQTT 3328B 上行未完成前完成，BLE/MQTT 3328B 流逐字节一致。首轮 8192B 连续压力超过入口4KB容量触发 queue full 2552B（容量观察/测试设计超载，后续 3072B 压力通过）。",
+  "CR04_low_baud": "PASS：300/1200/2400/115200 8N1 各 4096 B MQTT→UART1 逐字节一致，耗时 137.229/35.199/17.813/1.015 s，均 saved/active 匹配；每档 pipe[0] tx=4096、drop=0、busy_timeout=0、pipe[2] rx=4096；恢复 115200 8N1。",
+  "R2_regression": "PASS：UART1→BLE 3组×10轮 30/30，rx/tx=122880、overrun/drop/busy_timeout=0；CR-01/02 全部 3/3（含空闲首条128B、仅改其他来源728B、突发切换、快速切回）；paced UART1→BLE/MQTT 4096B 各10/10；F05/F06 各3/3。",
+  "E01_concurrency": "PASS：E01A/E01B 各50轮、各90,000B 零失败；管理命令各10/10，最大 771.4/756.1 ms；路由恢复2/5/2。",
+  "TB_regression": "PASS：恢复 TB 后 device.info/config.get/uart.runtime 平台包装均 HTTP 200、内部 id 原样回显、串口响应 topic suffix 26/27/28；实时 shared attr data 96B 精确转发至 BLE，清理后共享属性空。",
+  "FinalRestore": "PASS：TB selfhost 21883 connected，UART 115200 8N1 saved/active，路由2/5/2，网络基线一致，共享属性空，无重启，telemetry 1.3 s，overall_ok=true。"
+ },
+ "low_baud_results": [
+  {
+   "baud": 300,
+   "ok": true,
+   "elapsed_s": 137.229,
+   "theory_s": 136.53,
+   "got_len": 4096,
+   "first_diff": null,
+   "tail_uart": 0,
+   "extra_ble": 0,
+   "extra_up": 0,
+   "stats_ok": true,
+   "pipe_delta": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 4096,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 181682,
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 4096,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 181692,
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 4,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 181692,
+      "rx": 4096,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    }
+   }
+  },
+  {
+   "baud": 1200,
+   "ok": true,
+   "elapsed_s": 35.199,
+   "theory_s": 34.13,
+   "got_len": 4096,
+   "first_diff": null,
+   "tail_uart": 0,
+   "extra_ble": 0,
+   "extra_up": 0,
+   "stats_ok": true,
+   "pipe_delta": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 4096,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 61572,
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 4096,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 61582,
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 4,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 61582,
+      "rx": 4096,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    }
+   }
+  },
+  {
+   "baud": 2400,
+   "ok": true,
+   "elapsed_s": 17.813,
+   "theory_s": 17.07,
+   "got_len": 4096,
+   "first_diff": null,
+   "tail_uart": 0,
+   "extra_ble": 0,
+   "extra_up": 0,
+   "stats_ok": true,
+   "pipe_delta": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 4096,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 61592,
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 4096,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 61602,
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 4,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 61602,
+      "rx": 4096,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    }
+   }
+  },
+  {
+   "baud": 115200,
+   "ok": true,
+   "elapsed_s": 1.015,
+   "theory_s": 0.36,
+   "got_len": 4096,
+   "first_diff": null,
+   "tail_uart": 0,
+   "extra_ble": 0,
+   "extra_up": 0,
+   "stats_ok": true,
+   "pipe_delta": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 4096,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 31522,
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 4096,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 31522,
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 4,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "raw": {
+      "dev_ms": 31532,
+      "rx": 4096,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0
+     }
+    }
+   }
+  }
+ ],
+ "priority_u2b": {
+  "ok": true,
+  "stats": {
+   "uart1_overrun": 0,
+   "ble_drop": 0,
+   "ble_busy_timeout": 0,
+   "ble_tx": 122880,
+   "uart1_rx": 122880,
+   "expected_bytes": 122880
+  },
+  "rounds": 30,
+  "groups": [
+   {
+    "group": 1,
+    "connect": {
+     "gen": 1,
+     "status_ble": {
+      "advertising": false,
+      "connected": true,
+      "mtu": 256,
+      "adv_retry_count": 0,
+      "runtime_mode": 1,
+      "last_error": "",
+      "conn_find": 0,
+      "rx_age_ms": 11
+     },
+     "status_mqtt": {
+      "connected": true,
+      "connecting": false,
+      "last_error": "",
+      "outbox": 0,
+      "telemetry_shed": 0
+     },
+     "uptime_ms": 133432,
+     "reset_reason": "poweron"
+    },
+    "rounds_ok": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "rounds": 10,
+    "sent_bytes": 40960,
+    "got_bytes": 40960,
+    "notif_count": 320,
+    "max_elapsed_s": 1.551
+   },
+   {
+    "group": 2,
+    "connect": {
+     "gen": 2,
+     "status_ble": {
+      "advertising": false,
+      "connected": true,
+      "mtu": 256,
+      "adv_retry_count": 0,
+      "runtime_mode": 1,
+      "last_error": "",
+      "conn_find": 0,
+      "rx_age_ms": 18
+     },
+     "status_mqtt": {
+      "connected": true,
+      "connecting": false,
+      "last_error": "",
+      "outbox": 0,
+      "telemetry_shed": 0
+     },
+     "uptime_ms": 155083,
+     "reset_reason": "poweron"
+    },
+    "rounds_ok": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "rounds": 10,
+    "sent_bytes": 40960,
+    "got_bytes": 40960,
+    "notif_count": 320,
+    "max_elapsed_s": 1.58
+   },
+   {
+    "group": 3,
+    "connect": {
+     "gen": 3,
+     "status_ble": {
+      "advertising": false,
+      "connected": true,
+      "mtu": 256,
+      "adv_retry_count": 0,
+      "runtime_mode": 1,
+      "last_error": "",
+      "conn_find": 0,
+      "rx_age_ms": 11
+     },
+     "status_mqtt": {
+      "connected": true,
+      "connecting": false,
+      "last_error": "",
+      "outbox": 0,
+      "telemetry_shed": 0
+     },
+     "uptime_ms": 177936,
+     "reset_reason": "poweron"
+    },
+    "rounds_ok": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "rounds": 10,
+    "sent_bytes": 40960,
+    "got_bytes": 40960,
+    "notif_count": 320,
+    "max_elapsed_s": 1.508
+   }
+  ]
+ },
+ "cr03_local_trials": [
+  {
+   "trial": 0,
+   "ok": true,
+   "b2u_elapsed_ms": 100.8,
+   "u2b_elapsed_ms": 2513.0,
+   "mqtt_elapsed_ms": 3476.4,
+   "mqtt_bytes_at_local_done": 3328,
+   "expected_len": 3328,
+   "ble_ok": true,
+   "uart_ok": true,
+   "mqtt_ok": true
+  },
+  {
+   "trial": 1,
+   "ok": true,
+   "b2u_elapsed_ms": 102.1,
+   "u2b_elapsed_ms": 2163.1,
+   "mqtt_elapsed_ms": 3132.6,
+   "mqtt_bytes_at_local_done": 3328,
+   "expected_len": 3328,
+   "ble_ok": true,
+   "uart_ok": true,
+   "mqtt_ok": true
+  }
+ ],
+ "f05_f06": {
+  "ok": true,
+  "results": {
+   "F05_UART_BACKLOG": true,
+   "F05_BLE_ROUTE_SWITCH": true,
+   "F06_DISCONNECT": true,
+   "F06_UNSUB_RESUB": true
+  }
+ },
+ "cr01": {
+  "CR01_SUB_OFF_IMMEDIATE": true,
+  "CR01_SUB_OFF_AFTER_PREFIX": true,
+  "CR01_DISCONNECT_FANOUT": true
+ },
+ "cr02": {
+  "CR02_SWITCH_DURING_BURST": true,
+  "CR02_QUICK_SWITCH_BACK": true,
+  "UART1_TO_BLE_4096_PACED": true,
+  "UART1_TO_MQTT_4096_PACED": true,
+  "throughput_window": true
+ },
+ "cr02_idle_other": {
+  "overall_ok": true,
+  "idle": true,
+  "other": true
+ },
+ "e01": {
+  "overall_ok": null,
+  "failures": null,
+  "E01A": {
+   "ring": "E01A_UART-BLE-MQTT",
+   "route": [
+    2,
+    4,
+    1
+   ],
+   "rounds_requested": 50,
+   "rounds_sent": null,
+   "total_sent_bytes": 90000,
+   "total_got_bytes": 90000,
+   "failures": 0,
+   "route_still_active": true,
+   "elapsed_s": 100.71,
+   "admin_cmds": 10,
+   "admin_all_ok": true,
+   "admin_max_latency_ms": 771.4,
+   "rounds_completed": 50
+  },
+  "E01B": {
+   "ring": "E01B_UART-MQTT-BLE",
+   "route": [
+    4,
+    1,
+    2
+   ],
+   "rounds_requested": 50,
+   "rounds_sent": null,
+   "total_sent_bytes": 90000,
+   "total_got_bytes": 90000,
+   "failures": 0,
+   "route_still_active": true,
+   "elapsed_s": 63.81,
+   "admin_cmds": 10,
+   "admin_all_ok": true,
+   "admin_max_latency_ms": 756.1,
+   "rounds_completed": 50
+  }
+ },
+ "stats": {
+  "final_boot_pipe": {
+   "0": {
+    "dev_ms": 872692,
+    "rx": 171904,
+    "peak": 8,
+    "overrun": 2552,
+    "tx": 121952,
+    "drop": 0,
+    "busy_timeout": 0
+   },
+   "1": {
+    "dev_ms": 872702,
+    "rx": 60384,
+    "peak": 1,
+    "overrun": 0,
+    "tx": 194895,
+    "drop": 28425,
+    "busy_timeout": 0
+   },
+   "2": {
+    "dev_ms": 872702,
+    "rx": 203584,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 124528,
+    "drop": 0,
+    "busy_timeout": 0
+   }
+  },
+  "final_boot_puback_last": {
+   "dev_ms": 873692,
+   "dp_enq_bytes": 124528,
+   "dp_fail_bytes": 0
+  },
+  "dp_enq_bytes": 124528,
+  "dp_fail_bytes": 0
+ },
+ "notes": [
+  "CR-03 真机无法确定性冻结 SDK 内部锁；Host 故障注入已覆盖精确 stall/顺序/计数；真机 6/1/0 压力下本地双向转发先于 MQTT 完成。",
+  "CR-03 首轮 8192B 连续输入超过 UART1 入口4KB缓冲，触发 queue full 10次/2552B（容量行为，符合持续过载可能丢弃的说明）；修正为 3072B 压力后 2/2 通过，原始记录保留。",
+  "F05 BLE 切换首跑2/3看到切换后256B延迟到达；串口显示路由切换后设备无数据通知，属主机 BlueZ 队列延迟投递切换前通知；增加主机静默排空后 3/3 通过，原始记录保留。",
+  "F06/CR01 中 early 字节同理为切换前已发送通知的主机排队；quiet 窗口旧字节均为0，新128B精确。",
+  "低速四档改参各触发计划重启；恢复115200后所有后续回归在同一启动段完成；最后更新/恢复TB。",
+  "串口总结：4次启动均为计划内低速改参重启；Guru/WDT/panic/notify failed/msys out/rate limited 均为0；queue full 只出现在首轮8192B超载测试；4次 tcp_read/MQTT socket_error 对应计划重启断开；相关早期测试累计 overrun=2552 仅来自该超载测试。",
+  "启动存在既有 core dump 分区内容26272B（未清空分区）。"
+ ],
+ "restore": {
+  "device_left_on": "tb_selfhost:21883",
+  "mqtt_ok": true,
+  "uart_ok": true,
+  "uart_runtime_ok": true,
+  "routes": {
+   "data_route_uart1": 2,
+   "data_route_ble": 5,
+   "data_route_mqtt": 2
+  },
+  "routes_ok": true,
+  "network_match_baseline": true,
+  "shared_attrs_empty": true,
+  "no_reboot": true,
+  "tb_latest_age_s": 1.3,
+  "overall_ok": true
+ },
+ "result_flags": {
+  "Host_Contract": "PASS",
+  "Build": "PASS",
+  "CR03_Device": "PASS_WITH_HOST_LOCK_COVERAGE",
+  "CR04_Low_Baud": "PASS",
+  "R2": "PASS",
+  "F05_F06": "PASS",
+  "E01": "PASS",
+  "TB_RPC_ATTR": "PASS",
+  "FinalRestore": "PASS"
+ }
+}

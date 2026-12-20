@@ -1,0 +1,7 @@
+CR02_IDLE 0 ok True mqtt_first_ms 1265.5 ble_first_ms 195.9
+CR02_IDLE 1 ok True mqtt_first_ms 541.8 ble_first_ms 169.1
+CR02_IDLE 2 ok True mqtt_first_ms 545.8 ble_first_ms 149.0
+CR02_OTHER 0 ok True len 728 True new True
+CR02_OTHER 1 ok True len 728 True new True
+CR02_OTHER 2 ok True len 728 True new True
+SUMMARY {"overall_ok": true, "idle": true, "other": true}
