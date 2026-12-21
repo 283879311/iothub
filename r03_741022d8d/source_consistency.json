@@ -1,0 +1,13 @@
+{
+ "baseline_main": "76a55005bd0d7fd30ffc1906ccaed86ae75cc2d8",
+ "candidate_version": "1.3-24485527-dirty",
+ "candidate_build_sha": "741022d8d",
+ "candidate_bin_sha256": "3601a1c0f3cef9c9b2c5420b4a6ce5cda6632aff790d4d7127bed447e14d9530",
+ "candidate_elf_sha256": "741022d8db36db4d305bb806b101b7938a52306999cd89e444b710d4d7fc2a2b",
+ "production_file_sha256_checked": {
+  "main/constants.h": "b3b40954f257e918559bea97dd79249fa7059de813ad72bee67407460b4e26f7",
+  "main/uart.c": "b832821962bc4489ca404d450686d080f2589dfbdbf7c9c25e218dd0af902561",
+  "main/uart_internal.h": "e6e01a307526ccfddf887e8b6ddc7b7e891a7b5bdc8000f7b77c1368ac774bf6"
+ },
+ "note": "main@76a55005 production/test/protocol trees equal PR #15 branch 0437a0b1; candidate image source matches accepted R-01 patch."
+}

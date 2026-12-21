@@ -1,0 +1,9 @@
+EXCEPTION TypeError save_uart_jsonl() missing 1 required positional argument: 't0'
+Traceback (most recent call last):
+  File "/tmp/dp-r03-device-20261221/scripts/r03_device.py", line 629, in main
+    c = await run_round(state, 1, rnd, pc, cap, 0, power_ctl)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp-r03-device-20261221/scripts/r03_device.py", line 421, in run_round
+    save_uart_jsonl(rd / 'uart_round_segments.jsonl', cap.slice_segs(u_old_start, cap.total_len()), t_pub_ns)
+TypeError: save_uart_jsonl() missing 1 required positional argument: 't0'
+{"overall_ok": false, "stop_status": "FAIL", "restore_ok": true}

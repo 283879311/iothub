@@ -1,0 +1,61 @@
+{
+ "event_order": {
+  "sub_off_indices": [
+   54
+  ],
+  "disconnect_indices": [
+   56
+  ],
+  "connect_indices": [
+   74
+  ],
+  "sub_on_indices": [
+   78
+  ],
+  "sub_off_before_disconnect": true,
+  "disconnect_ms": [
+   56
+  ],
+  "sub_off_ms": [
+   54
+  ]
+ },
+ "sub_off_event": {
+  "found": true,
+  "substr": "data TX subscribe off",
+  "line": "I (1113632) bt_gatts: data TX subscribe off (handle=5)",
+  "device_ms": 1113632,
+  "line_index_in_excerpt": 54,
+  "host_detect_ns": 385954149371913,
+  "host_detect_rel_ns": 418245864
+ },
+ "disconnect_event": {
+  "found": true,
+  "substr": "central disconnected",
+  "line": "W (1113632) bt_gatts: central disconnected (reason=0x208) conn=0 duration_ms=30324",
+  "device_ms": 1113632,
+  "line_index_in_excerpt": 56,
+  "host_detect_ns": 385954149569312,
+  "host_detect_rel_ns": 187671
+ },
+ "connect_event": {
+  "found": true,
+  "substr": "central connected",
+  "line": "I (1143462) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0",
+  "device_ms": 1143462,
+  "line_index_in_excerpt": 0,
+  "host_detect_ns": 385984960350574,
+  "host_detect_rel_ns": 235711
+ },
+ "sub_on_event": {
+  "found": true,
+  "substr": "data TX subscribe on",
+  "line": "I (1143962) bt_gatts: data TX subscribe on (handle=5)",
+  "device_ms": 1143962,
+  "line_index_in_excerpt": 4,
+  "host_detect_ns": 385985188864057,
+  "host_detect_rel_ns": 228508060
+ },
+ "error_markers": [],
+ "boot_markers_in_round": 0
+}

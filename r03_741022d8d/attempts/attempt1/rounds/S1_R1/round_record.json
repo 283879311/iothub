@@ -1,0 +1,239 @@
+{
+ "event": "round",
+ "scenario": "S1",
+ "round": 1,
+ "status": "NOT_COVERED",
+ "ok": false,
+ "route_expected": [
+  2,
+  5,
+  2
+ ],
+ "old_payload_len": 4096,
+ "old_payload_sha256": "c97ed20828581728701c21330713f00ac7e1665ef55816de44f18732c502ce86",
+ "new_payload_len": 128,
+ "new_payload_sha256": "62a1808d6287e444c43a4e2ac94cf24dcf74327233c5ec9a8bab2155f4e79938",
+ "old_session_conn_gen": 1,
+ "pre_round_notif_count": 0,
+ "before_diag": {
+  "dev_ms": 211762,
+  "ble_tx": {
+   "deferred": 0,
+   "partial": 0,
+   "resumed": 0
+  },
+  "pipes": {
+   "0": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 211772
+   },
+   "1": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 211782
+   },
+   "2": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 211782
+   }
+  }
+ },
+ "t_round_start_ns": 385075018383223,
+ "t_publish_call_ns": 385075018719928,
+ "pre_old_uart_len": 0,
+ "old_publish": {
+  "mid": 2,
+  "error": null,
+  "t_done_ns": 385075060783406
+ },
+ "disconnect": {
+  "host_stop_notify_called_before_disconnect": false,
+  "sub_gen_before": 1,
+  "t_first_notify_ns": 385075555096224,
+  "first_notify_len": 253,
+  "first_notify_sha256": "311dd766542f50d20ef99cc69cc3a33d7af706b3c44fcce6f9e7c574b3bac8c0",
+  "pre_disc_notify_count": 1,
+  "pre_disc_bytes_len": 253,
+  "pre_disc_bytes_sha256": "311dd766542f50d20ef99cc69cc3a33d7af706b3c44fcce6f9e7c574b3bac8c0",
+  "pre_disc_prefix": {
+   "len": 253,
+   "sha256": "311dd766542f50d20ef99cc69cc3a33d7af706b3c44fcce6f9e7c574b3bac8c0",
+   "is_prefix": true,
+   "exact": false,
+   "first_diff": null
+  },
+  "t_disconnect_req_ns": 385075555290839,
+  "disconnect_returned": true,
+  "t_disconnect_return_ns": 385078042221003,
+  "host_is_connected_after_disconnect": false,
+  "old_notify_count": 32,
+  "old_final_rx_len": 4096,
+  "old_final_rx_sha256": "c97ed20828581728701c21330713f00ac7e1665ef55816de44f18732c502ce86",
+  "old_final_prefix": {
+   "len": 4096,
+   "sha256": "c97ed20828581728701c21330713f00ac7e1665ef55816de44f18732c502ce86",
+   "is_prefix": true,
+   "exact": true,
+   "first_diff": null
+  }
+ },
+ "serial_sub_off_event": {
+  "found": true,
+  "substr": "data TX subscribe off",
+  "line": "I (237772) bt_gatts: data TX subscribe off (handle=5)",
+  "device_ms": 237772,
+  "line_index_in_excerpt": 99,
+  "host_detect_ns": 385078101266091,
+  "host_detect_rel_ns": 58132789
+ },
+ "serial_disconnect_event": {
+  "found": true,
+  "substr": "central disconnected",
+  "line": "W (237772) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=13541",
+  "device_ms": 237772,
+  "line_index_in_excerpt": 101,
+  "host_detect_ns": 385078101359876,
+  "host_detect_rel_ns": 86499
+ },
+ "event_order_mid": {
+  "sub_off_indices": [
+   99
+  ],
+  "disconnect_indices": [
+   101
+  ],
+  "connect_indices": [],
+  "sub_on_indices": [],
+  "sub_off_before_disconnect": true,
+  "disconnect_ms": [
+   101
+  ],
+  "sub_off_ms": [
+   99
+  ]
+ },
+ "old_uart": {
+  "received_len": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "capture_errors": []
+ },
+ "after_diag": {
+  "dev_ms": 241792,
+  "ble_tx": {
+   "deferred": 8,
+   "partial": 0,
+   "resumed": 8
+  },
+  "pipes": {
+   "0": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 241802
+   },
+   "1": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 4096,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 241812
+   },
+   "2": {
+    "rx": 4096,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 241812
+   }
+  }
+ },
+ "pipe_deltas": {
+  "0": {
+   "rx": 0,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 0,
+   "drop": 0,
+   "busy_timeout": 0,
+   "after_raw": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 241802
+   }
+  },
+  "1": {
+   "rx": 0,
+   "peak": 0,
+   "overrun": 0,
+   "tx": 4096,
+   "drop": 0,
+   "busy_timeout": 0,
+   "after_raw": {
+    "rx": 0,
+    "peak": 0,
+    "overrun": 0,
+    "tx": 4096,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 241812
+   }
+  },
+  "2": {
+   "rx": 4096,
+   "peak": 4,
+   "overrun": 0,
+   "tx": 0,
+   "drop": 0,
+   "busy_timeout": 0,
+   "after_raw": {
+    "rx": 4096,
+    "peak": 4,
+    "overrun": 0,
+    "tx": 0,
+    "drop": 0,
+    "busy_timeout": 0,
+    "dev_ms": 241812
+   }
+  }
+ },
+ "ble_tx_deltas": {
+  "deferred": 8,
+  "partial": 0,
+  "resumed": 8
+ },
+ "serial_error_markers": [],
+ "mqtt_pc_connected_after": true,
+ "disconnect_required_ok": true,
+ "sub_off_logged": true,
+ "host_never_unsubscribed": true,
+ "backlog_reasons": [
+  "BLE tx/drop lacks pending backlog tx1=4096 drop1=0",
+  "old final prefix invalid len=4096"
+ ],
+ "backlog_ok": false
+}

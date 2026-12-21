@@ -1,0 +1,2 @@
+ROUND_STOP NOT_COVERED BLE tx/drop lacks pending backlog tx1=4096 drop1=0
+{"overall_ok": false, "stop_status": "NOT_COVERED", "restore_ok": true}

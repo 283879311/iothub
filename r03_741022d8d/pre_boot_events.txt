@@ -1,0 +1,4 @@
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+I (565) app_init: App version:      1.3-24485527-dirty
+I (762) data_pipe: routes applied: uart1=0x2 ble=0x5 mqtt=0x2 (loopback=0)
+I (9152) mqtt: Starting MQTT: uri=mqtt://<ip>:21883, client_id=iothub-<mac>, token_len=32, tls=no, will=v1/devices/me/attributes

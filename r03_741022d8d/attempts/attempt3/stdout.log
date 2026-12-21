@@ -1,0 +1,17 @@
+EXCEPTION TimeoutError no BLE response for 1
+Traceback (most recent call last):
+  File "/tmp/dp-r03-device-20261221/scripts/r03_device.py", line 621, in main
+    c = await run_round(state, 1, rnd, pc, cap, 0, power_ctl)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp-r03-device-20261221/scripts/r03_device.py", line 331, in run_round
+    await check_identity(c_new, EVCTL)
+  File "/tmp/dp-r03-device-20261221/scripts/r03lib.py", line 357, in check_identity
+    info = await c.v1('device.info', {}, timeout=10)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp-r03-device-20261221/scripts/lib/dp05lib.py", line 170, in v1
+    return await self.raw_request(req, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dp-r03-device-20261221/scripts/lib/dp05lib.py", line 163, in raw_request
+    raise TimeoutError(f'no BLE response for {rid}')
+TimeoutError: no BLE response for 1
+{"overall_ok": false, "stop_status": "FAIL", "restore_ok": false}

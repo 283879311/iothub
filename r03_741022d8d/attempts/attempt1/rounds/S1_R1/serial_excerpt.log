@@ -1,0 +1,117 @@
+I (234872) mqtt: 3s boost: re-publish attributes + state to ensure liveness
+I (235142) NimBLE: GATT procedure initiated: notify; 
+I (235152) NimBLE: att_handle=5
+
+I (235152) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=62612 total_published=26 dp_enq_bytes=0 dp_fail_bytes=0
+I (235152) NimBLE: GATT procedure initiated: notify; 
+I (235152) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=36619 total_published=26 dp_enq_bytes=0 dp_fail_bytes=0
+I (235162) NimBLE: att_handle=5
+
+I (235172) NimBLE: GATT procedure initiated: notify; 
+I (235172) NimBLE: att_handle=5
+
+I (235182) NimBLE: GATT procedure initiated: notify; 
+I (235182) NimBLE: att_handle=5
+
+I (235192) NimBLE: GATT procedure initiated: notify; 
+I (235192) NimBLE: att_handle=5
+
+I (235202) NimBLE: GATT procedure initiated: notify; 
+I (235202) NimBLE: att_handle=5
+
+I (235202) NimBLE: GATT procedure initiated: notify; 
+I (235212) NimBLE: att_handle=5
+
+I (235222) NimBLE: GATT procedure initiated: notify; 
+I (235222) NimBLE: att_handle=5
+
+I (235222) NimBLE: GATT procedure initiated: notify; 
+I (235222) NimBLE: att_handle=5
+
+I (235222) NimBLE: GATT procedure initiated: notify; 
+I (235232) NimBLE: att_handle=5
+
+I (235232) NimBLE: GATT procedure initiated: notify; 
+I (235242) NimBLE: att_handle=5
+
+I (235242) NimBLE: GATT procedure initiated: notify; 
+I (235242) NimBLE: att_handle=5
+
+I (235252) NimBLE: GATT procedure initiated: notify; 
+I (235252) NimBLE: att_handle=5
+
+I (235262) NimBLE: GATT procedure initiated: notify; 
+I (235262) NimBLE: att_handle=5
+
+I (235262) NimBLE: GATT procedure initiated: notify; 
+I (235272) NimBLE: att_handle=5
+
+I (235272) NimBLE: GATT procedure initiated: notify; 
+I (235282) NimBLE: att_handle=5
+
+I (235302) NimBLE: GATT procedure initiated: notify; 
+I (235302) NimBLE: att_handle=5
+
+I (235302) NimBLE: GATT procedure initiated: notify; 
+I (235302) NimBLE: att_handle=5
+
+I (235392) NimBLE: GATT procedure initiated: notify; 
+I (235392) NimBLE: att_handle=5
+
+I (235402) NimBLE: GATT procedure initiated: notify; 
+I (235402) NimBLE: att_handle=5
+
+I (235442) NimBLE: GATT procedure initiated: notify; 
+I (235442) NimBLE: att_handle=5
+
+I (235442) NimBLE: GATT procedure initiated: notify; 
+I (235442) NimBLE: att_handle=5
+
+I (235492) NimBLE: GATT procedure initiated: notify; 
+I (235492) NimBLE: att_handle=5
+
+I (235492) NimBLE: GATT procedure initiated: notify; 
+I (235492) NimBLE: att_handle=5
+
+I (235532) NimBLE: GATT procedure initiated: notify; 
+I (235532) NimBLE: att_handle=5
+
+I (235532) NimBLE: GATT procedure initiated: notify; 
+I (235532) NimBLE: att_handle=5
+
+I (235582) NimBLE: GATT procedure initiated: notify; 
+I (235582) NimBLE: att_handle=5
+
+I (235582) NimBLE: GATT procedure initiated: notify; 
+I (235582) NimBLE: att_handle=5
+
+I (235622) NimBLE: GATT procedure initiated: notify; 
+I (235622) NimBLE: att_handle=5
+
+I (235622) NimBLE: GATT procedure initiated: notify; 
+I (235622) NimBLE: att_handle=5
+
+I (235712) NimBLE: GATT procedure initiated: notify; 
+I (235712) NimBLE: att_handle=5
+
+I (235712) NimBLE: GATT procedure initiated: notify; 
+I (235712) NimBLE: att_handle=5
+
+I (237772) bt_gatts: data TX subscribe off (handle=5)
+I (237772) bt_gatts: cmd TX subscribe off (handle=10)
+W (237772) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=13541
+I (237782) ble_cmd: cmd session token invalidated (disconnect)
+I (237782) NimBLE: GAP procedure initiated: advertise; 
+I (237792) NimBLE: disc_mode=2
+I (237792) NimBLE:  adv_channel_map=0 own_addr_type=0 adv_filter_policy=0 adv_itvl_min=32 adv_itvl_max=64
+I (237802) NimBLE: 
+
+I (237812) app_bt: advertising restart requested (after disconnect)
+I (238362) wifi: ble fast retry: link down, timer reset
+I (241332) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=49870 total_published=27 dp_enq_bytes=0 dp_fail_bytes=0
+I (241792) diag: core idle: core0=72% core1=95%
+I (241792) diag: heap free=43052 min=34668 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (241792) diag: ble_tx blocks deferred=8 partial=0 resumed=8
+I (241802) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (241812) diag: pipe[1] rx=0 peak=0 overrun=0 tx=4096 drop=0 busy_timeout=0
+I (241812) diag: pipe[2] rx=4096 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0

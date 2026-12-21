@@ -1,0 +1,116 @@
+I (628492) mqtt: 3s boost: re-publish attributes + state to ensure liveness
+I (629022) NimBLE: GATT procedure initiated: notify; 
+I (629022) NimBLE: att_handle=5
+
+I (629022) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=43934 total_published=70 dp_enq_bytes=0 dp_fail_bytes=0
+I (629032) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=11411 total_published=70 dp_enq_bytes=0 dp_fail_bytes=0
+I (629042) NimBLE: GATT procedure initiated: notify; 
+I (629042) NimBLE: att_handle=5
+
+I (629052) NimBLE: GATT procedure initiated: notify; 
+I (629052) NimBLE: att_handle=5
+
+I (629062) NimBLE: GATT procedure initiated: notify; 
+I (629062) NimBLE: att_handle=5
+
+I (629062) NimBLE: GATT procedure initiated: notify; 
+I (629072) NimBLE: att_handle=5
+
+I (629072) NimBLE: GATT procedure initiated: notify; 
+I (629072) NimBLE: att_handle=5
+
+I (629082) NimBLE: GATT procedure initiated: notify; 
+I (629082) NimBLE: att_handle=5
+
+I (629092) NimBLE: GATT procedure initiated: notify; 
+I (629092) NimBLE: att_handle=5
+
+I (629092) NimBLE: GATT procedure initiated: notify; 
+I (629102) NimBLE: att_handle=5
+
+I (629102) NimBLE: GATT procedure initiated: notify; 
+I (629112) NimBLE: att_handle=5
+
+I (629112) NimBLE: GATT procedure initiated: notify; 
+I (629112) NimBLE: att_handle=5
+
+I (629122) NimBLE: GATT procedure initiated: notify; 
+I (629122) NimBLE: att_handle=5
+
+I (629132) NimBLE: GATT procedure initiated: notify; 
+I (629132) NimBLE: att_handle=5
+
+I (629132) NimBLE: GATT procedure initiated: notify; 
+I (629142) NimBLE: att_handle=5
+
+I (629142) NimBLE: GATT procedure initiated: notify; 
+I (629142) NimBLE: att_handle=5
+
+I (629152) NimBLE: GATT procedure initiated: notify; 
+I (629152) NimBLE: att_handle=5
+
+I (629162) NimBLE: GATT procedure initiated: notify; 
+I (629162) NimBLE: att_handle=5
+
+I (629162) NimBLE: GATT procedure initiated: notify; 
+I (629172) NimBLE: att_handle=5
+
+I (629182) NimBLE: GATT procedure initiated: notify; 
+I (629182) NimBLE: att_handle=5
+
+I (629182) NimBLE: GATT procedure initiated: notify; 
+I (629182) NimBLE: att_handle=5
+
+I (629192) NimBLE: GATT procedure initiated: notify; 
+I (629192) NimBLE: att_handle=5
+
+I (629202) NimBLE: GATT procedure initiated: notify; 
+I (629202) NimBLE: att_handle=5
+
+I (629202) NimBLE: GATT procedure initiated: notify; 
+I (629212) NimBLE: att_handle=5
+
+I (629212) NimBLE: GATT procedure initiated: notify; 
+I (629222) NimBLE: att_handle=5
+
+I (629222) NimBLE: GATT procedure initiated: notify; 
+I (629222) NimBLE: att_handle=5
+
+I (629232) NimBLE: GATT procedure initiated: notify; 
+I (629232) NimBLE: att_handle=5
+
+I (629232) NimBLE: GATT procedure initiated: notify; 
+I (629242) NimBLE: att_handle=5
+
+I (629242) NimBLE: GATT procedure initiated: notify; 
+I (629252) NimBLE: att_handle=5
+
+I (629252) NimBLE: GATT procedure initiated: notify; 
+I (629252) NimBLE: att_handle=5
+
+I (629262) NimBLE: GATT procedure initiated: notify; 
+I (629262) NimBLE: att_handle=5
+
+I (629582) NimBLE: GATT procedure initiated: notify; 
+I (629582) NimBLE: att_handle=5
+
+I (629602) NimBLE: GATT procedure initiated: notify; 
+I (629602) bt_gatts: data TX subscribe off (handle=5)
+I (629602) NimBLE: att_handle=5
+
+I (629602) bt_gatts: cmd TX subscribe off (handle=10)
+W (629612) bt_gatts: central disconnected (reason=0x208) conn=0 duration_ms=10742
+I (629612) ble_cmd: cmd session token invalidated (disconnect)
+I (629622) NimBLE: GAP procedure initiated: advertise; 
+I (629622) NimBLE: disc_mode=2
+I (629632) NimBLE:  adv_channel_map=0 own_addr_type=0 adv_filter_policy=0 adv_itvl_min=32 adv_itvl_max=64
+I (629642) NimBLE: 
+
+I (629652) app_bt: advertising restart requested (after disconnect)
+I (630362) wifi: ble fast retry: link down, timer reset
+I (632262) diag: core idle: core0=73% core1=94%
+I (632262) diag: heap free=42988 min=34668 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (632262) diag: ble_tx blocks deferred=9 partial=0 resumed=9
+I (632272) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (632282) diag: pipe[1] rx=0 peak=0 overrun=0 tx=8192 drop=0 busy_timeout=0
+I (632282) diag: pipe[2] rx=8192 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0

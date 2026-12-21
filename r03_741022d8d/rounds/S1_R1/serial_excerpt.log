@@ -1,0 +1,120 @@
+I (1004032) mqtt: 3s boost: re-publish attributes + state to ensure liveness
+I (1004102) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=62366 total_published=118 dp_enq_bytes=0 dp_fail_bytes=0
+I (1004162) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=29884 total_published=118 dp_enq_bytes=0 dp_fail_bytes=0
+I (1004372) NimBLE: GATT procedure initiated: notify; 
+I (1004372) NimBLE: att_handle=5
+
+I (1004382) NimBLE: GATT procedure initiated: notify; 
+I (1004382) NimBLE: att_handle=5
+
+I (1004382) NimBLE: GATT procedure initiated: notify; 
+I (1004382) NimBLE: att_handle=5
+
+I (1004392) NimBLE: GATT procedure initiated: notify; 
+I (1004392) NimBLE: att_handle=5
+
+I (1004402) NimBLE: GATT procedure initiated: notify; 
+I (1004402) NimBLE: att_handle=5
+
+I (1004412) NimBLE: GATT procedure initiated: notify; 
+I (1004412) NimBLE: att_handle=5
+
+I (1004412) NimBLE: GATT procedure initiated: notify; 
+I (1004412) NimBLE: att_handle=5
+
+I (1004422) NimBLE: GATT procedure initiated: notify; 
+I (1004422) NimBLE: att_handle=5
+
+I (1004432) NimBLE: GATT procedure initiated: notify; 
+I (1004432) NimBLE: att_handle=5
+
+I (1004432) NimBLE: GATT procedure initiated: notify; 
+I (1004442) NimBLE: att_handle=5
+
+I (1004442) NimBLE: GATT procedure initiated: notify; 
+I (1004452) NimBLE: att_handle=5
+
+I (1004452) NimBLE: GATT procedure initiated: notify; 
+I (1004452) NimBLE: att_handle=5
+
+I (1004462) NimBLE: GATT procedure initiated: notify; 
+I (1004462) NimBLE: att_handle=5
+
+I (1004472) NimBLE: GATT procedure initiated: notify; 
+I (1004472) NimBLE: att_handle=5
+
+I (1004472) NimBLE: GATT procedure initiated: notify; 
+I (1004482) NimBLE: att_handle=5
+
+I (1004482) NimBLE: GATT procedure initiated: notify; 
+I (1004492) NimBLE: att_handle=5
+
+I (1004852) NimBLE: GATT procedure initiated: notify; 
+I (1004852) NimBLE: att_handle=5
+
+I (1004862) NimBLE: GATT procedure initiated: notify; 
+I (1004862) NimBLE: att_handle=5
+
+I (1004862) bt_gatts: data TX subscribe off (handle=5)
+I (1004872) bt_gatts: cmd TX subscribe off (handle=10)
+W (1004872) bt_gatts: central disconnected (reason=0x208) conn=0 duration_ms=10401
+I (1004882) ble_cmd: cmd session token invalidated (disconnect)
+I (1004882) NimBLE: GAP procedure initiated: advertise; 
+I (1004892) NimBLE: disc_mode=2
+I (1004892) NimBLE:  adv_channel_map=0 own_addr_type=0 adv_filter_policy=0 adv_itvl_min=32 adv_itvl_max=64
+I (1004902) NimBLE: 
+
+I (1004912) app_bt: advertising restart requested (after disconnect)
+I (1005362) wifi: ble fast retry: link down, timer reset
+I (1010722) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=54318 total_published=119 dp_enq_bytes=0 dp_fail_bytes=0
+I (1020682) mqtt: MQTT_EVENT_PUBLISHED: broker ACK msg_id=33322 total_published=120 dp_enq_bytes=0 dp_fail_bytes=0
+I (1022652) diag: core idle: core0=72% core1=95%
+I (1022652) diag: heap free=42812 min=34668 largest=36864 level=normal | wifi mode=1 ch=10/0 adv=1 conn=0 cf=7 rx_age=-1 role=ble mqtt_outbox=0 mqtt_shed=0 pipe_yield=0
+I (1022652) diag: ble_tx blocks deferred=12 partial=0 resumed=12
+I (1022662) diag: pipe[0] rx=0 peak=0 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1022672) diag: pipe[1] rx=0 peak=0 overrun=0 tx=14205 drop=6403 busy_timeout=0
+I (1022672) diag: pipe[2] rx=20608 peak=4 overrun=0 tx=0 drop=0 busy_timeout=0
+I (1023322) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0
+I (1023322) bt_gatts: conn params policy: central-led conn=0 itvl_us=45000 lat=0 sup=420ms
+I (1023362) wifi: ble fast retry: link up, timer reset
+I (1023502) bt_gatts: mtu negotiated: 256 (payload 253)
+I (1023812) bt_gatts: cmd TX subscribe on (handle=10)
+I (1023992) bt_gatts: data TX subscribe on (handle=5)
+I (1024262) bt_gatts: cmd RX write: 20 byte(s) last=0x69 newline=0
+I (1024352) bt_gatts: cmd RX write: 20 byte(s) last=0x74 newline=0
+I (1024442) bt_gatts: cmd RX write: 20 byte(s) last=0x73 newline=0
+I (1024532) bt_gatts: cmd RX write: 20 byte(s) last=0x73 newline=0
+I (1024712) bt_gatts: cmd RX write: 18 byte(s) last=0x0A newline=1
+I (1024712) ble_cmd: cmd line queued (97 bytes)
+I (1024712) ble_cmd: rx v1 cmd=auth.login id=login
+I (1024722) ble_cmd: ble cmd login ok, token issued (ttl=600s)
+I (1024722) NimBLE: GATT procedure initiated: notify; 
+I (1024722) NimBLE: att_handle=10
+
+I (1025022) bt_gatts: cmd RX write: 20 byte(s) last=0x31 newline=0
+I (1025122) bt_gatts: cmd RX write: 20 byte(s) last=0x6E newline=0
+I (1025212) bt_gatts: cmd RX write: 20 byte(s) last=0x6E newline=0
+I (1025342) bt_gatts: cmd RX write: 20 byte(s) last=0x44 newline=0
+I (1025432) bt_gatts: cmd RX write: 18 byte(s) last=0x0A newline=1
+I (1025432) ble_cmd: cmd line queued (97 bytes)
+I (1025442) ble_cmd: rx v1 cmd=device.info id=1
+I (1025442) NimBLE: GATT procedure initiated: notify; 
+I (1025442) NimBLE: att_handle=10
+
+I (1025472) NimBLE: GATT procedure initiated: notify; 
+I (1025472) NimBLE: att_handle=10
+
+I (1025742) bt_gatts: cmd RX write: 20 byte(s) last=0x31 newline=0
+I (1025882) bt_gatts: cmd RX write: 20 byte(s) last=0x65 newline=0
+I (1026022) bt_gatts: cmd RX write: 20 byte(s) last=0x22 newline=0
+I (1026112) bt_gatts: cmd RX write: 20 byte(s) last=0x65 newline=0
+I (1026242) bt_gatts: cmd RX write: 20 byte(s) last=0x34 newline=0
+I (1026332) bt_gatts: cmd RX write: 19 byte(s) last=0x0A newline=1
+I (1026332) ble_cmd: cmd line queued (118 bytes)
+I (1026332) ble_cmd: rx v1 cmd=config.get id=2
+I (1026342) NimBLE: GATT procedure initiated: notify; 
+I (1026342) NimBLE: att_handle=10
+
+I (1029562) NimBLE: GATT procedure initiated: notify; 
+I (1029562) NimBLE: att_handle=5
+

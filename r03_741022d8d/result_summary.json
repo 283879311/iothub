@@ -1,0 +1,2202 @@
+{
+ "event": "summary",
+ "overall_ok": true,
+ "stop_status": "PASS",
+ "restore_ok": true,
+ "rounds": [
+  {
+   "event": "round",
+   "scenario": "S1",
+   "round": 1,
+   "status": "PASS",
+   "ok": true,
+   "route_expected": [
+    2,
+    5,
+    2
+   ],
+   "old_payload_len": 4096,
+   "old_payload_sha256": "c97ed20828581728701c21330713f00ac7e1665ef55816de44f18732c502ce86",
+   "new_payload_len": 128,
+   "new_payload_sha256": "62a1808d6287e444c43a4e2ac94cf24dcf74327233c5ec9a8bab2155f4e79938",
+   "old_session_conn_gen": 1,
+   "pre_round_notif_count": 0,
+   "before_diag": {
+    "dev_ms": 992622,
+    "ble_tx": {
+     "deferred": 11,
+     "partial": 0,
+     "resumed": 11
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 992632
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 11901,
+      "drop": 4611,
+      "busy_timeout": 0,
+      "dev_ms": 992642
+     },
+     "2": {
+      "rx": 16512,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 992642
+     }
+    }
+   },
+   "t_round_start_ns": 385844478726398,
+   "t_publish_call_ns": 385844478783742,
+   "pre_old_uart_len": 0,
+   "old_publish": {
+    "mid": 2,
+    "error": null,
+    "t_done_ns": 385844519360586
+   },
+   "disconnect": {
+    "host_stop_notify_called_before_disconnect": false,
+    "sub_gen_before": 1,
+    "t_first_notify_ns": 385844687172037,
+    "first_notify_len": 253,
+    "first_notify_sha256": "311dd766542f50d20ef99cc69cc3a33d7af706b3c44fcce6f9e7c574b3bac8c0",
+    "pre_disc_notify_count": 1,
+    "pre_disc_bytes_len": 253,
+    "pre_disc_bytes_sha256": "311dd766542f50d20ef99cc69cc3a33d7af706b3c44fcce6f9e7c574b3bac8c0",
+    "pre_disc_prefix": {
+     "len": 253,
+     "sha256": "311dd766542f50d20ef99cc69cc3a33d7af706b3c44fcce6f9e7c574b3bac8c0",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    },
+    "t_disconnect_req_ns": 385844687419285,
+    "disconnect_method": "host_adapter_power_off_dbus",
+    "power_off": {
+     "rc": 0,
+     "t_call_ns": 385844687424254,
+     "t_return_ns": 385844776390700,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "host_is_connected_after_disconnect": false,
+    "disconnect_returned": true,
+    "t_disconnect_return_ns": 385844827663739,
+    "old_client_closed": true,
+    "power_on": {
+     "rc": 0,
+     "t_call_ns": 385844827956319,
+     "t_return_ns": 385844967068328,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "old_notify_count": 2,
+    "old_final_rx_len": 256,
+    "old_final_rx_sha256": "03a226207e6b961330388f00ed89695d694f835028da770e236e491ce5ceee0a",
+    "old_final_prefix": {
+     "len": 256,
+     "sha256": "03a226207e6b961330388f00ed89695d694f835028da770e236e491ce5ceee0a",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    }
+   },
+   "serial_sub_off_event": {
+    "found": true,
+    "substr": "data TX subscribe off",
+    "line": "I (1004862) bt_gatts: data TX subscribe off (handle=5)",
+    "device_ms": 1004862,
+    "line_index_in_excerpt": 57,
+    "host_detect_ns": 385846024461505,
+    "host_detect_rel_ns": 1057212315
+   },
+   "serial_disconnect_event": {
+    "found": true,
+    "substr": "central disconnected",
+    "line": "W (1004872) bt_gatts: central disconnected (reason=0x208) conn=0 duration_ms=10401",
+    "device_ms": 1004872,
+    "line_index_in_excerpt": 59,
+    "host_detect_ns": 385846024568904,
+    "host_detect_rel_ns": 99910
+   },
+   "event_order_mid": {
+    "sub_off_indices": [
+     57
+    ],
+    "disconnect_indices": [
+     59
+    ],
+    "connect_indices": [],
+    "sub_on_indices": [],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     59
+    ],
+    "sub_off_ms": [
+     57
+    ]
+   },
+   "old_uart": {
+    "received_len": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture_errors": []
+   },
+   "after_diag": {
+    "dev_ms": 1022652,
+    "ble_tx": {
+     "deferred": 12,
+     "partial": 0,
+     "resumed": 12
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1022662
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 14205,
+      "drop": 6403,
+      "busy_timeout": 0,
+      "dev_ms": 1022672
+     },
+     "2": {
+      "rx": 20608,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1022672
+     }
+    }
+   },
+   "pipe_deltas": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1022662
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 2304,
+     "drop": 1792,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 14205,
+      "drop": 6403,
+      "busy_timeout": 0,
+      "dev_ms": 1022672
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 20608,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1022672
+     }
+    }
+   },
+   "ble_tx_deltas": {
+    "deferred": 1,
+    "partial": 0,
+    "resumed": 1
+   },
+   "serial_error_markers": [],
+   "mqtt_pc_connected_after": true,
+   "disconnect_required_ok": true,
+   "sub_off_logged": true,
+   "host_never_unsubscribed": true,
+   "backlog_reasons": [],
+   "backlog_ok": true,
+   "reconnect": {
+    "t_start_ns": 385863146076534,
+    "new_conn_gen": 2,
+    "serial_connect_event": {
+     "found": true,
+     "substr": "central connected",
+     "line": "I (1023322) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0",
+     "device_ms": 1023322,
+     "line_index_in_excerpt": 0,
+     "host_detect_ns": 385865036410622,
+     "host_detect_rel_ns": 197343
+    },
+    "serial_sub_on_event": {
+     "found": true,
+     "substr": "data TX subscribe on",
+     "line": "I (1023992) bt_gatts: data TX subscribe on (handle=5)",
+     "device_ms": 1023992,
+     "line_index_in_excerpt": 5,
+     "host_detect_ns": 385865052398256,
+     "host_detect_rel_ns": 15981414
+    },
+    "found": true
+   },
+   "route_readback_after_reconnect": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "route_unchanged_after_reconnect": true,
+   "quiet": {
+    "duration_s": 3.0,
+    "notify_count": 0,
+    "bytes_len": 0,
+    "bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old_marker_present": false
+   },
+   "t_new_marker_ns": 385869704227842,
+   "pre_new_uart_len": 0,
+   "new_publish": {
+    "mid": 3,
+    "error": null
+   },
+   "new_ble": {
+    "notify_count": 1,
+    "received_len": 128,
+    "received_sha256": "62a1808d6287e444c43a4e2ac94cf24dcf74327233c5ec9a8bab2155f4e79938",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "62a1808d6287e444c43a4e2ac94cf24dcf74327233c5ec9a8bab2155f4e79938",
+     "b_sha256": "62a1808d6287e444c43a4e2ac94cf24dcf74327233c5ec9a8bab2155f4e79938",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false,
+    "pre_new_notifs": 0
+   },
+   "uart_round": {
+    "received_len": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "serial_event_order": {
+    "sub_off_indices": [
+     57
+    ],
+    "disconnect_indices": [
+     59
+    ],
+    "connect_indices": [
+     76
+    ],
+    "sub_on_indices": [
+     81
+    ],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     59
+    ],
+    "sub_off_ms": [
+     57
+    ]
+   },
+   "serial_error_markers_final": [],
+   "boot_markers_in_round": 0,
+   "fail_reasons": [],
+   "ts": "2026-12-21T07:57:47+0800"
+  },
+  {
+   "event": "round",
+   "scenario": "S1",
+   "round": 2,
+   "status": "PASS",
+   "ok": true,
+   "route_expected": [
+    2,
+    5,
+    2
+   ],
+   "old_payload_len": 4096,
+   "old_payload_sha256": "551062509e4e740ec69f1d6da678344cb4313639f109d0bd3ec91374c75c2ef9",
+   "new_payload_len": 128,
+   "new_payload_sha256": "ea9a11c2f29feddbfcea91ca1ed38922b2891b6ed14284e6147837ddcd26ad50",
+   "old_session_conn_gen": 2,
+   "pre_round_notif_count": 0,
+   "before_diag": {
+    "dev_ms": 1052682,
+    "ble_tx": {
+     "deferred": 12,
+     "partial": 0,
+     "resumed": 12
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1052692
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 14333,
+      "drop": 6403,
+      "busy_timeout": 0,
+      "dev_ms": 1052702
+     },
+     "2": {
+      "rx": 20736,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1052702
+     }
+    }
+   },
+   "t_round_start_ns": 385893100361213,
+   "t_publish_call_ns": 385893100468708,
+   "pre_old_uart_len": 0,
+   "old_publish": {
+    "mid": 4,
+    "error": null,
+    "t_done_ns": 385893170810411
+   },
+   "disconnect": {
+    "host_stop_notify_called_before_disconnect": false,
+    "sub_gen_before": 1,
+    "t_first_notify_ns": 385893468232853,
+    "first_notify_len": 253,
+    "first_notify_sha256": "c4f058c758e3f24c99a6058e81215d5d1d8ebe72f5c2d2c0a3745f0d1c8dceca",
+    "pre_disc_notify_count": 1,
+    "pre_disc_bytes_len": 253,
+    "pre_disc_bytes_sha256": "c4f058c758e3f24c99a6058e81215d5d1d8ebe72f5c2d2c0a3745f0d1c8dceca",
+    "pre_disc_prefix": {
+     "len": 253,
+     "sha256": "c4f058c758e3f24c99a6058e81215d5d1d8ebe72f5c2d2c0a3745f0d1c8dceca",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    },
+    "t_disconnect_req_ns": 385893468466769,
+    "disconnect_method": "host_adapter_power_off_dbus",
+    "power_off": {
+     "rc": 0,
+     "t_call_ns": 385893468470500,
+     "t_return_ns": 385893548392985,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "host_is_connected_after_disconnect": false,
+    "disconnect_returned": true,
+    "t_disconnect_return_ns": 385893600703022,
+    "old_client_closed": true,
+    "power_on": {
+     "rc": 0,
+     "t_call_ns": 385893600969723,
+     "t_return_ns": 385893728483850,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "old_notify_count": 3,
+    "old_final_rx_len": 509,
+    "old_final_rx_sha256": "246f572973e47801cb76cea506c1e7c58fe41337fecb483b0c71e9a55520cb07",
+    "old_final_prefix": {
+     "len": 509,
+     "sha256": "246f572973e47801cb76cea506c1e7c58fe41337fecb483b0c71e9a55520cb07",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    }
+   },
+   "serial_sub_off_event": {
+    "found": true,
+    "substr": "data TX subscribe off",
+    "line": "I (1053652) bt_gatts: data TX subscribe off (handle=5)",
+    "device_ms": 1053652,
+    "line_index_in_excerpt": 60,
+    "host_detect_ns": 385894080398262,
+    "host_detect_rel_ns": 351728081
+   },
+   "serial_disconnect_event": {
+    "found": true,
+    "substr": "central disconnected",
+    "line": "W (1053662) bt_gatts: central disconnected (reason=0x208) conn=0 duration_ms=30340",
+    "device_ms": 1053662,
+    "line_index_in_excerpt": 62,
+    "host_detect_ns": 385894080749406,
+    "host_detect_rel_ns": 339005
+   },
+   "event_order_mid": {
+    "sub_off_indices": [
+     60
+    ],
+    "disconnect_indices": [
+     62
+    ],
+    "connect_indices": [],
+    "sub_on_indices": [],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     62
+    ],
+    "sub_off_ms": [
+     60
+    ]
+   },
+   "old_uart": {
+    "received_len": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture_errors": []
+   },
+   "after_diag": {
+    "dev_ms": 1082712,
+    "ble_tx": {
+     "deferred": 13,
+     "partial": 0,
+     "resumed": 13
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1082722
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 16893,
+      "drop": 7939,
+      "busy_timeout": 0,
+      "dev_ms": 1082732
+     },
+     "2": {
+      "rx": 24832,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1082732
+     }
+    }
+   },
+   "pipe_deltas": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1082722
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 2560,
+     "drop": 1536,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 16893,
+      "drop": 7939,
+      "busy_timeout": 0,
+      "dev_ms": 1082732
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 24832,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1082732
+     }
+    }
+   },
+   "ble_tx_deltas": {
+    "deferred": 1,
+    "partial": 0,
+    "resumed": 1
+   },
+   "serial_error_markers": [],
+   "mqtt_pc_connected_after": true,
+   "disconnect_required_ok": true,
+   "sub_off_logged": true,
+   "host_never_unsubscribed": true,
+   "backlog_reasons": [],
+   "backlog_ok": true,
+   "reconnect": {
+    "t_start_ns": 385923172851140,
+    "new_conn_gen": 3,
+    "serial_connect_event": {
+     "found": true,
+     "substr": "central connected",
+     "line": "I (1083302) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0",
+     "device_ms": 1083302,
+     "line_index_in_excerpt": 0,
+     "host_detect_ns": 385924706330719,
+     "host_detect_rel_ns": 90739
+    },
+    "serial_sub_on_event": {
+     "found": true,
+     "substr": "data TX subscribe on",
+     "line": "I (1083752) bt_gatts: data TX subscribe on (handle=5)",
+     "device_ms": 1083752,
+     "line_index_in_excerpt": 5,
+     "host_detect_ns": 385924706380288,
+     "host_detect_rel_ns": 46247
+    },
+    "found": true
+   },
+   "route_readback_after_reconnect": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "route_unchanged_after_reconnect": true,
+   "quiet": {
+    "duration_s": 3.0,
+    "notify_count": 0,
+    "bytes_len": 0,
+    "bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old_marker_present": false
+   },
+   "t_new_marker_ns": 385929373132539,
+   "pre_new_uart_len": 0,
+   "new_publish": {
+    "mid": 5,
+    "error": null
+   },
+   "new_ble": {
+    "notify_count": 1,
+    "received_len": 128,
+    "received_sha256": "ea9a11c2f29feddbfcea91ca1ed38922b2891b6ed14284e6147837ddcd26ad50",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "ea9a11c2f29feddbfcea91ca1ed38922b2891b6ed14284e6147837ddcd26ad50",
+     "b_sha256": "ea9a11c2f29feddbfcea91ca1ed38922b2891b6ed14284e6147837ddcd26ad50",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false,
+    "pre_new_notifs": 0
+   },
+   "uart_round": {
+    "received_len": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "serial_event_order": {
+    "sub_off_indices": [
+     60
+    ],
+    "disconnect_indices": [
+     62
+    ],
+    "connect_indices": [
+     80
+    ],
+    "sub_on_indices": [
+     85
+    ],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     62
+    ],
+    "sub_off_ms": [
+     60
+    ]
+   },
+   "serial_error_markers_final": [],
+   "boot_markers_in_round": 0,
+   "fail_reasons": [],
+   "ts": "2026-12-21T07:58:46+0800"
+  },
+  {
+   "event": "round",
+   "scenario": "S1",
+   "round": 3,
+   "status": "PASS",
+   "ok": true,
+   "route_expected": [
+    2,
+    5,
+    2
+   ],
+   "old_payload_len": 4096,
+   "old_payload_sha256": "7d4fd958b011508e6d53ff4c2239d6597e81a7738f16bc613f78b98645dbd0b4",
+   "new_payload_len": 128,
+   "new_payload_sha256": "b8b4e4bc1c1f02034f5d5afe1457e40d94511bb60502badcae0827225202194e",
+   "old_session_conn_gen": 3,
+   "pre_round_notif_count": 0,
+   "before_diag": {
+    "dev_ms": 1112742,
+    "ble_tx": {
+     "deferred": 13,
+     "partial": 0,
+     "resumed": 13
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1112752
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 17021,
+      "drop": 7939,
+      "busy_timeout": 0,
+      "dev_ms": 1112762
+     },
+     "2": {
+      "rx": 24960,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1112762
+     }
+    }
+   },
+   "t_round_start_ns": 385953209612904,
+   "t_publish_call_ns": 385953209869803,
+   "pre_old_uart_len": 0,
+   "old_publish": {
+    "mid": 6,
+    "error": null,
+    "t_done_ns": 385953253762951
+   },
+   "disconnect": {
+    "host_stop_notify_called_before_disconnect": false,
+    "sub_gen_before": 1,
+    "t_first_notify_ns": 385953452194468,
+    "first_notify_len": 253,
+    "first_notify_sha256": "b104c917eb3e8579ea9cb36184d33dc7757760c48eadf128de159a9f798072a9",
+    "pre_disc_notify_count": 1,
+    "pre_disc_bytes_len": 253,
+    "pre_disc_bytes_sha256": "b104c917eb3e8579ea9cb36184d33dc7757760c48eadf128de159a9f798072a9",
+    "pre_disc_prefix": {
+     "len": 253,
+     "sha256": "b104c917eb3e8579ea9cb36184d33dc7757760c48eadf128de159a9f798072a9",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    },
+    "t_disconnect_req_ns": 385953452343126,
+    "disconnect_method": "host_adapter_power_off_dbus",
+    "power_off": {
+     "rc": 0,
+     "t_call_ns": 385953452345717,
+     "t_return_ns": 385953537375254,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "host_is_connected_after_disconnect": false,
+    "disconnect_returned": true,
+    "t_disconnect_return_ns": 385953589376416,
+    "old_client_closed": true,
+    "power_on": {
+     "rc": 0,
+     "t_call_ns": 385953589629079,
+     "t_return_ns": 385953728960884,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "old_notify_count": 3,
+    "old_final_rx_len": 509,
+    "old_final_rx_sha256": "ff2652d7897c17ee5b937d3b8ece496894cd0a3ae1cf2e42dd41496aa8b0b706",
+    "old_final_prefix": {
+     "len": 509,
+     "sha256": "ff2652d7897c17ee5b937d3b8ece496894cd0a3ae1cf2e42dd41496aa8b0b706",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    }
+   },
+   "serial_sub_off_event": {
+    "found": true,
+    "substr": "data TX subscribe off",
+    "line": "I (1113632) bt_gatts: data TX subscribe off (handle=5)",
+    "device_ms": 1113632,
+    "line_index_in_excerpt": 54,
+    "host_detect_ns": 385954149371913,
+    "host_detect_rel_ns": 418245864
+   },
+   "serial_disconnect_event": {
+    "found": true,
+    "substr": "central disconnected",
+    "line": "W (1113632) bt_gatts: central disconnected (reason=0x208) conn=0 duration_ms=30324",
+    "device_ms": 1113632,
+    "line_index_in_excerpt": 56,
+    "host_detect_ns": 385954149569312,
+    "host_detect_rel_ns": 187671
+   },
+   "event_order_mid": {
+    "sub_off_indices": [
+     54
+    ],
+    "disconnect_indices": [
+     56
+    ],
+    "connect_indices": [],
+    "sub_on_indices": [],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     56
+    ],
+    "sub_off_ms": [
+     54
+    ]
+   },
+   "old_uart": {
+    "received_len": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture_errors": []
+   },
+   "after_diag": {
+    "dev_ms": 1142772,
+    "ble_tx": {
+     "deferred": 14,
+     "partial": 1,
+     "resumed": 14
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1142782
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 19325,
+      "drop": 9731,
+      "busy_timeout": 0,
+      "dev_ms": 1142792
+     },
+     "2": {
+      "rx": 29056,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1142792
+     }
+    }
+   },
+   "pipe_deltas": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1142782
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 2304,
+     "drop": 1792,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 19325,
+      "drop": 9731,
+      "busy_timeout": 0,
+      "dev_ms": 1142792
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 29056,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1142792
+     }
+    }
+   },
+   "ble_tx_deltas": {
+    "deferred": 1,
+    "partial": 1,
+    "resumed": 1
+   },
+   "serial_error_markers": [],
+   "mqtt_pc_connected_after": true,
+   "disconnect_required_ok": true,
+   "sub_off_logged": true,
+   "host_never_unsubscribed": true,
+   "backlog_reasons": [],
+   "backlog_ok": true,
+   "reconnect": {
+    "t_start_ns": 385983347211905,
+    "new_conn_gen": 4,
+    "serial_connect_event": {
+     "found": true,
+     "substr": "central connected",
+     "line": "I (1143462) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0",
+     "device_ms": 1143462,
+     "line_index_in_excerpt": 0,
+     "host_detect_ns": 385984960350574,
+     "host_detect_rel_ns": 235711
+    },
+    "serial_sub_on_event": {
+     "found": true,
+     "substr": "data TX subscribe on",
+     "line": "I (1143962) bt_gatts: data TX subscribe on (handle=5)",
+     "device_ms": 1143962,
+     "line_index_in_excerpt": 4,
+     "host_detect_ns": 385985188864057,
+     "host_detect_rel_ns": 228508060
+    },
+    "found": true
+   },
+   "route_readback_after_reconnect": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 2
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "route_unchanged_after_reconnect": true,
+   "quiet": {
+    "duration_s": 3.0,
+    "notify_count": 0,
+    "bytes_len": 0,
+    "bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old_marker_present": false
+   },
+   "t_new_marker_ns": 385989538115673,
+   "pre_new_uart_len": 0,
+   "new_publish": {
+    "mid": 7,
+    "error": null
+   },
+   "new_ble": {
+    "notify_count": 1,
+    "received_len": 128,
+    "received_sha256": "b8b4e4bc1c1f02034f5d5afe1457e40d94511bb60502badcae0827225202194e",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "b8b4e4bc1c1f02034f5d5afe1457e40d94511bb60502badcae0827225202194e",
+     "b_sha256": "b8b4e4bc1c1f02034f5d5afe1457e40d94511bb60502badcae0827225202194e",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false,
+    "pre_new_notifs": 0
+   },
+   "uart_round": {
+    "received_len": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "serial_event_order": {
+    "sub_off_indices": [
+     54
+    ],
+    "disconnect_indices": [
+     56
+    ],
+    "connect_indices": [
+     74
+    ],
+    "sub_on_indices": [
+     78
+    ],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     56
+    ],
+    "sub_off_ms": [
+     54
+    ]
+   },
+   "serial_error_markers_final": [],
+   "boot_markers_in_round": 0,
+   "fail_reasons": [],
+   "ts": "2026-12-21T07:59:47+0800"
+  },
+  {
+   "event": "round",
+   "scenario": "S2",
+   "round": 1,
+   "status": "PASS",
+   "ok": true,
+   "route_expected": [
+    2,
+    5,
+    3
+   ],
+   "old_payload_len": 4096,
+   "old_payload_sha256": "629dc4d7aa36f73019d5c1ee67159626f54ea7f0cbdb5b8b52edb1e0f1a181b1",
+   "new_payload_len": 128,
+   "new_payload_sha256": "4e81d337748f9e9bccf36c5f582926f34f4439c418478448c999ff3b3771da88",
+   "old_session_conn_gen": 4,
+   "pre_round_notif_count": 0,
+   "before_diag": {
+    "dev_ms": 1172802,
+    "ble_tx": {
+     "deferred": 14,
+     "partial": 1,
+     "resumed": 14
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1172812
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 19453,
+      "drop": 9731,
+      "busy_timeout": 0,
+      "dev_ms": 1172822
+     },
+     "2": {
+      "rx": 29184,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1172822
+     }
+    }
+   },
+   "t_round_start_ns": 386013469562707,
+   "t_publish_call_ns": 386013469996247,
+   "pre_old_uart_len": 0,
+   "old_publish": {
+    "mid": 8,
+    "error": null,
+    "t_done_ns": 386013515618382
+   },
+   "disconnect": {
+    "host_stop_notify_called_before_disconnect": false,
+    "sub_gen_before": 1,
+    "t_first_notify_ns": 386013976660054,
+    "first_notify_len": 253,
+    "first_notify_sha256": "dd0f9001da35aaba50f7677e3721adaddef5438b1257070180f15c74034d53e5",
+    "pre_disc_notify_count": 1,
+    "pre_disc_bytes_len": 253,
+    "pre_disc_bytes_sha256": "dd0f9001da35aaba50f7677e3721adaddef5438b1257070180f15c74034d53e5",
+    "pre_disc_prefix": {
+     "len": 253,
+     "sha256": "dd0f9001da35aaba50f7677e3721adaddef5438b1257070180f15c74034d53e5",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    },
+    "t_disconnect_req_ns": 386013976820372,
+    "disconnect_method": "host_adapter_power_off_dbus",
+    "power_off": {
+     "rc": 0,
+     "t_call_ns": 386013976822741,
+     "t_return_ns": 386014067345869,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "host_is_connected_after_disconnect": false,
+    "disconnect_returned": true,
+    "t_disconnect_return_ns": 386014118891722,
+    "old_client_closed": true,
+    "power_on": {
+     "rc": 0,
+     "t_call_ns": 386014119148524,
+     "t_return_ns": 386014250268188,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "old_notify_count": 4,
+    "old_final_rx_len": 512,
+    "old_final_rx_sha256": "c5e0a50fe395f055e623941c53e5f0d4bd9551d8cf10f4956f089e618ad7ec35",
+    "old_final_prefix": {
+     "len": 512,
+     "sha256": "c5e0a50fe395f055e623941c53e5f0d4bd9551d8cf10f4956f089e618ad7ec35",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    }
+   },
+   "serial_sub_off_event": {
+    "found": true,
+    "substr": "data TX subscribe off",
+    "line": "I (1173732) bt_gatts: data TX subscribe off (handle=5)",
+    "device_ms": 1173732,
+    "line_index_in_excerpt": 54,
+    "host_detect_ns": 386014250671087,
+    "host_detect_rel_ns": 192003
+   },
+   "serial_disconnect_event": {
+    "found": true,
+    "substr": "central disconnected",
+    "line": "W (1173742) bt_gatts: central disconnected (reason=0x213) conn=0 duration_ms=30274",
+    "device_ms": 1173742,
+    "line_index_in_excerpt": 56,
+    "host_detect_ns": 386014250838977,
+    "host_detect_rel_ns": 161722
+   },
+   "event_order_mid": {
+    "sub_off_indices": [
+     54
+    ],
+    "disconnect_indices": [
+     56
+    ],
+    "connect_indices": [],
+    "sub_on_indices": [],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     56
+    ],
+    "sub_off_ms": [
+     54
+    ]
+   },
+   "t_old_uart_ready_ns": 386014401321527,
+   "old_uart": {
+    "ready": true,
+    "received_len": 4096,
+    "received_sha256": "629dc4d7aa36f73019d5c1ee67159626f54ea7f0cbdb5b8b52edb1e0f1a181b1",
+    "compare": {
+     "a_len": 4096,
+     "b_len": 4096,
+     "length_equal": true,
+     "a_sha256": "629dc4d7aa36f73019d5c1ee67159626f54ea7f0cbdb5b8b52edb1e0f1a181b1",
+     "b_sha256": "629dc4d7aa36f73019d5c1ee67159626f54ea7f0cbdb5b8b52edb1e0f1a181b1",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 4096,
+     "common_suffix_len": 4096
+    },
+    "extra_before_new_len": 0,
+    "extra_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture_errors": []
+   },
+   "after_diag": {
+    "dev_ms": 1202892,
+    "ble_tx": {
+     "deferred": 15,
+     "partial": 1,
+     "resumed": 15
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 4096,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1202912
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 21757,
+      "drop": 11523,
+      "busy_timeout": 0,
+      "dev_ms": 1202912
+     },
+     "2": {
+      "rx": 33280,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1202922
+     }
+    }
+   },
+   "pipe_deltas": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 4096,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 4096,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1202912
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 2304,
+     "drop": 1792,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 21757,
+      "drop": 11523,
+      "busy_timeout": 0,
+      "dev_ms": 1202912
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 33280,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1202922
+     }
+    }
+   },
+   "ble_tx_deltas": {
+    "deferred": 1,
+    "partial": 0,
+    "resumed": 1
+   },
+   "serial_error_markers": [],
+   "mqtt_pc_connected_after": true,
+   "disconnect_required_ok": true,
+   "sub_off_logged": true,
+   "host_never_unsubscribed": true,
+   "backlog_reasons": [],
+   "backlog_ok": true,
+   "reconnect": {
+    "t_start_ns": 386043409220781,
+    "new_conn_gen": 5,
+    "serial_connect_event": {
+     "found": true,
+     "substr": "central connected",
+     "line": "I (1203592) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0",
+     "device_ms": 1203592,
+     "line_index_in_excerpt": 0,
+     "host_detect_ns": 386045034047965,
+     "host_detect_rel_ns": 195728
+    },
+    "serial_sub_on_event": {
+     "found": true,
+     "substr": "data TX subscribe on",
+     "line": "I (1204082) bt_gatts: data TX subscribe on (handle=5)",
+     "device_ms": 1204082,
+     "line_index_in_excerpt": 4,
+     "host_detect_ns": 386045252088710,
+     "host_detect_rel_ns": 218035926
+    },
+    "found": true
+   },
+   "route_readback_after_reconnect": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 3
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 3
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "route_unchanged_after_reconnect": true,
+   "quiet": {
+    "duration_s": 3.0,
+    "notify_count": 0,
+    "bytes_len": 0,
+    "bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old_marker_present": false
+   },
+   "t_new_marker_ns": 386049701122570,
+   "pre_new_uart_len": 0,
+   "new_publish": {
+    "mid": 9,
+    "error": null
+   },
+   "new_ble": {
+    "notify_count": 1,
+    "received_len": 128,
+    "received_sha256": "4e81d337748f9e9bccf36c5f582926f34f4439c418478448c999ff3b3771da88",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "4e81d337748f9e9bccf36c5f582926f34f4439c418478448c999ff3b3771da88",
+     "b_sha256": "4e81d337748f9e9bccf36c5f582926f34f4439c418478448c999ff3b3771da88",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false,
+    "pre_new_notifs": 0
+   },
+   "new_uart": {
+    "received_len": 128,
+    "received_sha256": "4e81d337748f9e9bccf36c5f582926f34f4439c418478448c999ff3b3771da88",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "4e81d337748f9e9bccf36c5f582926f34f4439c418478448c999ff3b3771da88",
+     "b_sha256": "4e81d337748f9e9bccf36c5f582926f34f4439c418478448c999ff3b3771da88",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false
+   },
+   "serial_event_order": {
+    "sub_off_indices": [
+     54
+    ],
+    "disconnect_indices": [
+     56
+    ],
+    "connect_indices": [
+     100
+    ],
+    "sub_on_indices": [
+     104
+    ],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     56
+    ],
+    "sub_off_ms": [
+     54
+    ]
+   },
+   "serial_error_markers_final": [],
+   "boot_markers_in_round": 0,
+   "fail_reasons": [],
+   "ts": "2026-12-21T08:00:47+0800"
+  },
+  {
+   "event": "round",
+   "scenario": "S2",
+   "round": 2,
+   "status": "PASS",
+   "ok": true,
+   "route_expected": [
+    2,
+    5,
+    3
+   ],
+   "old_payload_len": 4096,
+   "old_payload_sha256": "c1c18b52ed9cf447c1e132691f9d3932145ea9c808b8eff790b1e4b2959430c1",
+   "new_payload_len": 128,
+   "new_payload_sha256": "a0c1f357924f1edae5dadaf7352685504ad9471a25106970d5dc6cc498ba0c83",
+   "old_session_conn_gen": 5,
+   "pre_round_notif_count": 0,
+   "before_diag": {
+    "dev_ms": 1232942,
+    "ble_tx": {
+     "deferred": 15,
+     "partial": 1,
+     "resumed": 15
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 4224,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1232952
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 21885,
+      "drop": 11523,
+      "busy_timeout": 0,
+      "dev_ms": 1232962
+     },
+     "2": {
+      "rx": 33408,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1232962
+     }
+    }
+   },
+   "t_round_start_ns": 386073356028887,
+   "t_publish_call_ns": 386073356071490,
+   "pre_old_uart_len": 0,
+   "old_publish": {
+    "mid": 10,
+    "error": null,
+    "t_done_ns": 386073400468357
+   },
+   "disconnect": {
+    "host_stop_notify_called_before_disconnect": false,
+    "sub_gen_before": 1,
+    "t_first_notify_ns": 386073692758594,
+    "first_notify_len": 253,
+    "first_notify_sha256": "d49ddd4c2daba5329bba6e13ad7d7571ee8d7b2c80575d4371956234a275b561",
+    "pre_disc_notify_count": 2,
+    "pre_disc_bytes_len": 256,
+    "pre_disc_bytes_sha256": "3375087edbf2478443c44d5680a33b85a58af91b1b6d7d155e1658095435d9bd",
+    "pre_disc_prefix": {
+     "len": 256,
+     "sha256": "3375087edbf2478443c44d5680a33b85a58af91b1b6d7d155e1658095435d9bd",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    },
+    "t_disconnect_req_ns": 386073692954510,
+    "disconnect_method": "host_adapter_power_off_dbus",
+    "power_off": {
+     "rc": 0,
+     "t_call_ns": 386073692957042,
+     "t_return_ns": 386073782722364,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "host_is_connected_after_disconnect": false,
+    "disconnect_returned": true,
+    "t_disconnect_return_ns": 386073834952699,
+    "old_client_closed": true,
+    "power_on": {
+     "rc": 0,
+     "t_call_ns": 386073837124348,
+     "t_return_ns": 386073982672321,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "old_notify_count": 4,
+    "old_final_rx_len": 512,
+    "old_final_rx_sha256": "a8b45c2b1b0f0020b5bdbd085f3d0d45261890efb38dd10e5a6e083457afda0d",
+    "old_final_prefix": {
+     "len": 512,
+     "sha256": "a8b45c2b1b0f0020b5bdbd085f3d0d45261890efb38dd10e5a6e083457afda0d",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    }
+   },
+   "serial_sub_off_event": {
+    "found": true,
+    "substr": "data TX subscribe off",
+    "line": "I (1233872) bt_gatts: data TX subscribe off (handle=5)",
+    "device_ms": 1233872,
+    "line_index_in_excerpt": 60,
+    "host_detect_ns": 386074282470328,
+    "host_detect_rel_ns": 299566131
+   },
+   "serial_disconnect_event": {
+    "found": true,
+    "substr": "central disconnected",
+    "line": "W (1233882) bt_gatts: central disconnected (reason=0x208) conn=0 duration_ms=30288",
+    "device_ms": 1233882,
+    "line_index_in_excerpt": 62,
+    "host_detect_ns": 386074282562546,
+    "host_detect_rel_ns": 85229
+   },
+   "event_order_mid": {
+    "sub_off_indices": [
+     60
+    ],
+    "disconnect_indices": [
+     62
+    ],
+    "connect_indices": [],
+    "sub_on_indices": [],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     62
+    ],
+    "sub_off_ms": [
+     60
+    ]
+   },
+   "t_old_uart_ready_ns": 386074433319723,
+   "old_uart": {
+    "ready": true,
+    "received_len": 4096,
+    "received_sha256": "c1c18b52ed9cf447c1e132691f9d3932145ea9c808b8eff790b1e4b2959430c1",
+    "compare": {
+     "a_len": 4096,
+     "b_len": 4096,
+     "length_equal": true,
+     "a_sha256": "c1c18b52ed9cf447c1e132691f9d3932145ea9c808b8eff790b1e4b2959430c1",
+     "b_sha256": "c1c18b52ed9cf447c1e132691f9d3932145ea9c808b8eff790b1e4b2959430c1",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 4096,
+     "common_suffix_len": 4096
+    },
+    "extra_before_new_len": 0,
+    "extra_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture_errors": []
+   },
+   "after_diag": {
+    "dev_ms": 1262972,
+    "ble_tx": {
+     "deferred": 16,
+     "partial": 1,
+     "resumed": 16
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 8320,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1262982
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 24445,
+      "drop": 13059,
+      "busy_timeout": 0,
+      "dev_ms": 1262992
+     },
+     "2": {
+      "rx": 37504,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1262992
+     }
+    }
+   },
+   "pipe_deltas": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 4096,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 8320,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1262982
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 2560,
+     "drop": 1536,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 24445,
+      "drop": 13059,
+      "busy_timeout": 0,
+      "dev_ms": 1262992
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 37504,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1262992
+     }
+    }
+   },
+   "ble_tx_deltas": {
+    "deferred": 1,
+    "partial": 0,
+    "resumed": 1
+   },
+   "serial_error_markers": [],
+   "mqtt_pc_connected_after": true,
+   "disconnect_required_ok": true,
+   "sub_off_logged": true,
+   "host_never_unsubscribed": true,
+   "backlog_reasons": [],
+   "backlog_ok": true,
+   "reconnect": {
+    "t_start_ns": 386103474346587,
+    "new_conn_gen": 6,
+    "serial_connect_event": {
+     "found": true,
+     "substr": "central connected",
+     "line": "I (1263702) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0",
+     "device_ms": 1263702,
+     "line_index_in_excerpt": 0,
+     "host_detect_ns": 386105199273892,
+     "host_detect_rel_ns": 1048938
+    },
+    "serial_sub_on_event": {
+     "found": true,
+     "substr": "data TX subscribe on",
+     "line": "I (1264242) bt_gatts: data TX subscribe on (handle=5)",
+     "device_ms": 1264242,
+     "line_index_in_excerpt": 4,
+     "host_detect_ns": 386105318877101,
+     "host_detect_rel_ns": 119599867
+    },
+    "found": true
+   },
+   "route_readback_after_reconnect": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 3
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 3
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "route_unchanged_after_reconnect": true,
+   "quiet": {
+    "duration_s": 3.0,
+    "notify_count": 0,
+    "bytes_len": 0,
+    "bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old_marker_present": false
+   },
+   "t_new_marker_ns": 386109775112164,
+   "pre_new_uart_len": 0,
+   "new_publish": {
+    "mid": 11,
+    "error": null
+   },
+   "new_ble": {
+    "notify_count": 1,
+    "received_len": 128,
+    "received_sha256": "a0c1f357924f1edae5dadaf7352685504ad9471a25106970d5dc6cc498ba0c83",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "a0c1f357924f1edae5dadaf7352685504ad9471a25106970d5dc6cc498ba0c83",
+     "b_sha256": "a0c1f357924f1edae5dadaf7352685504ad9471a25106970d5dc6cc498ba0c83",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false,
+    "pre_new_notifs": 0
+   },
+   "new_uart": {
+    "received_len": 128,
+    "received_sha256": "a0c1f357924f1edae5dadaf7352685504ad9471a25106970d5dc6cc498ba0c83",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "a0c1f357924f1edae5dadaf7352685504ad9471a25106970d5dc6cc498ba0c83",
+     "b_sha256": "a0c1f357924f1edae5dadaf7352685504ad9471a25106970d5dc6cc498ba0c83",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false
+   },
+   "serial_event_order": {
+    "sub_off_indices": [
+     60
+    ],
+    "disconnect_indices": [
+     62
+    ],
+    "connect_indices": [
+     80
+    ],
+    "sub_on_indices": [
+     84
+    ],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     62
+    ],
+    "sub_off_ms": [
+     60
+    ]
+   },
+   "serial_error_markers_final": [],
+   "boot_markers_in_round": 0,
+   "fail_reasons": [],
+   "ts": "2026-12-21T08:01:47+0800"
+  },
+  {
+   "event": "round",
+   "scenario": "S2",
+   "round": 3,
+   "status": "PASS",
+   "ok": true,
+   "route_expected": [
+    2,
+    5,
+    3
+   ],
+   "old_payload_len": 4096,
+   "old_payload_sha256": "67f17f54a7f3eaf9e7310d5b586dbbd5b0e19cff8bb1a46b19aea1a259791a68",
+   "new_payload_len": 128,
+   "new_payload_sha256": "7d22edd54303c0ff265ea180453395be1c15699e253f6a62633492450ca347dd",
+   "old_session_conn_gen": 6,
+   "pre_round_notif_count": 0,
+   "before_diag": {
+    "dev_ms": 1293002,
+    "ble_tx": {
+     "deferred": 16,
+     "partial": 1,
+     "resumed": 16
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 8448,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1293012
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 24573,
+      "drop": 13059,
+      "busy_timeout": 0,
+      "dev_ms": 1293022
+     },
+     "2": {
+      "rx": 37632,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1293022
+     }
+    }
+   },
+   "t_round_start_ns": 386133510869226,
+   "t_publish_call_ns": 386133510912094,
+   "pre_old_uart_len": 0,
+   "old_publish": {
+    "mid": 12,
+    "error": null,
+    "t_done_ns": 386133574612829
+   },
+   "disconnect": {
+    "host_stop_notify_called_before_disconnect": false,
+    "sub_gen_before": 1,
+    "t_first_notify_ns": 386133851823799,
+    "first_notify_len": 253,
+    "first_notify_sha256": "c4dc08e748ddb01ba1747b66dbbd979fb6beed6a47c4bccb10ceb2249022c5bb",
+    "pre_disc_notify_count": 1,
+    "pre_disc_bytes_len": 253,
+    "pre_disc_bytes_sha256": "c4dc08e748ddb01ba1747b66dbbd979fb6beed6a47c4bccb10ceb2249022c5bb",
+    "pre_disc_prefix": {
+     "len": 253,
+     "sha256": "c4dc08e748ddb01ba1747b66dbbd979fb6beed6a47c4bccb10ceb2249022c5bb",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    },
+    "t_disconnect_req_ns": 386133851961352,
+    "disconnect_method": "host_adapter_power_off_dbus",
+    "power_off": {
+     "rc": 0,
+     "t_call_ns": 386133851963420,
+     "t_return_ns": 386133934603537,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "host_is_connected_after_disconnect": false,
+    "disconnect_returned": true,
+    "t_disconnect_return_ns": 386133984819458,
+    "old_client_closed": true,
+    "power_on": {
+     "rc": 0,
+     "t_call_ns": 386133984981738,
+     "t_return_ns": 386134121340424,
+     "message_type": "MessageType.METHOD_RETURN"
+    },
+    "old_notify_count": 3,
+    "old_final_rx_len": 509,
+    "old_final_rx_sha256": "0996ae86a9a3b470bcc96e8042485d1ea874bd925828e037728be23c3e348df7",
+    "old_final_prefix": {
+     "len": 509,
+     "sha256": "0996ae86a9a3b470bcc96e8042485d1ea874bd925828e037728be23c3e348df7",
+     "is_prefix": true,
+     "exact": false,
+     "first_diff": null
+    }
+   },
+   "serial_sub_off_event": {
+    "found": true,
+    "substr": "data TX subscribe off",
+    "line": "I (1294022) bt_gatts: data TX subscribe off (handle=5)",
+    "device_ms": 1294022,
+    "line_index_in_excerpt": 54,
+    "host_detect_ns": 386134351360414,
+    "host_detect_rel_ns": 229797735
+   },
+   "serial_disconnect_event": {
+    "found": true,
+    "substr": "central disconnected",
+    "line": "W (1294022) bt_gatts: central disconnected (reason=0x208) conn=0 duration_ms=30321",
+    "device_ms": 1294022,
+    "line_index_in_excerpt": 56,
+    "host_detect_ns": 386134353508629,
+    "host_detect_rel_ns": 2139166
+   },
+   "event_order_mid": {
+    "sub_off_indices": [
+     54
+    ],
+    "disconnect_indices": [
+     56
+    ],
+    "connect_indices": [],
+    "sub_on_indices": [],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     56
+    ],
+    "sub_off_ms": [
+     54
+    ]
+   },
+   "t_old_uart_ready_ns": 386134598826229,
+   "old_uart": {
+    "ready": true,
+    "received_len": 4096,
+    "received_sha256": "67f17f54a7f3eaf9e7310d5b586dbbd5b0e19cff8bb1a46b19aea1a259791a68",
+    "compare": {
+     "a_len": 4096,
+     "b_len": 4096,
+     "length_equal": true,
+     "a_sha256": "67f17f54a7f3eaf9e7310d5b586dbbd5b0e19cff8bb1a46b19aea1a259791a68",
+     "b_sha256": "67f17f54a7f3eaf9e7310d5b586dbbd5b0e19cff8bb1a46b19aea1a259791a68",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 4096,
+     "common_suffix_len": 4096
+    },
+    "extra_before_new_len": 0,
+    "extra_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture_errors": []
+   },
+   "after_diag": {
+    "dev_ms": 1323032,
+    "ble_tx": {
+     "deferred": 17,
+     "partial": 2,
+     "resumed": 17
+    },
+    "pipes": {
+     "0": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 12544,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1323042
+     },
+     "1": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 26877,
+      "drop": 14851,
+      "busy_timeout": 0,
+      "dev_ms": 1323052
+     },
+     "2": {
+      "rx": 41728,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1323052
+     }
+    }
+   },
+   "pipe_deltas": {
+    "0": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 4096,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 12544,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1323042
+     }
+    },
+    "1": {
+     "rx": 0,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 2304,
+     "drop": 1792,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 0,
+      "peak": 0,
+      "overrun": 0,
+      "tx": 26877,
+      "drop": 14851,
+      "busy_timeout": 0,
+      "dev_ms": 1323052
+     }
+    },
+    "2": {
+     "rx": 4096,
+     "peak": 0,
+     "overrun": 0,
+     "tx": 0,
+     "drop": 0,
+     "busy_timeout": 0,
+     "after_raw": {
+      "rx": 41728,
+      "peak": 4,
+      "overrun": 0,
+      "tx": 0,
+      "drop": 0,
+      "busy_timeout": 0,
+      "dev_ms": 1323052
+     }
+    }
+   },
+   "ble_tx_deltas": {
+    "deferred": 1,
+    "partial": 1,
+    "resumed": 1
+   },
+   "serial_error_markers": [],
+   "mqtt_pc_connected_after": true,
+   "disconnect_required_ok": true,
+   "sub_off_logged": true,
+   "host_never_unsubscribed": true,
+   "backlog_reasons": [],
+   "backlog_ok": true,
+   "reconnect": {
+    "t_start_ns": 386163459348827,
+    "new_conn_gen": 7,
+    "serial_connect_event": {
+     "found": true,
+     "substr": "central connected",
+     "line": "I (1323732) bt_gatts: central connected (conn=0) peer_ota=<mac> type=0 peer_id=<mac> type=0",
+     "device_ms": 1323732,
+     "line_index_in_excerpt": 0,
+     "host_detect_ns": 386165182827309,
+     "host_detect_rel_ns": 183344
+    },
+    "serial_sub_on_event": {
+     "found": true,
+     "substr": "data TX subscribe on",
+     "line": "I (1324272) bt_gatts: data TX subscribe on (handle=5)",
+     "device_ms": 1324272,
+     "line_index_in_excerpt": 4,
+     "host_detect_ns": 386165391385340,
+     "host_detect_rel_ns": 208554280
+    },
+    "found": true
+   },
+   "route_readback_after_reconnect": {
+    "saved": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 3
+    },
+    "effective": {
+     "data_route_uart1": 2,
+     "data_route_ble": 5,
+     "data_route_mqtt": 3
+    },
+    "loopback": false,
+    "mqtt_exclusive": false
+   },
+   "route_unchanged_after_reconnect": true,
+   "quiet": {
+    "duration_s": 3.0,
+    "notify_count": 0,
+    "bytes_len": 0,
+    "bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old_marker_present": false
+   },
+   "t_new_marker_ns": 386169806366343,
+   "pre_new_uart_len": 0,
+   "new_publish": {
+    "mid": 13,
+    "error": null
+   },
+   "new_ble": {
+    "notify_count": 1,
+    "received_len": 128,
+    "received_sha256": "7d22edd54303c0ff265ea180453395be1c15699e253f6a62633492450ca347dd",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "7d22edd54303c0ff265ea180453395be1c15699e253f6a62633492450ca347dd",
+     "b_sha256": "7d22edd54303c0ff265ea180453395be1c15699e253f6a62633492450ca347dd",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false,
+    "pre_new_notifs": 0
+   },
+   "new_uart": {
+    "received_len": 128,
+    "received_sha256": "7d22edd54303c0ff265ea180453395be1c15699e253f6a62633492450ca347dd",
+    "compare": {
+     "a_len": 128,
+     "b_len": 128,
+     "length_equal": true,
+     "a_sha256": "7d22edd54303c0ff265ea180453395be1c15699e253f6a62633492450ca347dd",
+     "b_sha256": "7d22edd54303c0ff265ea180453395be1c15699e253f6a62633492450ca347dd",
+     "first_diff": null,
+     "last_diff": null,
+     "diff_byte_count": 0,
+     "diff_intervals": [],
+     "common_prefix_len": 128,
+     "common_suffix_len": 128
+    },
+    "old_marker_present": false
+   },
+   "serial_event_order": {
+    "sub_off_indices": [
+     54
+    ],
+    "disconnect_indices": [
+     56
+    ],
+    "connect_indices": [
+     74
+    ],
+    "sub_on_indices": [
+     78
+    ],
+    "sub_off_before_disconnect": true,
+    "disconnect_ms": [
+     56
+    ],
+    "sub_off_ms": [
+     54
+    ]
+   },
+   "serial_error_markers_final": [],
+   "boot_markers_in_round": 0,
+   "fail_reasons": [],
+   "ts": "2026-12-21T08:02:47+0800"
+  }
+ ],
+ "ts": "2026-12-21T08:03:02+0800"
+}
