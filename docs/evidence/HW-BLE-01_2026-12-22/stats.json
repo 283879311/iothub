@@ -1,0 +1,183 @@
+{
+  "test": "HW-BLE-01 active disconnect and advertising recovery stability",
+  "date": "2026-12-22",
+  "device": {
+    "device_id": "IotHub-C8E4",
+    "firmware": "1.3-24485527-dirty",
+    "build_sha": "741022d8d"
+  },
+  "environment": {
+    "ble_central": "PC BlueZ + bleak",
+    "serial_console": "/dev/ttyUSB0 CP2102, single reader capture_serial.py",
+    "uart1_not_used": "/dev/ttyUSB1"
+  },
+  "rounds": {
+    "requested": 30,
+    "attempted": 30,
+    "success": 30,
+    "natural_reconnect_success_rate": 1.0,
+    "fault": null
+  },
+  "recovery_time_ms": {
+    "n": 30,
+    "min": 5623.8,
+    "median": 6101.1,
+    "p95": 6838.9,
+    "max": 6883.4,
+    "mean": 6076.6
+  },
+  "phase_stats": {
+    "disconnect_call_ms": {
+      "n": 30,
+      "min": 2123.6,
+      "median": 2522.9,
+      "p95": 2702.4,
+      "max": 2751.7,
+      "mean": 2494.0
+    },
+    "serial_disconnect_ms": {
+      "n": 30,
+      "min": 2689.5,
+      "median": 3113.1,
+      "p95": 3327.5,
+      "max": 3367.9,
+      "mean": 3098.4
+    },
+    "advertising_restart_ms": {
+      "n": 30,
+      "min": 2689.6,
+      "median": 3113.3,
+      "p95": 3327.9,
+      "max": 3368.1,
+      "mean": 3098.6
+    },
+    "scan_seen_ms": {
+      "n": 30,
+      "min": 2782.4,
+      "median": 3234.9,
+      "p95": 3521.3,
+      "max": 3611.9,
+      "mean": 3240.0
+    },
+    "connect_ms": {
+      "n": 30,
+      "min": 978.5,
+      "median": 1125.9,
+      "p95": 1653.1,
+      "max": 2030.9,
+      "mean": 1193.0
+    },
+    "login_ms": {
+      "n": 30,
+      "min": 437.3,
+      "median": 485.1,
+      "p95": 656.7,
+      "max": 661.2,
+      "mean": 512.7
+    },
+    "business_ms": {
+      "n": 30,
+      "min": 1030.9,
+      "median": 1085.2,
+      "p95": 1306.3,
+      "max": 1307.0,
+      "mean": 1121.0
+    },
+    "total_ms_from_disconnect": {
+      "n": 30,
+      "min": 5623.8,
+      "median": 6101.1,
+      "p95": 6838.9,
+      "max": 6883.4,
+      "mean": 6076.6
+    }
+  },
+  "device_side_advertising_restart_ms": {
+    "n": 30,
+    "min": 30,
+    "median": 40.0,
+    "max": 40
+  },
+  "independent_scan": {
+    "seen_count": 30,
+    "scan_time_ms": {
+      "n": 30,
+      "min": 20.8,
+      "median": 88.7,
+      "p95": 385.3,
+      "max": 619.4,
+      "mean": 130.3
+    },
+    "rssi_dbm": {
+      "min": -53,
+      "max": -36,
+      "mean": -45.1
+    }
+  },
+  "serial_evidence_counts": {
+    "disconnect_events": 32,
+    "disconnect_reasons_hex": [
+      "213"
+    ],
+    "advertising_restart_requested": 32,
+    "advertising_already_active": 0,
+    "advertising_failures": 0,
+    "advertising_started_boot_lines": 1,
+    "adv_start_failed_lines": 0,
+    "subscribe_on": {
+      "cmd": 32,
+      "data": 32
+    },
+    "subscribe_off": {
+      "cmd": 32,
+      "data": 32
+    },
+    "central_connected_lines": 32,
+    "diag_lines": 7,
+    "watchdog_lines": 0,
+    "idle_terminate_lines": 0,
+    "boot_marker_lines": 6
+  },
+  "adv_retry_count": {
+    "start": 0,
+    "end": 0,
+    "min": 0,
+    "max": 0
+  },
+  "adapter_restart_count": 0,
+  "self_recovery": "N/A (no fault)",
+  "precondition": {
+    "serial_open_reset_observed": true,
+    "boot_markers_after_capture_open": 6,
+    "identity_firmware_matched": true,
+    "reset_excluded_from_rounds": true
+  },
+  "final_state": {
+    "identity_unchanged": true,
+    "config_unchanged": {
+      "uart": true,
+      "datapipe": true,
+      "mqtt_selected": true,
+      "network_selected": true
+    },
+    "baseline": {
+      "data_route_saved_effective": "2/5/1",
+      "uart": "9600 8N1",
+      "loopback": false,
+      "mqtt_exclusive": false
+    },
+    "final_cleanup_scan_seen": true
+  },
+  "raw_evidence": {
+    "location": "local only: /tmp/hwble01-20261222/",
+    "not_committed": true,
+    "files": {
+      "serial.log": "289a48f61cdf1c62b5ad3651b87ab0365b6e5ece63bba0d63d64b9369867673c",
+      "client_events.jsonl": "792a962a3d322eaef43bac97fbc2dd3395fc814a3468404b036a0f15b3eba63e",
+      "rounds.jsonl": "0cec0f8e3e279748c041dd0ca962985d7161783aecee54fff51294e89585f56e",
+      "result_summary.json": "1fd9e5146bb8e65d2938de86293567c0214e5d170e13058ca1a6b5b6c156df3b",
+      "run_stdout.log": "3db9d57ede27ff2092b7ae925f17c6fca6fe58e7f8c6cd0c9171872ad33209fb",
+      "REPORT.md": "a881893883405f01768404da616a92b3085c8856038b778ad0e771eabee379cf"
+    }
+  }
+}
