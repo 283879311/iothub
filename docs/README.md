@@ -70,6 +70,7 @@
 - [CMD-03 Phase B WAIT200 重复测量（2026-11-25）](evidence/CMD-03_phase_b_wait200_2026-11-25/README.md)：空闲与 BLE 负载两臂各 10/10 PASS；NVS 整分区 SHA 不一致仍保留 FAIL，`phy/cal_data` 按 D1 作为系统管理数据例外记录；阶段 B 已按定义 A 关闭（仅限 WAIT200 测量与验收决策）。
 - [H1-P1 main 固件设备验收（2026-11-24）](evidence/H1-P1_device_main_2026-11-24/README.md)：设备 `IotHub-65D8`；构建/设备证据执行于 `0e4d49c`，证据文档合入 `956afcd`；设备侧 200 ms 与设备侧完整并发矩阵为 NOT_COVERED。
 - [CMD-02/15 阶段 3 证据（2026-11-26）](evidence/CMD-02_15_stage3_2026-11-26/README.md)：r1–r7 原始结果、harness 缺陷与恢复核验。
+- [T4 小程序自检 #4 network.scan timeout 证据（2026-12-21）](evidence/t4_c8e4_20261221/README.md)：报告结论 FAIL/不可签收，设备 MAC 已脱敏；根因待串口与原始 BLE 报文补证。归档自原 `evidence/t4-c8e4-20261221` 分支，由 `evidence-archive/t4-c8e4-20261221` tag 固定。
 
 ## 历史材料
 
