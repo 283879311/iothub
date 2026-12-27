@@ -52,6 +52,7 @@ static uint8_t s_cmd_queue_storage[BLE_CMD_QUEUE_DEPTH * sizeof(ble_cmd_line_t)]
 typedef struct {
     char *body;
     size_t len;
+    uint32_t session;
 } ble_cmd_tx_msg_t;
 
 static QueueHandle_t s_tx_queue = NULL;
@@ -135,6 +136,7 @@ static void app_ble_cmd_queue_error(const char *error)
     if (s_cmd_queue == NULL) {
         return;
     }
+    line.session = data_pipe_ble_session();
     line.kind = BLE_CMD_ITEM_ERROR;
     snprintf(line.buf, sizeof(line.buf), "%s", error != NULL ? error : "cmd_error");
     line.len = (uint16_t)strlen(line.buf);
@@ -204,7 +206,7 @@ void app_ble_cmd_on_disconnect(void)
 
 static uint32_t s_cmd_notify_fail;
 
-static void app_ble_cmd_tx_one(const char *body, size_t body_len)
+static void app_ble_cmd_tx_one(const char *body, size_t body_len, uint32_t session)
 {
     bool complete = false;
     bool partial = false;
@@ -215,7 +217,7 @@ static void app_ble_cmd_tx_one(const char *body, size_t body_len)
      * 已送出前缀后不重试：从头重发会在客户端造成重复/拼接 JSON；
      * 也不能把部分发送当完整成功，记录 truncated 计数供诊断。 */
     for (attempt = 0; attempt < 3 && !complete; attempt++) {
-        int sent = app_ble_gatts_cmd_notify((const uint8_t *)body, body_len);
+        int sent = app_ble_gatts_cmd_notify_session((const uint8_t *)body, body_len, session);
 
         if (sent >= 0 && (size_t)sent == body_len) {
             complete = true;
@@ -251,12 +253,12 @@ static void app_ble_cmd_tx_task(void *arg)
         if (xQueueReceive(s_tx_queue, &msg, portMAX_DELAY) != pdTRUE) {
             continue;
         }
-        app_ble_cmd_tx_one(msg.body, msg.len);
+        app_ble_cmd_tx_one(msg.body, msg.len, msg.session);
         cJSON_free(msg.body);
     }
 }
 
-static void app_ble_cmd_send(const cJSON *resp)
+static void app_ble_cmd_send(const cJSON *resp, uint32_t session)
 {
     char *body;
     size_t body_len;
@@ -272,6 +274,7 @@ static void app_ble_cmd_send(const cJSON *resp)
     body_len = strlen(body);
     msg.body = body;
     msg.len = body_len;
+    msg.session = session;
 
     if (s_tx_ready && s_tx_queue != NULL &&
         xQueueSend(s_tx_queue, &msg, pdMS_TO_TICKS(50)) == pdTRUE) {
@@ -279,7 +282,7 @@ static void app_ble_cmd_send(const cJSON *resp)
     }
     if (!s_tx_ready) {
         /* TX 任务未就绪时退回同步发送，保证命令仍有响应。 */
-        app_ble_cmd_tx_one(body, body_len);
+        app_ble_cmd_tx_one(body, body_len, session);
     } else {
         ESP_LOGW(TAG, "cmd tx queue full, response dropped");
     }
@@ -399,7 +402,7 @@ static void app_ble_cmd_handle_line(const char *line, size_t len, uint32_t sessi
             cJSON_AddBoolToObject(resp, "ok", false);
             cJSON_AddStringToObject(resp, "error", "invalid_json");
         }
-        app_ble_cmd_send(resp);
+        app_ble_cmd_send(resp, session);
         goto done;
     }
 
@@ -422,7 +425,7 @@ static void app_ble_cmd_handle_line(const char *line, size_t len, uint32_t sessi
             }
             cJSON_AddBoolToObject(rej, "ok", false);
             cJSON_AddStringToObject(rej, "error", "unsupported_version");
-            app_ble_cmd_send(rej);
+            app_ble_cmd_send(rej, session);
         }
         goto done;
     }
@@ -581,7 +584,7 @@ static void app_ble_cmd_handle_line(const char *line, size_t len, uint32_t sessi
 
 wrap:
     app_ble_cmd_wrap_v1(&resp, &v1_id);
-    app_ble_cmd_send(resp);
+    app_ble_cmd_send(resp, session);
 
     if (reboot_after_response) {
         app_reboot_schedule("ble_cmd_reboot");
@@ -611,13 +614,14 @@ static void app_ble_cmd_task(void *arg)
         if (xQueueReceive(s_cmd_queue, &line, portMAX_DELAY) != pdTRUE) {
             continue;
         }
+        if (line.session != data_pipe_ble_session()) continue;
         if (line.kind == BLE_CMD_ITEM_ERROR) {
             cJSON *resp = cJSON_CreateObject();
 
             if (resp != NULL) {
                 cJSON_AddBoolToObject(resp, "ok", false);
                 cJSON_AddStringToObject(resp, "error", line.buf);
-                app_ble_cmd_send(resp);
+                app_ble_cmd_send(resp, line.session);
                 cJSON_Delete(resp);
             }
             continue;

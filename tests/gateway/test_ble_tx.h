@@ -27,7 +27,9 @@ static void cmd_during_burst(void)
 {
     /* Only DATA is paced. The CMD callback can still send a multi-part reply. */
     assert(free_mbufs == 38 && !mbufs_live);
-    assert(app_ble_gatts_cmd_notify(burst, 300) == 300);
+    uint32_t session = data_pipe_ble_session();
+    assert(app_ble_gatts_cmd_notify_session(burst, 300, session + 1) == 0);
+    assert(app_ble_gatts_cmd_notify_session(burst, 300, session) == 300);
     free_mbufs = 56;
 }
 

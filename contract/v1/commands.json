@@ -106,10 +106,46 @@
       "client_timeout_ms": 10000,
       "notes": "cancel 返回≠清理收敛：restore 窗口 2-6s 内新 tryconnect 可能得 wifi_config_offline（瞬态，重试）"
     },
+    "auth.admin.set": {
+      "sources": ["BLE"],
+      "args": {"old_password":"string","new_password":"string, at least 8 bytes unless restoring the configured factory password","new_username":"optional string"},
+      "data": {"saved":true,"sessions_invalidated":true},
+      "errors": ["invalid_old_password", "password_too_short", "invalid_username", "busy", "save_failed"],
+      "client_timeout_ms": 20000,
+      "notes": "成功后所有旧令牌失效，需重新登录。超时先核对结果，禁止自动重发。"
+    },
+    "cloud.bind": {
+      "sources": ["BLE"],
+      "client_timeout_ms": 6500,
+      "feature": "CONFIG_APP_TB_TEST_BINDING (default off), authenticated BLE entry only",
+      "args": {},
+      "data": {
+        "state": "ready | offline | change_password | no_binding | no_grant",
+        "when_ready": {"device_uuid":"UUID","api_host":"IPv4","api_port":"1..65535","binding_version":"positive integer","expires_at":"Unix seconds, phone checks before import","api_key":"temporary customer API Key, 1..256 printable ASCII excluding space and pipe"}
+      },
+      "errors": ["unauthorized", "rate_limited", "guard_rejected"],
+      "notes": "继承 BLE 登录、限频和来源校验。非 ready 时仅返回 state。禁止通过 MQTT 获取。",
+      "shared_key": "app_api_key = uuid|host|port|version|expires_at|key, test HTTP only"
+    },
     "config.get": {
-      "args": { "domains": "optional array of network, mqtt, bluetooth, uart, gpio, web, datapipe" },
+      "args": { "domains": "optional array of network, mqtt, bluetooth, uart, gpio, web, datapipe, cloud (explicit BLE only)" },
       "sources": ["BLE", "MQTT"],
-      "data": "配置对象，省略 domains 时维持原有域集合。uart 返回保存值，datapipe 仅在显式请求时返回。",
+      "data": "配置对象，省略 domains 时维持原有域集合。uart 返回保存值，datapipe 和 cloud 仅在显式请求时返回。",
+      "cloud": {
+        "sources": ["BLE"],
+        "access": "authenticated, read-only; omitted unless explicitly requested; MQTT rejects the whole request with invalid_argument / domain_not_supported",
+        "always": { "provider": "thingsboard", "configured": "bool, valid local binding snapshot available", "test_binding": "bool", "sync_state": "waiting | cached | invalid | synced | missing | invalid_grant | disabled" },
+        "when_configured": {
+          "device_uuid": "ThingsBoard device UUID, canonical 36 characters",
+          "api_host": "IPv4 dotted decimal",
+          "api_port": "integer 1..65535",
+          "api_tls": "bool",
+          "device_name": "string, empty if absent or longer than 96 UTF-8 bytes",
+          "binding_version": "integer 1..2147483647"
+        },
+        "shared_keys": ["app_device_uuid", "app_api_host", "app_api_port", "app_api_tls", "app_device_name", "app_binding_version"],
+        "runtime": "另请求 mqtt 域读取 mqtt.connected。cloud 不证明实时在线，不包含 API Key、MQTT Token 或 BLE 凭据。"
+      },
       "uart": {
         "uart_baudrate": "uint 1..4000000",
         "uart_data_bits": "uint 5..8",

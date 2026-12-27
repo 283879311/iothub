@@ -477,6 +477,8 @@ static void uart_input_cutover(void)
     puts("PASS UART read, ring backlog and first fresh data across route changes");
 }
 
+#include "test_cloud.h"
+
 int main(void)
 {
     setbuf(stdout, NULL);
@@ -503,6 +505,7 @@ int main(void)
     enqueue_boundaries();
     partial_notify();
     initial_snapshot();
+    test_cloud();
     switch_and_recover();
     congestion();
     concurrent();

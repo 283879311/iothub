@@ -9,6 +9,7 @@
 
 #include "common.h"
 #include "config.h"
+#include "config_cloud.h"
 #include "data_pipe.h"
 #include "wifi.h"
 
@@ -519,11 +520,21 @@ esp_err_t app_config_save(const app_config_t *config)
         return ESP_OK;
     }
 
+    /* s_existing holds the previously committed configuration under C.
+     * Snapshot restore uses the same path. Ignore changes to non-MQTT fields. */
+    bool binding_changed = s_existing.mqtt_port != config->mqtt_port ||
+        s_existing.mqtt_use_tls != config->mqtt_use_tls ||
+        strncmp(s_existing.mqtt_host, config->mqtt_host, sizeof(config->mqtt_host)) ||
+        strncmp(s_existing.mqtt_backend, config->mqtt_backend, sizeof(config->mqtt_backend)) ||
+        strncmp(s_existing.mqtt_token, config->mqtt_token, sizeof(config->mqtt_token));
     err = nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
     if (err == ESP_OK) {
         err = nvs_commit(nvs_handle);
     }
     nvs_close(nvs_handle);
+    if (err == ESP_OK && binding_changed) {
+        app_cloud_changed_locked(config);
+    }
     /* 观测:NVS 写是在**配置锁内**完成的 —— 这是刻意的,
      * 用于防"读-改-写"丢更新(若解锁后再写,另一写者的新值可能被本次旧快照覆盖)。
      * 锁是递归锁,且只有"确有变化"才会走到这里(上面已与 NVS 现值比对),故真实开销

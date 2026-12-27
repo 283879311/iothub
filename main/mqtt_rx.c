@@ -63,6 +63,9 @@ app_mqtt_route_t app_mqtt_rx_route(const char *topic, bool thingsboard,
         if (strcmp(topic, "v1/devices/me/attributes") == 0) {
             return APP_MQTT_ROUTE_ATTRIBUTES;
         }
+        if (strncmp(topic, APP_MQTT_BINDING_RESPONSE, sizeof(APP_MQTT_BINDING_RESPONSE) - 1) == 0) {
+            return APP_MQTT_ROUTE_BINDING;
+        }
         if (strncmp(topic, APP_MQTT_TB_RPC_PREFIX, sizeof(APP_MQTT_TB_RPC_PREFIX) - 1) == 0) {
             return APP_MQTT_ROUTE_RPC;
         }

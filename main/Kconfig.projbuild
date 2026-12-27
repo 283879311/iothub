@@ -1,5 +1,13 @@
 menu "Iothub Configuration"
 
+    config APP_TB_TEST_BINDING
+        bool "Test only: offer a scoped ThingsBoard grant to authenticated BLE"
+        default n
+        help
+            For isolated test devices only. Requires a non-factory admin
+            password and an explicitly provisioned, short-lived customer key.
+            Disable in normal builds. Never use a tenant key.
+
     config AUTH_DEFAULT_USERNAME
         string "Factory default local admin username"
         default "admin"

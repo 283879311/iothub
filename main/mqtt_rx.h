@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #define APP_MQTT_TB_RPC_PREFIX "v1/devices/me/rpc/request/"
+#define APP_MQTT_BINDING_RESPONSE "v1/devices/me/attributes/response/"
 #define APP_MQTT_CUSTOM_RPC "iothub/rpc"
 
 typedef enum {
@@ -11,6 +12,7 @@ typedef enum {
     APP_MQTT_ROUTE_RPC,
     APP_MQTT_ROUTE_ATTRIBUTES,
     APP_MQTT_ROUTE_DATA,
+    APP_MQTT_ROUTE_BINDING,
 } app_mqtt_route_t;
 
 app_mqtt_route_t app_mqtt_rx_route(const char *topic, bool thingsboard,

@@ -72,6 +72,8 @@ python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd
 
 - `tests/gateway` 使用生产配置事务、v1 改参分支、MQTT 分片和收发函数、BLE 通知分片、UART 收发任务及数据管道。通过 `paths.py` 提取依赖 SDK 的函数体，配置入口与 DP-04 共用测试环境。模拟 NVS、时钟、重启调度、无线和 UART 驱动。OpenSSL 代替 SDK 的 Base64 编解码，覆盖合法测试向量。
 - 对两种 MQTT 后端分别跑六个方向和 20、256、600 B 载荷，逐字节比对所选出口并确认其他出口为空。100 轮并发每路各发送 600 B，同时提交未变的串口参数。检查丢弃与恢复、回环断开、跨路由分片、历史属性、发送乱序、模拟启动加载和 UART 单读者。
+- M1-05 保留默认关闭模式，另跑 `make -C tests/gateway run BUILD=build-bind EXTRA_FLAGS=-DCONFIG_APP_TB_TEST_BINDING=1` 与 `python3 tests/gateway/test_cloud_contract.py`。分别核对六项与七项请求，测试出厂密码、错误目标、普通查询和持久化隔离、旧 BLE 会话拒发。完整命令派发和真实断链需真机验收。
+- M1-04B 复用 `make -C tests/gateway run`。期望 `PASS M1-04 cloud sync, cached BLE fields, stale replies and historical data isolation`。覆盖生产接收及缓存模块，NVS、SDK、摘要接口使用 Host 替身。另执行 `make -C tests/mqtt_event_guard run` 和 `python3 tests/gateway/test_cloud_contract.py` 核对主题分类、协议示例及字段。不会连接设备、平台或改写真实配置。不能替代真实 SUBACK、Flash、BLE 鉴权和重启验收。
 - R-01 复用 `make -C tests/gateway run`，新增输出 `PASS R-01 UART read counts, short write, command handoff and runtime snapshot`。检查 5 次非空短读、空轮询、切换时旧前缀与新数据的计数。转发短写后在释放 UART 锁的时点让第二线程读状态并直写，再核对 `uart.runtime` 的序号、长度、时间、编码及预览。驱动忙、失败和零写入均不得改写最后一次成功记录。该用例控制线程交接顺序，真实中断和串口时序需另行验证。
 - DP-07A 随 `make -C tests/gateway run` 执行。自定义 4096 B 与 TB 实时属性 600 B 各在首片后模拟 DATA 取消再订阅、断连后复用连接句柄。UART1 应完整，BLE 旧消息为 0 B，下一条 128 B 两端都正确。UART1 用例在读出 256 B、驱动余 344 B 时切换并追加 128 B，区分切到 MQTT、切回 BLE 和只修改其他来源。真实 ISR、串口线速、调度延迟和 BLE 到达仍需设备验证。
 - R2 同一目标增加 `PASS UART 120 B short reads`。每个模拟节拍释放 120 B，最后补 16 B。在累计读取 960、1920、2880、4080 B 时调度消费者。原先逐次占槽会在最后一个长窗口拒收两次 120 B。新用例要求 4096 B 逐字节相同，MTU 256 下 32 次通知，无入口溢出及额外丢弃。另测节拍回绕、缓慢输入、空闲尾块、半块切路由和换订阅。此为构造的 Host 调度窗口，实际吞吐、首轮稳定性待真机核验。

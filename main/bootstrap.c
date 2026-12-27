@@ -9,6 +9,7 @@
 #include "bootstrap.h"
 #include "common.h"
 #include "config.h"
+#include "config_cloud.h"
 #include "constants.h"
 #include "identity.h"
 #include "ota.h"
@@ -50,6 +51,9 @@ void app_bootstrap_load_config(void)
 {
     app_bootstrap_reset_runtime_state();
     app_config_load(&s_config);
+    app_config_lock();
+    app_cloud_load_locked(&s_config);
+    app_config_unlock();
     if (app_config_scrub_legacy_ap(&s_config)) {
         esp_err_t scrub_err = app_bootstrap_save_config();
 

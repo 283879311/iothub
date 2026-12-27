@@ -1,6 +1,9 @@
 #include <string.h>
 
 #include "cmd_v1.h"
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
 
 #include "cmd_net_adapter.h"
 #include "cmd_policy.h"
@@ -44,6 +47,9 @@ static const app_cmd_v1_spec_t k_v1_commands[] = {
     {"network.apply", SRC_BLE | SRC_MQTT, V1_KIND_APPLY},
     {"network.cancel", SRC_BLE | SRC_MQTT, V1_KIND_CANCEL},
     {"operation.get", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
+#if defined(CONFIG_APP_TB_TEST_BINDING) && CONFIG_APP_TB_TEST_BINDING
+    {"cloud.bind", SRC_BLE, V1_KIND_KERNEL},
+#endif
     {"auth.login", SRC_BLE, V1_KIND_KERNEL},
     {"auth.admin.set", SRC_BLE, V1_KIND_KERNEL},
     {"provisioning.pin.set", SRC_BLE, V1_KIND_KERNEL},

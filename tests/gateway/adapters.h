@@ -4,6 +4,7 @@
 #include "bt_gatts.h"
 #include "cmd_data_routes.h"
 #include "common.h"
+#include "config_cloud.h"
 #include "mem_guard.h"
 #include "mqtt_event.h"
 #include "transport_ble.h"
@@ -230,6 +231,17 @@ static int esp_mqtt_client_enqueue(void *client, const char *topic, const char *
                                    int n, int qos, int retain, bool store)
 {
     assert(client == s_mqtt.client && n > 0 && qos == 1 && !retain && store);
+    const char prefix[] = "v1/devices/me/attributes/request/";
+    if (tb && !strncmp(topic, prefix, sizeof(prefix) - 1)) {
+        static const char expected[] = "{\"sharedKeys\":\"app_device_uuid,app_api_host,app_api_port,"
+                                       "app_api_tls,app_device_name,app_binding_version"
+#if APP_CLOUD_TEST
+                                       ",app_api_key"
+#endif
+                                       "\"}";
+        assert(n == (int)sizeof(expected)-1 && !memcmp(data, expected, n));
+        return 99;
+    }
     pthread_mutex_lock(&barrier);
     enqueue_calls++;
     if (enqueue_error) {
