@@ -91,6 +91,8 @@ BLE CMD 与 ThingsBoard MQTT RPC 使用项目自己的 v1 JSON envelope：
 
 ## 网络与 ThingsBoard
 
+物联随控 M1-11 开发联调可单独启用 `CONFIG_APP_TB_DEVICE_BINDING`。登录蓝牙并更换出厂密码后，手机通过 `cloud.bind_device` 领取 ThingsBoard 设备 Token。见 [BLE 协议](docs/protocol/BLE命令协议规范.md)。仅限可信隔离环境。
+
 - ThingsBoard 后端使用标准遥测、attributes 和 RPC topic；自定义 MQTT 后端使用项目自定义 topic。
 - MQTT 设备 client ID 由 STA MAC 派生。
 - **ThingsBoard** 上行使用 `v1/devices/me/telemetry`，载荷为 `{"data":"<Base64>"}`。下行只处理 `v1/devices/me/attributes` 实时更新的顶层 `data`，Base64 解码后送入 `data_pipe`。重连不再补取离线值，初始快照和带 RETAIN 标记的旧属性不会转发。

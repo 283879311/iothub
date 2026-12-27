@@ -88,7 +88,7 @@ static volatile bool s_term_pending = false;
  * 逃生口(重启蓝牙按钮)只覆盖"客户端还活着"的场景,不能作为唯一出路。 */
 #define APP_BLE_IDLE_TERMINATE_SUBSCRIBED_S 300
 static _Atomic bool s_data_subscribed = false;
-static bool s_cmd_subscribed = false;
+static _Atomic bool s_cmd_subscribed = false;
 static bool s_cmd_rx_unsub_warned = false;
 static bool s_reg_pending = false;
 static bool s_host_synced = false;
@@ -396,7 +396,8 @@ static bool ble_data_should_yield(void)
     return smaller > reserve && os_msys_count() - os_msys_num_free() >= smaller - reserve;
 }
 
-static int app_ble_gatts_notify_chunk(uint16_t val_handle, const uint8_t *data, size_t len)
+static int app_ble_gatts_notify_chunk(uint16_t val_handle, const uint8_t *data, size_t len,
+                                      uint32_t session)
 {
     uint16_t conn = s_conn_handle;
     if (!s_connected || val_handle == 0 || conn == BLE_HS_CONN_HANDLE_NONE) {
@@ -408,6 +409,11 @@ static int app_ble_gatts_notify_chunk(uint16_t val_handle, const uint8_t *data, 
     if (rc != 0) {
         os_mbuf_free_chain(om);
         return rc == OS_ENOMEM ? BLE_HS_ENOMEM : BLE_HS_EINVAL;
+    }
+    if (val_handle == s_cmd_tx_val_handle &&
+        (!s_cmd_subscribed || conn != s_conn_handle || session != data_pipe_ble_session())) {
+        os_mbuf_free_chain(om);
+        return BLE_HS_ENOTCONN;
     }
     if (val_handle == s_tx_val_handle &&
         (!s_data_subscribed || conn != s_conn_handle || !data_pipe_ble_dispatch_current())) {
@@ -435,12 +441,12 @@ size_t app_ble_gatts_notify(const uint8_t *data, size_t len, void *ctx)
     size_t n = mtu > 3 ? mtu - 3 : 20;
     if (n > NUS_NOTIFY_CHUNK_CAP) n = NUS_NOTIFY_CHUNK_CAP;
     if (n > len) n = len;
-    int rc = app_ble_gatts_notify_chunk(s_tx_val_handle, data, n);
+    int rc = app_ble_gatts_notify_chunk(s_tx_val_handle, data, n, 0);
     if (rc == BLE_HS_ENOMEM) return DATA_PIPE_WRITE_BUSY;
     return rc == 0 ? n : 0;
 }
 
-int app_ble_gatts_cmd_notify(const uint8_t *data, size_t len)
+int app_ble_gatts_cmd_notify_session(const uint8_t *data, size_t len, uint32_t session)
 {
     size_t offset = 0;
     uint16_t chunk;
@@ -459,7 +465,8 @@ int app_ble_gatts_cmd_notify(const uint8_t *data, size_t len)
         if (n > chunk) {
             n = chunk;
         }
-        if (app_ble_gatts_notify_chunk(s_cmd_tx_val_handle, data + offset, n) != 0) {
+        if (session != data_pipe_ble_session() ||
+            app_ble_gatts_notify_chunk(s_cmd_tx_val_handle, data + offset, n, session) != 0) {
             return (int)offset;
         }
         offset += n;

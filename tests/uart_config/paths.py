@@ -35,4 +35,4 @@ print(ota[ota.index("static atomic_bool s_reboot_pending"):])
 for name in ("app_mqtt_v1_error", "app_mqtt_v1_ok", "app_mqtt_execute_v1"):
     function(mqtt, "static cJSON *" + name + "(")
 function(mqtt, "static void app_mqtt_apply_command(")
-assert ble.index("app_ble_cmd_send(resp);", ble.index("reboot_after_response = out.")) < ble.index('app_reboot_schedule("ble_cmd_reboot")')
+assert ble.index("app_ble_cmd_send(resp, session);", ble.index("reboot_after_response = out.")) < ble.index('app_reboot_schedule("ble_cmd_reboot")')

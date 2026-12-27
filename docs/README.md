@@ -10,7 +10,7 @@
 - [ThingsBoard MQTT 架构与验收总览](architecture/MQTT_架构与验收总览.md)
 - [Wi-Fi / Operation owner fencing](architecture/WIFI-OP-RESOURCE-RACE_主文档.md)
 - [OTA 与启动回滚边界](architecture/OTA_架构与验收总览.md)
-- [BLE v1 命令协议](protocol/BLE命令协议规范.md)
+- [BLE v1 命令协议](protocol/BLE命令协议规范.md)（含 M1-11 蓝牙固定 Token 绑定）
 - [BLE 微信小程序交互参考](protocol/BLE微信小程序交互协议_T4_2026-10-24.md)
 
 ## 状态台账

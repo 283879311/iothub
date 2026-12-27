@@ -27,6 +27,7 @@
 #include "diag.h"
 #include "common.h"
 #include "config.h"
+#include "config_cloud.h"
 #include "config_apply.h"
 #include "constants.h"
 #include "cmd_data_routes.h"
@@ -58,7 +59,7 @@ static app_operation_owner_t app_cmd_operation_owner(app_cmd_source_t source)
 extern app_config_t s_config;
 
 static const char *const k_config_domains[] = {
-    "network", "mqtt", "bluetooth", "uart", "gpio", "web", "datapipe",
+    "network", "mqtt", "bluetooth", "uart", "gpio", "web", "datapipe", "cloud",
 };
 
 /* 契约 v1.1(Phase 1):终态 stages 快照缓存(按 op id,4 槽环形,与 operation 槽数一致)。
@@ -1604,7 +1605,7 @@ static bool app_cmd_domain_known(const char *name)
     return false;
 }
 
-/* 省略 domains 时沿用原有域合集；datapipe 仅在显式请求时返回。 */
+/* 省略 domains 时沿用原有域合集；datapipe 与 cloud 仅在显式请求时返回。 */
 static bool app_cmd_domain_wanted(const cJSON *domains, const char *name)
 {
     const cJSON *item = NULL;
@@ -1628,14 +1629,21 @@ static cJSON *app_cmd_build_get_config(const cJSON *domains)
     cJSON *root;
     cJSON *sec;
 
-    app_config_lock();
-    cfg = s_config;
-    app_config_unlock();
-
     root = cJSON_CreateObject();
     if (root == NULL) {
         return NULL;
     }
+
+    const bool cloud = domains != NULL && app_cmd_domain_wanted(domains, "cloud");
+    app_config_lock();
+    cfg = s_config;
+    bool complete = !cloud || app_cloud_add_locked(root);
+    app_config_unlock();
+    if (!complete) {
+        cJSON_Delete(root);
+        return NULL;
+    }
+    if (cloud && cJSON_GetArraySize(domains) == 1) return root;
 
     if (domains != NULL && app_cmd_domain_wanted(domains, "datapipe")) {
         if (!app_cmd_add_datapipe(root)) {
@@ -2097,6 +2105,35 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
             if (resp == NULL) {
                 err = "out_of_memory";
             }
+#if APP_CLOUD_DEVICE
+        } else if (strcmp(m, "cloud.bind_device") == 0) {
+            if (source != APP_CMD_SOURCE_BLE || ctx->auth_level != APP_CMD_AUTH_LOCAL_TOKEN ||
+                ctx->exec_env != APP_CMD_EXEC_ENTRY) {
+                err = "guard_rejected";
+            } else if (params && (!cJSON_IsObject(params) || params->child)) {
+                err = "invalid_argument";
+            } else {
+                app_mqtt_lock();
+                bool online = s_mqtt.connected;
+                app_mqtt_unlock();
+                bool factory = app_cmd_verify_auth_password(CONFIG_AUTH_DEFAULT_PASSWORD);
+                resp = app_cloud_bind_device(&s_config, factory, online);
+                if (!resp) err = "out_of_memory";
+            }
+#endif
+#if APP_CLOUD_TEST
+        } else if (strcmp(m, "cloud.bind") == 0) {
+            if (source != APP_CMD_SOURCE_BLE || ctx->auth_level != APP_CMD_AUTH_LOCAL_TOKEN ||
+                ctx->exec_env != APP_CMD_EXEC_ENTRY) {
+                err = "guard_rejected";
+            } else {
+                app_mqtt_lock();
+                bool online = s_mqtt.connected;
+                app_mqtt_unlock();
+                resp = app_cloud_bind(app_cmd_verify_auth_password(CONFIG_AUTH_DEFAULT_PASSWORD), online);
+                if (!resp) err = "out_of_memory";
+            }
+#endif
         } else if (strcmp(m, "config.get") == 0) {
             const cJSON *domains = cJSON_IsObject(params)
                                        ? cJSON_GetObjectItemCaseSensitive(params, "domains")
@@ -2113,7 +2150,8 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                             err = "invalid_config";
                             break;
                         }
-                        if (!app_cmd_domain_known(item->valuestring)) {
+                        if (!app_cmd_domain_known(item->valuestring) ||
+                            (source != APP_CMD_SOURCE_BLE && !strcmp(item->valuestring, "cloud"))) {
                             err = "domain_not_supported";
                             break;
                         }

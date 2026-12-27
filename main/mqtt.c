@@ -30,6 +30,7 @@
 #include "cmd_v1.h"
 #include "common.h"
 #include "config.h"
+#include "config_cloud.h"
 #include "config_apply.h"
 #include "constants.h"
 #include "data_pipe.h"
@@ -196,6 +197,7 @@ static bool app_mqtt_connected_safe(void)
  * 覆盖 mqtt.c 当前实际读取的全部配置项；新增 s_config 读取点时必须同步扩展本结构。
  * 严禁把本结构的地址交给可能异步持有它的接口（esp-mqtt 用 s_token_snap 静态副本）。 */
 typedef struct {
+    uint32_t cloud_generation;
     char host[sizeof(((app_config_t *)0)->mqtt_host)];
     char token[sizeof(((app_config_t *)0)->mqtt_token)];
     char backend[sizeof(((app_config_t *)0)->mqtt_backend)];
@@ -215,6 +217,7 @@ typedef struct {
 static void app_mqtt_cfg_snapshot(app_mqtt_cfg_snap_t *snap)
 {
     app_config_lock();
+    snap->cloud_generation = app_cloud_generation_locked();
     app_copy_string(snap->host, sizeof(snap->host), s_config.mqtt_host);
     app_copy_string(snap->token, sizeof(snap->token), s_config.mqtt_token);
     app_copy_string(snap->backend, sizeof(snap->backend), s_config.mqtt_backend);
@@ -1441,11 +1444,67 @@ static app_mqtt_event_error_type_t app_mqtt_map_error_type(esp_mqtt_error_type_t
 /* DP-01: only the active client's serialized callbacks touch this state.
  * Reuse the former event payload buffer; don't hold M during dispatch. */
 static app_mqtt_rx_t s_rx;
+
+/* SUBACK precedes the first pull. Newer requests supersede old replies,
+ * including a late initial snapshot after a live change. Only the serialized
+ * SDK callback mutates the request state. Generation is captured under C
+ * with the MQTT settings and copied under M when installing this client. */
+static uint32_t s_cloud_generation;
+static uint32_t s_cloud_request;
+static bool s_cloud_pending;
+static int s_cloud_subscription = -1;
+
+static void app_mqtt_request_binding(esp_mqtt_client_handle_t client)
+{
+    static const char query[] = "{\"sharedKeys\":\"app_device_uuid,app_api_host,app_api_port,"
+                                "app_api_tls,app_device_name,app_binding_version"
+#if APP_CLOUD_TEST
+                                ",app_api_key"
+#endif
+                                "\"}";
+    char topic[56];
+#if APP_CLOUD_DEVICE
+    app_cloud_wait_for_sync();
+#endif
+#if APP_CLOUD_TEST
+    app_cloud_clear_grant();
+#endif
+    if (++s_cloud_request == 0) ++s_cloud_request;
+    snprintf(topic, sizeof(topic), "v1/devices/me/attributes/request/%u", (unsigned)s_cloud_request);
+    s_cloud_pending = esp_mqtt_client_enqueue(client, topic, query, sizeof(query) - 1,
+                                              1, 0, true) >= 0;
+    if (!s_cloud_pending) ESP_LOGW(TAG, "cloud binding request not queued");
+}
+
+static void app_mqtt_binding_subscribed(esp_mqtt_client_handle_t client, int mid)
+{
+    if (s_cloud_subscription >= 0 && mid == s_cloud_subscription) {
+        s_cloud_subscription = -1;
+        app_mqtt_request_binding(client);
+    }
+}
+
+static bool app_mqtt_binding_changed(const cJSON *root)
+{
+    static const char *const keys[] = {
+        "app_device_uuid", "app_api_host", "app_api_port",
+        "app_api_tls", "app_device_name", "app_binding_version",
+#if APP_CLOUD_TEST
+        "app_api_key",
+#endif
+    };
+    for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i) {
+        if (cJSON_GetObjectItemCaseSensitive(root, keys[i])) return true;
+    }
+    return false;
+}
+
 static char s_rx_payload[APP_JSON_BUFFER_SIZE + 1]; /* 4096 bytes + terminator */
 
 static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
 {
     app_mqtt_lock();
+    uint32_t cloud_generation = s_cloud_generation;
     bool current = s_mqtt.connected && event != NULL &&
                    app_mqtt_event_is_current(event->client, s_mqtt.client);
     app_mqtt_unlock();
@@ -1486,6 +1545,20 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
         }
         cJSON *root = cJSON_ParseWithLength(s_rx_payload, part.total);
         app_mqtt_apply_shared_attrs(root, input);
+        /* Live updates may include only one key. Fetch a coherent group. */
+        bool refresh = cloud_generation && app_mqtt_binding_changed(root);
+        cJSON_Delete(root);
+        if (refresh) app_mqtt_request_binding(event->client);
+        break;
+    }
+    case APP_MQTT_ROUTE_BINDING: {
+        if (retained || !s_cloud_pending || !cloud_generation) break;
+        char expected[56];
+        snprintf(expected, sizeof(expected), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)s_cloud_request);
+        if (strcmp(s_rx.topic, expected)) break;
+        s_cloud_pending = false;
+        cJSON *root = cJSON_ParseWithLengthOpts(s_rx_payload, part.total + 1, NULL, true);
+        app_cloud_accept(cloud_generation, root);
         cJSON_Delete(root);
         break;
     }
@@ -1534,10 +1607,15 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
             break;
         }
         s_restart_backoff_step = 0;   /* 连上即复位退避 */
+        s_cloud_pending = false;
+        s_cloud_subscription = -1;
         esp_mqtt_client_subscribe(event->client, app_mqtt_rpc_topic(), 1);
         if (app_mqtt_is_thingsboard_backend()) {
             /* 方案 A:下行 = TB shared attributes 更新(同时解锁"属性即配置"通道) */
             esp_mqtt_client_subscribe(event->client, "v1/devices/me/attributes", 1);
+            s_cloud_subscription = esp_mqtt_client_subscribe(event->client,
+                                                             APP_MQTT_BINDING_RESPONSE "+", 1);
+            if (s_cloud_subscription < 0) ESP_LOGW(TAG, "cloud binding subscribe failed");
         } else {
             esp_mqtt_client_subscribe(event->client, "iothub/attributes/response/+", 1);
             if (s_data_down_topic[0] != '\0') {
@@ -1573,6 +1651,12 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
          * 仅在 STA 仍有 IP 时才调度:STA 掉线的情况由 WIFI_EVENT 处理器统一处理,
          * 避免"网络已断还在猛重连"的风暴。 */
         if (is_current_client) {
+#if APP_CLOUD_DEVICE
+            app_cloud_wait_for_sync();
+#endif
+#if APP_CLOUD_TEST
+            app_cloud_clear_grant();
+#endif
             /* R4：仅在当前客户端事件上取 W 快照；stale 事件不触碰 Wi-Fi 锁 */
             app_mqtt_wifi_snap_t wifi;
             app_mqtt_wifi_snapshot(&wifi);
@@ -1594,9 +1678,15 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
     case MQTT_EVENT_DATA:
         app_mqtt_receive_data(event);
         break;
-    case MQTT_EVENT_SUBSCRIBED:
+    case MQTT_EVENT_SUBSCRIBED: {
         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED: msg_id=%d", event->msg_id);
+        app_mqtt_lock();
+        bool current = s_mqtt.connected && s_cloud_generation &&
+                       app_mqtt_event_is_current(event->client, s_mqtt.client);
+        app_mqtt_unlock();
+        if (current) app_mqtt_binding_subscribed(event->client, event->msg_id);
         break;
+    }
     case MQTT_EVENT_UNSUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_UNSUBSCRIBED: msg_id=%d", event->msg_id);
         break;
@@ -1713,6 +1803,12 @@ static void app_mqtt_stop_clients(void)
     s_mqtt.connected_gen = 0;   /* 会话消亡即归属作废(DEF-NET-001) */
     s_mqtt_connecting = false;
     app_mqtt_unlock();
+#if APP_CLOUD_DEVICE
+    app_cloud_wait_for_sync();
+#endif
+#if APP_CLOUD_TEST
+    app_cloud_clear_grant();
+#endif
 
     if (boost_task_to_notify != NULL) {
         xTaskNotifyGive(boost_task_to_notify);
@@ -1903,6 +1999,7 @@ esp_err_t app_mqtt_apply_config(void)
     }
 
     app_mqtt_lock();
+    s_cloud_generation = is_tb_backend ? cfg.cloud_generation : 0;
     s_mqtt.client = new_client;
     app_mqtt_unlock();
 
