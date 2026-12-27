@@ -58,6 +58,8 @@ static void check_cloud(int version)
     app_config_unlock();
     cJSON *cloud = GET(root, "cloud");
     assert(cJSON_IsTrue(GET(cloud, "configured")) == (version != 0));
+    assert(cJSON_IsTrue(GET(cloud, "device_token_binding")) == (APP_CLOUD_DEVICE != 0));
+    assert(!GET(cloud, "device_token"));
     assert(!GET(cloud, "api_key") && !GET(cloud, "mqtt_token") && !GET(cloud, "source"));
     if (version) {
         assert(!strcmp(cJSON_GetStringValue(GET(cloud, "provider")), "thingsboard"));
@@ -90,6 +92,7 @@ static void test_cloud(void)
         "\"data\":\"QUJD\"}}";
     static const char live[] = "{\"app_api_port\":8100,\"data\":\"QUJD\"}";
     app_config_t cfg = { .mqtt_backend="tb_selfhost", .mqtt_port=21883, .mqtt_host="192.0.2.10" };
+    strcpy(cfg.mqtt_token, "fixture-device");
     tb = true;
     routes(0, 0, 1);
     clear_output();
@@ -148,6 +151,29 @@ static void test_cloud(void)
     app_cmd_context_t mqtt_ctx = app_cmd_ctx_entry(APP_CMD_SOURCE_MQTT);
     assert(!app_cmd_v1_allowed(&mqtt_ctx, "cloud.bind"));
     assert(app_cmd_v1_allowed(&ble_ctx, "cloud.bind") == (APP_CLOUD_TEST != 0));
+    assert(!app_cmd_v1_allowed(&mqtt_ctx, "cloud.bind_device"));
+    assert(app_cmd_v1_allowed(&ble_ctx, "cloud.bind_device") == (APP_CLOUD_DEVICE != 0));
+#if APP_CLOUD_DEVICE
+    cJSON *device = app_cloud_bind_device(&cfg, true, true);
+    assert(!strcmp(GET(device, "state")->valuestring, "change_password") && !GET(device, "device_token"));
+    cJSON_Delete(device);
+    device = app_cloud_bind_device(&cfg, false, false);
+    assert(!strcmp(GET(device, "state")->valuestring, "offline") && !GET(device, "device_token"));
+    cJSON_Delete(device);
+    device = app_cloud_bind_device(&cfg, false, true);
+    assert(!strcmp(GET(device, "state")->valuestring, "ready"));
+    assert(!strcmp(GET(device, "device_token")->valuestring, cfg.mqtt_token));
+    assert(!strcmp(GET(device, "device_uuid")->valuestring, GET(GET(packet, "shared"), "app_device_uuid")->valuestring));
+    assert(!GET(device, "api_key") && !GET(device, "expires_at"));
+    cJSON_Delete(device);
+    app_cloud_wait_for_sync();
+    device = app_cloud_bind_device(&cfg, false, true);
+    assert(!strcmp(GET(device, "state")->valuestring, "no_binding") && !GET(device, "device_token"));
+    cJSON_Delete(device);
+    app_cloud_accept(s_cloud_generation, packet);
+    assert(cloud_writes == 2);
+    puts("PASS M1-11 device binding, BLE scope, factory password, sync and offline gates");
+#endif
 #if APP_CLOUD_TEST
     uint8_t saved[sizeof flash];
     memcpy(saved, flash, sizeof flash);

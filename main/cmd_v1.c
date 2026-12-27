@@ -47,6 +47,9 @@ static const app_cmd_v1_spec_t k_v1_commands[] = {
     {"network.apply", SRC_BLE | SRC_MQTT, V1_KIND_APPLY},
     {"network.cancel", SRC_BLE | SRC_MQTT, V1_KIND_CANCEL},
     {"operation.get", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
+#if defined(CONFIG_APP_TB_DEVICE_BINDING) && CONFIG_APP_TB_DEVICE_BINDING
+    {"cloud.bind_device", SRC_BLE, V1_KIND_KERNEL},
+#endif
 #if defined(CONFIG_APP_TB_TEST_BINDING) && CONFIG_APP_TB_TEST_BINDING
     {"cloud.bind", SRC_BLE, V1_KIND_KERNEL},
 #endif

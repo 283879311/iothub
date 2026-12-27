@@ -1463,6 +1463,9 @@ static void app_mqtt_request_binding(esp_mqtt_client_handle_t client)
 #endif
                                 "\"}";
     char topic[56];
+#if APP_CLOUD_DEVICE
+    app_cloud_wait_for_sync();
+#endif
 #if APP_CLOUD_TEST
     app_cloud_clear_grant();
 #endif
@@ -1648,6 +1651,9 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
          * 仅在 STA 仍有 IP 时才调度:STA 掉线的情况由 WIFI_EVENT 处理器统一处理,
          * 避免"网络已断还在猛重连"的风暴。 */
         if (is_current_client) {
+#if APP_CLOUD_DEVICE
+            app_cloud_wait_for_sync();
+#endif
 #if APP_CLOUD_TEST
             app_cloud_clear_grant();
 #endif
@@ -1797,6 +1803,9 @@ static void app_mqtt_stop_clients(void)
     s_mqtt.connected_gen = 0;   /* 会话消亡即归属作废(DEF-NET-001) */
     s_mqtt_connecting = false;
     app_mqtt_unlock();
+#if APP_CLOUD_DEVICE
+    app_cloud_wait_for_sync();
+#endif
 #if APP_CLOUD_TEST
     app_cloud_clear_grant();
 #endif

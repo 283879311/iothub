@@ -114,10 +114,10 @@
 ```
 
 ```json
-{"id":"bind-1","ok":true,"data":{"cloud":{"provider":"thingsboard","configured":true,"test_binding":false,"sync_state":"synced","device_uuid":"11111111-1111-4111-8111-111111111111","api_host":"192.0.2.27","api_port":8100,"api_tls":false,"device_name":"Example","binding_version":1}}}
+{"id":"bind-1","ok":true,"data":{"cloud":{"provider":"thingsboard","configured":true,"test_binding":false,"device_token_binding":true,"sync_state":"synced","device_uuid":"11111111-1111-4111-8111-111111111111","api_host":"192.0.2.27","api_port":8100,"api_tls":false,"device_name":"Example","binding_version":1}}}
 ```
 
-无可用缓存时返回 provider、configured=false、test_binding 和 sync_state。云端配置可离线读取，实际连接状态取同次请求的 mqtt.connected。开发版小程序只自动导入 IPv4 和 api_tls=false 的 Web 入口。测试版可在蓝牙登录后调用独立命令领取临时授权。设备列表中已确认的绑定不会被自动替换。
+无可用缓存时返回 provider、configured=false、test_binding、device_token_binding 和 sync_state。云端配置可离线读取，实际连接状态取同次请求的 mqtt.connected。开发版小程序只自动导入 IPv4 和 api_tls=false 的 Web 入口。测试版可在蓝牙登录后调用独立命令领取临时授权。设备列表中已确认的绑定不会被自动替换。
 
 省略 domains 不增加 cloud。MQTT 来源请求 cloud 时整条查询返回 invalid_argument，message 为 domain_not_supported。此域没有 config.set 写入口。旧固件也会拒绝未知域，开发版只有在收到该明确信号后才改读 mqtt，保留手填。其余错误沿用现有登录、超时和断链处理。
 
@@ -128,6 +128,14 @@
 响应 data.state 为 change_password 时，用户可用 auth.admin.set 修改管理员密码，随后重新登录。offline、no_binding、no_grant 分别表示未连接、缺少公开属性和缺少可用授权。只有 ready 携带 device_uuid、api_host、api_port、binding_version、expires_at（Unix 秒）和 api_key。手机核对目标、版本和有效期，再从云端验证实体与 IO。ready 本身不证明 Key 有效，也不代表首任所有权。
 
 测试平台在原六项共享属性外增加 app_api_key 字符串，按 UUID|IPv4|端口|版本|十位到期秒|客户Key 编码。仅用于隔离测试，平台可读，HTTP 与未加密 MQTT 有明文暴露风险。限单设备临时客户，平台另设到期并负责撤销。固件只在 RAM 保留授权，刷新、断线或来源切换即清除。手机检查时间，固件不依赖实时时钟。
+
+#### M1-11 · 通过蓝牙绑定设备 Access Token
+
+显式启用 `CONFIG_APP_TB_DEVICE_BINDING=y` 后，cloud 域返回 `device_token_binding=true`。已登录的 BLE 管理员调用 `cloud.bind_device`，args 为 {}，超时 6500 ms。默认关闭，独立于临时用户授权开关，MQTT 禁止调用。命令只读，设备登录令牌与设备 Access Token 各自独立。
+
+仅 ready 返回 device_uuid、api_host、api_port、binding_version、device_token。非 ready 仅返回 state。offline 表示未联网，no_binding 表示本次连接尚无可用的公开 HTTP 绑定，change_password 要求先更换出厂密码再重新登录，no_token 表示缺少设备凭据。旧 app_api_key 的 invalid_grant 不影响有效的公开绑定。手机核对目标、版本、device.info 与 io.get，全部通过再记住设备凭据。无需发布 app_api_key，不经 config.get 回显 Token。
+
+开发测试仅限可信手机和隔离环境，BLE 和 HTTP 均有明文暴露风险。禁记原始回包、请求 URL、凭据。回退时关闭该选项并重新构建。旧客户端仍用独立的 M1-05 命令，已记住的设备凭据不会因关闭功能而撤销。
 
 ### 4.3 IO / UART / 数据面
 
@@ -244,6 +252,7 @@ BLE CMD 与 MQTT RPC 都可通过 `config.set` 设置路由。每行是一个来
 | cmd | args | 来源 |
 | --- | --- | --- |
 | `auth.login` | `{"username","password"}` | BLE |
+| `cloud.bind_device` | `{}` | 已启用固定 Token 绑定的 BLE 管理员，须已更改出厂密码 |
 | `cloud.bind` | `{}` | 仅启用测试开关的已登录 BLE |
 | `auth.admin.set` | `{"old_password","new_password","new_username"?}` | BLE |
 | `provisioning.pin.set` | `{"pin","password"}` | BLE |

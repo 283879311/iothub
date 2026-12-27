@@ -72,6 +72,7 @@ python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd
 
 - `tests/gateway` 使用生产配置事务、v1 改参分支、MQTT 分片和收发函数、BLE 通知分片、UART 收发任务及数据管道。通过 `paths.py` 提取依赖 SDK 的函数体，配置入口与 DP-04 共用测试环境。模拟 NVS、时钟、重启调度、无线和 UART 驱动。OpenSSL 代替 SDK 的 Base64 编解码，覆盖合法测试向量。
 - 对两种 MQTT 后端分别跑六个方向和 20、256、600 B 载荷，逐字节比对所选出口并确认其他出口为空。100 轮并发每路各发送 600 B，同时提交未变的串口参数。检查丢弃与恢复、回环断开、跨路由分片、历史属性、发送乱序、模拟启动加载和 UART 单读者。
+- M1-11 运行 `make -C tests/gateway run BUILD=build-device EXTRA_FLAGS=-DCONFIG_APP_TB_DEVICE_BINDING=1` 和 `python3 tests/gateway/test_cloud_contract.py`，核对登录来源、改密、同步和固定 Token 返回条件。使用模拟数据，无设备和平台连接。2026-12-27 已在 C8E4 真机和 ThingsBoard 测试实例完成命令派发、固定 Token 自动绑定、断链切换与重开恢复验证。
 - M1-05 保留默认关闭模式，另跑 `make -C tests/gateway run BUILD=build-bind EXTRA_FLAGS=-DCONFIG_APP_TB_TEST_BINDING=1` 与 `python3 tests/gateway/test_cloud_contract.py`。分别核对六项与七项请求，测试出厂密码、错误目标、普通查询和持久化隔离、旧 BLE 会话拒发。完整命令派发和真实断链需真机验收。
 - M1-04B 复用 `make -C tests/gateway run`。期望 `PASS M1-04 cloud sync, cached BLE fields, stale replies and historical data isolation`。覆盖生产接收及缓存模块，NVS、SDK、摘要接口使用 Host 替身。另执行 `make -C tests/mqtt_event_guard run` 和 `python3 tests/gateway/test_cloud_contract.py` 核对主题分类、协议示例及字段。不会连接设备、平台或改写真实配置。不能替代真实 SUBACK、Flash、BLE 鉴权和重启验收。
 - R-01 复用 `make -C tests/gateway run`，新增输出 `PASS R-01 UART read counts, short write, command handoff and runtime snapshot`。检查 5 次非空短读、空轮询、切换时旧前缀与新数据的计数。转发短写后在释放 UART 锁的时点让第二线程读状态并直写，再核对 `uart.runtime` 的序号、长度、时间、编码及预览。驱动忙、失败和零写入均不得改写最后一次成功记录。该用例控制线程交接顺序，真实中断和串口时序需另行验证。

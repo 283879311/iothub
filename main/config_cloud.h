@@ -14,6 +14,14 @@ cJSON *app_cloud_bind(bool factory_password, bool connected);
 #endif
 
 
+#if defined(CONFIG_APP_TB_DEVICE_BINDING) && CONFIG_APP_TB_DEVICE_BINDING
+#define APP_CLOUD_DEVICE 1
+cJSON *app_cloud_bind_device(const app_config_t *cfg, bool factory_password, bool connected);
+void app_cloud_wait_for_sync(void);
+#else
+#define APP_CLOUD_DEVICE 0
+#endif
+
 /* Derived, read-only ThingsBoard binding. The config lock protects all state.
  * The *_locked entry points are called while copying or committing config. */
 void app_cloud_load_locked(const app_config_t *cfg);

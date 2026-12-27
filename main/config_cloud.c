@@ -96,6 +96,44 @@ cJSON *app_cloud_bind(bool factory_password, bool connected)
 }
 #endif
 
+#if APP_CLOUD_DEVICE
+/* The public target may survive a reconnect. Require a new correlated
+ * response before exporting a credential for that target. */
+void app_cloud_wait_for_sync(void)
+{
+    app_config_lock();
+    sync_state = cache.version ? "cached" : "waiting";
+    app_config_unlock();
+}
+
+cJSON *app_cloud_bind_device(const app_config_t *cfg, bool factory_password, bool connected)
+{
+    cJSON *r = cJSON_CreateObject();
+    if (!r) return NULL;
+    app_config_lock();
+    const char *state = "ready";
+    if (!connected) state = "offline";
+    else if (!enabled || !cache.version || cache.tls ||
+             (strcmp(sync_state, "synced") && strcmp(sync_state, "invalid_grant")))
+        state = "no_binding";
+    else if (factory_password) state = "change_password";
+    else if (!cfg->mqtt_token[0]) state = "no_token";
+
+    bool ok = cJSON_AddStringToObject(r, "state", state) != NULL;
+    if (ok && !strcmp(state, "ready")) {
+        ok = cJSON_AddStringToObject(r, "device_uuid", cache.uuid) &&
+             cJSON_AddStringToObject(r, "api_host", cache.host) &&
+             cJSON_AddNumberToObject(r, "api_port", cache.port) &&
+             cJSON_AddNumberToObject(r, "binding_version", cache.version) &&
+             cJSON_AddStringToObject(r, "device_token", cfg->mqtt_token);
+    }
+    app_config_unlock();
+    if (ok) return r;
+    cJSON_Delete(r);
+    return NULL;
+}
+#endif
+
 static bool valid_uuid(const char *s)
 {
     if (!s || strlen(s) != 36) return false;
@@ -256,6 +294,7 @@ bool app_cloud_add_locked(cJSON *root)
     cJSON *sec = cJSON_AddObjectToObject(root, "cloud");
     if (!sec || !cJSON_AddStringToObject(sec, "provider", "thingsboard") ||
         !cJSON_AddStringToObject(sec, "sync_state", enabled ? sync_state : "disabled") ||
+        !cJSON_AddBoolToObject(sec, "device_token_binding", APP_CLOUD_DEVICE != 0) ||
         !cJSON_AddBoolToObject(sec, "test_binding", APP_CLOUD_TEST != 0) ||
         !cJSON_AddBoolToObject(sec, "configured", cache.version != 0)) return false;
     if (!cache.version) return true;

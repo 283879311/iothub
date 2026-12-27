@@ -2105,6 +2105,22 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
             if (resp == NULL) {
                 err = "out_of_memory";
             }
+#if APP_CLOUD_DEVICE
+        } else if (strcmp(m, "cloud.bind_device") == 0) {
+            if (source != APP_CMD_SOURCE_BLE || ctx->auth_level != APP_CMD_AUTH_LOCAL_TOKEN ||
+                ctx->exec_env != APP_CMD_EXEC_ENTRY) {
+                err = "guard_rejected";
+            } else if (params && (!cJSON_IsObject(params) || params->child)) {
+                err = "invalid_argument";
+            } else {
+                app_mqtt_lock();
+                bool online = s_mqtt.connected;
+                app_mqtt_unlock();
+                bool factory = app_cmd_verify_auth_password(CONFIG_AUTH_DEFAULT_PASSWORD);
+                resp = app_cloud_bind_device(&s_config, factory, online);
+                if (!resp) err = "out_of_memory";
+            }
+#endif
 #if APP_CLOUD_TEST
         } else if (strcmp(m, "cloud.bind") == 0) {
             if (source != APP_CMD_SOURCE_BLE || ctx->auth_level != APP_CMD_AUTH_LOCAL_TOKEN ||
