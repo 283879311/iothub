@@ -11,9 +11,10 @@
 
 | ID | 优先级 | 当前事项 | 状态 | 当前结论 / 关闭条件 |
 |---|---|---|---|---|
-| MCU-01 | P1 | [UART2 短帧交互](../protocol/MCU-01_UART2.md) | TEST_PENDING | 2026-12-31。1.3.4 候选。BLE 与 MQTT 共享单次交互，独立状态，待验证。 |
-| OTA-07 | P1 | [1.3.3 → 1.3.4](../protocol/MCU-01_UART2.md) | TEST_PENDING | 由 1.3.3 下载新镜像，核对进度、均速、耗时、ota_1 valid 与原业务。未操作平台或设备。 |
-| OTA-06 | P1 | [下载进度与串口日志](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-31。1.3.3（2a251bedc）Host 12/12、应用镜像注入和 ESP-IDF 安装版构建通过。增加 5% 进度、累计字节、均速与耗时。执行方报告 1.3.2 → 1.3.3 正常升级通过，ota_0 valid，日志降级生效。新增遥测待 1.3.3 作为接收端复验。 |
+| MCU-01 | P1 | [UART2 指令](../protocol/MCU-01_UART2.md) | DEFERRED | 1.3.4 已保留通用指令，Host 通过。外接芯片未实测，暂停后续芯片适配、规则链与小程序调整。 |
+| OTA-08 | P1 | [异常恢复](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TODO | 独立处理首次目标查询丢失。实机断网、掉电、回滚、同包抑制和换包仍待独立验收。 |
+| OTA-07 | P1 | [1.3.3 → 1.3.4](../reports/OTA-07_1.3.4_2026-12-31.md) | PASS | 2026-12-31。单机正常升级，ota_1 valid，UPDATED，build_sha 325b0adda，配置保持。 |
+| OTA-06 | P1 | [下载进度与日志](../reports/OTA-07_1.3.4_2026-12-31.md) | PASS | 1.3.3 作为接收端，0–100 每 5% 一档，最终 1203584 B，233 s，41167 bit/s。 |
 | OTA-05 | P0 | [单设备实测](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | IN_PROGRESS | 2026-12-30。执行方报告 C8E4 正常升级 1.3.1 → 1.3.2 通过，ota_1 valid，UPDATED。后台 API 分配。页面操作、异常断电断网与失败回滚未覆盖。 |
 | OTA-04 | P0 | [重启确认、回滚及终态](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。Host 12/12 和 ESP-IDF 离线双构建通过。安装版增加持久化事务、当前会话与服务检查、平台终态和失败包抑制。默认关闭安装。正常升级见 OTA-05，异常回滚待实机验证。 |
 | OTA-03 | P0 | [备用槽写入与启动切换](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。Host 12/12 及 ESP-IDF 默认和安装两版通过。安装版含首块校验、顺序写入、Flash 回读、重新查询分配及选槽。默认 APP_TB_OTA_INSTALL=OFF。单设备正常切槽见 OTA-05，异常中断待实测。 |

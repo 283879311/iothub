@@ -103,7 +103,7 @@ BLE CMD 与 ThingsBoard MQTT RPC 使用项目自己的 v1 JSON envelope：
 
 ## OTA 与分区
 
-固件仅对接 ThingsBoard 后台 OTA 分配，设备侧限定 MQTT。OTA-01 支持当前版本遥测、固件目标识别及元数据检查。默认按 OTA-02 每块请求 2048 B，只接收和校验。OTA-03 使用构建开关 APP_TB_OTA_INSTALL，启用后会写备用槽、回读并复核目标，成功则切换下次启动分区并安排重启。OTA-04 安装版在选槽前保存事务，重启后检查目标镜像、关键服务与 ThingsBoard 应答。确认后才报告 UPDATED，旧槽恢复后报告 FAILED 并抑制同包重装。C8E4 已完成 1.3.1 → 1.3.2 正常升级，异常回滚待实测。1.3.3 接收固件时每跨过 5% 上报进度、累计字节、平均速率与耗时。微信小程序没有升级入口。
+固件仅对接 ThingsBoard 后台 OTA 分配，设备侧限定 MQTT。OTA-01 支持当前版本遥测、固件目标识别及元数据检查。默认按 OTA-02 每块请求 2048 B，只接收和校验。OTA-03 使用构建开关 APP_TB_OTA_INSTALL，启用后会写备用槽、回读并复核目标，成功则切换下次启动分区并安排重启。OTA-04 安装版在选槽前保存事务，重启后检查目标镜像、关键服务与 ThingsBoard 应答。确认后才报告 UPDATED，旧槽恢复后报告 FAILED 并抑制同包重装。已完成 [1.3.1 至 1.3.4 三轮单机升级](docs/reports/OTA-07_1.3.4_2026-12-31.md)。从 1.3.3 起接收固件时每跨过 5% 上报进度、累计字节、平均速率与耗时。异常回滚仍待实测。微信小程序没有升级入口。
 
 使用 IOTHUB_RELEASE_VERSION 指定发布版本，开发构建默认保持原有命名。见 [ThingsBoard MQTT OTA 方案与检查步骤](docs/design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md)。
 

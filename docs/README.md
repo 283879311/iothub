@@ -19,6 +19,8 @@
 - [S6 现场验收状态与操作边界](status/S6现场验收总览.md)
 - [MQTT-EVENT-GUARD 稳定性改进](status/MQTT-EVENT-GUARD.md)
 
+- [OTA-07 · 1.3.4 单设备升级与遥测验收](reports/OTA-07_1.3.4_2026-12-31.md)（HISTORICAL）。三轮正常升级和四份镜像摘要。
+
 ## 设计与审查依据
 
 - [MCU-01 · UART2 外部单片机指令接口](protocol/MCU-01_UART2.md)（CURRENT）。指令、接线、帧校验、STC 应答示例与 OTA-07 验证。
