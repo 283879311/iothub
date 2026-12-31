@@ -147,6 +147,10 @@
 | `uart.send` | `{"encoding":"text"/"hex","data":"..."}`（仅 BLE） |
 | `data.loopback` | `{"enabled":bool}`（仅 BLE） |
 
+#### 外部 MCU 指令交互（MCU-01）
+
+已登录 BLE CMD 与已认证的 MQTT RPC 可调用 `uart2.status` 和 `uart2.exchange`。UART2 与 UART1 数据面独立，不转发原始 JSON。见 [接口、短帧与错误处理](MCU-01_UART2.md)。
+
 #### 上位机配置 UART1 串口参数（DP-04）
 
 BLE CMD 和 MQTT RPC 共用以下 v1 请求。先保存原参数，暂停工业数据转发业务，再提交需要修改的字段。设备重启期间通信会中断。

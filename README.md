@@ -2,7 +2,7 @@
 
 基于 ESP-IDF 6.0.x、面向经典 ESP32（4 MB Flash、无 PSRAM）的物联网控制与现场数据网关。当前产品以 **BLE NUS 本地管理 + ThingsBoard MQTT 远程管理/上报 + UART1 工业数据接入** 为核心；控制命令与原始字节数据分属两个平面。
 
-> 当前源码核对基线见[固件 1.3 文档维护基线](docs/baseline/固件1.3文档基线_2026-11-18.md)；该文件是完整源码 SHA 的唯一维护位置。每轮执行前仍须核对实际 `main` HEAD 与源码差异。固件版本由构建时 Git 描述串生成：`1.3-<git短SHA>[-dirty]`；无 Git 元数据时为 `1.3-unknown`。
+> 当前源码核对基线见[固件 1.3 文档维护基线](docs/baseline/固件1.3文档基线_2026-11-18.md)；该文件是完整源码 SHA 的唯一维护位置。每轮执行前仍须核对实际 `main` HEAD 与源码差异。开发固件版本由构建时 Git 描述串生成：`1.3-<git短SHA>[-dirty]`；无 Git 元数据时为 `1.3-unknown`。
 
 ## 当前产品边界
 
@@ -12,7 +12,7 @@
 | 远程管理 | ThingsBoard MQTT RPC，使用与 BLE 相同的 v1 命令封装，并受命令来源策略限制 |
 | 工业数据接入 | UART1、BLE NUS Data 特征、MQTT 数据主题，通过 `data_pipe` 转发原始字节 |
 | Wi-Fi | 当前运行路径以 STA 为准；BLE 是首次配网、重新配置和断网救援入口 |
-| OTA | 保留双 OTA 分区、镜像启动确认和失败回滚核心；**当前没有固件下载/上传传输入口** |
+| OTA | ThingsBoard MQTT 版本上报、目标识别、分块接收及 SHA-256 核对。双槽启动确认及回滚机制保留。备用槽写入和启动切换须显式构建启用。 |
 | Web / HTTP | **已从当前产品构建和运行路径移除**：无 Web 管理页、HTTP API、captive portal 或 Web OTA |
 | Classic Bluetooth / SPP | **已移除**：不再构建、不再作为数据或控制通道 |
 | MCP / JSON-RPC Server | 10 月的 1.2 方案曾讨论 MCP 兼容；当前固件没有实现 MCP Server，也不使用 JSON-RPC 2.0 |
@@ -27,6 +27,7 @@ Web/HTTP 与 Classic Bluetooth/SPP 的移除是面向有限 RAM/heap 的产品�
 - **GPIO 控制**：`io.get`、`io.set`、`led.set/toggle`、`relay.set/toggle`。触摸输入事件复用同一设备控制逻辑；引脚默认值来自 Kconfig。
 - **网络管理**：`network.status`、`network.scan`、`network.profile.list/delete`、`network.reconnect`、`network.tryconnect/apply/cancel`、`operation.get`。扫描、profile 管理和手动重连为 BLE 本地管理能力；MQTT 的 tryconnect/apply/cancel 受 `APP_CMD_MQTT_NET_TXN_ENABLE` 控制。当前源码头文件默认值为 `1`，因此默认策略允许 MQTT 网络事务，但只能操作 MQTT 自身拥有的 operation；实际镜像仍须核对编译宏/构建变体及设备回归证据。
 - **三通道路由** 支持上位机通过 BLE CMD 或 MQTT RPC 设置 UART1、BLE 和 MQTT 的转发方向。路由单独修改无需重启。用 `config.get` 显式查询 `datapipe` 可对照保存值、生效值、回环和独占状态。
+- **UART2** 提供独立的外部 MCU 指令通道。BLE CMD 和 MQTT RPC 可调用 [uart2.status 与 uart2.exchange](docs/protocol/MCU-01_UART2.md)。首次交换才初始化 GPIO25 TX 和 GPIO26 RX，固定 9600 8N1。UART1 路由与设备 OTA 流程不变。
 - **UART1** 支持通过 BLE CMD 和 MQTT RPC 设置波特率、数据位、校验位和停止位。参数改变并保存后整机重启。`config.get` 读取保存值，`uart.runtime.active` 读取驱动值。工业数据由单一 RX 任务读取，命令直写 `uart.send` 仅限 BLE 并遵守路由独占规则。
 - **链路诊断**：`data.loopback` 用于 BLE 数据通道诊断，不是 MQTT 远程控制功能。
 - **恢复出厂**：BOOT(GPIO0) 长按触发本地恢复流程；现场恢复能力不依赖 Web 门户。
@@ -102,12 +103,9 @@ BLE CMD 与 ThingsBoard MQTT RPC 使用项目自己的 v1 JSON envelope：
 
 ## OTA 与分区
 
-OTA 当前有两部分能力：
+固件仅对接 ThingsBoard 后台 OTA 分配，设备侧限定 MQTT。OTA-01 支持当前版本遥测、固件目标识别及元数据检查。默认按 OTA-02 每块请求 2048 B，只接收和校验。OTA-03 使用构建开关 APP_TB_OTA_INSTALL，启用后会写备用槽、回读并复核目标，成功则切换下次启动分区并安排重启。OTA-04 安装版在选槽前保存事务，重启后检查目标镜像、关键服务与 ThingsBoard 应答。确认后才报告 UPDATED，旧槽恢复后报告 FAILED 并抑制同包重装。C8E4 已完成 1.3.1 → 1.3.2 正常升级，异常回滚待实测。1.3.3 接收固件时每跨过 5% 上报进度、累计字节、平均速率与耗时。微信小程序没有升级入口。
 
-1. 双 OTA app 分区和 bootloader rollback 支持；
-2. 新镜像启动后的健康确认：在限定窗口内检查 STA/MQTT 健康状态，确认有效或触发回滚。
-
-当前没有 HTTP 上传、网页资源、MQTT 文件下载或 BLE 固件传输实现。**不能仅凭双 OTA 分区和回滚确认代码宣称设备已经具备可用的远程 OTA 升级链路。** 新传输方案需要单独设计、实现和验收。
+使用 IOTHUB_RELEASE_VERSION 指定发布版本，开发构建默认保持原有命名。见 [ThingsBoard MQTT OTA 方案与检查步骤](docs/design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md)。
 
 当前 `partitions.csv`：
 
@@ -171,7 +169,7 @@ GPIO 默认值由 `main/Kconfig.projbuild` 配置并写入 `sdkconfig`：继电�
 - NVS 中 Wi-Fi/MQTT/管理凭据目前没有启用 NVS encryption；不得把可读取 NVS 的设备视为凭据保密。
 - MQTT TLS 可按配置启用；使用明文 MQTT 时，网络路径上的凭据与命令缺少传输层机密性保护。
 - SPP、Web/HTTP、captive portal 和 Web OTA 均不属于当前产品能力；不要依据旧版规划文档或残留常量推断这些功能仍可用。
-- OTA 传输尚未接入；新镜像健康确认/回滚不等于完整 OTA 下载和升级流程。
+- OTA-02 的 sha256_ok 只确认收到的内容与目标摘要一致。安装版的 boot_selected 只表示完成启动选择，仍需新镜像完成健康确认。
 - 资源数值必须结合具体板型、固件 SHA、运行场景与日志记录；README 不给出跨构建通用的 heap 保证值。
 
 ## 测试凭据管理

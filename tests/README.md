@@ -16,6 +16,9 @@ make -C tests/cmd_context run
 # MQTT 事件身份与错误分类
 make -C tests/mqtt_event_guard run
 
+# MCU-01 UART2 独立指令链路（依赖见下文）
+make -C tests/uart2 run
+
 # 三通道数据网关（依赖见下文）
 make -C tests/data_pipe run routes
 make -C tests/uart_config run
@@ -72,6 +75,12 @@ python3 tests/syntax_check.py --strict main/auth_token.c main/ble_cmd.c main/cmd
 
 - `tests/gateway` 使用生产配置事务、v1 改参分支、MQTT 分片和收发函数、BLE 通知分片、UART 收发任务及数据管道。通过 `paths.py` 提取依赖 SDK 的函数体，配置入口与 DP-04 共用测试环境。模拟 NVS、时钟、重启调度、无线和 UART 驱动。OpenSSL 代替 SDK 的 Base64 编解码，覆盖合法测试向量。
 - 对两种 MQTT 后端分别跑六个方向和 20、256、600 B 载荷，逐字节比对所选出口并确认其他出口为空。100 轮并发每路各发送 600 B，同时提交未变的串口参数。检查丢弃与恢复、回环断开、跨路由分片、历史属性、发送乱序、模拟启动加载和 UART 单读者。
+- MCU-01 需要 Linux、C11、pthread、Python 3 和已准备好的 cJSON。仅写 tests/uart2/build，不访问真实设备。编译实际注册表、提取的 cmd.c 分支、UART2 处理和 STC 参考代码，模拟 UART 和时钟。标准输出应有 4 条 PASS MCU-01，覆盖参数、来源、收发、错误恢复、并发及 Contract。执行方记录 stdout 和退出码。未验证手机、实际 UART 时序、STC 编译环境或平台。硬件验证见 [MCU-01](../docs/protocol/MCU-01_UART2.md)。
+- OTA-06 校验版检查进度分档、短尾块与空结束块。安装版复用下方安装命令，检查已写字节、平均速率、故意拒收 25% 进度事件、重复块和标准状态隔离。可在命令前加 `OTA_TEST_IMAGE=/绝对路径/iothub-esp32-1.3.3-ota.bin OTA_TEST_VERSION=1.3.3` 注入实际应用文件。大镜像应出现 `PASS OTA-06 0..100`，校验版应出现 `PASS OTA-06 hash-only`。分区、重启与回滚均为模拟。
+- OTA-04 复用下方 OTA-03 安装命令。合成满槽与实际离线样例分别执行一次，均应出现 5 条 `PASS OTA-04`。覆盖 NVS 写入、提交和回读失败，旧槽失败抑制与换包，刷新超时，服务启动与当前连接判据，SDK 确认重试，终态 PUBACK，错误 ELF、120 秒超时及撤销。测试直接驱动生产事务函数并模拟重启后的分区、镜像描述和时间。未在 Host 执行真实 Bootloader、任务调度或设备 Flash 操作。
+- OTA-03 安装模式使用 `make -C tests/gateway run BUILD=build-install EXTRA_FLAGS="-DAPP_TB_OTA_INSTALL=1 -DCONFIG_APP_TB_DEVICE_BINDING=1"`。默认模拟 1966080 B；用 `OTA_TEST_IMAGE=/绝对路径/iothub.bin` 作为环境变量可额外验证 1.3.0 ESP32 样例应用的真实文件布局及内容。依赖同 OTA-02。检查 4 条 `PASS OTA-03` 及最终网关 PASS。只在 Host 内存模拟备用槽、SDK 失败及重启记录，芯片、描述区、长度、摘要、撤销与换包使用生产判定逻辑。未运行真实 Bootloader 和 ESP 镜像校验算法。只在 BUILD 目录生成产物，保留退出码、镜像摘要及输出。
+- OTA-02 复用下方 OTA-01 的三种 gateway 构建。Host 需要 C11、Python 3、pthread、OpenSSL 开发头及本地 cJSON。仅生成 BUILD 产物。OpenSSL EVP 替代目标 PSA 接口，模拟 MQTT 订阅、发送、分片和时钟。检查两条 `PASS OTA-02`，覆盖 1、2048、4097、1190000、1966080 B 二进制流，空尾块、重试耗尽、换包、撤销、过期快照、订阅顺序及断线。按断言核对摘要、请求与计数，未选 BLE、UART 和业务 MQTT 输出须为零。保存退出码和 stdout。此测试不验证平台实际投递、目标 PSA 性能或 Flash 行为。
+- OTA-01 运行 `make -C tests/gateway run`，并按下方 M1-11、M1-05 命令分别覆盖固定 Token 和临时授权构建。检查 `PASS OTA-01 TB identity, SUBACK, snapshot isolation, stale replies and metadata gates`。使用本机模拟分区与 MQTT SDK，覆盖版本遥测、拒绝订阅、快照与业务隔离、错号、重复、元数据格式、外部 URL 与超容量。仅在 BUILD 目录生成 Host 产物，不连接真实设备、平台或写 Flash。见 [OTA 验收边界](../docs/design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md)。
 - M1-11 运行 `make -C tests/gateway run BUILD=build-device EXTRA_FLAGS=-DCONFIG_APP_TB_DEVICE_BINDING=1` 和 `python3 tests/gateway/test_cloud_contract.py`，核对登录来源、改密、同步和固定 Token 返回条件。使用模拟数据，无设备和平台连接。2026-12-27 已在 C8E4 真机和 ThingsBoard 测试实例完成命令派发、固定 Token 自动绑定、断链切换与重开恢复验证。
 - M1-05 保留默认关闭模式，另跑 `make -C tests/gateway run BUILD=build-bind EXTRA_FLAGS=-DCONFIG_APP_TB_TEST_BINDING=1` 与 `python3 tests/gateway/test_cloud_contract.py`。分别核对六项与七项请求，测试出厂密码、错误目标、普通查询和持久化隔离、旧 BLE 会话拒发。完整命令派发和真实断链需真机验收。
 - M1-04B 复用 `make -C tests/gateway run`。期望 `PASS M1-04 cloud sync, cached BLE fields, stale replies and historical data isolation`。覆盖生产接收及缓存模块，NVS、SDK、摘要接口使用 Host 替身。另执行 `make -C tests/mqtt_event_guard run` 和 `python3 tests/gateway/test_cloud_contract.py` 核对主题分类、协议示例及字段。不会连接设备、平台或改写真实配置。不能替代真实 SUBACK、Flash、BLE 鉴权和重启验收。

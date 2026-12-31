@@ -42,6 +42,7 @@
 #include "prov_pin.h"
 #include "state.h"
 #include "cmd_uart.h"
+#include "cmd_uart2.h"
 #include "wifi.h"
 
 static const char *TAG = "cmd";
@@ -2397,6 +2398,8 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                     }
                 }
             }
+        } else if (!strcmp(m, "uart2.status") || !strcmp(m, "uart2.exchange")) {
+            err = app_cmd_uart2(ctx, m, params, &resp);
         } else if (strcmp(m, "uart.send") == 0) {
             err = app_cmd_uart_send(ctx, params, &resp);
         } else if (strcmp(m, "data.loopback") == 0) {

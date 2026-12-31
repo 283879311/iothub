@@ -17,7 +17,15 @@ execute_process(
     ERROR_QUIET
     RESULT_VARIABLE _project_git_rc
 )
-if(_project_git_rc EQUAL 0 AND NOT "${_project_git_desc}" STREQUAL "")
+# Use a separate build directory per release. Never infer a release from a tag.
+set(IOTHUB_RELEASE_VERSION "" CACHE STRING "OTA release X.Y.Z (empty = development)")
+if(NOT "${IOTHUB_RELEASE_VERSION}" STREQUAL "")
+    string(LENGTH "${IOTHUB_RELEASE_VERSION}" _version_len)
+    if(_version_len GREATER 31 OR NOT "${IOTHUB_RELEASE_VERSION}" MATCHES "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
+        message(FATAL_ERROR "IOTHUB_RELEASE_VERSION must be X.Y.Z within 31 bytes")
+    endif()
+    set(PROJECT_VER "${IOTHUB_RELEASE_VERSION}")
+elseif(_project_git_rc EQUAL 0 AND NOT "${_project_git_desc}" STREQUAL "")
     set(PROJECT_VER "1.3-${_project_git_desc}")
 else()
     set(PROJECT_VER "1.3-unknown")

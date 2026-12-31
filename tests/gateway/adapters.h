@@ -7,6 +7,9 @@
 #include "config_cloud.h"
 #include "mem_guard.h"
 #include "mqtt_event.h"
+#include "ota_tb.h"
+#include "ota_download.h"
+#include "ota_transaction.h"
 #include "transport_ble.h"
 
 #define UART DATA_PORT_UART1
@@ -215,6 +218,35 @@ static int mbedtls_base64_decode(unsigned char *dst, size_t cap, size_t *len,
     return 0;
 }
 static int esp_mqtt_client_enqueue(void *, const char *, const char *, int, int, int, bool);
+#if APP_TB_OTA_INSTALL
+static char fw_body[192];
+static int fw_mid=500;
+static bool fw_deny;
+static unsigned downloaded_mid, verified_mid, download_mid;
+#include "ota_flash_mock.h"
+#else
+typedef struct { size_t size; } esp_partition_t;
+typedef struct { const char *version; } esp_app_desc_t;
+static const esp_partition_t *esp_ota_get_next_update_partition(const esp_partition_t *from)
+{
+    static const esp_partition_t inactive = {0x1e0000};
+    assert(!from);
+    return &inactive;
+}
+static const esp_app_desc_t *esp_app_get_description(void)
+{
+    static const esp_app_desc_t running = {"1.3.0"};
+    return &running;
+}
+#endif
+static unsigned ota_queries, ota_reports;
+static bool reject_ota_enqueue;
+static char ota_report[192];
+static char rx_report[208];
+static unsigned rx_samples;
+static bool reject_rx_sample;
+static unsigned chunk_requests, request_id, request_chunk;
+static bool deny_chunk;
 #include "transport.inc"
 
 /* Model the dedicated sender at yield points. The blocking SDK case runs it
@@ -231,8 +263,42 @@ static int esp_mqtt_client_enqueue(void *client, const char *topic, const char *
                                    int n, int qos, int retain, bool store)
 {
     assert(client == s_mqtt.client && n > 0 && qos == 1 && !retain && store);
+#if APP_TB_OTA_INSTALL
+    if (tb && !strcmp(topic, "v1/devices/me/telemetry") &&
+        n > 10 && !memcmp(data, "{\"fw_state\"", 11)) {
+        assert((size_t)n < sizeof(fw_body));
+        memcpy(fw_body,data,n);
+        fw_body[n] = 0;
+        if (fw_deny) return -1;
+        ++fw_mid;
+        if (strstr(fw_body,"DOWNLOADING")) download_mid = fw_mid;
+        if (strstr(fw_body,"DOWNLOADED")) downloaded_mid = fw_mid;
+        if (strstr(fw_body,"VERIFIED")) verified_mid = fw_mid;
+        return fw_mid;
+    }
+#endif
+    if (tb && !strncmp(topic, "v2/fw/request/", 14)) {
+        char extra;
+        assert(sscanf(topic, "v2/fw/request/%u/chunk/%u%c",
+                      &request_id, &request_chunk, &extra) == 2);
+        assert(request_id && n == 4 && !memcmp(data, "2048", 4));
+        ++chunk_requests;
+        return deny_chunk ? -1 : 102;
+    }
+    if (tb && !strcmp(topic, "v1/devices/me/telemetry") &&
+        n >= 16 && !memcmp(data, "{\"ota_rx_status\"", sizeof("{\"ota_rx_status\"")-1)) {
+        assert((size_t)n < sizeof(rx_report));
+        memcpy(rx_report, data, n);
+        rx_report[n] = 0;
+        ++rx_samples;
+        return reject_rx_sample ? -1 : 103;
+    }
     const char prefix[] = "v1/devices/me/attributes/request/";
     if (tb && !strncmp(topic, prefix, sizeof(prefix) - 1)) {
+        if (n == (int)sizeof(APP_OTA_TB_QUERY)-1 && !memcmp(data, APP_OTA_TB_QUERY, n)) {
+            ++ota_queries;
+            return reject_ota_enqueue ? -1 : 100;
+        }
         static const char expected[] = "{\"sharedKeys\":\"app_device_uuid,app_api_host,app_api_port,"
                                        "app_api_tls,app_device_name,app_binding_version"
 #if APP_CLOUD_TEST
@@ -241,6 +307,14 @@ static int esp_mqtt_client_enqueue(void *client, const char *topic, const char *
                                        "\"}";
         assert(n == (int)sizeof(expected)-1 && !memcmp(data, expected, n));
         return 99;
+    }
+    if (tb && !strcmp(topic, "v1/devices/me/telemetry") &&
+        n > 20 && !strncmp(data, "{\"ota_target_status\"", sizeof("{\"ota_target_status\"") - 1)) {
+        assert((size_t)n < sizeof(ota_report));
+        memcpy(ota_report, data, n);
+        ota_report[n] = 0;
+        ++ota_reports;
+        return 101;
     }
     pthread_mutex_lock(&barrier);
     enqueue_calls++;

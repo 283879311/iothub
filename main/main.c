@@ -14,6 +14,7 @@
 #include "diag.h"
 #include "mqtt.h"
 #include "operation.h"
+#include "ota_transaction.h"
 #include "ota.h"
 #include "state.h"
 #include "uart.h"
@@ -62,6 +63,10 @@ void app_main(void)
 
     ESP_LOGI(TAG, "[boot-4] app_bootstrap_load_config");
     app_bootstrap_load_config();
+#if APP_TB_OTA_INSTALL
+    ota_tx_boot();
+#endif
+    bool services_ready = true;
     ESP_LOGI(TAG, "[boot-4a] config_apply_init");
     config_apply_init();
     /* BLE 在转发任务之前启动，先恢复路由及串口独占策略。 */
@@ -70,6 +75,7 @@ void app_main(void)
     ESP_ERROR_CHECK(app_cmd_net_job_init());
     ESP_LOGI(TAG, "[boot-4a2] app_operation_init");
     if (app_operation_init() != ESP_OK) {
+        services_ready = false;
         ESP_LOGW(TAG, "operation table init skipped");
     }
 
@@ -81,6 +87,7 @@ void app_main(void)
     app_bt_release_unused_memory();
     ESP_LOGI(TAG, "[boot-4d] app_bt_apply_config (always-on peripheral)");
     if (app_bt_apply_config() != ESP_OK) {
+        services_ready = false;
         char bt_last_error[64];
         app_bt_get_status(NULL, bt_last_error, sizeof(bt_last_error));
         ESP_LOGW(TAG, "Bluetooth init failed (last_error=%s)", bt_last_error);
@@ -95,19 +102,23 @@ void app_main(void)
 
     ESP_LOGI(TAG, "[boot-9] app_uart_apply_config");
     if (app_uart_apply_config() != ESP_OK) {
+        services_ready = false;
         ESP_LOGW(TAG, "UART init skipped");
     }
     /* 数据面:UART1 / BLE / MQTT 三边透传(BLE 端口由 transport_ble 注册,
      * MQTT 端口由 app_mqtt_start 注册;路由来自 NVS data_route_* 字段,1.3-07) */
     ESP_LOGI(TAG, "[boot-9b] data_pipe (uart1 / ble / mqtt)");
     if (data_pipe_init() == ESP_OK) {
-        (void)data_pipe_register_port(DATA_PORT_UART1, app_uart_dataplane_write, NULL);
+        if (data_pipe_register_port(DATA_PORT_UART1, app_uart_dataplane_write, NULL) != ESP_OK)
+            services_ready = false;
         data_pipe_set_enabled(true);
     } else {
+        services_ready = false;
         ESP_LOGW(TAG, "data_pipe init failed; passthrough disabled");
     }
     ESP_LOGI(TAG, "[boot-10] app_mqtt_start");
     if (app_mqtt_start() != ESP_OK) {
+        services_ready = false;
         ESP_LOGW(TAG, "MQTT init skipped");
     }
     ESP_LOGI(TAG, "[boot-11] app_factory_reset_start_task");
@@ -115,6 +126,11 @@ void app_main(void)
         ESP_LOGW(TAG, "Factory reset button task init skipped");
     }
     ESP_LOGI(TAG, "[boot-13] app_ota_confirm_running_image");
+#if APP_TB_OTA_INSTALL
+    ota_tx_services_ready(services_ready);
+#else
+    (void)services_ready;
+#endif
     app_ota_confirm_running_image();
     /* 诊断:堆水位 + AP/STA 信道 + AP 客户端数,启动即打一行,之后每 30s 一行 */
     ESP_LOGI(TAG, "[boot-13b] app_diag_start");

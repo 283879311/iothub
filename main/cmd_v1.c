@@ -30,6 +30,8 @@ static const app_cmd_v1_spec_t k_v1_commands[] = {
     {"device.status", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
     {"gpio.status", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
     {"uart.runtime", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
+    {"uart2.status", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
+    {"uart2.exchange", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
     {"config.get", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
     {"config.set", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
     {"io.get", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},

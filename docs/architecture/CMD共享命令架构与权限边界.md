@@ -26,7 +26,7 @@
 
 ### 2.1 生产注册表
 
-`main/cmd_v1.c` 的生产注册表（不含条件编译测试钩子）包含以下 26 个命令：
+`main/cmd_v1.c` 的基础注册表含以下 28 个命令。另按构建选择注册 BLE 绑定命令，正式固定 Token 构建增加 cloud.bind_device。
 
 | 类别 | 当前注册命令 |
 |---|---|
@@ -35,6 +35,7 @@
 | 网络事务 | `network.scan`、`network.profile.list`、`network.profile.delete`、`network.reconnect`、`network.tryconnect`、`network.apply`、`network.cancel`、`operation.get` |
 | 身份/维护 | `auth.login`、`auth.admin.set`、`provisioning.pin.set` |
 | 数据面 | `uart.send`、`data.loopback` |
+| 外部单片机 | `uart2.status`、`uart2.exchange` |
 
 `diag.m1hook` 和 `diag.testhook` 仅在相应故障注入/测试构建宏开启时注册，不属于默认生产命令。
 
@@ -43,10 +44,14 @@
 注册表逐命令声明 BLE/MQTT 来源：
 
 - **BLE**：生产注册表中的全部命令均允许进入 v1 分发；实际执行仍受 token、命令内授权和策略检查约束。
-- **MQTT**：允许设备/状态、配置、IO、网络状态、网络事务、operation 查询等注册命令；不允许 `network.scan`、profile list/delete、`network.reconnect`、`auth.login`、管理员凭据/PIN 修改、UART 发送和 data loopback。
+- **MQTT**：允许设备/状态、配置、IO、网络状态、网络事务、operation 查询等注册命令；不允许 `network.scan`、profile list/delete、`network.reconnect`、`auth.login`、管理员凭据/PIN 修改、UART1 直写和 data loopback。允许独立 UART2 查询与短帧交互。
 - **HTTP**：不在 v1 注册表入口来源中；当前构建也没有 HTTP server 命令传输。
 
 上述是注册入口白名单，不等同于每条命令必然执行成功。还要经过上下文有效性、网络策略、operation owner 和命令内部的参数/授权检查。
+
+### 2.3 外部单片机
+
+[MCU-01](../protocol/MCU-01_UART2.md) 由 main/cmd_uart2.c 在已认证入口内处理。原子标志保护串口和统计，竞争者立即返回 uart2_busy。首次合法交互时初始化，不新增读任务，不参与 OTA 健康确认。原调用线程最多等待 250 ms 的应答窗口，驱动和调度开销另计。
 
 ## 3. 认证与命令授权
 

@@ -215,6 +215,32 @@
       "possible_errors": ["params_required", "gpio_apply_failed"],
       "notes": "relay_on/led_on 至少给一个，否则 params_required"
     },
+    "uart2.status": {
+      "sources": ["BLE", "MQTT"],
+      "args": {},
+      "data": {
+        "driver_installed": "bool", "tx_pin": "25", "rx_pin": "26", "baudrate": "9600", "frame": "8N1",
+        "seq": "last allocated uint16, 0 before first send attempt",
+        "sent": "complete requests handed to TX FIFO", "replies": "matching success replies",
+        "timeouts": "expired without matching reply or CRC error", "crc_errors": "matching corrupt frames",
+        "rejected": "negative acknowledgments", "io_errors": "driver or I/O failures",
+        "peer_status": "-1 if no matching reply to last exchange, else 0..255",
+        "last_error": "last exchange error or empty string"
+      },
+      "possible_errors": ["unauthorized", "forbidden", "invalid_argument", "uart2_busy", "internal_error"],
+      "notes": "MCU-01。只读本次启动统计。首次交换前驱动未安装。驱动可用不表明外部 MCU 在线。"
+    },
+    "uart2.exchange": {
+      "sources": ["BLE", "MQTT"],
+      "args": { "op": "integer 1..127, required", "hex": "optional 0..32 bytes, contiguous paired hex digits" },
+      "data": {
+        "seq": "UART2 wire sequence 1..65535", "op": "echoed request opcode",
+        "hex": "uppercase response payload without status", "bytes": "response payload length",
+        "elapsed_ms": "integer ms since transmit attempt"
+      },
+      "possible_errors": ["unauthorized", "forbidden", "invalid_argument", "uart2_busy", "uart2_timeout", "uart2_crc", "uart2_rejected", "uart2_io", "internal_error"],
+      "notes": "MCU-01。只接受 op 和可选 hex。每次调用至多发送一次，匹配且 CRC 有效、应答状态为 0 才成功。250 ms 等待窗口。写请求无自动重发或跨调用去重。"
+    },
     "uart.runtime": {
       "sources": ["BLE", "MQTT"],
       "args": {},

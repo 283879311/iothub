@@ -59,6 +59,11 @@
     { "code": "trial_invalid", "scope": "both", "class": "state", "action": "reprovision", "note": "试用会话过期（300s）或已拆链" },
     { "code": "cancelled", "scope": "both", "class": "state", "action": "none" },
     { "code": "expired", "scope": "both", "class": "state", "action": "reprovision", "note": "accepted 45s / got_ip 300s 到期；终态集合成员（客户端必须处理）" },
+    { "code": "uart2_busy", "scope": "shell", "class": "capacity", "action": "wait", "note": "UART2 正忙，本次未发送" },
+    { "code": "uart2_io", "scope": "shell", "class": "state", "action": "none", "note": "驱动或收发失败，检查线路与状态，禁止盲重发" },
+    { "code": "uart2_timeout", "scope": "shell", "class": "state", "action": "none", "note": "无匹配有效应答，执行结果未知" },
+    { "code": "uart2_crc", "scope": "shell", "class": "state", "action": "none", "note": "收到匹配的坏校验帧，截止前没有有效应答" },
+    { "code": "uart2_rejected", "scope": "shell", "class": "state", "action": "none", "note": "MCU 应答非零状态，最近一次状态可由 uart2.status 查询" },
     { "code": "guard_rejected", "scope": "shell", "class": "state", "action": "none", "note": "静态 IP 锁定等策略门（见 static_ip_pinned）。DP-03 中 MQTT 独占 UART1 时 BLE uart.send 返回此码，未写串口。读取 datapipe 并确认路由，不自动重试。" },
 
     { "code": "wrong_password", "scope": "op", "class": "op_terminal", "action": "fix_credentials", "note": "无线层实测=4WAY_HANDSHAKE_TIMEOUT(15/202/2)、关联成功但密钥协商失败" },

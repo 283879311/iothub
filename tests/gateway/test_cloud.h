@@ -7,6 +7,11 @@ static size_t flash_len;
 static unsigned cloud_writes;
 static bool flash_full;
 
+#if APP_TB_OTA_INSTALL
+static uint8_t journal[256];
+static size_t journal_len;
+static bool journal_write_fail, journal_read_fail, journal_commit_fail;
+#endif
 esp_err_t nvs_open(const char *ns, int mode, nvs_handle_t *h)
 {
     assert(!strcmp(ns, "iothub"));
@@ -15,6 +20,16 @@ esp_err_t nvs_open(const char *ns, int mode, nvs_handle_t *h)
 }
 esp_err_t nvs_get_blob(nvs_handle_t h, const char *k, void *p, size_t *len)
 {
+#if APP_TB_OTA_INSTALL
+    if (!strcmp(k, "tb_ota_v1")) {
+        if (journal_read_fail) return ESP_FAIL;
+        if (!journal_len) return ESP_ERR_NVS_NOT_FOUND;
+        assert(h == NVS_READONLY && *len >= journal_len);
+        memcpy(p,journal,journal_len);
+        *len = journal_len;
+        return ESP_OK;
+    }
+#endif
     assert(h == NVS_READONLY && !strcmp(k, "tb_app_v1"));
     if (!flash_len) return ESP_ERR_NVS_NOT_FOUND;
     assert(*len >= flash_len);
@@ -24,6 +39,15 @@ esp_err_t nvs_get_blob(nvs_handle_t h, const char *k, void *p, size_t *len)
 }
 esp_err_t nvs_set_blob(nvs_handle_t h, const char *k, const void *p, size_t n)
 {
+#if APP_TB_OTA_INSTALL
+    if (!strcmp(k, "tb_ota_v1")) {
+        assert(h == NVS_READWRITE && n <= sizeof(journal));
+        if (journal_write_fail) return ESP_FAIL;
+        memcpy(journal,p,n);
+        journal_len = n;
+        return ESP_OK;
+    }
+#endif
     assert(h == NVS_READWRITE && !strcmp(k, "tb_app_v1") && n <= sizeof(flash));
     if (flash_full) return ESP_FAIL;
     ++cloud_writes;
@@ -33,11 +57,25 @@ esp_err_t nvs_set_blob(nvs_handle_t h, const char *k, const void *p, size_t n)
 }
 esp_err_t nvs_erase_key(nvs_handle_t h, const char *k)
 {
+#if APP_TB_OTA_INSTALL
+    if (!strcmp(k, "tb_ota_v1")) {
+        assert(h == NVS_READWRITE);
+        journal_len = 0;
+        return ESP_OK;
+    }
+#endif
     assert(h == NVS_READWRITE && !strcmp(k, "tb_app_v1"));
     flash_len = 0;
     return ESP_OK;
 }
-esp_err_t nvs_commit(nvs_handle_t h) { assert(h == NVS_READWRITE); return ESP_OK; }
+esp_err_t nvs_commit(nvs_handle_t h)
+{
+    assert(h == NVS_READWRITE);
+#if APP_TB_OTA_INSTALL
+    if (journal_commit_fail) return ESP_FAIL;
+#endif
+    return ESP_OK;
+}
 void nvs_close(nvs_handle_t h) { (void)h; }
 
 void app_auth_hash_password(const uint8_t *salt, size_t n, const char *password, uint8_t *out)
@@ -101,9 +139,9 @@ static void test_cloud(void)
     assert(s_cloud_generation);
     check_cloud(0);
     s_cloud_subscription = 23;
-    app_mqtt_binding_subscribed(s_mqtt.client, 22);
+    app_mqtt_attributes_subscribed(s_mqtt.client, 22, "\1", 1);
     assert(!s_cloud_pending);
-    app_mqtt_binding_subscribed(s_mqtt.client, 23);
+    app_mqtt_attributes_subscribed(s_mqtt.client, 23, "\1", 1);
     assert(s_cloud_pending && s_cloud_subscription == -1);
     cloud_reply(reply1);
     drain();

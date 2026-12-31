@@ -2,6 +2,11 @@
   "contract_version": "1.1-draft",
   "firmware_baseline": "1.3-2ef2a38 / build_sha 98f2465cb (2026-11-10)",
   "$comment": "计时与容量常量登记表。改任何一个值都算语义变更（§4 变更流程）。",
+  "uart2": {
+    "response_ms": 250, "payload_max_bytes": 32, "max_in_flight": 1, "automatic_retries": 0,
+    "baudrate": 9600, "frame": "8N1",
+    "$comment": "从提交 UART2 FIFO 前计时，超时后不接受应答。驱动读操作最多等待一个调度节拍，外层 BLE / MQTT 传输另计。"
+  },
   "ble_transport": {
     "cmd_line_max_bytes": 512,
     "cmd_line_overflow_error": "line_too_long",

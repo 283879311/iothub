@@ -11,6 +11,14 @@
 
 | ID | 优先级 | 当前事项 | 状态 | 当前结论 / 关闭条件 |
 |---|---|---|---|---|
+| MCU-01 | P1 | [UART2 短帧交互](../protocol/MCU-01_UART2.md) | TEST_PENDING | 2026-12-31。1.3.4 候选。BLE 与 MQTT 共享单次交互，独立状态，待验证。 |
+| OTA-07 | P1 | [1.3.3 → 1.3.4](../protocol/MCU-01_UART2.md) | TEST_PENDING | 由 1.3.3 下载新镜像，核对进度、均速、耗时、ota_1 valid 与原业务。未操作平台或设备。 |
+| OTA-06 | P1 | [下载进度与串口日志](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-31。1.3.3（2a251bedc）Host 12/12、应用镜像注入和 ESP-IDF 安装版构建通过。增加 5% 进度、累计字节、均速与耗时。执行方报告 1.3.2 → 1.3.3 正常升级通过，ota_0 valid，日志降级生效。新增遥测待 1.3.3 作为接收端复验。 |
+| OTA-05 | P0 | [单设备实测](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | IN_PROGRESS | 2026-12-30。执行方报告 C8E4 正常升级 1.3.1 → 1.3.2 通过，ota_1 valid，UPDATED。后台 API 分配。页面操作、异常断电断网与失败回滚未覆盖。 |
+| OTA-04 | P0 | [重启确认、回滚及终态](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。Host 12/12 和 ESP-IDF 离线双构建通过。安装版增加持久化事务、当前会话与服务检查、平台终态和失败包抑制。默认关闭安装。正常升级见 OTA-05，异常回滚待实机验证。 |
+| OTA-03 | P0 | [备用槽写入与启动切换](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。Host 12/12 及 ESP-IDF 默认和安装两版通过。安装版含首块校验、顺序写入、Flash 回读、重新查询分配及选槽。默认 APP_TB_OTA_INSTALL=OFF。单设备正常切槽见 OTA-05，异常中断待实测。 |
+| OTA-02 | P0 | [MQTT 分块接收与整包校验](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。Host 10/10 通过，三种 gateway 配置通过。ESP-IDF 离线构建及镜像核验通过。仅流式接收与 SHA-256 校验，不写 Flash。安装版正常下载见 OTA-05，默认只校验版尚未实测。 |
+| OTA-01 | P0 | [ThingsBoard MQTT 版本与目标识别](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。仅后台分配，设备仅使用 MQTT。Host 回归 10/10 通过，ESP-IDF 离线构建及镜像校验通过。单台正常分配与配置保持见 OTA-05，重连与撤销待实测。下载进度见 OTA-06。 |
 | M1-05 | P0 | [BLE 测试授权](../protocol/BLE命令协议规范.md) | TEST_PENDING | 2026-12-27。仅测试构建提供 cloud.bind，独立 RAM 授权，密码变更后重新登录。Host 双模式与小程序离线核对通过。ESP-IDF、平台、手机待验证。 |
 | M1-04B | P0 | [物联随控 BLE 云端绑定](../protocol/BLE命令协议规范.md) | TEST_PENDING | 共享属性查询、离线缓存和 cloud 显式回读。2026-12-27 隔离候选 Host 与 Contract 5 项通过。待 ESP-IDF 构建与独立授权的实平台及手机端验收。小程序模拟通过不代表固件通过。 |
 | CMD-01 | P0 | `io.get` Wi-Fi runtime 读取快照 | PASS | 修复 `add93e7`；构建通过；BLE/MQTT `io.get` 与 `network.status` 一致性对读通过（[复测记录](../reviews/WIFI-OP-RESOURCE-RACE_CMD-01_设备复测记录_2026-11-22.md)，设备 65D8 / `1.3-1ff92db`） |
@@ -62,7 +70,7 @@ CMD-01/02/03/04/05、CMD-09 的当前状态见 §1 状态表；M2-01/02/03 合�
 
 10. **BLE Central/GATTC 遗留清理**：已通过 PR #12 合入 `main`（merge commit `063055b9`，head `b17efc66`）。删除未使用的 Central/GATTC 运行时（`bt_gattc_nimble.c` 800 行、`bt_gattc.h`、peer test 入口及兼容读取），保留 GATTS/NUS/认证/看门狗/断连恢复；配置层保留 `BT_ROLE_CENTRAL` 归一化。证据：引用检查无残留、Host CI PASS、build `1.3-b17efc66`/`f1886ab47`（GATTC 符号 0、GATTS 60、NUS 12）；`DEVICE = NOT_RUN`，手机端四特征验收与 BLE 韧性验收仍待完成。
 
-11. **T5 V2 / OTA 立项**：T5 V2 方案 G2 技术审查通过（rev3），但 VBUS 硬复位需外接 USB-TTL 与独立供电、当前收益有限，2026-12-13 记为 `DEFERRED`；G3 未授权、未执行，广播 watchdog 静默故障保持 `NOT_COVERED`。OTA 远程升级立项建议已入库（[立项](../design/OTA/OTA_立项与阶段划分_2026-12-13.md)，PENDING 评审）：P0 决策清单 D1–D8、P1 HTTPS+SHA-256+双槽最小链路；未实现、未改 Contract、未授权设备操作。
+11. **T5 V2 / OTA 立项**：T5 V2 方案 G2 技术审查通过（rev3），但 VBUS 硬复位需外接 USB-TTL 与独立供电、当前收益有限，2026-12-13 记为 `DEFERRED`；G3 未授权、未执行，广播 watchdog 静默故障保持 `NOT_COVERED`。2026-12-13 的 OTA 立项草案已归入历史，当前范围见上表 OTA-01 至 OTA-04。
 
 ### 2.1 P0 正式状态与关闭路径
 

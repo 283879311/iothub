@@ -39,6 +39,9 @@
 #include "mqtt_event.h"
 #include "mqtt_rx.h"
 #include "ota.h"
+#include "ota_tb.h"
+#include "ota_transaction.h"
+#include "ota_download.h"
 #include "state.h"
 #include "uart.h"
 #include "wifi.h"
@@ -729,6 +732,16 @@ static void app_mqtt_publish_state(void)
     cJSON_AddStringToObject(root, "uart_frame",    uart_frame);
     app_mqtt_add_common_active_online(root);
 
+    if (app_mqtt_is_thingsboard_backend()
+#if APP_TB_OTA_INSTALL
+        && !ota_tx_trial()
+#endif
+    ) {
+        const esp_app_desc_t *app = esp_app_get_description();
+        if (!app_ota_tb_add_current(root, app ? app->version : NULL)) {
+            ESP_LOGW(TAG, "OTA version telemetry incomplete");
+        }
+    }
     app_mqtt_publish_json(app_mqtt_telemetry_topic(), root, true);
     cJSON_Delete(root);
 }
@@ -1118,7 +1131,7 @@ static void app_mqtt_apply_shared_attrs(const cJSON *shared, data_pipe_input_t i
                                        strlen(data_item->valuestring));
 
         if (rc == 0 && olen > 0) {
-            ESP_LOGI(TAG, "shared data -> pipe: %u bytes", (unsigned)olen);
+            ESP_LOGD(TAG, "shared data -> pipe: %u bytes", (unsigned)olen);
             data_pipe_feed_at(DATA_PORT_MQTT, s_down_decode_buf, olen, input);
         } else {
             ESP_LOGW(TAG, "downlink base64 decode failed (rc=%d)", rc);
@@ -1454,6 +1467,231 @@ static uint32_t s_cloud_request;
 static bool s_cloud_pending;
 static int s_cloud_subscription = -1;
 
+/* The response subscription is shared; each consumer owns its own pending
+ * request. The allocator stays monotonic across reconnects. MQTT task only. */
+static uint32_t s_attr_serial;
+static uint32_t s_ota_request;
+static bool s_ota_ready;
+
+static uint32_t next_attr_id(void)
+{
+    if (++s_attr_serial == 0) ++s_attr_serial;
+    return s_attr_serial;
+}
+
+static uint32_t ota_now_ms(void)
+{
+    return (uint32_t)(esp_timer_get_time() / 1000);
+}
+
+#if APP_TB_OTA_INSTALL
+static int ota_state(esp_mqtt_client_handle_t client, const char *state, const char *error)
+{
+    /* Only firmware constants and a validated release version are interpolated. */
+    char body[192];
+    int n;
+    if (error)
+        n = snprintf(body, sizeof(body), "{\"fw_state\":\"FAILED\",\"fw_error\":\"%s\"}", error);
+    else if (!strcmp(state, "UPDATED"))
+        n = snprintf(body, sizeof(body), "{\"fw_state\":\"UPDATED\",\"fw_error\":\"\","
+                     "\"current_fw_title\":\"" APP_OTA_TB_TITLE "\",\"current_fw_version\":\"%s\"}",
+                     esp_app_get_description()->version);
+    else
+        n = snprintf(body, sizeof(body), "{\"fw_state\":\"%s\",\"fw_error\":\"\"}", state);
+    if (n <= 0 || (size_t)n >= sizeof(body)) return -1;
+    return esp_mqtt_client_enqueue(client, "v1/devices/me/telemetry", body, n, 1, 0, true);
+}
+
+static void ota_progress(esp_mqtt_client_handle_t client, const char *status)
+{
+    if (!strcmp(status, "receiving")) {
+        ota_state(client, "DOWNLOADING", NULL);
+    } else if (!strcmp(status, "flash_verified")) {
+        ota_state(client, "DOWNLOADED", NULL);
+        ota_state(client, "VERIFIED", NULL);
+    } else if (!strcmp(status, "boot_selected")) {
+        ota_state(client, "UPDATING", NULL);
+    } else if (strcmp(status, "idle") && strcmp(status, "select_failed") &&
+               strcmp(status, "metadata_timeout")) {
+        ota_state(client, "FAILED", status);
+    }
+}
+#endif
+
+/* Diagnostics use a snapshot taken under M. Format and enqueue unlocked.
+ * Never replay DOWNLOADING at a milestone or overwrite the last transfer
+ * counters with zeroes when the newly booted image receives "current". */
+static int ota_rx_json(char *body, size_t cap, const ota_dl_action_t *a)
+{
+    const char *status = a->milestone ? "receiving" : a->status;
+    if (!strcmp(status, "idle") || (!a->bytes && !strcmp(status, "metadata_timeout")))
+        return snprintf(body, cap, "{\"ota_rx_status\":\"%s\"}", status);
+
+    uint64_t bps = a->elapsed_ms ? (uint64_t)a->bytes * 8000u / a->elapsed_ms : 0;
+    return snprintf(body, cap,
+                    "{\"ota_rx_status\":\"%s\",\"ota_rx_bytes\":%u,\"ota_rx_request\":%u,"
+                    "\"ota_progress\":%u,\"ota_speed_bps\":%u,\"ota_elapsed_s\":%u}",
+                    status, (unsigned)a->bytes, (unsigned)a->id, (unsigned)a->percent,
+                    (unsigned)(bps > UINT32_MAX ? UINT32_MAX : bps),
+                    (unsigned)(a->elapsed_ms / 1000u));
+}
+
+/* Never call the MQTT SDK with M held. A retry racing a response may
+ * duplicate that request; only the exact current index can enter the hash. */
+static void ota_emit(esp_mqtt_client_handle_t client, ota_dl_action_t a)
+{
+    if (a.status || a.milestone) {
+        char body[208];
+#if APP_TB_OTA_INSTALL
+        if (a.status) ota_progress(client, a.status);
+#endif
+        int len = ota_rx_json(body, sizeof(body), &a);
+        if (a.status) ESP_LOGI(TAG, "OTA RX %s bytes=%u", a.status, (unsigned)a.bytes);
+        if (len <= 0 || (size_t)len >= sizeof(body) ||
+            esp_mqtt_client_enqueue(client, "v1/devices/me/telemetry", body,
+                                    len, 1, 0, true) < 0) {
+            ESP_LOGW(TAG, "OTA RX report not queued");
+        }
+    }
+    if (a.request) {
+        char topic[56], size[12];
+        snprintf(topic, sizeof(topic), "v2/fw/request/%u/chunk/%u",
+                 (unsigned)a.id, (unsigned)a.chunk);
+        int n = snprintf(size, sizeof(size), "%u", OTA_DL_BLOCK);
+        if (esp_mqtt_client_enqueue(client, topic, size, n, 1, 0, true) < 0)
+            ESP_LOGW(TAG, "OTA request not queued, waiting for timeout");
+    }
+}
+
+static void ota_tick(void)
+{
+    if (!app_mqtt_is_thingsboard_backend()) return;
+    esp_mqtt_client_handle_t client = app_mqtt_client_acquire();
+    if (!client) return;
+    app_mqtt_lock();
+    bool current = s_mqtt.connected && app_mqtt_event_is_current(client, s_mqtt.client);
+    ota_dl_action_t a = current ? ota_dl_poll(ota_now_ms()) : (ota_dl_action_t){0};
+    app_mqtt_unlock();
+    ota_emit(client, a);
+    app_mqtt_client_release();
+}
+
+#if APP_TB_OTA_INSTALL
+static ota_dl_action_t ota_execute(ota_dl_action_t a, const void *data, size_t len)
+{
+    if (!a.io) return a;
+    const char *error = ota_dl_run_io(a, data, len);
+    app_mqtt_lock();
+    a = ota_dl_io_done(a, error, ota_now_ms());
+    app_mqtt_unlock();
+    return a;
+}
+
+static void app_mqtt_request_ota(esp_mqtt_client_handle_t client);
+#endif
+
+static void ota_receive(esp_mqtt_client_handle_t client, const char *topic,
+                        const void *bytes, size_t len)
+{
+    app_mqtt_lock();
+    bool current = s_mqtt.connected && app_mqtt_event_is_current(client, s_mqtt.client);
+    ota_dl_action_t a = current ? ota_dl_input(topic, bytes, len, ota_now_ms())
+                                : (ota_dl_action_t){0};
+    app_mqtt_unlock();
+#if APP_TB_OTA_INSTALL
+    a = ota_execute(a, bytes, len);
+    if (a.recheck) app_mqtt_request_ota(client);
+#endif
+    ota_emit(client, a);
+}
+
+static void app_mqtt_request_ota(esp_mqtt_client_handle_t client)
+{
+    if (!s_ota_ready) return;
+    app_mqtt_lock();
+    ota_dl_refresh(ota_now_ms());
+    app_mqtt_unlock();
+    char topic[56];
+    s_ota_request = next_attr_id();
+    snprintf(topic, sizeof(topic), "v1/devices/me/attributes/request/%u", (unsigned)s_ota_request);
+    if (esp_mqtt_client_enqueue(client, topic, APP_OTA_TB_QUERY,
+                                sizeof(APP_OTA_TB_QUERY) - 1, 1, 0, true) < 0) {
+        s_ota_request = 0;
+        ESP_LOGW(TAG, "OTA metadata request not queued");
+    }
+}
+
+#if APP_TB_OTA_INSTALL
+/* Only called from the MQTT task. Periodic QoS1 telemetry supplies a retry
+ * clock even after a lost response. Never clear the journal on enqueue. */
+static void ota_on_published(esp_mqtt_client_handle_t client, int mid)
+{
+    app_mqtt_lock();
+    bool current = s_mqtt.connected && app_mqtt_event_is_current(client, s_mqtt.client);
+    uint32_t now = ota_now_ms();
+    bool awaiting = ota_dl_snapshot_pending(now);
+    app_mqtt_unlock();
+    if (!current || !app_mqtt_is_thingsboard_backend()) return;
+    ota_tx_published(mid);
+    ota_tx_cleanup();
+    if (awaiting) return;
+    if (s_ota_ready && ota_tx_requery(now)) {
+        app_mqtt_request_ota(client);
+        return;
+    }
+    const char *result = ota_tx_report(now);
+    if (result) {
+        int id = ota_state(client, result, !strcmp(result, "FAILED") ? "boot_not_confirmed" : NULL);
+        if (id > 0) ota_tx_queued(id, now);
+    }
+}
+#endif
+
+/* The target diagnostic is independent of the hash-only download result.
+ * The response body may contain unrelated attributes. Never publish it. */
+static void app_mqtt_ota_response(esp_mqtt_client_handle_t client, const cJSON *response)
+{
+    const esp_partition_t *slot = esp_ota_get_next_update_partition(NULL);
+    const esp_app_desc_t *app = esp_app_get_description();
+    app_ota_tb_target_t target;
+    app_ota_tb_result_t result = app_ota_tb_parse(response, app ? app->version : NULL,
+                                                   slot ? slot->size : 0, &target);
+    app_mqtt_lock();
+    uint32_t now = ota_now_ms();
+    bool current = s_mqtt.connected && app_mqtt_event_is_current(client, s_mqtt.client)
+                   && ota_dl_snapshot_pending(now);
+    ota_dl_action_t a = {0};
+    if (current) {
+        bool download = result == OTA_TB_DIFFERENT;
+#if APP_TB_OTA_INSTALL
+        if (ota_tx_observe(result, &target)) download = false;
+#endif
+        a = ota_dl_assign(download ? &target : NULL, now);
+    }
+    app_mqtt_unlock();
+    if (!current) return;
+    const char *status = app_ota_tb_status(result);
+#if APP_TB_OTA_INSTALL
+    ota_tx_cleanup();
+    a = ota_execute(a, NULL, 0);
+#endif
+    ESP_LOGI(TAG, "OTA metadata: %s version=%s size=%u", status, target.version,
+             (unsigned)target.size);
+    char report[176];
+    /* status is a constant and version only accepts decimal digits and dots. */
+    int n = snprintf(report, sizeof(report),
+                     "{\"ota_target_status\":\"%s\",\"ota_target_version\":\"%s\",\"ota_target_bytes\":%u}",
+                     status, target.version, (unsigned)target.size);
+    if (n <= 0 || (size_t)n >= sizeof(report) ||
+        esp_mqtt_client_enqueue(client, "v1/devices/me/telemetry", report, n, 1, 0, true) < 0) {
+        ESP_LOGW(TAG, "OTA metadata report not queued");
+    }
+    ota_emit(client, a);
+#if APP_TB_OTA_INSTALL
+    if (a.reboot) app_reboot_schedule("tb_ota_reboot");
+#endif
+}
+
 static void app_mqtt_request_binding(esp_mqtt_client_handle_t client)
 {
     static const char query[] = "{\"sharedKeys\":\"app_device_uuid,app_api_host,app_api_port,"
@@ -1469,19 +1707,32 @@ static void app_mqtt_request_binding(esp_mqtt_client_handle_t client)
 #if APP_CLOUD_TEST
     app_cloud_clear_grant();
 #endif
-    if (++s_cloud_request == 0) ++s_cloud_request;
+    s_cloud_request = next_attr_id();
     snprintf(topic, sizeof(topic), "v1/devices/me/attributes/request/%u", (unsigned)s_cloud_request);
     s_cloud_pending = esp_mqtt_client_enqueue(client, topic, query, sizeof(query) - 1,
                                               1, 0, true) >= 0;
     if (!s_cloud_pending) ESP_LOGW(TAG, "cloud binding request not queued");
 }
 
-static void app_mqtt_binding_subscribed(esp_mqtt_client_handle_t client, int mid)
+static void app_mqtt_attributes_subscribed(esp_mqtt_client_handle_t client, int mid,
+                                           const char *data, int len)
 {
-    if (s_cloud_subscription >= 0 && mid == s_cloud_subscription) {
-        s_cloud_subscription = -1;
-        app_mqtt_request_binding(client);
+
+    bool granted = data && len == 1 && (uint8_t)data[0] <= 1;
+    app_mqtt_lock();
+    ota_dl_action_t a = ota_dl_ack(mid, granted, ota_now_ms());
+    app_mqtt_unlock();
+    ota_emit(client, a);
+    if (s_cloud_subscription < 0 || mid != s_cloud_subscription) return;
+    s_cloud_subscription = -1;
+    /* One MQTT 3.1.1 filter at QoS 1. A rejected SUBACK also raises SUBSCRIBED. */
+    s_ota_ready = granted;
+    if (!s_ota_ready) {
+        ESP_LOGW(TAG, "TB attribute response subscription rejected");
+        return;
     }
+    app_mqtt_request_binding(client);
+    app_mqtt_request_ota(client);
 }
 
 static bool app_mqtt_binding_changed(const cJSON *root)
@@ -1524,6 +1775,18 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
         retained = event->retain;
         input = data_pipe_input_snapshot(DATA_PORT_MQTT);
     }
+    /* The generic assembler rejects empty messages. Only a complete TB
+     * firmware topic may carry a zero-byte terminator, never a fragment. */
+    if (part.total == 0 && part.offset == 0 && part.data_len == 0 &&
+        part.topic && part.topic_len > 0 && (size_t)part.topic_len < sizeof(s_rx.topic) &&
+        app_mqtt_is_thingsboard_backend() && !memchr(part.topic, 0, part.topic_len)) {
+        app_mqtt_rx_reset(&s_rx);
+        memcpy(s_rx.topic, part.topic, part.topic_len);
+        s_rx.topic[part.topic_len] = 0;
+        if (!retained && !strncmp(s_rx.topic, "v2/fw/", 6))
+            ota_receive(event->client, s_rx.topic, NULL, 0);
+        return;
+    }
     app_mqtt_rx_result_t result = app_mqtt_rx_push(&s_rx, &part, s_rx_payload,
                                                    sizeof(s_rx_payload));
     if (result == APP_MQTT_RX_DROP) {
@@ -1547,13 +1810,26 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
         app_mqtt_apply_shared_attrs(root, input);
         /* Live updates may include only one key. Fetch a coherent group. */
         bool refresh = cloud_generation && app_mqtt_binding_changed(root);
+        bool firmware = app_ota_tb_changed(root);
         cJSON_Delete(root);
         if (refresh) app_mqtt_request_binding(event->client);
+        if (firmware) app_mqtt_request_ota(event->client);
         break;
     }
     case APP_MQTT_ROUTE_BINDING: {
-        if (retained || !s_cloud_pending || !cloud_generation) break;
+        if (retained) break;
         char expected[56];
+        if (s_ota_request) {
+            snprintf(expected, sizeof(expected), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)s_ota_request);
+            if (!strcmp(s_rx.topic, expected)) {
+                s_ota_request = 0;
+                cJSON *response = cJSON_ParseWithLengthOpts(s_rx_payload, part.total + 1, NULL, true);
+                app_mqtt_ota_response(event->client, response);
+                cJSON_Delete(response);
+                break;
+            }
+        }
+        if (!s_cloud_pending || !cloud_generation) break;
         snprintf(expected, sizeof(expected), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)s_cloud_request);
         if (strcmp(s_rx.topic, expected)) break;
         s_cloud_pending = false;
@@ -1569,6 +1845,8 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
         app_mqtt_apply_command(s_rx.topic, s_rx_payload, part.total);
         break;
     case APP_MQTT_ROUTE_IGNORE:
+        if (!retained && app_mqtt_is_thingsboard_backend() && !strncmp(s_rx.topic, "v2/fw/", 6))
+            ota_receive(event->client, s_rx.topic, s_rx_payload, (size_t)part.total);
         break;
     }
 }
@@ -1607,12 +1885,19 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
             break;
         }
         s_restart_backoff_step = 0;   /* 连上即复位退避 */
+        s_ota_ready = false;
+        s_ota_request = 0;
         s_cloud_pending = false;
         s_cloud_subscription = -1;
         esp_mqtt_client_subscribe(event->client, app_mqtt_rpc_topic(), 1);
         if (app_mqtt_is_thingsboard_backend()) {
             /* 方案 A:下行 = TB shared attributes 更新(同时解锁"属性即配置"通道) */
-            esp_mqtt_client_subscribe(event->client, "v1/devices/me/attributes", 1);
+            int live = esp_mqtt_client_subscribe(event->client, "v1/devices/me/attributes", 1);
+            int chunks = esp_mqtt_client_subscribe(event->client, OTA_DL_RESPONSE, 1);
+            int errors = esp_mqtt_client_subscribe(event->client, OTA_DL_ERROR, 1);
+            app_mqtt_lock();
+            ota_dl_subscriptions(live, chunks, errors);
+            app_mqtt_unlock();
             s_cloud_subscription = esp_mqtt_client_subscribe(event->client,
                                                              APP_MQTT_BINDING_RESPONSE "+", 1);
             if (s_cloud_subscription < 0) ESP_LOGW(TAG, "cloud binding subscribe failed");
@@ -1642,6 +1927,9 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
             app_mqtt_rx_reset(&s_rx);
             s_mqtt_connecting = false;
             s_mqtt.connected = false;
+            ota_dl_disconnect();
+            s_ota_ready = false;
+            s_ota_request = 0;
             app_copy_string(s_mqtt.last_error, sizeof(s_mqtt.last_error), "disconnected");
         }
         app_mqtt_unlock();
@@ -1668,6 +1956,9 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
     }
     case MQTT_EVENT_PUBLISHED:
         app_mqtt_ack_gate_on_published(event->msg_id);
+#if APP_TB_OTA_INSTALL
+        ota_on_published(event->client, event->msg_id);
+#endif
         app_mqtt_lock();
         s_mqtt.last_msg_id = event->msg_id;
         ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED: broker ACK msg_id=%d total_published=%u dp_enq_bytes=%u dp_fail_bytes=%u",
@@ -1681,10 +1972,11 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
     case MQTT_EVENT_SUBSCRIBED: {
         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED: msg_id=%d", event->msg_id);
         app_mqtt_lock();
-        bool current = s_mqtt.connected && s_cloud_generation &&
-                       app_mqtt_event_is_current(event->client, s_mqtt.client);
+        bool current = s_mqtt.connected && app_mqtt_event_is_current(event->client, s_mqtt.client);
         app_mqtt_unlock();
-        if (current) app_mqtt_binding_subscribed(event->client, event->msg_id);
+        if (current && app_mqtt_is_thingsboard_backend()) {
+            app_mqtt_attributes_subscribed(event->client, event->msg_id, event->data, event->data_len);
+        }
         break;
     }
     case MQTT_EVENT_UNSUBSCRIBED:
@@ -1714,6 +2006,7 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
         if (is_current_client) {
             s_mqtt_connecting = false;
             s_mqtt.connected = false;
+            ota_dl_disconnect();
             /* 1.3-43:认证被拒/标识被拒属致命错误(换 token 前重连必失败),
              * 置位后自动重连停止,避免对 broker 无限 CONNECT;配置变更会清位 */
             if (has_handle &&
@@ -1798,6 +2091,7 @@ static void app_mqtt_stop_clients(void)
         xEventGroupSetBits(s_mqtt.stop_events, MQTT_STOP_EVENT_BOOST);
     }
     client_to_destroy = s_mqtt.client;
+    ota_dl_disconnect();
     s_mqtt.client = NULL;
     s_mqtt.connected = false;
     s_mqtt.connected_gen = 0;   /* 会话消亡即归属作废(DEF-NET-001) */
@@ -1961,6 +2255,10 @@ esp_err_t app_mqtt_apply_config(void)
      * TLS 保持 6144,mbedtls 握手栈需求)。此前曾随快路径实验一并回退,
      * 现按官方建议单独恢复。 */
     mqtt_cfg.task.stack_size = cfg.use_tls ? 6144 : 4096;
+#if APP_TB_OTA_INSTALL
+    /* Headroom for IDF app validation and flash readback in MQTT context. */
+    if (is_tb_backend) mqtt_cfg.task.stack_size = 7168;
+#endif
     mqtt_cfg.session.disable_clean_session = false;
     mqtt_cfg.network.timeout_ms = 5000;
     /* ESP-MQTT 的 QUEUED 消息从入队时计时，默认 1 s 读轮询就可能耗尽
@@ -2274,6 +2572,7 @@ static void app_mqtt_telemetry_task(void *arg)
             vTaskDelete(NULL);
             return;
         }
+        ota_tick(); /* independent of low-priority telemetry shedding */
         /* 1.3-89:页面发送/outbox 积压时只延后可合并的 state/attributes;
          * 保留 IO 事件,页面结束后补发最新值。RPC 响应不经过本任务。 */
         if (app_mqtt_low_prio_defer()) {

@@ -16,14 +16,15 @@
 #include "config.h"
 #include "constants.h"
 #include "mqtt.h"
+#include "ota_transaction.h"
 #include "ota.h"
 #include "wifi.h"
 
 static const char *TAG = "ota";
 
 #if CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE
-/* 回滚确认的健康窗口:窗口内等待 STA 取得 IP 或 MQTT 建立连接(见下方健康判定);
- * 当前固件只运行 STA 模式,不提供 SoftAP/AP 回退。窗口耗尽说明网络栈整体失效,回滚。 */
+/* 回滚确认窗口，ThingsBoard 事务另要求关键服务和平台往返。
+ * 窗口耗尽仍未通过对应健康检查时请求回滚。 */
 #define APP_OTA_CONFIRM_MIN_DELAY_MS 15000
 #define APP_OTA_CONFIRM_WINDOW_MS 120000
 #define APP_OTA_CONFIRM_POLL_MS 1000
@@ -65,7 +66,7 @@ void app_ota_get_running_partition_stats(const esp_partition_t **running_partiti
 }
 
 #if CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE
-/* 健康判定:STA 拿到 IP、或 MQTT 已连上,任一满足即认为新固件业务可用。
+/* 非 ThingsBoard 事务保留原 STA 或 MQTT 判据。
  * AP/Web 已删除,不再用 AP netif 作为健康条件。 */
 static bool app_ota_network_healthy(const char **reason)
 {
@@ -94,6 +95,26 @@ static void app_ota_confirm_task(void *arg)
     TickType_t waited_ms;
 
     (void)arg;
+#if APP_TB_OTA_INSTALL
+    if (ota_tx_trial()) {
+        TickType_t start = xTaskGetTickCount();
+        for (;;) {
+            uint32_t elapsed = (xTaskGetTickCount() - start) * portTICK_PERIOD_MS;
+            ota_tx_result_t result = ota_tx_poll(elapsed);
+            if (result == OTA_TX_VALID) {
+                ESP_LOGI(TAG, "OTA confirmed after service and ThingsBoard checks");
+                break;
+            }
+            if (result == OTA_TX_ROLLBACK_RETURNED) {
+                ESP_LOGE(TAG, "OTA confirmation timeout, rollback did not reboot");
+                break;
+            }
+            vTaskDelay(pdMS_TO_TICKS(APP_OTA_CONFIRM_POLL_MS));
+        }
+        vTaskDelete(NULL);
+        return;
+    }
+#endif
     /* 最低观察期:即使启动即健康也先跑一会儿,覆盖启动完成数秒后才触发的崩溃 */
     vTaskDelay(pdMS_TO_TICKS(APP_OTA_CONFIRM_MIN_DELAY_MS));
     waited_ms = APP_OTA_CONFIRM_MIN_DELAY_MS;
@@ -113,9 +134,11 @@ static void app_ota_confirm_task(void *arg)
         vTaskDelay(pdMS_TO_TICKS(APP_OTA_CONFIRM_POLL_MS));
         waited_ms += APP_OTA_CONFIRM_POLL_MS;
     }
-    ESP_LOGE(TAG, "OTA image unhealthy: no sta_ip/mqtt within %us, rolling back",
+    ESP_LOGE(TAG, "OTA confirmation timeout after %us, rolling back",
              (unsigned)(APP_OTA_CONFIRM_WINDOW_MS / 1000));
-    esp_ota_mark_app_invalid_rollback_and_reboot();
+    esp_err_t err = esp_ota_mark_app_invalid_rollback_and_reboot();
+    ESP_LOGE(TAG, "OTA rollback returned: %s", esp_err_to_name(err));
+    vTaskDelete(NULL);
 }
 #endif
 
@@ -153,6 +176,12 @@ void app_ota_confirm_running_image(void)
         if (xTaskCreate(app_ota_confirm_task, "ota_confirm", 3072, NULL, 4, NULL) != pdPASS) {
             ESP_LOGE(TAG, "Failed to create ota_confirm task; image stays PENDING_VERIFY "
                           "(will roll back on next reboot)");
+#if APP_TB_OTA_INSTALL
+            if (ota_tx_trial()) {
+                err = ota_tx_rollback();
+                ESP_LOGE(TAG, "OTA rollback returned: %s", esp_err_to_name(err));
+            }
+#endif
         } else {
             ESP_LOGI(TAG, "OTA image pending verify: health confirmation started "
                           "(min %ums, window %ums)",

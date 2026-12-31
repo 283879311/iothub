@@ -36,6 +36,9 @@ const char *app_cmd_v1_error_code(const char *v0)
         return "unauthorized";
     }
     /* 路由独占是当前状态限制，保持其他命令原有的权限错误映射。 */
+    if (!strcmp(v0, "uart2_busy") || !strcmp(v0, "uart2_timeout") ||
+        !strcmp(v0, "uart2_crc") || !strcmp(v0, "uart2_rejected") ||
+        !strcmp(v0, "uart2_io")) return v0;
     if (strcmp(v0, "uart_mqtt_exclusive") == 0) {
         return "guard_rejected";
     }

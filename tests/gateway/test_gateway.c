@@ -478,6 +478,8 @@ static void uart_input_cutover(void)
 }
 
 #include "test_cloud.h"
+#include "test_ota_tb.h"
+#include "test_ota_download.h"
 
 int main(void)
 {
@@ -506,6 +508,8 @@ int main(void)
     partial_notify();
     initial_snapshot();
     test_cloud();
+    test_ota_tb();
+    test_ota_download();
     switch_and_recover();
     congestion();
     concurrent();

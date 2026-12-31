@@ -21,6 +21,8 @@
 
 ## 设计与审查依据
 
+- [MCU-01 · UART2 外部单片机指令接口](protocol/MCU-01_UART2.md)（CURRENT）。指令、接线、帧校验、STC 应答示例与 OTA-07 验证。
+
 - [UART1、BLE、MQTT 三路数据转发与推进计划](design/data-pipe-plan-20261219.md)（PENDING，2026-12-20）。涵盖 MQTT 分片、分源队列、串口发送、路由查询、三路联调、DP-06B 长连接验收、DP-07 ThingsBoard 双向 RPC、DP-07A 接收边界与短读合并、DP-07B MQTT 发送隔离及低速串口。进度见 [CMD 台账](status/CMD任务台账.md) 中的 DP 专项。
 - [DP-07C 整合回归任务书](design/DP-07C-handoff.md)（HISTORICAL，2026-12-20）。第十轮首失败、两次诊断及第十一轮完整回归的执行条件和判据。
 - [R-03 BLE 实际断链积压验证方案](design/R-03_BLE断链积压验证方案_2026-12-21.md)（PENDING，2026-12-21）。MQTT→BLE 与 MQTT→BLE+UART1 两种断链积压场景、真实积压判据、3 轮连续验证及 NOT_COVERED 口径；仅测试方案，未授权设备操作。
@@ -44,7 +46,8 @@
 - [C15-2 netcheck poke restart 观察（2026-12-13）](reviews/CMD/C15-2_netcheck_poke_restart观察_2026-12-13.md)：MQTT 连上后仍执行一次已排队 restart（约 1.1 s 多余断连）；仅观察，不归因 PR #7、不改代码。
 - [P2 启动定义（2026-11-28）](reviews/P2/P2启动定义_2026-11-28.md)：候选 A 连接参数条目生命周期验证；重置分类（power off/on 保留 vs 驱动释放清除）、五条判据与停止条件；未启动、不授权设备操作。
 - [T5 V2 VBUS 硬复位与广播恢复观察方案（2026-12-13）](design/BLE/T5_V2_VBUS硬复位与广播恢复观察方案_2026-12-13.md)：VBUS 断电/上电测试矩阵、断连直接重广播与 WDT 观察项；广播 watchdog 静默故障保持 NOT_COVERED；G2 技术审查通过（rev3）；2026-12-13 记为 DEFERRED（硬件前置与收益评估），G3 未授权/未执行。
-- [OTA 远程升级立项与阶段划分（2026-12-13）](design/OTA/OTA_立项与阶段划分_2026-12-13.md)：D1–D8 架构决策清单、P0–P4 阶段、P1 最小链路（HTTPS+SHA-256+双槽）验收草案；仅立项建议，未实现、未授权设备操作。
+- [ThingsBoard MQTT OTA](design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md)（CURRENT）。后台分配、MQTT 分块接收、版本上报、目标识别、整包 SHA-256、备用槽写入、启动选择、跨重启确认、失败包抑制、C8E4 实测与 1.3.3 进度遥测。
+- [OTA 立项草案](design/OTA/OTA_立项与阶段划分_2026-12-13.md)（HISTORICAL）。原传输建议已被 MQTT 方案取代。
 - [MQTT 运行态与 config 同步实施证据](reviews/MQTT/MQTT运行态与config同步复核_2026-11-15.md)
 
 设计文件说明设计约束，审查文件保存限定时点的证据；任务状态只在对应台账维护，专项材料不另行维护状态。
