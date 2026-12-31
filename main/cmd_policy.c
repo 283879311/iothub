@@ -31,7 +31,8 @@ app_cmd_kind_t app_cmd_kind(const char *method)
         return APP_CMD_KIND_OTHER;
     }
     if (strcmp(method, "network.status") == 0) return APP_CMD_KIND_NET_STATUS;
-    if (strcmp(method, "network.tryconnect") == 0) return APP_CMD_KIND_NET_TRY;
+    if (strcmp(method, "network.tryconnect") == 0 ||
+        strcmp(method, "network.profile.tryconnect") == 0) return APP_CMD_KIND_NET_TRY;
     if (strcmp(method, "network.apply") == 0) return APP_CMD_KIND_NET_APPLY;
     if (strcmp(method, "network.cancel") == 0) return APP_CMD_KIND_NET_CANCEL;
     if (strcmp(method, "operation.get") == 0) return APP_CMD_KIND_OPERATION_GET;
@@ -61,6 +62,10 @@ app_cmd_policy_result_t app_cmd_policy_check_network(const app_cmd_context_t *ct
     }
     if (method == NULL) {
         return APP_CMD_POLICY_ALLOW;
+    }
+    if (strcmp(method, "network.profile.tryconnect") == 0 &&
+        (ctx->source != APP_CMD_SOURCE_BLE || ctx->auth_level != APP_CMD_AUTH_LOCAL_TOKEN)) {
+        return APP_CMD_POLICY_FORBIDDEN;
     }
     if (!app_cmd_is_network_method(method)) {
         return APP_CMD_POLICY_ALLOW;

@@ -10,6 +10,10 @@
 make -C tests/token_store run
 make -C tests/token_store audit
 
+# 已保存 Wi-Fi 试连（Linux、Python 3、pthread、已准备的 managed cJSON）
+make -C tests/profile_try run
+# 开放网络正式提交、存储失败及普通配置隔离由下方 uart_config 用例覆盖
+
 # 统一命令上下文
 make -C tests/cmd_context run
 

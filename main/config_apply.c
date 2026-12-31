@@ -784,7 +784,8 @@ esp_err_t config_apply_domain_apply(cfg_domain_t domain)
 /* ---------------------------------------------------------------------------
  * 唯一写入入口
  * ------------------------------------------------------------------------- */
-esp_err_t config_apply_patch(const cJSON *patch, cJSON **changed_out, cfg_effect_t *effect_out)
+static esp_err_t cfg_apply_patch_impl(const cJSON *patch, cJSON **changed_out,
+                                      cfg_effect_t *effect_out, bool verified_open)
 {
     /* 配置结构 ~550B:静态副本避免 httpd 任务栈压力(与 app_config_save 同风格) */
     static app_config_t s_next;
@@ -868,8 +869,10 @@ esp_err_t config_apply_patch(const cJSON *patch, cJSON **changed_out, cfg_effect
         }
     }
 
-    /* 跨字段校验:改 SSID 必须同时提供合法口令 */
-    if (net_touched && !cfg_validate_net_cross(&s_config, &s_next, err_msg, sizeof(err_msg))) {
+    /* A verified open trial is the only exception. No JSON field can
+     * enable this internal mode via config.set or config_apply_json. */
+    if (net_touched && !(verified_open && !s_next.sta_password[0]) &&
+        !cfg_validate_net_cross(&s_config, &s_next, err_msg, sizeof(err_msg))) {
         ESP_LOGW(TAG, "reject net patch: %s", err_msg);
         err = ESP_ERR_INVALID_ARG;
         goto done;
@@ -929,6 +932,20 @@ done:
         *effect_out = effect;
     }
     return err;
+}
+
+esp_err_t config_apply_patch(const cJSON *patch, cJSON **changed_out, cfg_effect_t *effect_out)
+{
+    return cfg_apply_patch_impl(patch, changed_out, effect_out, false);
+}
+
+esp_err_t config_apply_verified_open_profile(const cJSON *patch, cJSON **changed_out,
+                                              cfg_effect_t *effect_out)
+{
+    if (!cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(patch, "sta_password_clear"))) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    return cfg_apply_patch_impl(patch, changed_out, effect_out, true);
 }
 
 esp_err_t config_apply_json(const char *json_body, cJSON **changed_out, cfg_effect_t *effect_out)

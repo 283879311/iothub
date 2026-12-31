@@ -79,6 +79,9 @@ void config_apply_init(void);
 
 /* 内核:patch 为 JSON 对象;changed_out 为变化字段名数组(调用方负责 cJSON_Delete) */
 esp_err_t config_apply_patch(const cJSON *patch, cJSON **changed_out, cfg_effect_t *effect_out);
+/* Trusted network.apply only, after an open saved trial passed verification. */
+esp_err_t config_apply_verified_open_profile(const cJSON *patch, cJSON **changed_out,
+                                              cfg_effect_t *effect_out);
 /* 便捷入口:直接吃 HTTP body(内部只解析一次,替代 app_json_find_* 的多次重复解析) */
 esp_err_t config_apply_json(const char *json_body, cJSON **changed_out, cfg_effect_t *effect_out);
 /* 仅校验入口:不修改配置、不落盘、不生效;失败时 err 写入可读错语 */

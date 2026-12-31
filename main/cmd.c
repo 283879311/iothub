@@ -516,7 +516,7 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
 /* 受理入口(R1-P0):接收完整上下文而非裸 source —— 快照进 job,异步执行
  * 阶段从快照派生 child。 */
 static bool app_cmd_net_tryconnect_async(const cJSON *params,
-                                         const app_cmd_context_t *ctx,
+                                         const app_cmd_context_t *ctx, bool from_profile,
                                          cJSON **resp_out, const char **err_out)
 {
     const cJSON *ssid_item = cJSON_IsObject(params)
@@ -542,6 +542,20 @@ static bool app_cmd_net_tryconnect_async(const cJSON *params,
         ssid_item->valuestring[0] == '\0') {
         *err_out = "params_required";
         return false;
+    }
+    if (from_profile) {
+        /* Only these two fields, once each. Reject even an empty/null password
+         * before consulting the idempotency cache. Never truncate an SSID/key. */
+        if (key_item == NULL) {
+            *err_out = "params_required";
+            return false;
+        }
+        if (cJSON_GetArraySize(params) != 2 || idem_key == NULL || !idem_key[0] ||
+            strlen(idem_key) >= APP_OPERATION_IDEM_KEY_LEN ||
+            strlen(ssid_item->valuestring) >= APP_CMD_NET_TRIAL_SSID_LEN) {
+            *err_out = "invalid_argument";
+            return false;
+        }
     }
     if (app_cmd_static_switch_blocked(ssid_item->valuestring, params, err_out)) {
         return false;
@@ -579,6 +593,12 @@ static bool app_cmd_net_tryconnect_async(const cJSON *params,
                 cJSON *resp;
                 if (!app_operation_get_status(job_op, &status)) {
                     *err_out = "not_found";
+                    return false;
+                }
+                /* A simultaneous MQTT trial may use the same client key.
+                 * The saved-profile command may only reuse a BLE operation. */
+                if (from_profile && status.owner != APP_OPERATION_OWNER_BLE) {
+                    *err_out = "busy";
                     return false;
                 }
                 resp = cJSON_CreateObject();
@@ -646,7 +666,7 @@ static bool app_cmd_net_tryconnect_async(const cJSON *params,
             ssid_item->valuestring,
             (cJSON_IsString(pass_item) && pass_item->valuestring != NULL)
                 ? pass_item->valuestring : "",
-            idem_key, accepted_ttl, 300000, app_cmd_net_async_run, &op);
+            from_profile, idem_key, accepted_ttl, 300000, app_cmd_net_async_run, &op);
 
         if (begin != APP_CMD_NET_JOB_BEGIN_OK) {
 #ifdef APP_C15_BUSY_DIAG
@@ -660,6 +680,8 @@ static bool app_cmd_net_tryconnect_async(const cJSON *params,
 #endif
             app_cmd_net_job_unlock();
             *err_out = (begin == APP_CMD_NET_JOB_BEGIN_BUSY) ? "busy"
+                     : (begin == APP_CMD_NET_JOB_BEGIN_NOT_FOUND) ? "not_found"
+                     : (begin == APP_CMD_NET_JOB_BEGIN_STORAGE) ? "storage_failed"
                      : (begin == APP_CMD_NET_JOB_BEGIN_NO_SLOT) ? "no_slot"
                      : (begin == APP_CMD_NET_JOB_BEGIN_NO_TXN) ? "busy"
                                                                : "internal_error";
@@ -1929,10 +1951,10 @@ static app_io_source_t app_cmd_io_source(const app_cmd_context_t *ctx)
 }
 
 bool app_cmd_net_tryconnect_adapter(const app_cmd_context_t *ctx,
-                                    const cJSON *params,
+                                    const cJSON *params, bool from_profile,
                                     cJSON **resp_out, const char **err_out)
 {
-    return app_cmd_net_tryconnect_async(params, ctx, resp_out, err_out);
+    return app_cmd_net_tryconnect_async(params, ctx, from_profile, resp_out, err_out);
 }
 
 bool app_cmd_net_apply_adapter(const app_cmd_context_t *ctx,
@@ -2713,23 +2735,21 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                     /* R8:trial 字段读点入锁(...)。
                      * CMD-04c:锁内值复制——patch 构建移到锁外(锁内零 cJSON)。 */
                     app_cmd_net_job_lock();
-                    (void)app_cmd_net_trial_credentials_locked(
+                    bool saved_open = false;
+                    bool ready = app_cmd_net_trial_credentials_locked(
                         trial_ssid, sizeof(trial_ssid),
-                        trial_password, sizeof(trial_password));
+                        trial_password, sizeof(trial_password), &saved_open);
                     app_cmd_net_job_unlock();
-                    /* CMD-04b 评审修正的恢复:候选 SSID/密码从快照副本加入
-                     * patch——字段顺序(1.sta_ssid 2.sta_password 3.net_mode)
-                     * 与现状一致。此前 969416e 遗漏了这两行,导致
-                     * config_apply_patch 收到无候选凭据的空 patch(P0)。 */
-                    cJSON_AddStringToObject(patch, "sta_ssid", trial_ssid);
-                    cJSON_AddStringToObject(patch, "sta_password", trial_password);
-                    /* BLE-only 配网：提交必须是 STA，不能把 AP-only 旧配置推断成 APSTA。
-                     * AP/Web 正在退出，apply 后不应继续保留 AP 的常驻内存开销。 */
-                    cJSON_AddStringToObject(patch, "net_mode", "sta");
-                    /* Static mode is pinned to the formal SSID; keep it when the
-                     * trial target matches. DHCP candidates already have
-                     * sta_use_static=false, so no forced rewrite is needed. */
-                    apply_err = config_apply_patch(patch, &changed, &effect);
+                    /* Empty normally means keep. Only a verified saved open
+                     * profile may clear the old password on an SSID change. */
+                    if (ready && cJSON_AddStringToObject(patch, "sta_ssid", trial_ssid) &&
+                        (saved_open ? cJSON_AddBoolToObject(patch, "sta_password_clear", true)
+                                    : cJSON_AddStringToObject(patch, "sta_password", trial_password)) &&
+                        cJSON_AddStringToObject(patch, "net_mode", "sta")) {
+                        apply_err = saved_open
+                            ? config_apply_verified_open_profile(patch, &changed, &effect)
+                            : config_apply_patch(patch, &changed, &effect);
+                    }
                     /* CMD-04c 擦除点(评审要求):config_apply_patch 返回后、
                      * 删除前——擦除 patch 堆副本中的明文(空指针保护：
                      * AddString 失败时节点/valuestring 可能为空)。
@@ -2762,7 +2782,7 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                     app_cmd_net_job_lock();
                     (void)app_cmd_net_trial_credentials_locked(
                         prof_ssid, sizeof(prof_ssid),
-                        prof_password, sizeof(prof_password));
+                        prof_password, sizeof(prof_password), NULL);
                     profile_err = app_config_save_wifi_profile(prof_ssid, prof_password);
                     app_cmd_net_job_unlock();
                     app_cmd_secure_wipe(prof_password, sizeof(prof_password));
@@ -2833,14 +2853,14 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
             size_t profile_count = 0;
             cJSON *arr;
 
-            if (app_config_load_wifi_profiles(profiles, APP_WIFI_PROFILE_MAX,
-                                              &profile_count) != ESP_OK) {
-                profile_count = 0;
-            }
+            bool loaded = app_config_load_wifi_profiles(profiles, APP_WIFI_PROFILE_MAX,
+                                                        &profile_count) == ESP_OK;
+            if (!loaded) profile_count = 0;
             resp = cJSON_CreateObject();
             if (resp == NULL) {
                 err = "out_of_memory";
             } else {
+                cJSON_AddBoolToObject(resp, "supports_tryconnect", loaded);
                 arr = cJSON_AddArrayToObject(resp, "profiles");
                 if (arr != NULL) {
                     size_t i;

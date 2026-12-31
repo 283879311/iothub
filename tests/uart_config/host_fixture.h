@@ -58,7 +58,11 @@ static void app_cmd_save_profile_from_params(const cJSON *p) { (void)p; }
 
 #define UNRELATED(name) bool name(const app_cmd_context_t *ctx, const cJSON *p, \
     cJSON **resp, const char **err) { (void)ctx; (void)p; (void)resp; (void)err; abort(); }
-UNRELATED(app_cmd_net_tryconnect_adapter)
+bool app_cmd_net_tryconnect_adapter(const app_cmd_context_t *ctx, const cJSON *p,
+                                    bool saved, cJSON **resp, const char **err)
+{
+    (void)ctx; (void)p; (void)saved; (void)resp; (void)err; abort();
+}
 UNRELATED(app_cmd_net_apply_adapter)
 UNRELATED(app_cmd_net_cancel_adapter)
 

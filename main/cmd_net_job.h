@@ -29,6 +29,8 @@ typedef enum {
     APP_CMD_NET_JOB_BEGIN_BUSY,
     APP_CMD_NET_JOB_BEGIN_NO_SLOT,
     APP_CMD_NET_JOB_BEGIN_NO_TXN,
+    APP_CMD_NET_JOB_BEGIN_NOT_FOUND,
+    APP_CMD_NET_JOB_BEGIN_STORAGE,
     APP_CMD_NET_JOB_BEGIN_NOT_READY,
 } app_cmd_net_job_begin_result_t;
 
@@ -78,7 +80,7 @@ bool app_cmd_net_job_accept_snapshot(bool *active, app_operation_t **op,
 app_cmd_net_job_begin_result_t app_cmd_net_job_begin_locked(
     app_cmd_source_t source, app_operation_owner_t owner,
     const app_cmd_context_t *ctx, const char *ssid, const char *password,
-    const char *idem_key, uint32_t accepted_ttl, uint32_t got_ip_ttl,
+    bool from_profile, const char *idem_key, uint32_t accepted_ttl, uint32_t got_ip_ttl,
     app_operation_run_fn run_fn, app_operation_t **out_op);
 
 void app_cmd_net_job_clear_locked(void);
@@ -118,7 +120,7 @@ bool app_cmd_net_trial_disconnect_clear(void);
 void app_cmd_net_trial_snapshot_locked(app_cmd_net_trial_snap_t *out);
 bool app_cmd_net_trial_ready_for_operation_locked(const char *operation_id);
 bool app_cmd_net_trial_credentials_locked(char *ssid, size_t ssid_size,
-                                          char *password, size_t password_size);
+                                          char *password, size_t password_size, bool *saved_open);
 
 /* operation cleanup 回调（注册进 operation_start）。 */
 bool app_cmd_net_cleanup_run(app_operation_t *op, void *ctx);

@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "bt_gatts.h"
+#include "config.h"
 #include "common.h"
 #include "esp_log.h"
 #include "esp_random.h"
@@ -28,6 +29,7 @@ typedef struct {
     char id[APP_CMD_NET_TRIAL_ID_LEN];
     char operation_id[APP_CMD_NET_TRIAL_OPERATION_ID_LEN];
     char ssid[APP_CMD_NET_TRIAL_SSID_LEN];
+    bool saved_open;
     char password[APP_CMD_NET_TRIAL_PASSWORD_LEN];
     int64_t expires_ms;
 } app_cmd_net_trial_t;
@@ -38,6 +40,7 @@ typedef struct {
     app_cmd_context_t parent_ctx;
     char idem_key[65];
     char ssid[APP_CMD_NET_TRIAL_SSID_LEN];
+    bool saved_open;
     char password[APP_CMD_NET_TRIAL_PASSWORD_LEN];
     char operation_id[APP_CMD_NET_TRIAL_OPERATION_ID_LEN];
     app_cmd_cfg_txn_t cfg_txn;
@@ -196,7 +199,7 @@ bool app_cmd_net_job_accept_snapshot(bool *active, app_operation_t **op,
 app_cmd_net_job_begin_result_t app_cmd_net_job_begin_locked(
     app_cmd_source_t source, app_operation_owner_t owner,
     const app_cmd_context_t *ctx, const char *ssid, const char *password,
-    const char *idem_key, uint32_t accepted_ttl, uint32_t got_ip_ttl,
+    bool from_profile, const char *idem_key, uint32_t accepted_ttl, uint32_t got_ip_ttl,
     app_operation_run_fn run_fn, app_operation_t **out_op)
 {
     app_cmd_cfg_txn_t txn;
@@ -237,7 +240,17 @@ app_cmd_net_job_begin_result_t app_cmd_net_job_begin_locked(
     s_job.owner = source;
     s_job.parent_ctx = *ctx;
     snprintf(s_job.ssid, sizeof(s_job.ssid), "%s", ssid);
-    if (password != NULL) {
+    if (from_profile) {
+        /* The config transaction excludes delete/config changes until cleanup.
+         * Read one record directly into the existing job before worker start. */
+        err = app_config_wifi_profile_password(ssid, s_job.password, sizeof(s_job.password));
+        if (err != ESP_OK) {
+            app_cmd_net_job_clear_impl_locked();
+            return err == ESP_ERR_NOT_FOUND ? APP_CMD_NET_JOB_BEGIN_NOT_FOUND
+                                            : APP_CMD_NET_JOB_BEGIN_STORAGE;
+        }
+        s_job.saved_open = !s_job.password[0];
+    } else if (password != NULL) {
         snprintf(s_job.password, sizeof(s_job.password), "%s", password);
     }
     if (idem_key != NULL) {
@@ -447,6 +460,7 @@ app_cmd_net_trial_store_result_t app_cmd_net_trial_store(
     }
     snprintf(s_trial.id, sizeof(s_trial.id), "trial-%08X", (unsigned)esp_random());
     snprintf(s_trial.ssid, sizeof(s_trial.ssid), "%s", ssid);
+    s_trial.saved_open = op != NULL && s_job.saved_open;
     snprintf(s_trial.password, sizeof(s_trial.password), "%s", password);
     if (operation_id != NULL) {
         snprintf(s_trial.operation_id, sizeof(s_trial.operation_id), "%s",
@@ -555,7 +569,7 @@ bool app_cmd_net_trial_ready_for_operation_locked(const char *operation_id)
 }
 
 bool app_cmd_net_trial_credentials_locked(char *ssid, size_t ssid_size,
-                                          char *password, size_t password_size)
+                                          char *password, size_t password_size, bool *saved_open)
 {
     if (ssid == NULL || password == NULL || ssid_size == 0 || password_size == 0) {
         return false;
@@ -566,6 +580,7 @@ bool app_cmd_net_trial_credentials_locked(char *ssid, size_t ssid_size,
         return false;
     }
     snprintf(ssid, ssid_size, "%s", s_trial.ssid);
+    if (saved_open) *saved_open = s_trial.saved_open;
     snprintf(password, password_size, "%s", s_trial.password);
     return true;
 }

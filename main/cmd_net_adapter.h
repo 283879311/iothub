@@ -10,7 +10,7 @@
  * themselves, never one derived from client JSON. */
 
 bool app_cmd_net_tryconnect_adapter(const app_cmd_context_t *ctx,
-                                    const cJSON *params,
+                                    const cJSON *params, bool from_profile,
                                     cJSON **resp_out, const char **err_out);
 bool app_cmd_net_apply_adapter(const app_cmd_context_t *ctx,
                                const cJSON *params,

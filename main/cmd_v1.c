@@ -11,6 +11,7 @@
 typedef enum {
     V1_KIND_KERNEL = 0,
     V1_KIND_TRYCONNECT,
+    V1_KIND_PROFILE_TRYCONNECT,
     V1_KIND_APPLY,
     V1_KIND_CANCEL,
 } app_cmd_v1_kind_t;
@@ -43,6 +44,7 @@ static const app_cmd_v1_spec_t k_v1_commands[] = {
     {"network.status", SRC_BLE | SRC_MQTT, V1_KIND_KERNEL},
     {"network.scan", SRC_BLE, V1_KIND_KERNEL},
     {"network.profile.list", SRC_BLE, V1_KIND_KERNEL},
+    {"network.profile.tryconnect", SRC_BLE, V1_KIND_PROFILE_TRYCONNECT},
     {"network.profile.delete", SRC_BLE, V1_KIND_KERNEL},
     {"network.reconnect", SRC_BLE, V1_KIND_KERNEL},
     {"network.tryconnect", SRC_BLE | SRC_MQTT, V1_KIND_TRYCONNECT},
@@ -169,8 +171,9 @@ bool app_cmd_v1_execute(const app_cmd_context_t *ctx, const char *cmd,
         return false;
     }
 
-    if (spec->kind == V1_KIND_TRYCONNECT) {
-        return app_cmd_net_tryconnect_adapter(ctx, args, result, err);
+    if (spec->kind == V1_KIND_TRYCONNECT || spec->kind == V1_KIND_PROFILE_TRYCONNECT) {
+        return app_cmd_net_tryconnect_adapter(ctx, args, spec->kind == V1_KIND_PROFILE_TRYCONNECT,
+                                               result, err);
     }
     if (spec->kind == V1_KIND_APPLY) {
         return app_cmd_net_apply_adapter(ctx, args, result, err);

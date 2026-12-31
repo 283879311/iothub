@@ -730,9 +730,48 @@ void app_config_load(app_config_t *config)
     nvs_close(nvs_handle);
 }
 
+static app_wifi_profiles_blob_t s_read_profiles;
+
+esp_err_t app_config_wifi_profile_password(const char *ssid, char *out, size_t capacity)
+{
+    if (!ssid || !*ssid || !out || !capacity) return ESP_ERR_INVALID_ARG;
+    out[0] = 0;
+    nvs_handle_t handle;
+    app_wifi_profiles_lock();
+    esp_err_t err = nvs_open(APP_NAMESPACE, NVS_READONLY, &handle);
+    if (err == ESP_OK) {
+        size_t size = sizeof(s_read_profiles);
+        err = nvs_get_blob(handle, APP_WIFI_PROFILES_KEY, &s_read_profiles, &size);
+        nvs_close(handle);
+        if (err == ESP_OK && (size != sizeof(s_read_profiles) ||
+                             !app_config_wifi_profiles_blob_valid(&s_read_profiles))) {
+            err = ESP_FAIL;
+        }
+    }
+    if (err == ESP_ERR_NVS_NOT_FOUND) err = ESP_ERR_NOT_FOUND;
+    if (err == ESP_OK) {
+        /* Match list ordering even for an older blob with sparse slots. */
+        app_config_normalize_wifi_profiles(&s_read_profiles);
+        err = ESP_ERR_NOT_FOUND;
+        for (size_t i = 0; i < s_read_profiles.count; ++i) {
+            const app_wifi_profile_t *p = &s_read_profiles.profiles[i];
+            if (strncmp(ssid, p->ssid, sizeof(p->ssid)) != 0) continue;
+            const char *end = memchr(p->password, 0, sizeof(p->password));
+            if (!end || (size_t)(end - p->password) >= capacity) {
+                err = ESP_FAIL;
+                break;
+            }
+            memcpy(out, p->password, (size_t)(end - p->password) + 1);
+            err = ESP_OK;
+            break;
+        }
+    }
+    app_wifi_profiles_unlock();
+    return err;
+}
+
 esp_err_t app_config_load_wifi_profiles(app_wifi_profile_t *profiles, size_t max_profiles, size_t *profile_count)
 {
-    static app_wifi_profiles_blob_t s_blob;
     nvs_handle_t nvs_handle;
     size_t index;
     size_t copy_count = 0;
@@ -751,14 +790,14 @@ esp_err_t app_config_load_wifi_profiles(app_wifi_profile_t *profiles, size_t max
         app_wifi_profiles_unlock();
         return ESP_FAIL;
     }
-    app_config_load_wifi_profiles_blob(nvs_handle, &s_blob);
+    app_config_load_wifi_profiles_blob(nvs_handle, &s_read_profiles);
     nvs_close(nvs_handle);
 
-    copy_count = s_blob.count < max_profiles ? s_blob.count : max_profiles;
+    copy_count = s_read_profiles.count < max_profiles ? s_read_profiles.count : max_profiles;
     for (index = 0; index < copy_count; index++) {
-        profiles[index] = s_blob.profiles[index];
+        profiles[index] = s_read_profiles.profiles[index];
     }
-    *profile_count = s_blob.count;
+    *profile_count = s_read_profiles.count;
     app_wifi_profiles_unlock();
     return ESP_OK;
 }

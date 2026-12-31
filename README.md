@@ -25,7 +25,7 @@ Web/HTTP 与 Classic Bluetooth/SPP 的移除是面向有限 RAM/heap 的产品�
 - **设备与状态读取**：`device.info`、`device.status`、`network.status`、`gpio.status`、`uart.runtime`。
 - **配置管理**：`config.get`、`config.set`；读取按 domain 过滤并脱敏。写入走配置应用/事务路径，不由 BLE 或 MQTT 传输代码直接写 NVS。
 - **GPIO 控制**：`io.get`、`io.set`、`led.set/toggle`、`relay.set/toggle`。触摸输入事件复用同一设备控制逻辑；引脚默认值来自 Kconfig。
-- **网络管理**：`network.status`、`network.scan`、`network.profile.list/delete`、`network.reconnect`、`network.tryconnect/apply/cancel`、`operation.get`。扫描、profile 管理和手动重连为 BLE 本地管理能力；MQTT 的 tryconnect/apply/cancel 受 `APP_CMD_MQTT_NET_TXN_ENABLE` 控制。当前源码头文件默认值为 `1`，因此默认策略允许 MQTT 网络事务，但只能操作 MQTT 自身拥有的 operation；实际镜像仍须核对编译宏/构建变体及设备回归证据。
+- **网络管理**：`network.status`、`network.scan`、`network.profile.list/delete/tryconnect`、`network.reconnect`、`network.tryconnect/apply/cancel`、`operation.get`。扫描、profile 管理和手动重连为 BLE 本地管理能力；MQTT 的 tryconnect/apply/cancel 受 `APP_CMD_MQTT_NET_TXN_ENABLE` 控制。当前源码头文件默认值为 `1`，因此默认策略允许 MQTT 网络事务，但只能操作 MQTT 自身拥有的 operation；实际镜像仍须核对编译宏/构建变体及设备回归证据。
 - **三通道路由** 支持上位机通过 BLE CMD 或 MQTT RPC 设置 UART1、BLE 和 MQTT 的转发方向。路由单独修改无需重启。用 `config.get` 显式查询 `datapipe` 可对照保存值、生效值、回环和独占状态。
 - **UART2** 提供独立的外部 MCU 指令通道。BLE CMD 和 MQTT RPC 可调用 [uart2.status 与 uart2.exchange](docs/protocol/MCU-01_UART2.md)。首次交换才初始化 GPIO25 TX 和 GPIO26 RX，固定 9600 8N1。UART1 路由与设备 OTA 流程不变。
 - **UART1** 支持通过 BLE CMD 和 MQTT RPC 设置波特率、数据位、校验位和停止位。参数改变并保存后整机重启。`config.get` 读取保存值，`uart.runtime.active` 读取驱动值。工业数据由单一 RX 任务读取，命令直写 `uart.send` 仅限 BLE 并遵守路由独占规则。

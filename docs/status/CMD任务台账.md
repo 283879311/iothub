@@ -20,6 +20,7 @@
 | OTA-03 | P0 | [备用槽写入与启动切换](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。Host 12/12 及 ESP-IDF 默认和安装两版通过。安装版含首块校验、顺序写入、Flash 回读、重新查询分配及选槽。默认 APP_TB_OTA_INSTALL=OFF。单设备正常切槽见 OTA-05，异常中断待实测。 |
 | OTA-02 | P0 | [MQTT 分块接收与整包校验](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。Host 10/10 通过，三种 gateway 配置通过。ESP-IDF 离线构建及镜像核验通过。仅流式接收与 SHA-256 校验，不写 Flash。安装版正常下载见 OTA-05，默认只校验版尚未实测。 |
 | OTA-01 | P0 | [ThingsBoard MQTT 版本与目标识别](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 2026-12-30。仅后台分配，设备仅使用 MQTT。Host 回归 10/10 通过，ESP-IDF 离线构建及镜像校验通过。单台正常分配与配置保持见 OTA-05，重连与撤销待实测。下载进度见 OTA-06。 |
+| WIFI-PROFILE-01 | P0 | [BLE 板内凭据试连](../protocol/BLE命令协议规范.md) | TEST_PENDING | 能力位及板内试连与原 operation 共用。待真机核验切换、开放网络、取消与断链恢复、重新上电和实际状态回读。 |
 | M1-05 | P0 | [BLE 测试授权](../protocol/BLE命令协议规范.md) | TEST_PENDING | 2026-12-27。仅测试构建提供 cloud.bind，独立 RAM 授权，密码变更后重新登录。Host 双模式与小程序离线核对通过。ESP-IDF、平台、手机待验证。 |
 | M1-04B | P0 | [物联随控 BLE 云端绑定](../protocol/BLE命令协议规范.md) | TEST_PENDING | 共享属性查询、离线缓存和 cloud 显式回读。2026-12-27 隔离候选 Host 与 Contract 5 项通过。待 ESP-IDF 构建与独立授权的实平台及手机端验收。小程序模拟通过不代表固件通过。 |
 | CMD-01 | P0 | `io.get` Wi-Fi runtime 读取快照 | PASS | 修复 `add93e7`；构建通过；BLE/MQTT `io.get` 与 `network.status` 一致性对读通过（[复测记录](../reviews/WIFI-OP-RESOURCE-RACE_CMD-01_设备复测记录_2026-11-22.md)，设备 65D8 / `1.3-1ff92db`） |

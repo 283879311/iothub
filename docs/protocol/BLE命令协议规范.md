@@ -241,7 +241,8 @@ BLE CMD 与 MQTT RPC 都可通过 `config.set` 设置路由。每行是一个来
 | --- | --- | --- |
 | `network.status` | `{}` | STA/IP/MQTT/trial 摘要 |
 | `network.scan` | `{}` | 同步扫描；BLE 可用，MQTT 禁止 |
-| `network.profile.list` | `{}` | SSID + `password_set`；仅 BLE |
+| `network.profile.list` | `{}` | 已登录 BLE。返回布尔 `supports_tryconnect` 和 `profiles`，每条只含 `ssid` 与布尔 `password_set` |
+| `network.profile.tryconnect` | `{"ssid":"Yard","idempotency_key":"wifi-example-001"}` | 已登录 BLE。用板内记录发起异步试连，返回 `operation_id` 和 `state` |
 | `network.profile.delete` | `{"ssid"}` | 普通删除；最后一个 profile 返回 `last_profile`；仅 BLE |
 | `network.reconnect` | `{}` | 用当前正式配置重连；仅 BLE |
 | `network.tryconnect` | `{"ssid","password"?,"idempotency_key"?,"ip_mode"?}` | 异步；返回 `operation_id`、`state:"accepted"` |
@@ -249,7 +250,7 @@ BLE CMD 与 MQTT RPC 都可通过 `config.set` 设置路由。每行是一个来
 | `network.apply` | `{"operation_id"}` | 提交 GOT_IP 事务；owner 必须匹配 |
 | `network.cancel` | `{"operation_id"}` | 取消事务；BLE 可跨 owner，MQTT 只能取消 MQTT-owned |
 
-`ip_mode`：`"keep"`（默认）或 `"dhcp"`；`"static"`、`allow_leave_static` 返回 `invalid_argument`。当前静态模式下跨 SSID 或 `ip_mode="dhcp"` 返回 `static_ip_pinned`；离开静态需先 BLE v1 `config.set` 切 DHCP。
+普通 `network.tryconnect` 的 `ip_mode`：`"keep"`（默认）或 `"dhcp"`；`"static"`、`allow_leave_static` 返回 `invalid_argument`。当前静态模式下跨 SSID 或 `ip_mode="dhcp"` 返回 `static_ip_pinned`；离开静态需先 BLE v1 `config.set` 切 DHCP。
 
 ### 4.5 身份/维护
 
@@ -264,11 +265,22 @@ BLE CMD 与 MQTT RPC 都可通过 `config.set` 设置路由。每行是一个来
 ## 5. 网络事务
 
 ```text
-network.tryconnect
+network.tryconnect / network.profile.tryconnect
   -> data.operation_id / state=accepted
   -> operation.get 轮询到 got_ip（或 failed/cancelled/expired）
   -> network.apply({operation_id}) 或 network.cancel({operation_id})
 ```
+
+### 使用设备内已保存的网络
+
+1. 登录后请求 `network.profile.list`。仅当 `data.supports_tryconnect === true` 时提供板内试连。旧固件没有该能力位，旧客户端仍可忽略新增字段。回退固件后重新读取列表，不需要迁移 NVS。
+2. `network.profile.tryconnect` 的 `args` 只允许两个必填字符串。SSID 按 UTF-8 字节精确匹配（1–32 字节），保留大小写与首尾空格。请求键为 1–64 字节，复用同一 BLE 任务的键可查回任务编号和当前状态。不同意图或改用普通试连时换新键。禁止传入 `password`（包括空值）、`ip_mode` 或其他参数。
+3. 查询板内记录失败时，缺失返回 `not_found`，存储读取异常返回 `storage_failed`。不使用空口令重试。已保存且口令为空的记录可以试连开放网络。静态 IP 跨 SSID 仍返回 `static_ip_pinned`。其他任务占用时返回 `busy`。
+4. 首次受理返回 `{"operation_id":"op-001","state":"accepted"}`（编号示例）。小程序等待受理响应 20 秒，每 500 毫秒查询 `operation.get`。约 60 秒为客户端观察窗口，不改变设备 TTL。用户取消或超过观察窗口时按任务号调用 `network.cancel`。异步错误如 `wrong_password`、`ap_not_found` 从任务状态读取。
+5. 受理和 `got_ip` 均不修改主网。验证条件沿用原试连，包括现有联网检查。只有 `network.apply` 提交已验证的候选时才持久化主网与列表。板内开放网络在此步骤清除上一主网密码。普通试连和 `config.set` 的空串语义不变。
+6. 提交后分别回读 `config.get` 的 network 域、`network.status` 及列表。用 `sta_ssid` 判断已保存主网，用 `connected_ssid` 判断实际网络，分别展示 IP、联网验证与 MQTT 状态。更新口令仍用普通试连，提交会将目标设为主网。主网重连使用 `network.reconnect`。
+
+### 两种试连的共有规则
 
 - 不再有 v0 同步 `trial_id` 协议。
 - `apply` 成功返回 `state:"success"`、`saved:true`、`applied:true`。

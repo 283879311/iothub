@@ -85,6 +85,8 @@ void app_config_load(app_config_t *config);
  * so the caller can persist the cleanup. Old NVS blobs keep their byte layout. */
 bool app_config_scrub_legacy_ap(app_config_t *config);
 esp_err_t app_config_load_wifi_profiles(app_wifi_profile_t *profiles, size_t max_profiles, size_t *profile_count);
+/* Caller owns the configuration transaction. Empty and missing are distinct. */
+esp_err_t app_config_wifi_profile_password(const char *ssid, char *out, size_t capacity);
 esp_err_t app_config_save_wifi_profile(const char *ssid, const char *password);
 esp_err_t app_config_delete_wifi_profile(const char *ssid);
 /* Factory-reset only: explicit full-clear semantics. Ordinary deletion must

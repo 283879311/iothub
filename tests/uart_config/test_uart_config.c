@@ -212,6 +212,26 @@ static void test_concurrent(void)
     assert(!pthread_barrier_destroy(&start));
 }
 
+static void test_saved_open(void)
+{
+    strcpy(s_config.sta_ssid, "A");
+    strcpy(s_config.sta_password, "private-test");
+    s_config.net_mode = NET_MODE_STA;
+    cJSON *patch = cJSON_Parse("{\"sta_ssid\":\"Guest\",\"sta_password_clear\":true}");
+    assert(patch);
+    /* A public patch cannot opt in to the verified open-network exception. */
+    assert(config_apply_patch(patch, NULL, NULL) == ESP_ERR_INVALID_ARG);
+    fail_save = true;
+    assert(config_apply_verified_open_profile(patch, NULL, NULL) != ESP_OK);
+    assert(!strcmp(s_config.sta_ssid,"A") && !strcmp(s_config.sta_password,"private-test"));
+    fail_save = false;
+    assert(config_apply_verified_open_profile(patch, NULL, NULL) == ESP_OK);
+    assert(!strcmp(stored.sta_ssid,"Guest") && !stored.sta_password[0]);
+    assert(!strcmp(s_config.sta_ssid,stored.sta_ssid) && !s_config.sta_password[0]);
+    cJSON_Delete(patch);
+    puts("PASS profile open commit, failed save and config.set isolation");
+}
+
 int main(void)
 {
     pthread_mutexattr_t attr;
@@ -240,5 +260,6 @@ int main(void)
     test_restore();
     test_routes();
     test_concurrent();
+    test_saved_open();
     puts("PASS DP-04 BLE, TB/custom RPC, persistence, runtime, invalid patches and 100 concurrent pairs");
 }

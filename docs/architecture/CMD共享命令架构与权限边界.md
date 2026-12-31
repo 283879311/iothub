@@ -26,13 +26,13 @@
 
 ### 2.1 生产注册表
 
-`main/cmd_v1.c` 的基础注册表含以下 28 个命令。另按构建选择注册 BLE 绑定命令，正式固定 Token 构建增加 cloud.bind_device。
+`main/cmd_v1.c` 的基础注册表含以下 29 个命令。另按构建选择注册 BLE 绑定命令，正式固定 Token 构建增加 cloud.bind_device。
 
 | 类别 | 当前注册命令 |
 |---|---|
 | 设备/状态 | `device.info`、`device.status`、`gpio.status`、`uart.runtime`、`network.status` |
 | 配置与 IO | `config.get`、`config.set`、`io.get`、`io.set`、`led.set`、`led.toggle`、`relay.set`、`relay.toggle` |
-| 网络事务 | `network.scan`、`network.profile.list`、`network.profile.delete`、`network.reconnect`、`network.tryconnect`、`network.apply`、`network.cancel`、`operation.get` |
+| 网络事务 | `network.scan`、`network.profile.list`、`network.profile.tryconnect`、`network.profile.delete`、`network.reconnect`、`network.tryconnect`、`network.apply`、`network.cancel`、`operation.get` |
 | 身份/维护 | `auth.login`、`auth.admin.set`、`provisioning.pin.set` |
 | 数据面 | `uart.send`、`data.loopback` |
 | 外部单片机 | `uart2.status`、`uart2.exchange` |
@@ -44,7 +44,7 @@
 注册表逐命令声明 BLE/MQTT 来源：
 
 - **BLE**：生产注册表中的全部命令均允许进入 v1 分发；实际执行仍受 token、命令内授权和策略检查约束。
-- **MQTT**：允许设备/状态、配置、IO、网络状态、网络事务、operation 查询等注册命令；不允许 `network.scan`、profile list/delete、`network.reconnect`、`auth.login`、管理员凭据/PIN 修改、UART1 直写和 data loopback。允许独立 UART2 查询与短帧交互。
+- **MQTT**：允许设备/状态、配置、IO、网络状态、网络事务、operation 查询等注册命令；不允许 `network.scan`、profile list/delete/tryconnect、`network.reconnect`、`auth.login`、管理员凭据/PIN 修改、UART1 直写和 data loopback。允许独立 UART2 查询与短帧交互。
 - **HTTP**：不在 v1 注册表入口来源中；当前构建也没有 HTTP server 命令传输。
 
 上述是注册入口白名单，不等同于每条命令必然执行成功。还要经过上下文有效性、网络策略、operation owner 和命令内部的参数/授权检查。
@@ -78,7 +78,7 @@
 
 | 来源 | 允许范围与限制 |
 |---|---|
-| BLE | 网络状态、扫描、profile 删除、重连、tryconnect/apply/cancel、operation 查询；取消权限受本地 token 和 owner 规则约束 |
+| BLE | 网络状态、扫描、profile 删除及板内凭据试连、重连、tryconnect/apply/cancel、operation 查询；取消权限受本地 token 和 owner 规则约束 |
 | MQTT | 网络状态和 operation 查询；scan/profile 管理/reconnect 禁止；tryconnect/apply/cancel 只有构建开关启用时允许，且只能操作 MQTT-owned operation |
 | HTTP 兼容上下文 | 策略代码保留 HTTP owner 分支，但当前产品构建没有 HTTP server 命令入口，不作为当前产品功能承诺 |
 | Internal | 只允许由现有 operation 内部提交路径执行 `network.apply`；不能借 internal context 暴露通用外部命令 |

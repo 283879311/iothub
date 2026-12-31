@@ -54,7 +54,7 @@
     { "code": "internal_error", "scope": "both", "class": "internal", "action": "retry_once", "note": "与口令无关，禁止引导用户重输密码" },
 
     { "code": "no_slot", "scope": "shell", "class": "capacity", "action": "wait", "wait_hint": "终态保留 600s；满表时新请求会回收最老终态记录；仍出现多为旧固件" },
-    { "code": "not_found", "scope": "both", "class": "state", "action": "reprovision", "note": "op 已被回收或 id 不存在" },
+    { "code": "not_found", "scope": "both", "class": "state", "action": "reprovision", "note": "op 已被回收、id 不存在或指定 SSID 未保存在设备中" },
     { "code": "operation_state", "scope": "both", "class": "state", "action": "read_state", "note": "当前 state 不允许该动作（如 got_ip 前 apply、success 后 cancel）" },
     { "code": "trial_invalid", "scope": "both", "class": "state", "action": "reprovision", "note": "试用会话过期（300s）或已拆链" },
     { "code": "cancelled", "scope": "both", "class": "state", "action": "none" },

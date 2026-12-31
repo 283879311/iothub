@@ -192,7 +192,24 @@
       },
       "route_semantics": "BLE CMD 或 MQTT RPC。按来源设置目的位，UART1=1、BLE=2、MQTT=4。保留未提交字段。保存后即时生效，回环期间延至退出。受影响来源的旧排队数据丢弃，不转投新目标。",
       "data": { "effect": "none|reboot", "changed": "array", "saved": "bool", "applied": "bool", "restart_required": "bool" }, "client_timeout_ms": 30000, "notes": "静态 IP 有效性（M2-01，2026-12-13）：sta_use_static=true 时必须提供 sta_static_ip/sta_static_gateway/sta_static_netmask；netmask 必须连续且前缀 /1–/30（/31、/32 不支持）；ip 与 gateway 必须同子网、互不相同、均为单播（排除 0.0.0.0/8、127.0.0.0/8、224.0.0.0/4、240.0.0.0/4）且非网络/广播地址；非法组合返回 invalid_config，不写配置、不触发应用。DNS 应用（M2-02，2026-12-13 修正）：静态模式下 sta_static_dns1/sta_static_dns2 为空表示该槽位不写入（保持运行态现状）；非空按配置写入，写入失败使配置应用失败（阶段 static_set_dns）。IDF 的 esp_netif_set_dns_info() 拒绝 0.0.0.0/ANY，无法在 DHCP 启动前清除静态 DNS；static→DHCP 的残留 DNS 为已知限制，由 DHCP option 6 覆盖可用值。config.set 的空串仍按字段 empty_keeps 语义保持原值。" },
-    "network.profile.list": { "args": {}, "client_timeout_ms": 15000 },
+    "network.profile.list": {
+      "args": {},
+      "sources": ["BLE"],
+      "auth": "local_token",
+      "data": { "supports_tryconnect": "boolean", "profiles": [{ "ssid": "string", "password_set": "boolean" }] },
+      "client_timeout_ms": 15000,
+      "notes": "能力位为布尔 true 才可用板内凭据试连。列表读取接口失败时为 false。缺失或其他值走原 network.tryconnect。列表不含密码。"
+    },
+    "network.profile.tryconnect": {
+      "sources": ["BLE"],
+      "auth": "local_token",
+      "args": { "ssid": "string, required, 1–32 UTF-8 bytes", "idempotency_key": "string, required, 1–64 UTF-8 bytes" },
+      "additional_args": false,
+      "data": { "operation_id": "string", "state": "accepted" },
+      "possible_errors": ["unauthorized", "forbidden", "rate_limited", "invalid_argument", "not_found", "busy", "no_slot", "static_ip_pinned", "storage_failed", "internal_error"],
+      "client_timeout_ms": 20000,
+      "notes": "完整 SSID 区分大小写及首尾空格。只读板内记录，不接受 password 或其他字段。匹配到空口令允许开放网络，缺失返回 not_found。与普通试连共用 BLE 幂等键空间，相同键在记录保留期内回读同一任务的当前状态，新意图使用新键。受理不保存。operation.get、network.cancel、network.apply 和原试连一致，got_ip 沿用 states.json 的联网验证条件。wrong_password、ap_not_found 等异步原因从 operation.get 读取，不自动降级重试。"
+    },
     "network.profile.delete": { "args": { "ssid": "string, required" }, "possible_errors": ["last_profile", "not_found"], "client_timeout_ms": 15000 },
     "io.get": {
       "args": {},
