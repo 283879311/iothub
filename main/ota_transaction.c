@@ -127,6 +127,11 @@ void ota_tx_services_ready(bool ok)
     atomic_store(&services, ok);
 }
 
+bool ota_tx_idle(void)
+{
+    return atomic_load(&phase) == EMPTY;
+}
+
 bool ota_tx_trial(void)
 {
     int p = atomic_load(&phase);

@@ -111,8 +111,12 @@ static void test_ota_download(void)
     dl_response(image,len,"1.3.3");
     assert(!selects && !request_chunk && strstr(rx_report,"receiving"));
     deliver(image,len,ver);
+    /* The delayed response carries the ID issued before expiry. */
+    uint32_t expired = s_ota_request;
+    unsigned before_timeout = ota_queries;
     for (int i=0; i<21; ++i) ota_tick();
-    dl_response(image,len,ver);
+    assert(!s_ota_request && ota_queries == before_timeout);
+    dl_response_for(expired,image,len,ver);
     assert(strstr(rx_report,"metadata_timeout") && !selects);
     deliver(image,len,ver);
     dl_response(image,len,"1.3.3");

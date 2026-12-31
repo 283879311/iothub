@@ -8,6 +8,7 @@
  * confirmation task. All NVS operations run outside the MQTT runtime lock. */
 void ota_tx_boot(void);
 void ota_tx_services_ready(bool ok);
+bool ota_tx_idle(void);
 bool ota_tx_trial(void);
 typedef enum { OTA_TX_WAIT, OTA_TX_VALID, OTA_TX_ROLLBACK_RETURNED } ota_tx_result_t;
 ota_tx_result_t ota_tx_poll(uint32_t elapsed_ms);

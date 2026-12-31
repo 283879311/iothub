@@ -12,7 +12,7 @@
 | ID | 优先级 | 当前事项 | 状态 | 当前结论 / 关闭条件 |
 |---|---|---|---|---|
 | MCU-01 | P1 | [UART2 指令](../protocol/MCU-01_UART2.md) | DEFERRED | 1.3.4 已保留通用指令，Host 通过。外接芯片未实测，暂停后续芯片适配、规则链与小程序调整。 |
-| OTA-08 | P1 | [异常恢复](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TODO | 独立处理首次目标查询丢失。实机断网、掉电、回滚、同包抑制和换包仍待独立验收。 |
+| OTA-08 | P1 | [首次目标查询重试](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | TEST_PENDING | 1.3.5 独立候选。仅普通首次快照超时后最多补查两次，待真机验证。断网、掉电、回滚、同包抑制与换包另列验收。 |
 | OTA-07 | P1 | [1.3.3 → 1.3.4](../reports/OTA-07_1.3.4_2026-12-31.md) | PASS | 2026-12-31。单机正常升级，ota_1 valid，UPDATED，build_sha 325b0adda，配置保持。 |
 | OTA-06 | P1 | [下载进度与日志](../reports/OTA-07_1.3.4_2026-12-31.md) | PASS | 1.3.3 作为接收端，0–100 每 5% 一档，最终 1203584 B，233 s，41167 bit/s。 |
 | OTA-05 | P0 | [单设备实测](../design/OTA/ThingsBoard_MQTT_OTA_2026-12-30.md) | IN_PROGRESS | 2026-12-30。执行方报告 C8E4 正常升级 1.3.1 → 1.3.2 通过，ota_1 valid，UPDATED。后台 API 分配。页面操作、异常断电断网与失败回滚未覆盖。 |

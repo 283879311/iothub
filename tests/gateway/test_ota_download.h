@@ -7,7 +7,7 @@ static void dl_subscribe(void)
         app_mqtt_attributes_subscribed(s_mqtt.client, i, "\1", 1);
 }
 
-static void dl_response(const uint8_t *bytes, size_t len, const char *version)
+static void dl_response_for(uint32_t request, const uint8_t *bytes, size_t len, const char *version)
 {
     uint8_t digest[32];
     unsigned n;
@@ -15,14 +15,19 @@ static void dl_response(const uint8_t *bytes, size_t len, const char *version)
     char hex[65];
     for (unsigned i = 0; i < n; ++i) sprintf(hex + 2*i, "%02X", digest[i]);
     char topic[64], body[384];
-    assert(s_ota_request);
-    snprintf(topic, sizeof(topic), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)s_ota_request);
+    assert(request);
+    snprintf(topic, sizeof(topic), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)request);
     int size = snprintf(body, sizeof(body),
         "{\"shared\":{\"fw_title\":\"iothub-esp32\",\"fw_version\":\"%s\","
         "\"fw_size\":%u,\"fw_checksum_algorithm\":\"SHA256\",\"fw_checksum\":\"%s\"}}",
         version, (unsigned)len, hex);
     assert(size > 0 && (size_t)size < sizeof(body));
     publish(topic, body, size);
+}
+
+static void dl_response(const uint8_t *bytes, size_t len, const char *version)
+{
+    dl_response_for(s_ota_request, bytes, len, version);
 }
 
 static void dl_snapshot(const uint8_t *bytes, size_t len, const char *version)

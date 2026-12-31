@@ -1468,7 +1468,10 @@ static bool s_cloud_pending;
 static int s_cloud_subscription = -1;
 
 /* The response subscription is shared; each consumer owns its own pending
- * request. The allocator stays monotonic across reconnects. MQTT task only. */
+ * request. M protects the serial, OTA request and retry budget across
+ * the MQTT callback and the telemetry tick. Only the callback uses ready. */
+#define OTA_INITIAL_RETRIES 2u
+static unsigned s_ota_initial_left;
 static uint32_t s_attr_serial;
 static uint32_t s_ota_request;
 static bool s_ota_ready;
@@ -1563,6 +1566,35 @@ static void ota_emit(esp_mqtt_client_handle_t client, ota_dl_action_t a)
     }
 }
 
+/* M held. Only the first snapshot after a successful attribute SUBACK
+ * may spend this budget. A live update or transaction query supersedes it. */
+static void ota_reset_query_locked(void)
+{
+    s_ota_request = 0;
+    s_ota_initial_left = 0;
+}
+
+static uint32_t ota_reserve_query_locked(uint32_t now)
+{
+    ota_dl_refresh(now);
+    s_ota_request = next_attr_id();
+    return s_ota_request;
+}
+
+/* Never call the SDK under M. A newer query may win during enqueue. */
+static void ota_enqueue_query(esp_mqtt_client_handle_t client, uint32_t id)
+{
+    char topic[56];
+    snprintf(topic, sizeof(topic), "v1/devices/me/attributes/request/%u", (unsigned)id);
+    if (esp_mqtt_client_enqueue(client, topic, APP_OTA_TB_QUERY,
+                                sizeof(APP_OTA_TB_QUERY) - 1, 1, 0, true) < 0) {
+        app_mqtt_lock();
+        if (s_ota_request == id) s_ota_request = 0; /* keep the timeout armed */
+        app_mqtt_unlock();
+        ESP_LOGW(TAG, "OTA metadata request not queued");
+    }
+}
+
 static void ota_tick(void)
 {
     if (!app_mqtt_is_thingsboard_backend()) return;
@@ -1570,9 +1602,18 @@ static void ota_tick(void)
     if (!client) return;
     app_mqtt_lock();
     bool current = s_mqtt.connected && app_mqtt_event_is_current(client, s_mqtt.client);
-    ota_dl_action_t a = current ? ota_dl_poll(ota_now_ms()) : (ota_dl_action_t){0};
+    uint32_t now = ota_now_ms(), retry = 0;
+    ota_dl_action_t a = current ? ota_dl_poll(now) : (ota_dl_action_t){0};
+    if (a.status && !strcmp(a.status, "metadata_timeout")) {
+        s_ota_request = 0;
+        if (s_ota_initial_left) {
+            --s_ota_initial_left;
+            retry = ota_reserve_query_locked(now);
+        }
+    }
     app_mqtt_unlock();
-    ota_emit(client, a);
+    if (retry) ota_enqueue_query(client, retry);
+    else ota_emit(client, a);
     app_mqtt_client_release();
 }
 
@@ -1605,20 +1646,26 @@ static void ota_receive(esp_mqtt_client_handle_t client, const char *topic,
     ota_emit(client, a);
 }
 
-static void app_mqtt_request_ota(esp_mqtt_client_handle_t client)
+static void ota_request_snapshot(esp_mqtt_client_handle_t client, bool initial)
 {
     if (!s_ota_ready) return;
+    uint32_t id = 0;
     app_mqtt_lock();
-    ota_dl_refresh(ota_now_ms());
-    app_mqtt_unlock();
-    char topic[56];
-    s_ota_request = next_attr_id();
-    snprintf(topic, sizeof(topic), "v1/devices/me/attributes/request/%u", (unsigned)s_ota_request);
-    if (esp_mqtt_client_enqueue(client, topic, APP_OTA_TB_QUERY,
-                                sizeof(APP_OTA_TB_QUERY) - 1, 1, 0, true) < 0) {
-        s_ota_request = 0;
-        ESP_LOGW(TAG, "OTA metadata request not queued");
+    if (s_mqtt.connected && app_mqtt_event_is_current(client, s_mqtt.client)) {
+#if APP_TB_OTA_INSTALL
+        /* Boot confirmation and rollback already have their own requery. */
+        initial = initial && ota_tx_idle();
+#endif
+        s_ota_initial_left = initial ? OTA_INITIAL_RETRIES : 0;
+        id = ota_reserve_query_locked(ota_now_ms());
     }
+    app_mqtt_unlock();
+    if (id) ota_enqueue_query(client, id);
+}
+
+static void app_mqtt_request_ota(esp_mqtt_client_handle_t client)
+{
+    ota_request_snapshot(client, false);
 }
 
 #if APP_TB_OTA_INSTALL
@@ -1649,7 +1696,8 @@ static void ota_on_published(esp_mqtt_client_handle_t client, int mid)
 
 /* The target diagnostic is independent of the hash-only download result.
  * The response body may contain unrelated attributes. Never publish it. */
-static void app_mqtt_ota_response(esp_mqtt_client_handle_t client, const cJSON *response)
+static void app_mqtt_ota_response(esp_mqtt_client_handle_t client, uint32_t request,
+                                  const cJSON *response)
 {
     const esp_partition_t *slot = esp_ota_get_next_update_partition(NULL);
     const esp_app_desc_t *app = esp_app_get_description();
@@ -1659,9 +1707,10 @@ static void app_mqtt_ota_response(esp_mqtt_client_handle_t client, const cJSON *
     app_mqtt_lock();
     uint32_t now = ota_now_ms();
     bool current = s_mqtt.connected && app_mqtt_event_is_current(client, s_mqtt.client)
-                   && ota_dl_snapshot_pending(now);
+                   && request == s_ota_request && ota_dl_snapshot_pending(now);
     ota_dl_action_t a = {0};
     if (current) {
+        ota_reset_query_locked();
         bool download = result == OTA_TB_DIFFERENT;
 #if APP_TB_OTA_INSTALL
         if (ota_tx_observe(result, &target)) download = false;
@@ -1707,7 +1756,9 @@ static void app_mqtt_request_binding(esp_mqtt_client_handle_t client)
 #if APP_CLOUD_TEST
     app_cloud_clear_grant();
 #endif
+    app_mqtt_lock();
     s_cloud_request = next_attr_id();
+    app_mqtt_unlock();
     snprintf(topic, sizeof(topic), "v1/devices/me/attributes/request/%u", (unsigned)s_cloud_request);
     s_cloud_pending = esp_mqtt_client_enqueue(client, topic, query, sizeof(query) - 1,
                                               1, 0, true) >= 0;
@@ -1732,7 +1783,7 @@ static void app_mqtt_attributes_subscribed(esp_mqtt_client_handle_t client, int 
         return;
     }
     app_mqtt_request_binding(client);
-    app_mqtt_request_ota(client);
+    ota_request_snapshot(client, true);
 }
 
 static bool app_mqtt_binding_changed(const cJSON *root)
@@ -1819,12 +1870,14 @@ static void app_mqtt_receive_data(esp_mqtt_event_handle_t event)
     case APP_MQTT_ROUTE_BINDING: {
         if (retained) break;
         char expected[56];
-        if (s_ota_request) {
-            snprintf(expected, sizeof(expected), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)s_ota_request);
+        app_mqtt_lock();
+        uint32_t request = s_ota_request;
+        app_mqtt_unlock();
+        if (request) {
+            snprintf(expected, sizeof(expected), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)request);
             if (!strcmp(s_rx.topic, expected)) {
-                s_ota_request = 0;
                 cJSON *response = cJSON_ParseWithLengthOpts(s_rx_payload, part.total + 1, NULL, true);
-                app_mqtt_ota_response(event->client, response);
+                app_mqtt_ota_response(event->client, request, response);
                 cJSON_Delete(response);
                 break;
             }
@@ -1870,6 +1923,7 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
             app_mqtt_rx_reset(&s_rx);
             s_mqtt_connecting = false;
             atomic_fetch_add(&s_dp_session, 1);
+            ota_reset_query_locked();
             s_mqtt.connected = true;
             s_mqtt.fatal_error = false;
             /* DEF-NET-001 会话归属:CONNACK 属于此刻的链路,打上代次;
@@ -1886,7 +1940,6 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
         }
         s_restart_backoff_step = 0;   /* 连上即复位退避 */
         s_ota_ready = false;
-        s_ota_request = 0;
         s_cloud_pending = false;
         s_cloud_subscription = -1;
         esp_mqtt_client_subscribe(event->client, app_mqtt_rpc_topic(), 1);
@@ -1927,9 +1980,9 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
             app_mqtt_rx_reset(&s_rx);
             s_mqtt_connecting = false;
             s_mqtt.connected = false;
+            ota_reset_query_locked();
             ota_dl_disconnect();
             s_ota_ready = false;
-            s_ota_request = 0;
             app_copy_string(s_mqtt.last_error, sizeof(s_mqtt.last_error), "disconnected");
         }
         app_mqtt_unlock();
@@ -2006,6 +2059,7 @@ static void app_mqtt_event_handler(void *handler_args, esp_event_base_t base, in
         if (is_current_client) {
             s_mqtt_connecting = false;
             s_mqtt.connected = false;
+            ota_reset_query_locked();
             ota_dl_disconnect();
             /* 1.3-43:认证被拒/标识被拒属致命错误(换 token 前重连必失败),
              * 置位后自动重连停止,避免对 broker 无限 CONNECT;配置变更会清位 */
@@ -2091,6 +2145,7 @@ static void app_mqtt_stop_clients(void)
         xEventGroupSetBits(s_mqtt.stop_events, MQTT_STOP_EVENT_BOOST);
     }
     client_to_destroy = s_mqtt.client;
+    ota_reset_query_locked();
     ota_dl_disconnect();
     s_mqtt.client = NULL;
     s_mqtt.connected = false;

@@ -19,6 +19,77 @@ static void check_ota_field(const char *name, const char *value, app_ota_tb_resu
     cJSON_Delete(root);
 }
 
+/* The Host clock advances one second per read. Keep MQTT connected without
+ * any PUBACK callbacks or live attributes to reproduce the initial stall. */
+static void ota_wait_snapshot(void)
+{
+    for (int i = 0; i < 21; ++i) ota_tick();
+}
+
+static void ota_initial_suback(void)
+{
+    ota_dl_subscriptions(62, 63, 64);
+    s_cloud_subscription = 61;
+    app_mqtt_attributes_subscribed(s_mqtt.client, 61, "\1", 1);
+}
+
+static void test_ota_initial_query(void)
+{
+    char old[56], latest[56];
+    unsigned chunks = chunk_requests, samples = rx_samples;
+    ota_queries = ota_reports = 0;
+    ota_initial_suback();
+    uint32_t first = s_ota_request, binding = s_cloud_request;
+    assert(first && s_cloud_pending && ota_queries == 1);
+    snprintf(old, sizeof(old), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)first);
+    for (int i = 0; i < 10; ++i) ota_tick();
+    assert(ota_queries == 1);
+    ota_wait_snapshot();
+    assert(ota_queries == 2 && s_ota_request && s_ota_request != first);
+    assert(s_cloud_pending && s_cloud_request == binding && rx_samples == samples);
+    snprintf(latest, sizeof(latest), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)s_ota_request);
+    publish(old, assignment, strlen(assignment));
+    assert(!ota_reports && s_ota_request);
+    publish(latest, "{}", 2);
+    ota_wait_snapshot();
+    assert(ota_reports == 1 && strstr(ota_report, "unassigned") && ota_queries == 2);
+
+    reject_ota_enqueue = true;
+    ota_initial_suback();
+    assert(!s_ota_request && ota_queries == 3);
+    reject_ota_enqueue = false;
+    ota_wait_snapshot();
+    assert(s_ota_request && ota_queries == 4);
+    snprintf(latest, sizeof(latest), APP_MQTT_BINDING_RESPONSE "%u", (unsigned)s_ota_request);
+    publish(latest, "{}", 2);
+    assert(ota_reports == 2 && !s_ota_request);
+
+    samples = rx_samples;
+    ota_initial_suback();
+    ota_wait_snapshot();
+    first = s_ota_request;
+    ota_wait_snapshot();
+    assert(first && s_ota_request && first != s_ota_request && ota_queries == 7);
+    assert(rx_samples == samples);
+    ota_wait_snapshot();
+    ota_wait_snapshot();
+    assert(ota_queries == 7 && !s_ota_request && rx_samples == samples + 1);
+    assert(strstr(rx_report, "metadata_timeout"));
+
+    /* A live change takes ownership. No retry of the superseded snapshot. */
+    ota_initial_suback();
+    const char *delta = "{\"fw_version\":\"1.3.1\"}";
+    publish("v1/devices/me/attributes", delta, strlen(delta));
+    ota_wait_snapshot();
+    assert(ota_queries == 9 && !s_ota_request && rx_samples == samples + 2);
+    ota_initial_suback();
+    ota_reset_query_locked();
+    ota_dl_disconnect();
+    ota_wait_snapshot();
+    assert(ota_queries == 10 && !s_ota_request && chunk_requests == chunks);
+    puts("PASS OTA-08 initial metadata loss, enqueue rejection, retry limit and supersession");
+}
+
 static void test_ota_tb(void)
 {
     cJSON *current = cJSON_CreateObject();
@@ -101,6 +172,9 @@ static void test_ota_tb(void)
     tb = false;
     publish(live, delta, strlen(delta));
     assert(ota_queries == 4 && ota_reports == 2);
+    tb = true;
+    test_ota_initial_query();
+    tb = false;
     s_ota_ready = s_cloud_pending = false;
     puts("PASS OTA-01 TB identity, SUBACK, snapshot isolation, stale replies and metadata gates");
 }
