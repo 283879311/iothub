@@ -47,10 +47,7 @@ static const int64_t APP_WIFI_STA_STARTUP_RETRY_INTERVAL_MS = 1000;
 static const int64_t APP_WIFI_RUNTIME_RETRY_BACKOFF_MS[] = {5000, 10000, 30000, 60000};
 #define APP_WIFI_RUNTIME_RETRY_STEPS \
     (sizeof(APP_WIFI_RUNTIME_RETRY_BACKOFF_MS) / sizeof(APP_WIFI_RUNTIME_RETRY_BACKOFF_MS[0]))
-/* BLE 连接期间的降级重试(2026-11-01 产品决策 A):只试正式 SSID,不扫描
- * profile;120s 一次。目的:解决"配置完忘了关小程序/蓝牙,AP 恢复后设备
- * 永久离线"——原门控把"连接存在"当成"用户在场",但链路空闲不代表用户
- * 还在操作。此路径不推进主退避档;BLE 断开后回到完整 5/10/30/60 周期。 */
+/* BLE 连接期间仅单主网或静态绑定使用低频直连。DHCP 多网沿用完整退避。 */
 static const int64_t APP_WIFI_BLE_FAST_RETRY_MS = 120000;
 /* D1 看门狗:同步 esp_wifi_connect() 失败/扫描失败可能留下
  * s_wifi_sta_connecting=true 且没有后续断连事件;monitor 两个分支都要求
@@ -116,10 +113,6 @@ static char s_wifi_active_op_id[24];
 /* WIFI-OP-RESOURCE-RACE C3:事件旁路被拒后的接续状态 */
 static volatile bool s_wifi_pmf_required_pending = false;
 static volatile bool s_wifi_pmf_force_required = false;
-static volatile bool s_wifi_netcheck_teardown_pending = false;
-static uint32_t s_wifi_netcheck_teardown_gen = 0;
-static int64_t s_wifi_netcheck_teardown_at_ms = 0;
-static bool s_wifi_netcheck_teardown_warned = false;
 static int64_t s_wifi_cleanup_last_nudge_ms = 0;
 #define APP_WIFI_TRYX_WAIT_MS 12000
 
@@ -229,6 +222,8 @@ static bool s_tryconnect_active = false;
 static app_wifi_try_phase_t s_tryconnect_phase = APP_WIFI_TRY_PHASE_IDLE;
 static bool s_tryconnect_cancel_requested = false;
 static bool s_tryconnect_require_ip = false;
+static bool s_tryconnect_wifi_only;
+static bool s_tryconnect_associated;
 static app_wifi_try_result_t s_tryconnect_result = APP_WIFI_TRY_TIMEOUT;
 static char s_tryconnect_candidate_ssid[33] = {0};
 static uint8_t s_tryconnect_candidate_ssid_len = 0;
@@ -589,29 +584,6 @@ void app_wifi_owner_monitor_tick(void)
         s_wifi_cleanup_last_nudge_ms = 0;
     }
 
-    if (s_wifi_netcheck_teardown_pending) {
-        uint32_t gen = app_wifi_link_generation();
-
-        if (gen != s_wifi_netcheck_teardown_gen) {
-            s_wifi_netcheck_teardown_pending = false;
-            ESP_LOGI(TAG, "netcheck teardown cleared: gen %u stale (cur=%u)",
-                     (unsigned)s_wifi_netcheck_teardown_gen, (unsigned)gen);
-        } else if (owner == APP_WIFI_OWNER_NONE) {
-            if (app_wifi_claim_auto("netcheck_teardown_monitor") == APP_WIFI_OWNER_ACT_ACCEPT) {
-                (void)esp_wifi_disconnect();
-                app_wifi_owner_release(APP_WIFI_OWNER_EV_RELEASE_AUTO,
-                                       "netcheck_teardown_monitor");
-                s_wifi_netcheck_teardown_pending = false;
-                ESP_LOGI(TAG, "netcheck teardown executed by monitor (gen=%u)", (unsigned)gen);
-            }
-        } else if (!s_wifi_netcheck_teardown_warned &&
-                   now - s_wifi_netcheck_teardown_at_ms > 10000) {
-            s_wifi_netcheck_teardown_warned = true;
-            ESP_LOGW(TAG, "netcheck teardown pending >10s owner=%s",
-                     app_wifi_owner_name(owner));
-        }
-    }
-
     if (s_wifi_pmf_required_pending && owner == APP_WIFI_OWNER_NONE) {
         (void)app_wifi_schedule_connect_task(0, "pmf_pending");
     }
@@ -657,7 +629,7 @@ static bool app_wifi_tryconnect_cancel_get(void)
     return cancel;
 }
 
-static bool app_wifi_tryconnect_begin(const char *ssid, bool require_ip)
+static bool app_wifi_tryconnect_begin(const char *ssid, bool require_ip, bool wifi_only)
 {
     bool ok = false;
 
@@ -671,6 +643,9 @@ static bool app_wifi_tryconnect_begin(const char *ssid, bool require_ip)
         s_tryconnect_phase = APP_WIFI_TRY_PHASE_PRE_SCAN;
         s_tryconnect_cancel_requested = false;
         s_tryconnect_require_ip = require_ip;
+        s_tryconnect_wifi_only = wifi_only;
+        s_tryconnect_associated = false;
+        s_trial_verify_gen = 0;
         s_tryconnect_result = APP_WIFI_TRY_TIMEOUT;
         app_copy_string(s_tryconnect_candidate_ssid, sizeof(s_tryconnect_candidate_ssid), ssid);
         s_tryconnect_candidate_ssid_len =
@@ -743,6 +718,8 @@ static TaskHandle_t s_wifi_boot_monitor_task = NULL;
 static app_wifi_profile_t s_wifi_profiles[APP_WIFI_PROFILE_MAX];
 static size_t s_wifi_profile_count = 0;
 static bool s_wifi_profiles_dirty = true;
+static uint32_t s_profiles_revision;
+static bool s_profiles_empty;
 static int s_wifi_active_profile_index = -1;
 static uint8_t s_wifi_attempted_mask = 0;
 static int64_t s_wifi_startup_retry_at_ms = 0;
@@ -820,6 +797,8 @@ void app_wifi_mark_profiles_dirty(void)
 {
     app_wifi_profiles_lock();
     s_wifi_profiles_dirty = true;
+    ++s_profiles_revision;
+    s_profiles_empty = false;
     app_wifi_profiles_unlock();
 }
 
@@ -1350,10 +1329,11 @@ static void app_wifi_load_saved_profiles(void)
         return;
     }
 
-    memset(s_wifi_profiles, 0, sizeof(s_wifi_profiles));
-    s_wifi_profile_count = 0;
+    uint32_t revision = s_profiles_revision;
     app_wifi_profiles_unlock();
-    if (app_config_load_wifi_profiles(stored_profiles, APP_WIFI_PROFILE_MAX, &stored_count) != ESP_OK) {
+    bool loaded = app_config_load_wifi_profiles(stored_profiles, APP_WIFI_PROFILE_MAX,
+                                                &stored_count) == ESP_OK;
+    if (!loaded) {
         stored_count = 0;
     }
     if (stored_count > APP_WIFI_PROFILE_MAX) {
@@ -1361,6 +1341,7 @@ static void app_wifi_load_saved_profiles(void)
     }
 
     app_wifi_profiles_lock();
+    memset(s_wifi_profiles, 0, sizeof(s_wifi_profiles));
     if (cfg_sta_has_ssid) {
         app_copy_string(s_wifi_profiles[write_index].ssid,
                         sizeof(s_wifi_profiles[write_index].ssid),
@@ -1386,7 +1367,8 @@ static void app_wifi_load_saved_profiles(void)
     }
 
     s_wifi_profile_count = write_index;
-    s_wifi_profiles_dirty = false;
+    s_wifi_profiles_dirty = !loaded || revision != s_profiles_revision;
+    s_profiles_empty = !s_wifi_profiles_dirty && write_index == 0;
     app_wifi_profiles_unlock();
 }
 
@@ -1452,6 +1434,50 @@ static int app_wifi_select_best_profile_index(uint8_t exclude_mask)
 
 static void app_wifi_handle_startup_sta_failure(const char *reason);
 static bool app_wifi_schedule_connect_task(TickType_t delay_ticks, const char *caller);
+
+/* Reason 8 alone cannot distinguish deliberate transitions from link loss. */
+static const char *s_disconnect_intent;
+static uint32_t s_intent_gen;
+
+static void app_wifi_mark_disconnect(const char *intent)
+{
+    app_wifi_runtime_lock();
+    s_disconnect_intent = intent;
+    s_intent_gen = s_wifi.link_gen;
+    app_wifi_runtime_unlock();
+}
+
+static void app_wifi_record_loss(uint8_t reason)
+{
+    uint32_t gen = app_wifi_link_generation();
+    app_netcheck_result_t done = {0};
+    if (gen) (void)app_netcheck_read_done(gen, &done);
+    app_wifi_runtime_lock();
+    if (s_wifi.link_gen == gen) {
+        if (s_wifi.sta_connected || s_wifi.sta_has_ip) {
+            s_wifi.last_link = (app_last_link_t){
+                .generation = gen, .reason = reason,
+                .uptime_ms = (uint32_t)app_wifi_now_ms(),
+                .trigger = s_disconnect_intent && s_intent_gen == gen ?
+                           s_disconnect_intent : "link_loss",
+                .probe = done.probe,
+            };
+        }
+        s_disconnect_intent = NULL;
+        s_wifi.connected_ssid[0] = 0;
+        s_wifi.connected_profile = -1;
+        s_wifi.sta_connected = false;
+        s_wifi.sta_has_ip = false;
+        s_sta_connected_at_ms = 0;
+        s_wifi.sta_ip[0] = 0;
+        s_wifi.net_verified = false;
+        s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
+        snprintf(s_wifi.net_verify_stage, sizeof(s_wifi.net_verify_stage), "none");
+        s_wifi.link_gen++;
+    }
+    app_wifi_runtime_unlock();
+    app_netcheck_cancel(gen);
+}
 
 /* 记录"实际连上的 SSID"。
  * 取 esp_wifi_sta_get_ap_info() 的关联结果而不是 s_wifi_active_profile_index：
@@ -1521,6 +1547,7 @@ static esp_err_t app_wifi_connect_profile_index(int profile_index)
         s_wifi_sta_connecting = false;
         return ESP_ERR_INVALID_STATE;
     }
+    app_wifi_mark_disconnect("profile_switch");
     esp_wifi_disconnect();
     if (!same_profile) {
         app_wifi_log_sta_cfg("connect_profile", &sta_cfg);
@@ -1622,6 +1649,7 @@ static esp_err_t app_wifi_connect_best_saved_profile_impl(bool allow_fast_path,
             s_wifi_sta_connecting = false;
             return ESP_ERR_INVALID_STATE;
         }
+        app_wifi_mark_disconnect("primary_retry");
         esp_wifi_disconnect();
         err = esp_wifi_set_config(WIFI_IF_STA, &sta_cfg);
         if (err == ESP_OK) {
@@ -1681,10 +1709,11 @@ static esp_err_t app_wifi_connect_best_saved_profile_impl(bool allow_fast_path,
     profile_count = s_wifi_profile_count;
     app_wifi_profiles_unlock();
     if (profile_count == 0) {
+        s_wifi_sta_connecting = false;
         app_wifi_runtime_lock();
         app_copy_string(s_wifi.last_disconnect, sizeof(s_wifi.last_disconnect), "no_saved_profile");
         app_wifi_runtime_unlock();
-        ESP_LOGW(TAG, "no saved wifi profile: STA will not connect (AP-only until configured)");
+        ESP_LOGW(TAG, "no saved wifi profile: waiting for provisioning");
         return ESP_ERR_NOT_FOUND;
     }
 
@@ -1890,6 +1919,15 @@ static void app_wifi_handle_startup_sta_failure(const char *reason)
              buf_fallback_reason);
 }
 
+/* Monitor alone publishes the actual chosen deadline. Consumers do not
+ * sample unprotected 64-bit timer variables on the other ESP32 core. */
+static void app_wifi_retry_snapshot(bool fallback, const char *mode, int64_t due)
+{
+    app_wifi_runtime_lock();
+    s_wifi.retry = (app_wifi_retry_t){.fallback_allowed = fallback, .mode = mode, .due_ms = due};
+    app_wifi_runtime_unlock();
+}
+
 static void app_wifi_boot_monitor_task_fn(void *arg)
 {
     (void)arg;
@@ -1910,11 +1948,18 @@ static void app_wifi_boot_monitor_task_fn(void *arg)
 
         app_config_lock();
         net_mode = s_config.net_mode;
+        bool pinned = s_config.sta_use_static != 0;
+        bool primary = s_config.sta_ssid[0] != 0;
         app_config_unlock();
+        app_wifi_profiles_lock();
+        bool empty = !primary && s_profiles_empty;
+        bool fallback = app_net_can_fallback(s_wifi_profile_count, pinned, primary);
+        app_wifi_profiles_unlock();
         app_wifi_runtime_lock();
         startup_connect_active = s_wifi.startup_connect_active;
         sta_has_ip = s_wifi.sta_has_ip;
         sta_connected = s_wifi.sta_connected;
+        int64_t associated_at = s_sta_connected_at_ms;
         deadline_ms = s_wifi.startup_connect_deadline_ms;
         cfg_offline = s_wifi.cfg_offline;
         app_wifi_runtime_unlock();
@@ -1951,7 +1996,26 @@ static void app_wifi_boot_monitor_task_fn(void *arg)
                      ble_connected ? "up" : "down");
         }
 
-        if (startup_connect_active && net_mode == NET_MODE_STA && !sta_has_ip) {
+        /* No lease is a real access failure. Recheck under AUTO and never
+         * interfere with a user trial, cleanup or application of new settings. */
+        if (fallback && sta_connected && !sta_has_ip && associated_at &&
+            now_ms - associated_at >= 15000 && !cfg_offline && !s_wifi_auto_connect_suspended &&
+            app_wifi_claim_auto("dhcp_timeout") == APP_WIFI_OWNER_ACT_ACCEPT) {
+            app_wifi_runtime_lock();
+            bool expired = s_wifi.sta_connected && !s_wifi.sta_has_ip &&
+                           associated_at == s_sta_connected_at_ms;
+            if (expired) s_wifi.sta_retries = APP_WIFI_STA_RETRY_LIMIT;
+            app_wifi_runtime_unlock();
+            if (expired) {
+                app_wifi_mark_disconnect("dhcp_timeout");
+                esp_wifi_disconnect();
+            }
+            app_wifi_owner_release(APP_WIFI_OWNER_EV_RELEASE_AUTO, "dhcp_timeout");
+        }
+        bool primary_only = ble_connected && !fallback;
+        if (empty && !sta_connected && !sta_has_ip) {
+            if (startup_connect_active) app_wifi_stop_startup_connect_window();
+        } else if (startup_connect_active && net_mode == NET_MODE_STA && !sta_has_ip) {
             if (now_ms >= deadline_ms) {
                 handle_failure = true;
             } else if (!sta_connected &&
@@ -1966,21 +2030,24 @@ static void app_wifi_boot_monitor_task_fn(void *arg)
                    !app_wifi_tryconnect_is_active() &&
                    !s_wifi_auto_connect_suspended &&
                    !cfg_offline &&   /* M1 R2:离线门控,禁止 monitor 兜底重连 */
-                   !ble_connected) {
+                   !primary_only) {
             /* 运行时断网兜底:复用 schedule_connect_task 单一入口(互斥自动生效),
              * 不在本循环里直接 esp_wifi_connect()。 */
             if (s_wifi_rt_retry_at_ms == 0 || now_ms >= s_wifi_rt_retry_at_ms) {
                 int64_t backoff_ms = APP_WIFI_RUNTIME_RETRY_BACKOFF_MS[s_wifi_rt_retry_step];
 
                 s_wifi_rt_retry_cycle += 1;
-                ESP_LOGI(TAG, "runtime retry: cycle=%u step=%u backoff=%lldms ble_conn=0",
+                ESP_LOGI(TAG, "runtime retry: cycle=%u step=%u backoff=%lldms",
                          (unsigned)s_wifi_rt_retry_cycle,
                          (unsigned)s_wifi_rt_retry_step,
                          (long long)backoff_ms);
                 app_wifi_profiles_lock();
-                s_wifi_attempted_mask = 0;   /* 新一轮允许重试所有已存 profile */
+                /* During BLE recovery, scan untried alternatives first. A
+                 * completed scan with no candidate resets the mask. */
+                bool skip_failed = ble_connected && fallback && s_wifi_attempted_mask;
+                if (!skip_failed) s_wifi_attempted_mask = 0;
                 app_wifi_profiles_unlock();
-                s_wifi_fast_path_pending = true;   /* 每轮先试正式 SSID(静态 IP 也走这里) */
+                s_wifi_fast_path_pending = !skip_failed;
                 s_wifi_formal_only_pending = false; /* 完整周期允许 profile 扫描 */
                 app_wifi_schedule_connect_task(0, "monitor_runtime_retry");
                 s_wifi_rt_retry_at_ms = now_ms + backoff_ms;
@@ -1994,8 +2061,8 @@ static void app_wifi_boot_monitor_task_fn(void *arg)
                    !app_wifi_tryconnect_is_active() &&
                    !s_wifi_auto_connect_suspended &&
                    !cfg_offline &&   /* M1 R2:离线门控,BLE 期间 120s 重试同样禁止 */
-                   ble_connected) {
-            /* 产品决策 A(2026-11-01):BLE 连接期间只试正式 SSID,不扫描
+                   primary_only) {
+            /* 单网络或静态 IP(2026-11-01):BLE 连接期间只试正式 SSID,不扫描
              * profile;120s 一次。解决"配置完忘了关小程序/蓝牙,AP 恢复后
              * 永久离线"——原门控把链路存在当成用户在场。 */
             if (s_wifi_ble_fast_retry_at_ms == 0) {
@@ -2019,6 +2086,21 @@ static void app_wifi_boot_monitor_task_fn(void *arg)
             app_wifi_schedule_connect_task(0, "monitor_startup");
             s_wifi_startup_retry_at_ms = now_ms + APP_WIFI_STA_STARTUP_RETRY_INTERVAL_MS;
         }
+        bool paused = cfg_offline || net_mode != NET_MODE_STA ||
+                      app_wifi_tryconnect_is_active() || s_wifi_auto_connect_suspended;
+        const char *mode = paused ? "paused" : sta_has_ip ? "online" :
+                           empty ? "waiting_config" : sta_connected ? "waiting_ip" :
+                           (s_wifi_sta_connecting || s_wifi_connect_task) ? "connecting" :
+                           startup_connect_active ? "startup" :
+                           primary_only ? "primary_only" : "auto";
+        int64_t due = 0;
+        if (!paused && !empty && !sta_connected && !sta_has_ip &&
+            !s_wifi_sta_connecting && !s_wifi_connect_task) {
+            if (startup_connect_active) due = s_wifi_startup_retry_at_ms;
+            else if (s_wifi_rt_armed) due = primary_only ? s_wifi_ble_fast_retry_at_ms :
+                                                         s_wifi_rt_retry_at_ms;
+        }
+        app_wifi_retry_snapshot(fallback && !paused, mode, due);
         app_wifi_owner_monitor_tick();
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
@@ -2059,6 +2141,10 @@ static bool app_wifi_schedule_connect_task(TickType_t delay_ticks, const char *c
     if (caller == NULL) {
         caller = "unknown";
     }
+    app_wifi_profiles_lock();
+    bool empty = s_profiles_empty;
+    app_wifi_profiles_unlock();
+    if (empty) return false;
     if (s_wifi_auto_connect_suspended) {
         reason = "suspended";
     } else if (app_wifi_connect_blocked()) {
@@ -2292,6 +2378,7 @@ static bool app_wifi_tryconnect_on_disconnected(const wifi_event_sta_disconnecte
 {
     bool handled = false;
     bool old_event = false;
+    bool candidate_lost = false;
     bool done_event = false;
     bool unknown_event = false;
     app_wifi_try_phase_t phase;
@@ -2335,6 +2422,8 @@ static bool app_wifi_tryconnect_on_disconnected(const wifi_event_sta_disconnecte
             break;
         }
         case APP_WIFI_TRY_PHASE_DONE:
+            candidate_lost = app_wifi_tryconnect_match_locked(event->ssid, event->ssid_len,
+                                                              event->bssid) == APP_WIFI_TRY_MATCH_CANDIDATE;
             break;
         default:
             break;
@@ -2342,6 +2431,8 @@ static bool app_wifi_tryconnect_on_disconnected(const wifi_event_sta_disconnecte
     }
     app_wifi_tryconnect_state_unlock();
 
+    /* A late unrelated disconnect must not invalidate a verified candidate. */
+    if (old_event || done_event || candidate_lost) app_wifi_record_loss(event->reason);
     if (old_event) {
         ESP_LOGI(TAG, "tryconnect: old disconnect consumed reason=%d(%s)",
                  event->reason, app_wifi_reason_name(event->reason));
@@ -2376,6 +2467,7 @@ static bool app_wifi_tryconnect_on_connected(const wifi_event_sta_connected_t *e
         if (s_tryconnect_phase == APP_WIFI_TRY_PHASE_CANDIDATE_CONNECTING &&
             app_wifi_tryconnect_match_locked(event->ssid, event->ssid_len,
                                              event->bssid) == APP_WIFI_TRY_MATCH_CANDIDATE) {
+            s_tryconnect_associated = true;
             if (!s_tryconnect_require_ip) {
                 s_tryconnect_result = APP_WIFI_TRY_OK;
                 s_tryconnect_phase = APP_WIFI_TRY_PHASE_DONE;
@@ -2438,6 +2530,7 @@ static bool app_wifi_tryconnect_on_got_ip(const wifi_ap_record_t *test_ap)
         }
     }
     if (have_ap) {
+        bool local = false;
         size_t ssid_len = strlen((const char *)ap_info.ssid);
 
         app_wifi_tryconnect_state_lock();
@@ -2446,6 +2539,8 @@ static bool app_wifi_tryconnect_on_got_ip(const wifi_ap_record_t *test_ap)
             s_tryconnect_require_ip &&
             app_wifi_tryconnect_match_locked(ap_info.ssid, (uint8_t)ssid_len,
                                              ap_info.bssid) == APP_WIFI_TRY_MATCH_CANDIDATE) {
+            local = s_tryconnect_wifi_only;
+            s_tryconnect_associated = true;
             s_tryconnect_result = APP_WIFI_TRY_OK;
             s_tryconnect_phase = APP_WIFI_TRY_PHASE_DONE;
             done_event = true;
@@ -2466,6 +2561,7 @@ static bool app_wifi_tryconnect_on_got_ip(const wifi_ap_record_t *test_ap)
             app_wifi_runtime_lock();
             s_wifi.sta_connected = true;
             s_wifi.sta_has_ip = true;
+            s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
             s_wifi.link_gen++;
             s_wifi.net_verified = false;
             snprintf(s_wifi.net_verify_stage, sizeof(s_wifi.net_verify_stage), "none");
@@ -2476,8 +2572,10 @@ static bool app_wifi_tryconnect_on_got_ip(const wifi_ap_record_t *test_ap)
                 app_set_sta_ip_strings(&ip_info);
             }
             app_wifi_set_connected_ssid((const char *)ap_info.ssid);
-            s_trial_verify_gen = link_gen;   /* 选 B:worker 读快照的代次依据 */
-            if (app_netcheck_start(link_gen) != ESP_OK) {
+            app_wifi_tryconnect_state_lock();
+            s_trial_verify_gen = link_gen;
+            app_wifi_tryconnect_state_unlock();
+            if (!local && app_netcheck_start(link_gen) != ESP_OK) {
                 ESP_LOGW(TAG, "netcheck start failed gen=%u (trial)", link_gen);
             }
         }
@@ -2702,12 +2800,12 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
 
             app_wifi_runtime_lock();
             s_wifi.sta_connected = true;
+            s_sta_connected_at_ms = app_wifi_now_ms();
             s_wifi.sta_retries = 0;
             app_copy_string(s_wifi.last_disconnect, sizeof(s_wifi.last_disconnect), "none");
             app_wifi_runtime_unlock();
             s_wifi_sta_connecting = false;
             s_wifi_startup_retry_at_ms = app_wifi_now_ms() + APP_WIFI_STA_STARTUP_RETRY_INTERVAL_MS;
-            s_sta_connected_at_ms = app_wifi_now_ms();
 
             app_config_lock();
             use_static = s_config.sta_use_static;
@@ -2741,21 +2839,18 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
         }
         case WIFI_EVENT_STA_DISCONNECTED: {
             wifi_event_sta_disconnected_t *disconnected = event_data;
-            uint32_t dying_gen;
             uint8_t sta_retries_snapshot;
             int active_profile_snapshot;
             uint8_t net_mode_snapshot;
             bool need_schedule_connect = false;
             bool do_retry_direct = false;
 
-            /* 链路已断，运行态 SSID 立即失效。保留最后连过的值会误导 App 判"还连着"。 */
-            app_wifi_set_connected_ssid("");
-
             /* 试连验证:旧链路断开不能终结候选;只有候选 SSID/BSSID
              * 明确匹配的事件才可写结果。事件归属由 helper 统一处理。 */
             if (app_wifi_tryconnect_on_disconnected(disconnected)) {
                 break;
             }
+            app_wifi_record_loss(disconnected->reason);
 
             app_wifi_runtime_lock();
             s_wifi.sta_connected = false;
@@ -2763,16 +2858,8 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
             s_wifi.sta_ip_conflict = APP_IP_CONFLICT_UNKNOWN;
             s_ip_conflict_recheck = false;
             s_ip_conflict_recheck_gen = 0;
-            /* DEF-NET-001:链路消亡即换代,旧代次的验证结论全部作废 */
-            dying_gen = s_wifi.link_gen;   /* 换代前捕获:取消绑定旧代次 */
-            s_wifi.link_gen++;
-            s_wifi.net_verified = false;
-            snprintf(s_wifi.net_verify_stage, sizeof(s_wifi.net_verify_stage), "none");
             sta_retries_snapshot = s_wifi.sta_retries;
             app_wifi_runtime_unlock();
-            /* 取消绑定代次(任务书 3.4):只杀旧链路的在飞验证,
-             * 换代后的新一轮不受影响;≤3s 收敛 */
-            app_netcheck_cancel(dying_gen);
             s_wifi_sta_connecting = false;
             app_set_sta_ip_strings(NULL);
             app_wifi_runtime_lock();
@@ -2827,12 +2914,15 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
             }
 
             if (app_ble_gatts_connected()) {
-                /* 产品决策 A:BLE 连接期间不跑事件链的 3 次直连/扫描 ——
-                 * fast path 会把 sta_retries 重置为 0,AP 仍离线时形成
-                 * "3 直连→formal-only→再 3 直连"的快速循环,绕过 120s。
-                 * 这里只落状态,交给 monitor 的 120s formal-only 分支。 */
-                ESP_LOGI(TAG, "STA down with BLE connected: event-chain retry suppressed; "
-                              "120s formal-only monitor owns recovery");
+                /* Avoid fast_path loops while a phone is attached. With
+                 * alternatives the monitor scans instead of retrying only A. */
+                app_wifi_profiles_lock();
+                if (active_profile_snapshot >= 0 &&
+                    (unsigned)active_profile_snapshot < APP_WIFI_PROFILE_ATTEMPTED_MASK_BITS) {
+                    s_wifi_attempted_mask |= (uint8_t)(1U << active_profile_snapshot);
+                }
+                app_wifi_profiles_unlock();
+                s_wifi_sta_connecting = false;
                 break;
             }
 
@@ -2867,12 +2957,6 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
                     app_wifi_owner_release(APP_WIFI_OWNER_EV_RELEASE_AUTO, "retry_direct");
                 }
             } else if (need_schedule_connect) {
-                if (app_ble_gatts_connected()) {
-                    /* BLE 连接期间不扫描 profile:只给一次正式 SSID
-                     * fast path 机会,失败后交给 120s 降级重试。 */
-                    s_wifi_fast_path_pending = true;
-                    s_wifi_formal_only_pending = true;
-                }
                 app_wifi_schedule_connect_task(pdMS_TO_TICKS(250), "sta_disconnected_ble");
             }
             break;
@@ -2900,8 +2984,7 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
         s_wifi.sta_connected = true;
         s_wifi.sta_has_ip = true;
         s_wifi.sta_retries = 0;
-        /* DEF-NET-001:新链路代次;拿到 IP 不再等于可用,清 mask/退避迁到
-         * netcheck 通过回调(app_wifi_netcheck_on_result)。 */
+        /* 重置 Wi-Fi 退避只依赖正式链路已获 IP，服务验证独立进行。 */
         s_wifi.link_gen++;
         s_wifi.net_verified = false;
         snprintf(s_wifi.net_verify_stage, sizeof(s_wifi.net_verify_stage), "none");
@@ -2909,6 +2992,12 @@ static void app_wifi_event_handler(void *arg, esp_event_base_t event_base, int32
         s_wifi_sta_connecting = false;
         app_set_sta_ip_strings(&event->ip_info);
         app_wifi_stop_startup_connect_window();
+        app_wifi_profiles_lock();
+        s_wifi_attempted_mask = 0;
+        app_wifi_profiles_unlock();
+        s_wifi_rt_retry_at_ms = 0;
+        s_wifi_rt_retry_step = 0;
+        s_wifi_rt_retry_cycle = 0;
         app_wifi_set_startup_fallback_reason("none");
         ESP_LOGI(TAG,
                  "IP_EVENT_STA_GOT_IP: %s (t=%lldms from boot, %lldms from connected)",
@@ -3000,17 +3089,14 @@ uint32_t app_wifi_link_generation(void)
 
 uint32_t app_wifi_trial_verify_gen(void)
 {
-    return s_trial_verify_gen;   /* 单写者(wifi 任务/事件路径),读取无需锁 */
+    app_wifi_tryconnect_state_lock();
+    uint32_t gen = s_trial_verify_gen;
+    app_wifi_tryconnect_state_unlock();
+    return gen;
 }
 
-/* DEF-NET-001:netcheck 收尾观察者(netcheck 任务上下文,短促返回)。
- * 评审修订:GOT_IP 不再清 mask/退避 —— "成功奖励"整体迁到这里,拿到 IP
- * 且验证通过才算这条链路可用。
- *   OK        → 清 attempted_mask、运行时退避归零、net_verified=true;
- *   internet  → 标记当前 profile、跳过直连重试、断开走既有断连链换网;
- *   mqtt      → 只记录不拆链(broker 问题换 AP 无解,MQTT 自身退避在跑,
- *              拆链只会造成无意义震荡;此不对称记录在设计稿)。
- * 代次不符(回调期间链路已变)直接丢弃。 */
+/* A broker probe cannot diagnose radio loss. Only the real STA loss path
+ * initiates fallback. Legacy trials still require the original verdict. */
 static void app_wifi_netcheck_on_result(uint32_t gen, bool ok, const char *stage)
 {
     /* 同临界区完成比对+写入(核验 P3-2):gen 在两段锁之间换代时,
@@ -3025,51 +3111,8 @@ static void app_wifi_netcheck_on_result(uint32_t gen, bool ok, const char *stage
     s_wifi.net_verified = ok;
     app_wifi_runtime_unlock();
 
-    if (ok) {
-        app_wifi_profiles_lock();
-        s_wifi_attempted_mask = 0;
-        app_wifi_profiles_unlock();
-        s_wifi_rt_retry_at_ms = 0;
-        s_wifi_rt_retry_step = 0;
-        s_wifi_rt_retry_cycle = 0;
-        s_wifi_ble_fast_retry_at_ms = 0;
-        s_wifi_ble_fast_cycle = 0;
-        ESP_LOGI(TAG, "netcheck ok: gen=%u stage=%s (mask/backoff reset)", gen, stage);
-        return;
-    }
-    if (strcmp(stage, "mqtt") == 0) {
-        ESP_LOGW(TAG, "netcheck fail: gen=%u stage=mqtt (link kept; mqtt backoff owns retry)",
-                 gen);
-        return;
-    }
-    /* internet 不可达:标记当前 profile + 跳过 3 次直连重试,断开交给
-     * 既有断连链(自动换 profile / 5-10-30-60 退避;静态锁定只重试正式 SSID)。 */
-    {
-        int active = -1;
-
-        app_wifi_profiles_lock();
-        active = s_wifi_active_profile_index;
-        if (active >= 0 && (unsigned)active < APP_WIFI_PROFILE_ATTEMPTED_MASK_BITS) {
-            s_wifi_attempted_mask |= (uint8_t)(1U << active);
-        }
-        app_wifi_profiles_unlock();
-        app_wifi_runtime_lock();
-        s_wifi.sta_retries = APP_WIFI_STA_RETRY_LIMIT;
-        app_wifi_runtime_unlock();
-        ESP_LOGW(TAG, "netcheck fail: gen=%u stage=%s active_profile=%d -> mark+disconnect",
-                 gen, stage, active);
-        if (app_wifi_claim_auto("netcheck_teardown") == APP_WIFI_OWNER_ACT_ACCEPT) {
-            (void)esp_wifi_disconnect();
-            app_wifi_owner_release(APP_WIFI_OWNER_EV_RELEASE_AUTO, "netcheck_teardown");
-        } else {
-            /* C3:被拒 -> monitor 每拍接续;gen 变化即失效 */
-            s_wifi_netcheck_teardown_pending = true;
-            s_wifi_netcheck_teardown_gen = gen;
-            s_wifi_netcheck_teardown_at_ms = app_wifi_now_ms();
-            s_wifi_netcheck_teardown_warned = false;
-            ESP_LOGW(TAG, "netcheck teardown deferred: gen=%u (owner busy)", gen);
-        }
-    }
+    if (ok) return;
+    ESP_LOGW(TAG, "broker probe failed gen=%u stage=%s, keeping LAN", gen, stage);
 }
 
 static void app_wifi_set_cfg_state(app_net_cfg_state_t state)
@@ -3710,6 +3753,11 @@ static esp_err_t app_wifi_apply_cfg(const app_wifi_apply_cfg_t *cfg,
         goto out_fail;
     }
 
+    /* esp_wifi_stop may omit STA_DISCONNECTED. */
+    app_wifi_runtime_lock();
+    bool old_link = s_wifi.sta_connected || s_wifi.sta_has_ip;
+    app_wifi_runtime_unlock();
+    if (old_link) app_wifi_record_loss(0);
     app_wifi_apply_cfg_common_reset();
 
     stage = APP_WIFI_APPLY_STAGE_SET_MODE;
@@ -4265,6 +4313,7 @@ static app_wifi_try_result_t app_wifi_tryconnect_finish(app_wifi_try_result_t re
     final_result = app_wifi_tryconnect_get_result();
 
     if (disconnect_candidate) {
+        app_wifi_mark_disconnect("trial_end");
         esp_wifi_disconnect();
     }
     if (restore_old && old_cfg != NULL) {
@@ -4288,7 +4337,8 @@ static app_wifi_try_result_t app_wifi_tryconnect_finish(app_wifi_try_result_t re
  * 信息不足的事件不能终结候选。结束无条件恢复旧配置并交回自动重连。
  * ------------------------------------------------------------------------- */
 static app_wifi_try_result_t app_wifi_try_connect_common(const char *ssid, const char *password,
-                                                         uint32_t timeout_ms, bool require_ip)
+                                                         uint32_t timeout_ms, bool require_ip,
+                                                         bool wifi_only, app_wifi_trial_info_t *info)
 {
     wifi_config_t old_cfg = {0};
     wifi_config_t candidate = {0};
@@ -4342,7 +4392,7 @@ static app_wifi_try_result_t app_wifi_try_connect_common(const char *ssid, const
             return APP_WIFI_TRY_BUSY;
         }
     }
-    if (!app_wifi_tryconnect_begin(ssid, require_ip)) {
+    if (!app_wifi_tryconnect_begin(ssid, require_ip, wifi_only)) {
         ESP_LOGW(TAG, "tryconnect busy (phase=%d)", (int)app_wifi_tryconnect_get_phase());
         app_wifi_owner_release(APP_WIFI_OWNER_EV_RELEASE_TRYX, "begin_failed");
         return APP_WIFI_TRY_BUSY;
@@ -4444,6 +4494,7 @@ static app_wifi_try_result_t app_wifi_try_connect_common(const char *ssid, const
 
     app_wifi_tryconnect_set_phase(APP_WIFI_TRY_PHASE_CLEANUP_OLD);
     s_wifi_sta_connecting = true;   /* 抑制 boot monitor 的自动调度 */
+    app_wifi_mark_disconnect("trial_switch");
     esp_wifi_disconnect();
 
     if (old_connected || old_connecting) {
@@ -4504,16 +4555,64 @@ static app_wifi_try_result_t app_wifi_try_connect_common(const char *ssid, const
         }
     }
 
+    if (info) {
+        app_wifi_tryconnect_state_lock();
+        info->associated = s_tryconnect_associated;
+        info->gen = s_trial_verify_gen;
+        info->has_ip = s_tryconnect_result == APP_WIFI_TRY_OK && info->gen != 0;
+        app_wifi_tryconnect_state_unlock();
+    }
+    if (wifi_only && info && info->has_ip) {
+        /* Check the candidate before mandatory teardown. Never certify the
+         * restored AP or a stale GOT_IP. Static addressing needs ARP evidence. */
+        app_config_lock();
+        bool pinned = s_config.sta_use_static != 0;
+        app_config_unlock();
+        app_ip_conflict_state_t conflict = APP_IP_CONFLICT_UNKNOWN;
+        if (pinned) {
+            app_sta_ip_conflict_check_start(info->gen);
+            int64_t until = app_wifi_now_ms() + 6000;
+            do {
+                vTaskDelay(pdMS_TO_TICKS(100));
+                app_wifi_runtime_lock();
+                conflict = s_wifi.sta_ip_conflict;
+                app_wifi_runtime_unlock();
+            } while (conflict == APP_IP_CONFLICT_UNKNOWN &&
+                     !app_wifi_tryconnect_cancel_get() && app_wifi_now_ms() < until);
+        }
+        wifi_ap_record_t ap;
+        esp_netif_ip_info_t ip;
+        app_wifi_try_result_t verdict = APP_WIFI_TRY_OK;
+        if (app_wifi_tryconnect_cancel_get()) {
+            verdict = APP_WIFI_TRY_CANCELLED;
+        } else if (pinned && conflict != APP_IP_CONFLICT_CLEAR) {
+            verdict = conflict == APP_IP_CONFLICT_CONFLICT ?
+                      APP_WIFI_TRY_IP_CONFLICT : APP_WIFI_TRY_TIMEOUT;
+        } else if (!s_sta_netif || esp_netif_get_ip_info(s_sta_netif, &ip) != ESP_OK ||
+                   !ip.ip.addr || ip.ip.addr == UINT32_MAX ||
+                   esp_wifi_sta_get_ap_info(&ap) != ESP_OK ||
+                   strcmp((const char *)ap.ssid, ssid) ||
+                   app_wifi_link_generation() != info->gen) {
+            info->has_ip = false;
+            verdict = APP_WIFI_TRY_CONNECT_FAILED;
+        }
+        if (verdict != APP_WIFI_TRY_OK) {
+            app_wifi_tryconnect_state_lock();
+            s_tryconnect_result = verdict;
+            app_wifi_tryconnect_state_unlock();
+        }
+    }
+
     /* DEF-NET-001 选 B(2026-11-07 裁决):TRY_OK(require_ip) 且候选代次的
      * netcheck 在飞时,拆链有界推迟到判决出炉(上限 25s 具名常量;cancel 立即
      * 打断;无验证在飞立即拆链——纯可连探测时序逐字节不变)。
      * 拆链必然发生不变;推迟期间设备停在候选 AP(P3 预期行为)。
      * 判决经不可变按代次快照交付,worker 只读快照。 */
-    if (require_ip &&
+    uint32_t cand_gen = app_wifi_trial_verify_gen();
+    if (require_ip && !wifi_only &&
         app_wifi_tryconnect_get_phase() == APP_WIFI_TRY_PHASE_DONE &&
         app_wifi_tryconnect_get_result() == APP_WIFI_TRY_OK &&
-        s_trial_verify_gen != 0) {
-        uint32_t cand_gen = s_trial_verify_gen;
+        cand_gen != 0) {
         int64_t waited_ms = 0;
         bool done_ready = app_netcheck_read_done(cand_gen, NULL);
         bool cancelled_flag = false;
@@ -4541,13 +4640,22 @@ static app_wifi_try_result_t app_wifi_try_connect_common(const char *ssid, const
 app_wifi_try_result_t app_wifi_try_connect(const char *ssid, const char *password,
                                            uint32_t timeout_ms)
 {
-    return app_wifi_try_connect_common(ssid, password, timeout_ms, false);
+    return app_wifi_try_connect_common(ssid, password, timeout_ms, false, false, NULL);
 }
 
 app_wifi_try_result_t app_wifi_try_connect_ip(const char *ssid, const char *password,
                                               uint32_t timeout_ms)
 {
-    return app_wifi_try_connect_common(ssid, password, timeout_ms, true);
+    return app_wifi_try_connect_common(ssid, password, timeout_ms, true, false, NULL);
+}
+
+app_wifi_try_result_t app_wifi_try_candidate(const char *ssid, const char *password,
+                                             uint32_t timeout_ms, bool wifi_only,
+                                             app_wifi_trial_info_t *info)
+{
+    if (!info) return APP_WIFI_TRY_INVALID_ARG;
+    *info = (app_wifi_trial_info_t){0};
+    return app_wifi_try_connect_common(ssid, password, timeout_ms, true, wifi_only, info);
 }
 
 bool app_wifi_try_cancel(void)
@@ -4817,7 +4925,7 @@ static bool app_wifi_restart_wake(void)
     return true;
 }
 
-bool app_wifi_schedule_restart(void)
+static bool app_wifi_restart_with_intent(const char *intent)
 {
     app_wifi_tryconnect_state_lock();
     if (s_wifi_owner.owner != APP_WIFI_OWNER_CLEANUP &&
@@ -4826,7 +4934,20 @@ bool app_wifi_schedule_restart(void)
         app_copy_string(s_wifi_restart_op_id, sizeof(s_wifi_restart_op_id), "");
     }
     app_wifi_tryconnect_state_unlock();
-    return app_wifi_restart_wake();
+    app_wifi_mark_disconnect(intent);
+    bool ok = app_wifi_restart_wake();
+    if (!ok) app_wifi_mark_disconnect(NULL);
+    return ok;
+}
+
+bool app_wifi_schedule_restart(void)
+{
+    return app_wifi_restart_with_intent("config_apply");
+}
+
+bool app_wifi_user_reconnect(void)
+{
+    return app_wifi_restart_with_intent("user_reconnect");
 }
 
 void app_wifi_restart_task(void *arg)

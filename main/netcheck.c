@@ -50,6 +50,7 @@ typedef struct {
     int tcp_last_errno;
     /* 选 B 条件 4:按代次归档的不可变终局快照——收尾时写入,只读,
      * 直到下一次收尾才覆盖;worker 只读自己代次的快照,不读 live 状态 */
+    app_probe_t done_probe;
     bool done_valid;
     uint32_t done_gen;
     app_netcheck_outcome_t done_outcome;
@@ -154,15 +155,22 @@ static bool nc_tcp_probe(const ip_addr_t *addr, uint16_t port, uint32_t timeout_
     int rc;
     bool ok = false;
 
+    s_tcp_probe_errno = 0;
     if (addr == NULL || !IP_IS_V4(addr)) {
+        s_tcp_probe_errno = EAFNOSUPPORT;
         /* 本固件仅 IPv4;主机名解析出 AAAA 亦按不可达处理(记录在案) */
         return false;
     }
     sock = lwip_socket(AF_INET, SOCK_STREAM, 0);
     if (sock < 0) {
+        s_tcp_probe_errno = errno;
         return false;
     }
-    lwip_fcntl(sock, F_SETFL, O_NONBLOCK);
+    if (lwip_fcntl(sock, F_SETFL, O_NONBLOCK) < 0) {
+        s_tcp_probe_errno = errno;
+        lwip_close(sock);
+        return false;
+    }
     sa.sin_family = AF_INET;
     sa.sin_port = lwip_htons(port);
     sa.sin_addr.s_addr = ip_2_ip4(addr)->addr;
@@ -190,10 +198,12 @@ static bool nc_tcp_probe(const ip_addr_t *addr, uint16_t port, uint32_t timeout_
                 if (!ok) {
                     ESP_LOGI(TAG, "tcp soerr=%d", soerr);
                 }
+            } else {
+                s_tcp_probe_errno = errno;
             }
         } else {
-            s_tcp_probe_errno = errno;
-            ESP_LOGI(TAG, "tcp select=%d errno=%d", sel, errno);
+            s_tcp_probe_errno = sel == 0 ? ETIMEDOUT : errno;
+            ESP_LOGI(TAG, "tcp select=%d errno=%d", sel, s_tcp_probe_errno);
         }
     } else {
         s_tcp_probe_errno = errno;
@@ -227,7 +237,7 @@ static bool nc_mqtt_connected_now(uint32_t gen, bool *fatal_out, bool *client_nu
 
 /* 一次完整探测:事实 → 判决。收尾阶段名写 stage_out(恒非空)。 */
 static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
-                                        size_t stage_size)
+                                        size_t stage_size, app_probe_t *probe)
 {
     app_netcheck_facts_t facts = {0};
     char host[64];
@@ -295,6 +305,7 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
             portENTER_CRITICAL(&s_dns.mux);
             /* 只接受本次查询令牌的结果;若令牌已变,说明等待期间已有新
              * 查询接管,旧结果不得计入。 */
+            if (!s_dns.done) probe->dns = NC_TIMEOUT;
             facts.dns_ok = (s_dns.token == dns_token) && s_dns.done && s_dns.ok;
             if (facts.dns_ok) {
                 ip_addr_copy(dns_addr, s_dns.addr);
@@ -311,13 +322,14 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
          * INPROGRESS 分支,若不清,judge 会永远 CONTINUE(2026-11-07 真机:
          * conn=1 仍 25s 预算耗尽保守判 fail_mqtt 即此)。 */
         facts.dns_pending = false;
+        if (probe->dns != NC_TIMEOUT) probe->dns = facts.dns_ok ? NC_OK : NC_FAILED;
         if (nc_cancelled_or_superseded(gen)) {
             snprintf(stage_out, stage_size, "none");
             return APP_NETCHECK_CANCELLED;
         }
     }
 
-    /* 阶段 1b:TCP 到 broker(≤2 次,单次 2.5s)。 */
+    /* 阶段 1b:TCP 到 broker(≤3 次,单次 2.5s)。 */
     if (facts.dns_ok) {
         for (int i = 0; i < APP_NETCHECK_TCP_ATTEMPTS; i++) {
             int64_t left;
@@ -334,10 +346,17 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
                                         (uint32_t)(left < APP_NETCHECK_TCP_TIMEOUT_MS
                                                        ? (uint32_t)left
                                                        : APP_NETCHECK_TCP_TIMEOUT_MS));
+            probe->attempts++;
+            probe->tcp = facts.tcp_ok ? NC_OK :
+                         s_tcp_probe_errno == ETIMEDOUT ? NC_TIMEOUT : NC_FAILED;
+            probe->tcp_errno = s_tcp_probe_errno;
+            if (probe->tcp == NC_TIMEOUT) probe->timeouts++;
             if (!facts.tcp_ok) {
+                portENTER_CRITICAL(&s_nc.mux);
                 /* F-1:失败探测计数(F-1 双向证据;errno 取自 nc_tcp_probe) */
                 s_nc.tcp_fails_last += 1;
                 s_nc.tcp_last_errno = s_tcp_probe_errno;
+                portEXIT_CRITICAL(&s_nc.mux);
             }
             if (facts.tcp_ok) {
                 break;
@@ -410,6 +429,7 @@ static app_netcheck_state_t nc_run_once(uint32_t gen, char *stage_out,
         ESP_LOGI(TAG, "mqtt wait out: verdict=%d polls=%d conn=%d fatal=%d",
                  (int)verdict, polls, (int)facts.mqtt_connected, (int)facts.mqtt_fatal);
     }
+    probe->mqtt = facts.mqtt_connected ? NC_OK : facts.mqtt_fatal ? NC_REJECTED : NC_TIMEOUT;
     if (verdict == APP_NETCHECK_VERDICT_CONTINUE) {
         /* 预算耗尽仍无结论:按事实保守收尾(TCP 通 → mqtt 不行;否则 internet)。
          * 绝不把"没验完"当成"通过"。 */
@@ -449,7 +469,8 @@ static void nc_task(void *arg)
         gen = s_nc.run_gen;
         portEXIT_CRITICAL(&s_nc.mux);
 
-        final_state = nc_run_once(gen, stage, sizeof(stage));
+        app_probe_t probe = {0};
+        final_state = nc_run_once(gen, stage, sizeof(stage), &probe);
 
         portENTER_CRITICAL(&s_nc.mux);
         superseded = (s_nc.pending_gen != 0 && s_nc.pending_gen != gen);
@@ -461,6 +482,7 @@ static void nc_task(void *arg)
          * 结论就归档;被取代且未出结论不归档,worker 读不到即按超时处理) */
         if (!superseded || final_state != APP_NETCHECK_RUNNING) {
             s_nc.done_valid = true;
+            s_nc.done_probe = probe;
             s_nc.done_gen = gen;
             s_nc.done_outcome =
                 final_state == APP_NETCHECK_OK ? APP_NETCHECK_OUT_OK :
@@ -491,6 +513,9 @@ static void nc_task(void *arg)
         if (next_gen != 0) {
             /* 排队的代次:原地接续,不重新建任务。 */
             s_nc.run_gen = next_gen;
+            s_nc.tcp_fails_last = 0;
+            s_nc.tcp_last_errno = 0;
+            snprintf(s_nc.last_stage, sizeof(s_nc.last_stage), "none");
             s_nc.cancel_req = false;
             s_nc.state = APP_NETCHECK_RUNNING;
             portEXIT_CRITICAL(&s_nc.mux);
@@ -579,6 +604,10 @@ bool app_netcheck_wait(uint32_t link_gen, uint32_t timeout_ms,
     portENTER_CRITICAL(&s_nc.mux);
     st = s_nc.state;
     rg = s_nc.run_gen;
+    if (result_out) {
+        result_out->probe = s_nc.done_valid && s_nc.done_gen == link_gen && rg == link_gen
+                            ? s_nc.done_probe : (app_probe_t){0};
+    }
     portEXIT_CRITICAL(&s_nc.mux);
 
     if (result_out != NULL) {
@@ -625,6 +654,7 @@ bool app_netcheck_read_done(uint32_t gen, app_netcheck_result_t *out)
     portENTER_CRITICAL(&s_nc.mux);
     have = (s_nc.done_valid && s_nc.done_gen == gen);
     if (have && out != NULL) {
+        out->probe = s_nc.done_probe;
         out->outcome = s_nc.done_outcome;
         out->gen = s_nc.done_gen;
         snprintf(out->stage, sizeof(out->stage), "%s", s_nc.done_stage);

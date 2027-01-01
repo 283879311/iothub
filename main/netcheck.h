@@ -11,13 +11,12 @@
 /* ============================================================================
  * DEF-NET-001 联网验证(netcheck)。
  *
- * 回答一个问题:"当前这条 Wi-Fi 链路,能不能算可用?" —— 拿到 IP 只是开始:
- * 必须 TCP 可达 broker(互联网/出口)且当前链路对应的 esp-mqtt 会话已回
- * CONNACK,才算 OK。结果绑定链路代次(见 wifi_runtime_t.link_gen):
- * 断链/重新拿到 IP 都换代,旧代次的结论一律不作数。
+ * 验证配置目标的 TCP 和 MQTT 会话。旧式试连依赖此结论，wifi_only
+ * 跳过验证。正式链路只记录诊断，不据此拆除局域网连接。
+ * 断链/重新取得 IP 都换代，旧代次的结论不能用于新链路。
  *
  * 时序预算(评审 P1-1 + 核验 P3-1 修订):
- *   总预算 25s = DNS ≤3s(独立子预算,异步可取消) + TCP ≤2×2.5s
+ *   总预算 25s = DNS ≤3s(独立子预算,异步可取消) + TCP ≤3×2.5s + 两次 2s 间隔
  *   + MQTT 等待占其余(含 4s 宽限);app_netcheck_wait 调用方超时传 25s;
  *   accepted_ttl=45s 覆盖 15s 连接 + 25s 验证。取消收敛 ≤3s
  *  (最长的有界步是单次 TCP select 2.5s)。
@@ -29,6 +28,7 @@
 
 /* 验证结果(任务书 3.1/3.2):不把 CANCELLED/TIMEOUT/GEN_MISMATCH 折叠成 bool */
 typedef struct {
+    app_probe_t probe;
     app_netcheck_outcome_t outcome;
     uint32_t gen;   /* 产生该结果的任务代次(与等待者比对即 GEN_MISMATCH 判据) */
     char stage[12]; /* 失败/成功阶段,词汇同 net_verify_stage;TIMEOUT/GEN_MISMATCH 恒 "none" */

@@ -51,12 +51,8 @@ static cJSON *app_cmd_net_operation_status(const app_cmd_context_t *ctx, const c
     cJSON_AddStringToObject(obj, "operation_id", id);
     return obj;
 }
-static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
-{
-    (void)op; (void)ctx;
-    for (;;) usleep(10000); /* parent inspects the accepted job; child exits per case */
-    return ESP_FAIL;
-}
+static int scenario;
+static int commit_count;
 #include "paths.inc"
 
 static esp_err_t nvs_get_blob(int h, const char *key, void *dst, size_t *size)
@@ -78,6 +74,13 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *c, const char *m, cons
                                  cJSON **r, app_cmd_result_t *out, const char **e)
 {
     (void)c; (void)p; (void)out; (void)e;
+    if (!strcmp(m,"network.apply")) {
+        assert(c->source == APP_CMD_SOURCE_INTERNAL && app_cmd_net_job_apply_internal());
+        assert(++commit_count == 1);
+        if (scenario == 11) { *e = "storage_failed"; return ESP_FAIL; }
+        *r = cJSON_CreateObject();
+        return ESP_OK;
+    }
     assert(!strcmp(m, "network.profile.list"));
     *r = list_profiles();
     return ESP_OK;
@@ -105,12 +108,14 @@ static cJSON *call(app_cmd_context_t ctx, const char *cmd, const char *json, con
 }
 static void check(int which)
 {
+    scenario = which;
     job_test_port_reset();
     job_test_port_install();
     assert(app_operation_init() == ESP_OK);
     ble = app_cmd_ctx_entry(APP_CMD_SOURCE_BLE);
     const char *request = "{\"ssid\":\" Yard中 \",\"idempotency_key\":\"k\"}";
     call(ble,TRY,request,"guard_rejected");
+    call(ble,"network.tryconnect","{\"ssid\":\"B\",\"password\":\"\",\"wifi_only\":true}","guard_rejected");
     ble.auth_level = APP_CMD_AUTH_LOCAL_TOKEN;
     app_cmd_context_t mqtt = app_cmd_ctx_entry(APP_CMD_SOURCE_MQTT);
     mqtt.auth_level = APP_CMD_AUTH_LOCAL_TOKEN;
@@ -121,6 +126,7 @@ static void check(int which)
     if (which != 1) strcpy(profile.password,"private-test");
     cJSON *list = call(ble,"network.profile.list","{}",NULL);
     assert(cJSON_IsTrue(GET(list,"supports_tryconnect")));
+    assert(cJSON_IsTrue(GET(list,"supports_wifi_only")));
     cJSON *item = cJSON_GetArrayItem(GET(list,"profiles"),0);
     assert(!strcmp(GET(item,"ssid")->valuestring, profile.ssid));
     assert(cJSON_IsBool(GET(item,"password_set")) && !!cJSON_IsTrue(GET(item,"password_set")) == (which != 1));
@@ -147,7 +153,62 @@ static void check(int which)
     if (which == 3) {
         cJSON *remote = call(mqtt,"network.tryconnect",request,NULL);
         call(ble,TRY,request,"busy");
+        call(ble,"network.tryconnect",
+             "{\"ssid\":\"B\",\"idempotency_key\":\"k\",\"password\":\"\",\"wifi_only\":true}",
+             "busy");
         cJSON_Delete(remote);
+        return;
+    }
+    const char *local = "{\"ssid\":\" Yard中 \",\"idempotency_key\":\"k\",\"wifi_only\":true}";
+    call(mqtt,"network.tryconnect",local,"guard_rejected");
+    call(ble,TRY,"{\"ssid\":\"B\",\"wifi_only\":1,\"idempotency_key\":\"k\"}","invalid_argument");
+    call(ble,TRY,"{\"ssid\":\"B\",\"wifi_only\":true,\"password\":\"\",\"idempotency_key\":\"k\"}","invalid_argument");
+    if (which >= 4) {
+        const char *req = which == 5 ?
+            "{\"ssid\":\" Yard中 \",\"password\":\"private-test\",\"wifi_only\":true}" :
+            (which == 9 || which == 10 || which == 12 ? request : local);
+        job_test_set_ble_connected(true);
+        cJSON *a = call(ble,which == 5 ? "network.tryconnect" : TRY,req,NULL);
+        app_operation_t *op = app_operation_find(GET(a,"operation_id")->valuestring);
+        app_operation_status_t st;
+        for (unsigned n=0;;n++) {
+            assert(n<2000 && app_operation_get_status(op,&st));
+            if (st.state != APP_OP_ACCEPTED && st.state != APP_OP_CONNECTING) break;
+            usleep(1000);
+        }
+        assert(commit_count == 0);
+        const char *error = NULL;
+        cJSON *out = NULL;
+        if ((which>=6 && which<=9) || which==12) {
+            assert(st.state == APP_OP_FAILED);
+            assert(st.error == (which == 6 ? APP_OPERATION_ERR_WRONG_PASSWORD :
+                which == 7 ? APP_OPERATION_ERR_TIMEOUT :
+                which == 8 ? APP_OPERATION_ERR_IP_CONFLICT :
+                which == 12 ? APP_OPERATION_ERR_MQTT_UNAVAILABLE :
+                APP_OPERATION_ERR_INTERNET_UNVERIFIED));
+            assert(!app_cmd_net_apply_async(&ble,a,&out,&error) && !commit_count);
+        } else {
+            assert(st.state == APP_OP_GOT_IP);
+            app_cmd_net_job_snap_t snap;
+            app_cmd_net_job_lock();
+            app_cmd_net_job_snapshot_locked(&snap);
+            app_cmd_net_job_unlock();
+            assert(snap.wifi_only == (which!=10));
+            assert(snap.st_wifi_connected && snap.st_ip_acquired);
+            assert(snap.st_internet_verified == (which==10) && snap.st_mqtt_connected == (which==10));
+            assert(!app_cmd_net_apply_async(&mqtt,a,&out,&error) && !commit_count);
+            assert(error && !strcmp(error,"forbidden"));
+            for (int pass=0;pass<2;pass++) {
+                error=NULL;
+                out=NULL;
+                bool ok=app_cmd_net_apply_async(&ble,a,&out,&error);
+                assert(ok == (which!=11) && commit_count==1);
+                if (ok) assert(cJSON_IsTrue(GET(out,"saved")) && cJSON_IsTrue(GET(out,"applied")));
+                else assert(error && !strcmp(error,pass ? "operation_state" : "storage_failed"));
+                cJSON_Delete(out);
+            }
+        }
+        cJSON_Delete(a);
         return;
     }
     const char *method = which == 2 ? "network.tryconnect" : TRY;
@@ -167,7 +228,7 @@ static void check(int which)
     assert(app_operation_get_status(op,&st));
     char ssid[33],pw[65];
     app_cmd_source_t owner;
-    assert(app_cmd_net_job_worker_snapshot(op,st.generation,ssid,sizeof(ssid),pw,sizeof(pw),&owner));
+    assert(app_cmd_net_job_worker_snapshot(op,st.generation,ssid,sizeof(ssid),pw,sizeof(pw),&owner,NULL));
     assert(owner == APP_CMD_SOURCE_BLE && !strcmp(ssid,profile.ssid));
     assert(!strcmp(pw,which == 0 ? "private-test" : ""));
     job_test_set_ble_connected(false);
@@ -184,12 +245,13 @@ static void check(int which)
 }
 int main(void)
 {
-    for (int i=0; i<4; ++i) {
+    for (int i=0; i<13; ++i) {
         pid_t pid = fork();
         assert(pid >= 0);
         if (!pid) { check(i); _exit(0); }
         int status;
         assert(waitpid(pid,&status,0)==pid && WIFEXITED(status) && WEXITSTATUS(status)==0);
     }
+    puts("PASS WIFI-02 BLE saved and typed trials, legacy strict gate, timeout, conflict, rejected session, one commit");
     puts("PASS profile tryconnect BLE, exact match, NVS, job, dedup, pin, open, disconnect and legacy");
 }

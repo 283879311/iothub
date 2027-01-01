@@ -790,8 +790,19 @@ esp_err_t app_config_load_wifi_profiles(app_wifi_profile_t *profiles, size_t max
         app_wifi_profiles_unlock();
         return ESP_FAIL;
     }
-    app_config_load_wifi_profiles_blob(nvs_handle, &s_read_profiles);
+    /* A failed read is not an empty list. Only a missing key means that
+     * the monitor can park indefinitely until provisioning. */
+    size_t bytes = sizeof(s_read_profiles);
+    esp_err_t err = nvs_get_blob(nvs_handle, APP_WIFI_PROFILES_KEY, &s_read_profiles, &bytes);
     nvs_close(nvs_handle);
+    if (err == ESP_ERR_NVS_NOT_FOUND) {
+        app_config_init_wifi_profiles(&s_read_profiles);
+    } else if (err != ESP_OK || bytes != sizeof(s_read_profiles) ||
+               !app_config_wifi_profiles_blob_valid(&s_read_profiles)) {
+        app_wifi_profiles_unlock();
+        return ESP_FAIL;
+    }
+    app_config_normalize_wifi_profiles(&s_read_profiles);
 
     copy_count = s_read_profiles.count < max_profiles ? s_read_profiles.count : max_profiles;
     for (index = 0; index < copy_count; index++) {

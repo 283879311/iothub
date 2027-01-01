@@ -16,7 +16,7 @@ app_netcheck_verdict_t app_netcheck_judge(const app_netcheck_facts_t *facts)
         return APP_NETCHECK_VERDICT_CONTINUE;
     }
     if (!facts->dns_ok) {
-        /* 解析失败/超时:出不了局域网,归 internet */
+        /* 目标解析失败，保留旧错误分类，不推断整个网络不可用 */
         return APP_NETCHECK_VERDICT_FAIL_INTERNET;
     }
     if (!facts->tcp_done) {
@@ -97,4 +97,25 @@ app_netcheck_outcome_t app_netcheck_classify(app_netcheck_state_t state,
     default:
         return APP_NETCHECK_OUT_TIMEOUT;
     }
+}
+
+const char *app_probe_name(unsigned state)
+{
+    switch (state) {
+    case NC_OK: return "ok";
+    case NC_FAILED: return "failed";
+    case NC_TIMEOUT: return "timeout";
+    case NC_REJECTED: return "rejected";
+    default: return "not_checked";
+    }
+}
+
+bool app_net_can_fallback(unsigned profiles, bool pinned, bool has_primary)
+{
+    return !pinned && profiles > (has_primary ? 1U : 0U);
+}
+
+bool app_net_can_commit(bool wifi_only, bool ble, bool associated, bool ip, bool verified)
+{
+    return associated && ip && (wifi_only ? ble : verified);
 }

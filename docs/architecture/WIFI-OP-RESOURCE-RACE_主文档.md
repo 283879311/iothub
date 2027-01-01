@@ -72,6 +72,12 @@ owner 状态：
 
 验证入口是 `tests/netcheck`：lifecycle、`dns_race` generation 和 TSan poll-race 都已纳入 `run`；`old` 反例目标不计作回归通过。当前证据是 Host/TSan 级别，不代表新增设备网络验收。
 
+### 3.3 WIFI-02 链路与服务
+
+正式 STA 获得 IP 即清除自动连接尝试位图和退避。服务探测按链路代次归档，失败只影响诊断和旧模式试连判定。MQTT 的重启退避独立执行。断开前保留最近一次链路及探测结果。显式 BLE 仅验证 Wi-Fi 仍走 TRYX、同一 operation 和 APPLY 事务，提交依据只来自本任务的候选快照。
+
+BLE 在线且 DHCP 存在备选时，自动恢复仍由 AUTO 调度。关联后超过 15 秒未取到 IP 会尝试取得 AUTO，再核对同一关联时间，才允许断开并尝试其他网络。静态绑定不扫描备用。空列表在读取成功后才暂停，配置或列表更新时失效。详见 [WIFI-02](../protocol/WIFI-02.md)。
+
 ## 4. 当前实现与风险结论
 
 - B1–B5/C1–C3 的核心 fencing 规则已进入实现：释放即交接、CLEANUP_FAILED 粘性保护、AUTO 不得抢占 cleanup、worker 使用捕获的 caller/op_id/generation。

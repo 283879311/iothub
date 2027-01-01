@@ -63,13 +63,17 @@
       "data": {
         "sta_connected": "bool", "sta_has_ip": "bool", "sta_ip": "string", "ip_conflict": "string(unknown|clear|conflict)", "last_disconnect": "string",
         "connected_ssid": "string", "connected_profile": "number", "internet_verified": "bool",
+        "link_generation": "uint32",
+        "probe": { "dns": "not_checked|ok|failed|timeout", "tcp": "not_checked|ok|failed|timeout", "tcp_attempts": "0..3", "tcp_timeouts": "0..3", "tcp_errno": "integer", "mqtt": "not_checked|ok|timeout|rejected" },
+        "last_link": "null or {generation:uint32,uptime_ms:uint32,reason:uint8,disconnect_trigger:string,probe:network.status.probe}",
+        "retry": { "mode": "pending|paused|waiting_config|startup|primary_only|auto|connecting|waiting_ip|online", "scheduled": "bool", "next_retry_ms": "integer|null", "fallback_allowed": "bool" },
         "net_verify_stage": "string(none|internet|mqtt|skipped)", "nc_tcp_fails_last": "number",
         "nc_tcp_last_errno": "number", "rssi": "number", "channel": "number", "bssid": "string",
         "rssi_valid": "bool", "mode": "string", "mqtt_connected": "bool", "sta_ssid": "string",
         "bluetooth": { "advertising": "bool", "adv_retry_count": "number", "rx_age_ms": "number", "conn": "number" }
       },
       "client_timeout_ms": 10000,
-      "notes": "sta_has_ip≠已联网；判联网看 internet_verified。僵尸链路判据：conn=1 且 rx_age_ms>90000（adv_retry_count 恒 0 不代表看门狗正常）。ip_conflict 三态：unknown=未检查/检查失败/无法判定（含 DHCP 模式）；clear/conflict 仅在静态 IP 探测完成后出现。"
+      "notes": "sta_has_ip 只代表 IP，internet_verified 是旧目标验证结论，非公网可用证明。当前 MQTT 会话看 mqtt_connected，probe 是本代次探测快照。僵尸链路判据：conn=1 且 rx_age_ms>90000（adv_retry_count 恒 0 不代表看门狗正常）。ip_conflict 三态：unknown=未检查/检查失败/无法判定（含 DHCP 模式）；clear/conflict 仅在静态 IP 探测完成后出现。"
     },
     "network.scan": {
       "args": { "$ref": "见固件 cmd.c" },
@@ -79,11 +83,11 @@
       "notes": "固件 3s 节流回 busy（等 1s 重试）；BLE 开启下扫描 5-8s 属正常"
     },
     "network.tryconnect": {
-      "args": { "ssid": "string", "password": "string", "idempotency_key": "string, 建议" },
+      "args": { "ssid": "string", "password": "string", "idempotency_key": "string, 建议", "wifi_only": "optional boolean, true 仅已登录 BLE，显式提供 password，开放网络传空字符串" },
       "data": { "operation_id": "string", "state": "accepted" },
-      "possible_errors": ["busy", "wifi_config_offline", "invalid_argument", "static_ip_pinned", "wifi_scan_failed"],
+      "possible_errors": ["busy", "wifi_config_offline", "invalid_argument", "static_ip_pinned", "wifi_scan_failed", "guard_rejected", "params_required"],
       "client_timeout_ms": 20000,
-      "notes": "受理回包必须在操作完成前出站；got_ip 语义见 states.json"
+      "notes": "仅 supports_wifi_only 严格等于 true 时才可启用 wifi_only。缺省和 false 沿用原验证。受理不等于成功，got_ip 语义见 states.json"
     },
     "operation.get": {
       "args": { "operation_id": "string, required" },
@@ -196,19 +200,19 @@
       "args": {},
       "sources": ["BLE"],
       "auth": "local_token",
-      "data": { "supports_tryconnect": "boolean", "profiles": [{ "ssid": "string", "password_set": "boolean" }] },
+      "data": { "supports_tryconnect": "boolean", "supports_wifi_only": "boolean", "profiles": [{ "ssid": "string", "password_set": "boolean" }] },
       "client_timeout_ms": 15000,
-      "notes": "能力位为布尔 true 才可用板内凭据试连。列表读取接口失败时为 false。缺失或其他值走原 network.tryconnect。列表不含密码。"
+      "notes": "supports_tryconnect 为布尔 true 才可用板内凭据。列表读取失败时此位为 false。supports_wifi_only 独立指示 BLE 显式仅验证 Wi-Fi 的能力，未声明时省略该参数。列表不含密码。"
     },
     "network.profile.tryconnect": {
       "sources": ["BLE"],
       "auth": "local_token",
-      "args": { "ssid": "string, required, 1–32 UTF-8 bytes", "idempotency_key": "string, required, 1–64 UTF-8 bytes" },
+      "args": { "ssid": "string, required, 1–32 UTF-8 bytes", "idempotency_key": "string, required, 1–64 UTF-8 bytes", "wifi_only": "optional boolean, default false" },
       "additional_args": false,
       "data": { "operation_id": "string", "state": "accepted" },
       "possible_errors": ["unauthorized", "forbidden", "rate_limited", "invalid_argument", "not_found", "busy", "no_slot", "static_ip_pinned", "storage_failed", "internal_error"],
       "client_timeout_ms": 20000,
-      "notes": "完整 SSID 区分大小写及首尾空格。只读板内记录，不接受 password 或其他字段。匹配到空口令允许开放网络，缺失返回 not_found。与普通试连共用 BLE 幂等键空间，相同键在记录保留期内回读同一任务的当前状态，新意图使用新键。受理不保存。operation.get、network.cancel、network.apply 和原试连一致，got_ip 沿用 states.json 的联网验证条件。wrong_password、ap_not_found 等异步原因从 operation.get 读取，不自动降级重试。"
+      "notes": "仅 supports_wifi_only 严格等于 true 时才可显式启用 wifi_only。完整 SSID 区分大小写及首尾空格。只读板内记录，不接受 password 或其他字段。匹配到空口令允许开放网络，缺失返回 not_found。与普通试连共用 BLE 幂等键空间，相同键在记录保留期内回读同一任务的当前状态，新意图使用新键。受理不保存。operation.get、network.cancel、network.apply 和原试连一致，got_ip 依据 states.json 中受理时选择的验证模式判定。wrong_password、ap_not_found 等异步原因从 operation.get 读取，不自动降级重试。"
     },
     "network.profile.delete": { "args": { "ssid": "string, required" }, "possible_errors": ["last_profile", "not_found"], "client_timeout_ms": 15000 },
     "io.get": {

@@ -75,6 +75,9 @@ typedef struct {
     bool ip;
     bool nv;
     bool mc;
+    bool wifi_only;
+    uint32_t gen;
+    app_probe_t probe;
 } app_cmd_stage_snap_t;
 
 #define APP_CMD_STAGE_SNAP_SLOTS APP_OPERATION_MAX_SLOTS
@@ -82,82 +85,46 @@ static app_cmd_stage_snap_t s_stage_snaps[APP_CMD_STAGE_SNAP_SLOTS];
 static unsigned s_stage_snap_next = 0;
 static portMUX_TYPE s_stage_snap_mux = portMUX_INITIALIZER_UNLOCKED;
 
-static void app_cmd_net_stage_snap_put(const char *op_id, bool w, bool ip, bool nv, bool mc)
+static void app_cmd_net_stage_snap_put(const char *id, bool w, bool ip, bool nv, bool mc,
+                                       bool wifi_only, uint32_t gen, app_probe_t probe)
 {
-    size_t n;
-    unsigned i;
-
-    if (op_id == NULL || op_id[0] == '\0') {
-        return;
-    }
-    n = strlen(op_id);
-    if (n >= sizeof(s_stage_snaps[0].operation_id)) {
-        n = sizeof(s_stage_snaps[0].operation_id) - 1U;
-    }
+    app_cmd_stage_snap_t snap = {
+        .valid = true, .w = w, .ip = ip, .nv = nv, .mc = mc,
+        .wifi_only = wifi_only, .gen = gen, .probe = probe,
+    };
+    app_copy_string(snap.operation_id, sizeof(snap.operation_id), id);
     portENTER_CRITICAL(&s_stage_snap_mux);
-    for (i = 0; i < APP_CMD_STAGE_SNAP_SLOTS; i++) {
-        if (s_stage_snaps[i].valid &&
-            strncmp(s_stage_snaps[i].operation_id, op_id, n) == 0 &&
-            s_stage_snaps[i].operation_id[n] == '\0') {
-            s_stage_snaps[i].w = w;
-            s_stage_snaps[i].ip = ip;
-            s_stage_snaps[i].nv = nv;
-            s_stage_snaps[i].mc = mc;
-            portEXIT_CRITICAL(&s_stage_snap_mux);
-            return;
-        }
-    }
-    {
-        app_cmd_stage_snap_t *slot = &s_stage_snaps[s_stage_snap_next];
-        s_stage_snap_next = (s_stage_snap_next + 1U) % APP_CMD_STAGE_SNAP_SLOTS;
-        memcpy(slot->operation_id, op_id, n);
-        slot->operation_id[n] = '\0';
-        slot->w = w;
-        slot->ip = ip;
-        slot->nv = nv;
-        slot->mc = mc;
-        slot->valid = true;
-    }
+    s_stage_snaps[s_stage_snap_next] = snap;
+    s_stage_snap_next = (s_stage_snap_next + 1U) % APP_CMD_STAGE_SNAP_SLOTS;
     portEXIT_CRITICAL(&s_stage_snap_mux);
 }
 
-static bool app_cmd_net_stage_snap_get(const char *op_id, bool *w, bool *ip, bool *nv, bool *mc)
+static app_cmd_stage_snap_t app_cmd_net_stage_snap_get(const char *id)
 {
-    size_t n;
-    unsigned i;
-    bool hit = false;
-
-    if (op_id == NULL || op_id[0] == '\0') {
-        return false;
-    }
-    n = strlen(op_id);
-    if (n >= sizeof(s_stage_snaps[0].operation_id)) {
-        n = sizeof(s_stage_snaps[0].operation_id) - 1U;
-    }
+    app_cmd_stage_snap_t result = {0};
     portENTER_CRITICAL(&s_stage_snap_mux);
-    for (i = 0; i < APP_CMD_STAGE_SNAP_SLOTS; i++) {
-        if (s_stage_snaps[i].valid &&
-            strncmp(s_stage_snaps[i].operation_id, op_id, n) == 0 &&
-            s_stage_snaps[i].operation_id[n] == '\0') {
-            if (w != NULL) {
-                *w = s_stage_snaps[i].w;
-            }
-            if (ip != NULL) {
-                *ip = s_stage_snaps[i].ip;
-            }
-            if (nv != NULL) {
-                *nv = s_stage_snaps[i].nv;
-            }
-            if (mc != NULL) {
-                *mc = s_stage_snaps[i].mc;
-            }
-            hit = true;
+    for (unsigned i = 0; i < APP_CMD_STAGE_SNAP_SLOTS; i++) {
+        if (s_stage_snaps[i].valid && !strcmp(s_stage_snaps[i].operation_id, id)) {
+            result = s_stage_snaps[i];
             break;
         }
     }
     portEXIT_CRITICAL(&s_stage_snap_mux);
-    return hit;
+    return result;
 }
+
+static void app_cmd_add_probe(cJSON *parent, const app_probe_t *p)
+{
+    cJSON *obj = cJSON_AddObjectToObject(parent, "probe");
+    if (!obj) return;
+    cJSON_AddStringToObject(obj, "dns", app_probe_name(p->dns));
+    cJSON_AddStringToObject(obj, "tcp", app_probe_name(p->tcp));
+    cJSON_AddNumberToObject(obj, "tcp_attempts", p->attempts);
+    cJSON_AddNumberToObject(obj, "tcp_timeouts", p->timeouts);
+    cJSON_AddNumberToObject(obj, "tcp_errno", p->tcp_errno);
+    cJSON_AddStringToObject(obj, "mqtt", app_probe_name(p->mqtt));
+}
+
 #ifdef APP_WIFI_FAULT_INJECT
 /* E1 测试旋钮(仅故障注入构建):一次性覆盖下一次 operation 的 ACCEPTED TTL。
  * 护栏:clamp [500,60000];只影响 accepted_ttl,绝不触碰 GOT_IP_TTL。 */
@@ -344,6 +311,7 @@ static app_operation_error_t app_cmd_net_wifi_error(app_wifi_try_result_t result
     case APP_WIFI_TRY_AP_NOT_FOUND:   return APP_OPERATION_ERR_AP_NOT_FOUND;
     case APP_WIFI_TRY_SCAN_FAILED:    return APP_OPERATION_ERR_SCAN_FAILED;
     case APP_WIFI_TRY_TIMEOUT:        return APP_OPERATION_ERR_TIMEOUT;
+    case APP_WIFI_TRY_IP_CONFLICT:    return APP_OPERATION_ERR_IP_CONFLICT;
     case APP_WIFI_TRY_CANCELLED:      return APP_OPERATION_ERR_CANCELLED;
     /* M1 R9:离线门控拒绝,独立错误,不得混入 connect_failed */
     case APP_WIFI_TRY_CONFIG_OFFLINE: return APP_OPERATION_ERR_WIFI_CONFIG_OFFLINE;
@@ -359,6 +327,8 @@ static app_operation_error_t app_cmd_net_wifi_error(app_wifi_try_result_t result
 static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
 {
     app_wifi_try_result_t result;
+    bool wifi_only = false;
+    app_wifi_trial_info_t link = {0};
     app_operation_status_t st0;
     app_operation_status_t st1;
     uint32_t generation;
@@ -379,7 +349,7 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
     generation = st0.generation;   /* R5:跨阻塞调用校验槽位未被复用 */
     /* CMD-03 H1:通过模块快照获取 worker 运行数据,不再解引用内部 job。 */
     if (!app_cmd_net_job_worker_snapshot(op, generation, ssid, sizeof(ssid),
-                                         password, sizeof(password), &owner)) {
+                                         password, sizeof(password), &owner, &wifi_only)) {
         app_cmd_secure_wipe(password, sizeof(password));
         return ESP_ERR_INVALID_ARG;
     }
@@ -392,7 +362,7 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
         app_mqtt_resp_delivery_begin();
         app_mqtt_wait_resp_delivery();
     }
-    result = app_wifi_try_connect_ip(ssid, password, 15000);
+    result = app_wifi_try_candidate(ssid, password, 15000, wifi_only, &link);
 
     /* R5:operation 框架已用 running 标志禁止槽位在 run_fn 返回前复用;
      * 这里再按 generation+state 复核,陈旧/已终态的 run 直接返回,绝不
@@ -429,15 +399,15 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
             return app_operation_set_state(op, APP_OP_CANCELLED,
                                            APP_OPERATION_ERR_CANCELLED);
         }
-        /* DEF-NET-001:GOT_IP 语义升级为"IP + 联网 + MQTT 就绪"。
+        /* 默认 GOT_IP 需要服务验证。显式 BLE wifi_only 只核对候选链路。
          * 选 B(2026-11-07 裁决):判决在试用路径的推迟窗口内出炉并按代次
          * 归档(wifi 层已等判决/到期才拆链);worker 只读自己代次的不可变
          * 快照,不读 live 状态、不再等待。无快照 = 等待上限到期 →
          * verify_timeout(裁决条件 2)。验证不过不交付 GOT_IP,不落盘。 */
         {
-            app_netcheck_result_t dres;
-            uint32_t link_gen = app_wifi_trial_verify_gen();
-            bool have = app_netcheck_read_done(link_gen, &dres);
+            app_netcheck_result_t dres = {0};
+            uint32_t link_gen = link.gen;
+            bool have = !wifi_only && link_gen && app_netcheck_read_done(link_gen, &dres);
             bool verified = have && dres.outcome == APP_NETCHECK_OUT_OK;
 
             if (!app_cmd_net_job_set_netcheck_gen(op, generation, link_gen)) {
@@ -445,16 +415,10 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
                          op_id);
                 return ESP_OK;
             }
-            if (verified) {
-                /* P6:交付快照 —— 全部取 worker 在手真值,零竞速。
-                 * 2026-11-08 实锤(用户 BLE 源 apply 被拒):旧实现读活运行态,
-                 * 而本流程的拆链(finish 内 esp_wifi_disconnect)会并发触发
-                 * STA_DISCONNECTED(gen++/net_verified=false/sta_connected=false),
-                 * 拆链后读活标志 = 自伤竞速:MQTT 源轻载 3/3 赢,BLE 连接态
-                 * (NimBLE 洪泛、事件延迟 60ms)即输 → gate 误拒 → op 滞留
-                 * got_ip 至 300s TTL。TRY_OK(require_ip) 本身即 wifi+ip 的
-                 * 交付语义;判决真值(verified)与阶段串(dres.stage)来自
-                 * read_done 不可变快照,全部确定性可得。 */
+            /* Candidate teardown already ran. Only this operation's verified
+             * snapshot may authorize a commit, never the restored live AP. */
+            if (app_net_can_commit(wifi_only, owner == APP_CMD_SOURCE_BLE,
+                                   link.associated, link.has_ip, verified)) {
                 bool st_owned = app_cmd_net_job_set_stages(
                     op, generation, true, true, verified,
                     strcmp(dres.stage, "mqtt") == 0);
@@ -467,7 +431,7 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
                 /* 契约 v1.1:终态快照缓存(job 清理后 operation.get 仍返回本 op
                  * 的阶段真值,不再回落活运行态)。 */
                 app_cmd_net_stage_snap_put(app_operation_id(op), true, true, verified,
-                                           strcmp(dres.stage, "mqtt") == 0);
+                                           dres.probe.mqtt == NC_OK, wifi_only, link_gen, dres.probe);
             } else {
                 ESP_LOGW(TAG, "async tryconnect op=%s netcheck have=%d outcome=%d gen=%u stage=%s -> rollback",
                          op_id, (int)have, (int)dres.outcome,
@@ -483,7 +447,8 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
                 }
                 /* 契约 v1.1:失败终态也保留"已完成阶段"真值(候选拿到过 IP
                  * 才有 netcheck 判决;wifi/ip 已达成,联网/MQTT 未达成)。 */
-                app_cmd_net_stage_snap_put(app_operation_id(op), true, true, false, false);
+                app_cmd_net_stage_snap_put(app_operation_id(op), true, true, false, false,
+                                           wifi_only, link_gen, dres.probe);
                 /* 判别点 B(state != COMMITTING → restore_persistent):清 trial/job
                  * + schedule_restart 回持久配置,再给 op 终态。 */
                 (void)app_cmd_net_cleanup_run(op, NULL);
@@ -501,9 +466,8 @@ static esp_err_t app_cmd_net_async_run(app_operation_t *op, void *ctx)
 
     app_cmd_secure_wipe(password, sizeof(password));
     (void)app_cmd_net_job_clear_if_owned(op, generation);
-    /* 契约 v1.1:连接阶段失败/取消 = 本 op 未达成任何阶段,写入全 false 快照,
-     * 避免 operation.get 回落活运行态(那是"别的链路"的状态)。 */
-    app_cmd_net_stage_snap_put(app_operation_id(op), false, false, false, false);
+    app_cmd_net_stage_snap_put(app_operation_id(op), link.associated, link.has_ip,
+                               false, false, wifi_only, link.gen, (app_probe_t){0});
     app_wifi_clear_active_operation(app_operation_id(op));
     if (result == APP_WIFI_TRY_CANCELLED) {
         return app_operation_set_state(op, APP_OP_CANCELLED,
@@ -543,14 +507,30 @@ static bool app_cmd_net_tryconnect_async(const cJSON *params,
         *err_out = "params_required";
         return false;
     }
+    const cJSON *mode = cJSON_GetObjectItemCaseSensitive(params, "wifi_only");
+    bool wifi_only = cJSON_IsTrue(mode);
+    if (mode && !cJSON_IsBool(mode)) {
+        *err_out = "invalid_argument";
+        return false;
+    }
+    if (wifi_only && (source != APP_CMD_SOURCE_BLE || ctx->auth_level != APP_CMD_AUTH_LOCAL_TOKEN)) {
+        *err_out = "guard_rejected";
+        return false;
+    }
+    if (wifi_only && !from_profile &&
+        (!cJSON_IsString(pass_item) || strlen(pass_item->valuestring) >= APP_CMD_NET_TRIAL_PASSWORD_LEN ||
+         strlen(ssid_item->valuestring) >= APP_CMD_NET_TRIAL_SSID_LEN)) {
+        *err_out = "invalid_argument";
+        return false;
+    }
     if (from_profile) {
-        /* Only these two fields, once each. Reject even an empty/null password
+        /* Accept optional wifi_only. Reject even an empty/null password
          * before consulting the idempotency cache. Never truncate an SSID/key. */
         if (key_item == NULL) {
             *err_out = "params_required";
             return false;
         }
-        if (cJSON_GetArraySize(params) != 2 || idem_key == NULL || !idem_key[0] ||
+        if (cJSON_GetArraySize(params) != 2 + (mode != NULL) || idem_key == NULL || !idem_key[0] ||
             strlen(idem_key) >= APP_OPERATION_IDEM_KEY_LEN ||
             strlen(ssid_item->valuestring) >= APP_CMD_NET_TRIAL_SSID_LEN) {
             *err_out = "invalid_argument";
@@ -595,9 +575,9 @@ static bool app_cmd_net_tryconnect_async(const cJSON *params,
                     *err_out = "not_found";
                     return false;
                 }
-                /* A simultaneous MQTT trial may use the same client key.
-                 * The saved-profile command may only reuse a BLE operation. */
-                if (from_profile && status.owner != APP_OPERATION_OWNER_BLE) {
+                /* Match the owner-scoped lookup even when a concurrent
+                 * request entered the active slot after the first lookup. */
+                if (status.owner != app_cmd_operation_owner(source)) {
                     *err_out = "busy";
                     return false;
                 }
@@ -666,7 +646,7 @@ static bool app_cmd_net_tryconnect_async(const cJSON *params,
             ssid_item->valuestring,
             (cJSON_IsString(pass_item) && pass_item->valuestring != NULL)
                 ? pass_item->valuestring : "",
-            from_profile, idem_key, accepted_ttl, 300000, app_cmd_net_async_run, &op);
+            from_profile, wifi_only, idem_key, accepted_ttl, 300000, app_cmd_net_async_run, &op);
 
         if (begin != APP_CMD_NET_JOB_BEGIN_OK) {
 #ifdef APP_C15_BUSY_DIAG
@@ -738,6 +718,7 @@ typedef struct {
     app_operation_owner_t owner;
     int64_t terminal_ms;
     bool have_job_snapshot;
+    bool wifi_only;
     bool st_wifi_connected;
     bool st_ip_acquired;
     bool st_internet_verified;
@@ -786,6 +767,7 @@ static void app_cmd_net_op_status_capture(const char *operation_id,
     snap->have_job_snapshot = (job_snap.active &&
                                strcmp(job_snap.operation_id, operation_id) == 0);
     if (snap->have_job_snapshot) {
+        snap->wifi_only = job_snap.wifi_only;
         snap->st_wifi_connected = job_snap.st_wifi_connected;
         snap->st_ip_acquired = job_snap.st_ip_acquired;
         snap->st_internet_verified = job_snap.st_internet_verified;
@@ -879,14 +861,25 @@ static cJSON *app_cmd_net_operation_status(const app_cmd_context_t *ctx,
         bool mqtt_connected;
         const char *source;
 
+        app_cmd_stage_snap_t history = app_cmd_net_stage_snap_get(operation_id);
+        if (history.valid) {
+            cJSON_AddNumberToObject(resp, "link_generation", history.gen);
+            app_cmd_add_probe(resp, &history.probe);
+        }
+        if (snap.have_job_snapshot || history.valid) {
+            cJSON_AddBoolToObject(resp, "wifi_only", snap.have_job_snapshot ? snap.wifi_only : history.wifi_only);
+        }
         if (snap.have_job_snapshot) {
             wifi_connected = snap.st_wifi_connected;
             ip_acquired = snap.st_ip_acquired;
             net_verified = snap.st_internet_verified;
             mqtt_connected = snap.st_mqtt_connected;
             source = "snapshot";
-        } else if (app_cmd_net_stage_snap_get(operation_id, &wifi_connected, &ip_acquired,
-                                              &net_verified, &mqtt_connected)) {
+        } else if (history.valid) {
+            wifi_connected = history.w;
+            ip_acquired = history.ip;
+            net_verified = history.nv;
+            mqtt_connected = history.mc;
             source = "snapshot";
         } else {
             app_wifi_runtime_lock();
@@ -929,8 +922,13 @@ static bool app_cmd_net_apply_async(const app_cmd_context_t *ctx,
         return false;
     }
     op = app_operation_find(op_item->valuestring);
-    if (op == NULL || !app_operation_get_status(op, &status)) {
+    if (op == NULL || !app_operation_get_status(op, &status) ||
+        strcmp(op_item->valuestring, status.id) != 0) {
         *err_out = "not_found";
+        return false;
+    }
+    if (app_cmd_policy_check_apply_owner(ctx, status.owner) != APP_CMD_POLICY_ALLOW) {
+        *err_out = "forbidden";
         return false;
     }
     if (status.state == APP_OP_SUCCESS) {
@@ -950,10 +948,6 @@ static bool app_cmd_net_apply_async(const app_cmd_context_t *ctx,
         *err_out = "operation_state";
         return false;
     }
-    if (app_cmd_policy_check_apply_owner(ctx, status.owner) != APP_CMD_POLICY_ALLOW) {
-        *err_out = "forbidden";
-        return false;
-    }
     /* DEF-NET-001 兜底 v3(2026-11-07 t6 三跑定稿):提交的是"试用已验证的
      * 候选凭据",验证判决在 GOT_IP 交付时已按 operation 快照进 job(P6)。
      * 本门只读 per-op 快照——无共享态、无竞态。v1(单点查当前链路)与
@@ -964,15 +958,14 @@ static bool app_cmd_net_apply_async(const app_cmd_context_t *ctx,
     /* CMD-02：持 J 复制 bool 后解锁判断。本处只是兜底门，非原子判定——
      * 真正的安全边界是后面的 set_state(COMMITTING) 与 expiring 闸。 */
     {
-        bool internet_verified;
         app_cmd_net_job_snap_t job_snap;
-
         app_cmd_net_job_lock();
         app_cmd_net_job_snapshot_locked(&job_snap);
-        internet_verified = job_snap.st_internet_verified;
         app_cmd_net_job_unlock();
-        if (!internet_verified) {
-            /* 理论不可达:GOT_IP 交付门槛保证 verified 才置位 */
+        if (!job_snap.active || strcmp(job_snap.operation_id, status.id) ||
+            !app_net_can_commit(job_snap.wifi_only, ctx->source == APP_CMD_SOURCE_BLE,
+                                job_snap.st_wifi_connected, job_snap.st_ip_acquired,
+                                job_snap.st_internet_verified)) {
             ESP_LOGW(TAG, "apply rejected: trial verification missing op=%s", status.id);
             *err_out = "verify_timeout";
             return false;
@@ -1149,7 +1142,10 @@ typedef struct {
     char sta_ip[16];               /* runtime.h:95 */
     char last_disconnect[32];      /* runtime.h:98 */
     char connected_ssid[33];       /* runtime.h:102 */
-    int connected_profile;         /* runtime.h:103 */
+    int connected_profile;
+    uint32_t link_gen;
+    app_wifi_retry_t retry;
+    app_last_link_t last_link;
     bool internet_verified;        /* = s_wifi.net_verified */
     char net_verify_stage[12];     /* runtime.h:119 */
     app_net_cfg_state_t cfg_state; /* enum 4B（收编项，skew 变化见设计 §4） */
@@ -1202,7 +1198,11 @@ static cJSON *app_cmd_build_network_status(void)
                     s_wifi.last_disconnect);
     app_copy_string(snap.connected_ssid, sizeof(snap.connected_ssid),
                     s_wifi.connected_ssid);
-    snap.connected_profile = s_wifi.connected_profile;
+    snap.link_gen = s_wifi.link_gen;
+    snap.retry = s_wifi.retry;
+    snap.last_link = s_wifi.last_link;
+    snap.connected_profile = snap.sta_connected ? s_wifi.connected_profile : -1;
+    if (!snap.sta_connected) snap.connected_ssid[0] = 0;
     snap.internet_verified = s_wifi.net_verified;
     app_copy_string(snap.net_verify_stage, sizeof(snap.net_verify_stage),
                     s_wifi.net_verify_stage);
@@ -1236,7 +1236,7 @@ static cJSON *app_cmd_build_network_status(void)
     app_config_unlock();
 
     app_mqtt_lock();
-    snap.mqtt_connected = s_mqtt.connected;
+    snap.mqtt_connected = snap.sta_has_ip && s_mqtt.connected && s_mqtt.connected_gen == snap.link_gen;
     app_copy_string(snap.mqtt_last_error, sizeof(snap.mqtt_last_error),
                     s_mqtt.last_error);
     app_mqtt_unlock();
@@ -1256,6 +1256,36 @@ static cJSON *app_cmd_build_network_status(void)
     /* DEF-NET-001 加法字段：联网验证结果（stage 词汇表 none|internet|mqtt|skipped） */
     cJSON_AddBoolToObject(root, "internet_verified", snap.internet_verified);
     cJSON_AddStringToObject(root, "net_verify_stage", snap.net_verify_stage);
+    cJSON_AddNumberToObject(root, "link_generation", snap.link_gen);
+    app_netcheck_result_t current = {0};
+    if (snap.sta_has_ip) (void)app_netcheck_read_done(snap.link_gen, &current);
+    app_cmd_add_probe(root, &current.probe);
+    cJSON *retry = cJSON_AddObjectToObject(root, "retry");
+    if (retry) {
+        int64_t remaining = snap.retry.due_ms - esp_timer_get_time() / 1000;
+        bool scheduled = snap.retry.due_ms > 0 && !snap.sta_connected && !snap.sta_has_ip;
+        const char *mode = snap.retry.mode ? snap.retry.mode : "pending";
+        if (snap.sta_has_ip) mode = "online";
+        else if (snap.sta_connected) mode = "waiting_ip";
+        else if (!strcmp(mode, "online") || !strcmp(mode, "waiting_ip")) mode = "pending";
+        cJSON_AddStringToObject(retry, "mode", mode);
+        cJSON_AddBoolToObject(retry, "scheduled", scheduled);
+        cJSON_AddBoolToObject(retry, "fallback_allowed", snap.retry.fallback_allowed);
+        if (scheduled) cJSON_AddNumberToObject(retry, "next_retry_ms", remaining > 0 ? remaining : 0);
+        else cJSON_AddNullToObject(retry, "next_retry_ms");
+    }
+    if (snap.last_link.trigger) {
+        cJSON *last = cJSON_AddObjectToObject(root, "last_link");
+        if (last) {
+            cJSON_AddNumberToObject(last, "generation", snap.last_link.generation);
+            cJSON_AddNumberToObject(last, "uptime_ms", snap.last_link.uptime_ms);
+            cJSON_AddNumberToObject(last, "reason", snap.last_link.reason);
+            cJSON_AddStringToObject(last, "disconnect_trigger", snap.last_link.trigger);
+            app_cmd_add_probe(last, &snap.last_link.probe);
+        }
+    } else {
+        cJSON_AddNullToObject(root, "last_link");
+    }
     /* F-1:最近一次 netcheck 的 TCP 探测失败计数与 errno(双向证据)。 */
     cJSON_AddNumberToObject(root, "nc_tcp_fails_last", (double)nc_tcp_fails_last);
     cJSON_AddNumberToObject(root, "nc_tcp_last_errno", (double)nc_tcp_last_errno);
@@ -2740,8 +2770,8 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                         trial_ssid, sizeof(trial_ssid),
                         trial_password, sizeof(trial_password), &saved_open);
                     app_cmd_net_job_unlock();
-                    /* Empty normally means keep. Only a verified saved open
-                     * profile may clear the old password on an SSID change. */
+                    /* Only verified open profiles or explicit Wi-Fi-only open
+                     * trials clear the previous password. */
                     if (ready && cJSON_AddStringToObject(patch, "sta_ssid", trial_ssid) &&
                         (saved_open ? cJSON_AddBoolToObject(patch, "sta_password_clear", true)
                                     : cJSON_AddStringToObject(patch, "sta_password", trial_password)) &&
@@ -2861,6 +2891,7 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                 err = "out_of_memory";
             } else {
                 cJSON_AddBoolToObject(resp, "supports_tryconnect", loaded);
+                cJSON_AddBoolToObject(resp, "supports_wifi_only", true);
                 arr = cJSON_AddArrayToObject(resp, "profiles");
                 if (arr != NULL) {
                     size_t i;
@@ -2971,7 +3002,7 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
         } else if (strcmp(m, "network.reconnect") == 0) {
             if (source == APP_CMD_SOURCE_MQTT) {
                 err = "guard_rejected";
-            } else if (!app_wifi_schedule_restart()) {
+            } else if (!app_wifi_user_reconnect()) {
                 err = "restart_failed";
             } else {
                 resp = cJSON_CreateObject();

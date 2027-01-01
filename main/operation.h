@@ -44,6 +44,7 @@ typedef enum {
     /* DEF-NET-001 选 B 条件 2:tryconnect 验证等待上限到期(25s 具名常量),
      * 判决未出炉即拆链收尾——不是成功、不是无限等 */
     APP_OPERATION_ERR_VERIFY_TIMEOUT,
+    APP_OPERATION_ERR_IP_CONFLICT,
 } app_operation_error_t;
 
 typedef struct app_operation app_operation_t;

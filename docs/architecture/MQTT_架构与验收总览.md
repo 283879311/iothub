@@ -5,6 +5,8 @@
 
 ## 1. 职责与边界
 
+[WIFI-02](../protocol/WIFI-02.md) 将正式链路的服务验证与 STA 重连分开。ThingsBoard 客户端属性 `sta_ssid` 表示已保存主网，`connected_ssid` 和 `connected_profile` 取实际关联快照。失联期间的旧属性须结合在线状态和时间判断，恢复 MQTT 后随属性发布更新。自定义 MQTT 维持旧属性集合。
+
 - 云端链路使用 ThingsBoard MQTT，承载遥测、共享属性/状态同步和受限 RPC。
 - 命令层仅执行 v1。ThingsBoard RPC 传输层支持直接传入 v1 或使用第 4.3 节的平台包装。裸 v0 参数和旧方法别名仍拒绝。
 - MQTT 来源遵循 command source policy，不拥有 BLE 专属的本地网络管理权限；配置域允许范围以 `contract/v1/` 和当前实现为准。

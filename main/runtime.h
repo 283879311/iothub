@@ -10,6 +10,21 @@
 
 #include "constants.h"
 #include "ip_conflict.h"
+#include "netcheck_policy.h"
+
+typedef struct {
+    uint32_t generation;
+    uint32_t uptime_ms;
+    const char *trigger;  /* static literal or NULL before the first link loss */
+    uint8_t reason;
+    app_probe_t probe;
+} app_last_link_t;
+
+typedef struct {
+    int64_t due_ms;
+    const char *mode;
+    bool fallback_allowed;
+} app_wifi_retry_t;
 
 /* ===== M1 启动安全:配置应用阶段/失败记录/网络配置状态(设计稿 静态IP_M1启动安全设计稿_2026-11-03.md §3.1) ===== */
 
@@ -115,6 +130,8 @@ typedef struct {
      * 与观察者回调都按代次绑定,旧代次结论不作数。
      * net_verified:当前代次验证已通过(netcheck OK;MQTT 未配置亦 OK,阶段
      * 记 skipped)。net_verify_stage:最近验证阶段 none|internet|mqtt|skipped。 */
+    app_last_link_t last_link;
+    app_wifi_retry_t retry;
     uint32_t link_gen;
     bool net_verified;
     char net_verify_stage[12];

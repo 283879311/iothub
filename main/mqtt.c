@@ -252,6 +252,12 @@ static char s_token_snap[sizeof(((app_config_t *)0)->mqtt_token)];
  * 但不保证 C 域与 W 域在同一时刻一致；禁止为联合快照引入 C→W 嵌套。 */
 typedef struct {
     bool sta_has_ip;
+    bool sta_connected;
+    char connected_ssid[33];
+    int connected_profile;
+    uint32_t link_gen;
+    const char *last_trigger;
+    uint32_t last_gen;
     char sta_ip[16];
 } app_mqtt_wifi_snap_t;
 
@@ -259,6 +265,13 @@ static void app_mqtt_wifi_snapshot(app_mqtt_wifi_snap_t *snap)
 {
     app_wifi_runtime_lock();
     snap->sta_has_ip = s_wifi.sta_has_ip;
+    snap->sta_connected = s_wifi.sta_connected;
+    snap->link_gen = s_wifi.link_gen;
+    snap->last_trigger = s_wifi.last_link.trigger;
+    snap->last_gen = s_wifi.last_link.generation;
+    snap->connected_profile = s_wifi.sta_connected ? s_wifi.connected_profile : -1;
+    app_copy_string(snap->connected_ssid, sizeof(snap->connected_ssid),
+                    s_wifi.sta_connected ? s_wifi.connected_ssid : "");
     app_copy_string(snap->sta_ip, sizeof(snap->sta_ip), s_wifi.sta_ip);
     app_wifi_runtime_unlock();
 }
@@ -669,6 +682,15 @@ static void app_mqtt_publish_attributes(void)
     cJSON_AddStringToObject(root, "net_mode",    app_network_mode_to_string(cfg.net_mode));
     cJSON_AddStringToObject(root, "sta_ssid",    cfg.sta_ssid);
     cJSON_AddStringToObject(root, "sta_ip",      wifi.sta_ip);
+    if (app_mqtt_is_thingsboard_backend()) {
+        cJSON_AddStringToObject(root, "connected_ssid", wifi.connected_ssid);
+        cJSON_AddNumberToObject(root, "connected_profile", wifi.connected_profile);
+        cJSON_AddBoolToObject(root, "sta_connected", wifi.sta_connected);
+        cJSON_AddBoolToObject(root, "sta_has_ip", wifi.sta_has_ip);
+        cJSON_AddNumberToObject(root, "link_generation", wifi.link_gen);
+        cJSON_AddStringToObject(root, "last_disconnect_trigger", wifi.last_trigger ? wifi.last_trigger : "none");
+        cJSON_AddNumberToObject(root, "last_disconnect_generation", wifi.last_gen);
+    }
     cJSON_AddStringToObject(root, "bt_mode",     app_bt_mode_to_string(cfg.bt_role));
     cJSON_AddStringToObject(root, "uart_frame",  uart_frame);
     cJSON_AddNumberToObject(root, "uart_baudrate", (double)cfg.uart_baudrate);

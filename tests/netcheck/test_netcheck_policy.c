@@ -8,6 +8,15 @@ static int g_fail;
 
 int main(void)
 {
+    CHECK(!app_net_can_fallback(0, false, false));
+    CHECK(!app_net_can_fallback(1, false, true));
+    CHECK(app_net_can_fallback(2, false, true));
+    CHECK(!app_net_can_fallback(2, true, true));
+    CHECK(app_net_can_fallback(1, false, false));
+    CHECK(!app_net_can_commit(true, false, true, true, true));
+    CHECK(!app_net_can_commit(true, true, true, false, false));
+    CHECK(!app_net_can_commit(false, true, true, true, false));
+    CHECK(app_net_can_commit(true, true, true, true, false));
     /* 1. MQTT 未配置:OK + skipped(不伪装成已验证) */
     {
         app_netcheck_facts_t f = { .mqtt_configured = false };

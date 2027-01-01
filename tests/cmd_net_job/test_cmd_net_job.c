@@ -71,7 +71,7 @@ static bool start_op(run_ctx_t *r, app_operation_t **out, uint32_t ttl_ms,
     g_run_ctx = r;
     app_cmd_net_job_lock();
     if (app_cmd_net_job_begin_locked(APP_CMD_SOURCE_BLE, APP_OPERATION_OWNER_BLE,
-                                     &ctx, ssid, "pass", false, NULL, ttl_ms, 300000,
+                                     &ctx, ssid, "pass", false, false, NULL, ttl_ms, 300000,
                                      test_run, &op) == APP_CMD_NET_JOB_BEGIN_OK) {
         ok = true;
     }
@@ -109,7 +109,7 @@ static bool begin_job_only(run_ctx_t *r, app_operation_t **out, uint32_t ttl_ms,
     g_run_ctx = r;
     app_cmd_net_job_lock();
     if (app_cmd_net_job_begin_locked(APP_CMD_SOURCE_BLE, APP_OPERATION_OWNER_BLE,
-                                     &ctx, ssid, "pass", false, NULL, ttl_ms, 300000,
+                                     &ctx, ssid, "pass", false, false, NULL, ttl_ms, 300000,
                                      test_run, &op) == APP_CMD_NET_JOB_BEGIN_OK) {
         ok = true;
     }
@@ -1053,7 +1053,7 @@ static bool d06_begin_diag_copy(void)
     op_test_set_defer_begin_result(ESP_ERR_INVALID_STATE);
     app_cmd_net_job_lock();
     r = app_cmd_net_job_begin_locked(APP_CMD_SOURCE_BLE, APP_OPERATION_OWNER_BLE,
-                                     &ctx, "D6", "pass", false, NULL, 45000, 300000,
+                                     &ctx, "D6", "pass", false, false, NULL, 45000, 300000,
                                      test_run, &op);
     app_c15_busy_diag_begin_snapshot(&bd);
     app_cmd_net_job_unlock();

@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <arpa/inet.h>
+#include <errno.h>
 #include <pthread.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -39,6 +40,7 @@ static int g_work_at_create_return;
 static int g_work_at_notify;
 static int g_done_before_publish;
 static int g_gate_wait_timeout;
+static bool g_port_timeout;
 static int g_dns_calls;
 static int g_tcp_calls;
 static int g_base_dns;
@@ -229,11 +231,13 @@ int lwip_connect(int fd, const struct sockaddr *addr, socklen_t len)
     g_last_port = ntohs(sin->sin_port);
     g_tcp_calls++;
     pthread_mutex_unlock(&g_m);
+    if (g_port_timeout) { errno = EINPROGRESS; return -1; }
     return 0;
 }
 int lwip_select(int nfds, fd_set *r, fd_set *w, fd_set *e, struct timeval *tv)
 {
     (void)nfds; (void)r; (void)w; (void)e; (void)tv;
+    if (g_port_timeout) { errno = EINPROGRESS; return 0; }
     return 1;
 }
 int lwip_getsockopt(int fd, int level, int opt, void *val, socklen_t *len)
@@ -356,6 +360,32 @@ static bool test_task_gate(void)
     return app_netcheck_state() == APP_NETCHECK_OK;
 }
 
+static bool test_probe(void)
+{
+    reset_all();
+    strcpy(s_config.mqtt_host, "test.invalid");
+    s_config.mqtt_port = 1883;
+    s_mqtt.client = (void *)(uintptr_t)1;
+    app_netcheck_result_t a,b,c;
+    g_port_timeout = true;
+    if (app_netcheck_start(11) != ESP_OK || !host_wait_done(2000) ||
+        !app_netcheck_read_done(11,&a) || a.probe.tcp != NC_TIMEOUT ||
+        a.probe.tcp_errno != ETIMEDOUT || a.probe.attempts != 3 ||
+        a.probe.timeouts != 3 || a.probe.dns != NC_OK || a.probe.mqtt != NC_UNCHECKED) return false;
+    g_port_timeout = false;
+    s_mqtt.fatal_error = true;
+    if (app_netcheck_start(12) != ESP_OK || !host_wait_done(2000) ||
+        !app_netcheck_read_done(12,&b) || b.probe.tcp != NC_OK || b.probe.tcp_errno ||
+        b.probe.mqtt != NC_REJECTED || b.outcome != APP_NETCHECK_OUT_FAIL_MQTT) return false;
+    s_mqtt.fatal_error = false;
+    s_mqtt.connected_gen = 13;
+    s_mqtt.connected = true;
+    return app_netcheck_start(13) == ESP_OK && host_wait_done(2000) &&
+           app_netcheck_read_done(13,&c) && c.outcome == APP_NETCHECK_OUT_OK &&
+           c.probe.mqtt == NC_OK && c.probe.attempts == 1 && !c.probe.timeouts &&
+           !app_netcheck_read_done(11,NULL);
+}
+
 typedef bool (*test_fn_t)(void);
 typedef struct { const char *name; test_fn_t fn; } case_t;
 
@@ -363,6 +393,7 @@ int main(void)
 {
     static const case_t cases[] = {
         {"TASK_GATE", test_task_gate},
+        {"WIFI02_TCP_TIMEOUT_REJECT_RECOVER", test_probe},
     };
     int failed = 0;
 

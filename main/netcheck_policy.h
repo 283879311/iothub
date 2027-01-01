@@ -99,3 +99,14 @@ app_netcheck_defer_action_t app_netcheck_defer_step(bool in_flight, bool done_re
                                                     bool cancelled,
                                                     int64_t waited_ms,
                                                     int64_t budget_ms);
+
+/* WIFI-02. Values belong to one link generation. Unobserved is distinct from failure. */
+enum { NC_UNCHECKED, NC_OK, NC_FAILED, NC_TIMEOUT, NC_REJECTED };
+typedef struct {
+    uint8_t dns, tcp, mqtt, attempts, timeouts;
+    int tcp_errno;
+} app_probe_t;
+
+const char *app_probe_name(unsigned state);
+bool app_net_can_fallback(unsigned profiles, bool pinned, bool has_primary);
+bool app_net_can_commit(bool wifi_only, bool ble, bool associated, bool ip, bool verified);

@@ -660,6 +660,7 @@ const char *app_operation_error_name(app_operation_error_t error)
     case APP_OPERATION_ERR_INTERNET_UNVERIFIED: return "internet_unverified";
     case APP_OPERATION_ERR_STATIC_IP_PINNED: return "static_ip_pinned";
     case APP_OPERATION_ERR_LAST_PROFILE: return "last_profile";
+    case APP_OPERATION_ERR_IP_CONFLICT: return "ip_conflict";
     case APP_OPERATION_ERR_VERIFY_TIMEOUT: return "verify_timeout";
     default:                               return "unknown";
     }

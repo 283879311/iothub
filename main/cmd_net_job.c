@@ -47,6 +47,7 @@ typedef struct {
     bool cfg_txn_valid;
     app_operation_t *op;
     uint32_t netcheck_gen;
+    bool wifi_only;
     bool st_wifi_connected;
     bool st_ip_acquired;
     bool st_internet_verified;
@@ -199,7 +200,7 @@ bool app_cmd_net_job_accept_snapshot(bool *active, app_operation_t **op,
 app_cmd_net_job_begin_result_t app_cmd_net_job_begin_locked(
     app_cmd_source_t source, app_operation_owner_t owner,
     const app_cmd_context_t *ctx, const char *ssid, const char *password,
-    bool from_profile, const char *idem_key, uint32_t accepted_ttl, uint32_t got_ip_ttl,
+    bool from_profile, bool wifi_only, const char *idem_key, uint32_t accepted_ttl, uint32_t got_ip_ttl,
     app_operation_run_fn run_fn, app_operation_t **out_op)
 {
     app_cmd_cfg_txn_t txn;
@@ -238,6 +239,7 @@ app_cmd_net_job_begin_result_t app_cmd_net_job_begin_locked(
     s_job.cfg_txn_valid = true;
     s_job.active = true;
     s_job.owner = source;
+    s_job.wifi_only = wifi_only;
     s_job.parent_ctx = *ctx;
     snprintf(s_job.ssid, sizeof(s_job.ssid), "%s", ssid);
     if (from_profile) {
@@ -251,6 +253,7 @@ app_cmd_net_job_begin_result_t app_cmd_net_job_begin_locked(
         }
         s_job.saved_open = !s_job.password[0];
     } else if (password != NULL) {
+        s_job.saved_open = wifi_only && !password[0];
         snprintf(s_job.password, sizeof(s_job.password), "%s", password);
     }
     if (idem_key != NULL) {
@@ -324,7 +327,7 @@ bool app_cmd_net_job_clear_if_owned(const app_operation_t *op, uint32_t expected
 bool app_cmd_net_job_worker_snapshot(const app_operation_t *op, uint32_t expected_gen,
                                      char *ssid, size_t ssid_size,
                                      char *password, size_t password_size,
-                                     app_cmd_source_t *owner)
+                                     app_cmd_source_t *owner, bool *wifi_only)
 {
     bool owned = false;
     int n1 = 0;
@@ -341,6 +344,7 @@ bool app_cmd_net_job_worker_snapshot(const app_operation_t *op, uint32_t expecte
         if (n1 >= 0 && (size_t)n1 < ssid_size &&
             n2 >= 0 && (size_t)n2 < password_size) {
             *owner = s_job.owner;
+            if (wifi_only) *wifi_only = s_job.wifi_only;
             owned = true;
         } else {
             ssid[0] = '\0';
@@ -413,6 +417,7 @@ void app_cmd_net_job_snapshot_locked(app_cmd_net_job_snap_t *out)
     memset(out, 0, sizeof(*out));
     out->active = s_job.active;
     snprintf(out->operation_id, sizeof(out->operation_id), "%s", s_job.operation_id);
+    out->wifi_only = s_job.wifi_only;
     out->st_wifi_connected = s_job.st_wifi_connected;
     out->st_ip_acquired = s_job.st_ip_acquired;
     out->st_internet_verified = s_job.st_internet_verified;

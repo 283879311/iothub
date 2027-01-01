@@ -4,6 +4,7 @@
 
 ## 当前维护入口
 
+- [WIFI-02 小程序配网、主备网络与服务状态](protocol/WIFI-02.md)
 - [固件 1.3 文档维护基线](baseline/固件1.3文档基线_2026-11-18.md)
 - [BLE 当前架构与验收边界](architecture/BLE_架构与验收总览.md)
 - [CMD 共享命令架构与权限边界](architecture/CMD共享命令架构与权限边界.md)

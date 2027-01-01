@@ -12,6 +12,9 @@ make -C tests/token_store audit
 
 # 已保存 Wi-Fi 试连（Linux、Python 3、pthread、已准备的 managed cJSON）
 make -C tests/profile_try run
+# WIFI-02 还覆盖两种验证模式、重放、BLE 在线恢复、链路快照和 ThingsBoard 属性。
+# 运行 monitor.py 提取的生产监控逻辑，时钟、无线事件及存储使用 Host 桩。
+# 同时运行下方 tests/netcheck，覆盖 DNS/TCP 超时和 MQTT 拒绝、恢复。
 # 开放网络正式提交、存储失败及普通配置隔离由下方 uart_config 用例覆盖
 
 # 统一命令上下文

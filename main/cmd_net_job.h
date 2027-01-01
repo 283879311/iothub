@@ -46,6 +46,7 @@ typedef enum {
 typedef struct {
     bool active;
     char operation_id[APP_CMD_NET_TRIAL_OPERATION_ID_LEN];
+    bool wifi_only;
     bool st_wifi_connected;
     bool st_ip_acquired;
     bool st_internet_verified;
@@ -80,7 +81,7 @@ bool app_cmd_net_job_accept_snapshot(bool *active, app_operation_t **op,
 app_cmd_net_job_begin_result_t app_cmd_net_job_begin_locked(
     app_cmd_source_t source, app_operation_owner_t owner,
     const app_cmd_context_t *ctx, const char *ssid, const char *password,
-    bool from_profile, const char *idem_key, uint32_t accepted_ttl, uint32_t got_ip_ttl,
+    bool from_profile, bool wifi_only, const char *idem_key, uint32_t accepted_ttl, uint32_t got_ip_ttl,
     app_operation_run_fn run_fn, app_operation_t **out_op);
 
 void app_cmd_net_job_clear_locked(void);
@@ -90,7 +91,7 @@ bool app_cmd_net_job_clear_if_owned(const app_operation_t *op, uint32_t expected
 bool app_cmd_net_job_worker_snapshot(const app_operation_t *op, uint32_t expected_gen,
                                      char *ssid, size_t ssid_size,
                                      char *password, size_t password_size,
-                                     app_cmd_source_t *owner);
+                                     app_cmd_source_t *owner, bool *wifi_only);
 
 /* worker 归属守卫写入；返回 false 表示已失去归属，调用方不得再触碰 job。 */
 bool app_cmd_net_job_set_netcheck_gen(const app_operation_t *op, uint32_t expected_gen,

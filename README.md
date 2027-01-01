@@ -6,6 +6,8 @@
 
 ## 当前产品边界
 
+[WIFI-02 小程序适配说明](docs/protocol/WIFI-02.md) 包含仅验证 Wi-Fi 的 BLE 能力识别、请求示例、主备网络回读和 ThingsBoard 客户端属性。
+
 | 能力 | 当前状态 |
 |---|---|
 | 本地管理 | **BLE NUS Peripheral**，CMD 特征负责设备命令；Wi-Fi/MQTT 不可用时仍可现场管理 |

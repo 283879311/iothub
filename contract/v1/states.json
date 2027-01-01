@@ -23,15 +23,16 @@
     "reclaim_rule": "满表时新请求回收最老终态记录；同 key 重试在保留期内幂等返回原终态"
   },
   "got_ip_semantics": {
-    "definition": "IP + 联网验证（broker TCP 路径）+ MQTT 会话就绪；三者缺一不交付 got_ip",
+    "wifi_only": "WIFI-02 加法能力。仅 BLE 显式 true，验证候选关联、有效 IP，以及静态地址无冲突。未探测的联网和 MQTT 阶段为 false，含义是未验证。仍须显式 apply。",
+    "definition": "缺省或 false 按原规则，取得 IP 后验证已配置的 broker TCP 路径与 MQTT 会话。未配置目标时沿用 skipped",
     "since": "DEF-NET-001（2026-11-07），在 wire 版本 1.0 内实施",
     "freeze": "契约 v1.1 起冻结；再改语义必须升 minor 并双方同批上线"
   },
   "stages": {
     "fields": ["wifi_connected", "ip_acquired", "internet_verified", "mqtt_connected"],
     "source": "operation 交付 got_ip 时刻的 per-op 快照（P6）",
-    "assertion_rule": "客户端只在 state=got_ip 的当次响应上断言四阶段；终态之后不得断言",
-    "v1_known_caveat": "op job 清理后 operation.get 回落读活运行态，apply 后重建链路的数秒内可能四项全 false；1.1 计划新增 stages_source: snapshot|live 显式标注",
+    "assertion_rule": "以 state=got_ip 及 snapshot 为准。wifi_only=true 时只需前两阶段，后两阶段 false 表示未验证。终态后不据此判断实时连接",
+    "v1_known_caveat": "没有任务或终态快照时可回落 live。apply 后重建链路时应回读 network.status",
     "failed_trace_rule": "失败终态保留已完成阶段（failed 时 stages 仍可读到最后快照）"
   },
   "operation_get": {
@@ -41,6 +42,9 @@
       "state": "enum above",
       "error": "flat string（无错=none）",
       "cleanup_state": "none|running|ok|fail（P1 1.1-draft 加法字段）",
+      "wifi_only": "boolean，任务或快照存在时",
+      "link_generation": "uint32，阶段快照存在时，0 表示未取得候选代次",
+      "probe": "与 network.status.probe 同结构，按 operation 保存，未执行为 not_checked",
       "trial_id": "string, 仅试用存在时",
       "ssid": "string, 仅试用存在时",
       "stages": { "wifi_connected": "bool", "ip_acquired": "bool", "internet_verified": "bool", "mqtt_connected": "bool" }
@@ -62,7 +66,8 @@
   },
   "apply_preconditions": {
     "required_state": "got_ip",
-    "gate": "per-op 快照 internet_verified 必须为 true；否则 apply 返回 verify_timeout 语义拒绝",
-    "violations": { "before_got_ip": "operation_state", "after_terminal": "not_found 或 operation_state", "gate_missing": "apply rejected: trial verification missing（服务端日志）" }
+    "gate": "同一任务的关联和 IP 快照必须为真。仅已登录 BLE 在受理时选择 wifi_only:true 才可免联网验证，其他任务保留 internet_verified 门槛。apply 不接受变更验证模式。",
+    "replay": "success 重放返回已有结果，不能再次写入。其余终态不能提交。",
+    "violations": { "before_got_ip": "operation_state", "after_terminal": "成功重放除外，not_found 或 operation_state", "gate_missing": "apply rejected: trial verification missing（服务端日志）" }
   }
 }
