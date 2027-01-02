@@ -35,10 +35,8 @@ typedef struct {
     uint8_t uart_stop_bits;
     uint16_t mqtt_port;
     uint32_t uart_baudrate;
-    /* AP runtime/schema removed (BLE/serial rescue only). These bytes stay in
-     * the same positions to keep the v11 NVS blob layout compatible with old
-     * devices; they are never exposed or used. app_config_scrub_legacy_ap()
-     * zeros and persists them after load. */
+    /* Retired AP fields. Keep the v11 offsets. M1-12 stores only tagged
+     * revision metadata with a leading NUL in the second field. */
     char reserved_ap_ssid[33];
     char reserved_ap_password[65];
     char sta_ssid[33];
@@ -79,10 +77,12 @@ typedef struct {
 void app_config_set_defaults(app_config_t *config);
 /* 产品基线：BLE 始终为 Peripheral；旧 off/central 配置收敛并持久化。 */
 void app_config_force_ble_peripheral(void);
-esp_err_t app_config_save(const app_config_t *config);
-void app_config_load(app_config_t *config);
-/* Zero the legacy AP bytes retained in the v11 layout; returns true if changed
- * so the caller can persist the cleanup. Old NVS blobs keep their byte layout. */
+/* Successful writes return committed revision bytes in config. */
+esp_err_t app_config_save(app_config_t *config);
+/* False on read failure: never migrate fallback RAM defaults over existing NVS. */
+bool app_config_load(app_config_t *config);
+/* Clear old AP text, preserve valid revision metadata and request a one-time
+ * save when migrating an unversioned v11 configuration. */
 bool app_config_scrub_legacy_ap(app_config_t *config);
 esp_err_t app_config_load_wifi_profiles(app_wifi_profile_t *profiles, size_t max_profiles, size_t *profile_count);
 /* Caller owns the configuration transaction. Empty and missing are distinct. */

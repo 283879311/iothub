@@ -29,6 +29,7 @@
 #include "config.h"
 #include "config_cloud.h"
 #include "config_apply.h"
+#include "config_revision.h"
 #include "constants.h"
 #include "cmd_data_routes.h"
 #include "esp_app_desc.h"
@@ -1739,6 +1740,16 @@ static cJSON *app_cmd_build_get_config(const cJSON *domains)
 
     sec = cJSON_AddObjectToObject(root, "mqtt");
     if (sec != NULL) {
+        app_revision_t rev = app_revision_read(&cfg);
+        if (rev.mqtt && app_cmd_domain_wanted(domains, "mqtt")) {
+            char instance[17];
+            app_revision_format(&rev, instance);
+            if (!cJSON_AddStringToObject(root, "config_instance", instance) ||
+                !cJSON_AddNumberToObject(sec, "revision", rev.mqtt)) {
+                cJSON_Delete(root);
+                return NULL;
+            }
+        }
         cJSON_AddStringToObject(sec, "mqtt_backend", cfg.mqtt_backend);
         cJSON_AddStringToObject(sec, "mqtt_host", cfg.mqtt_host);
         cJSON_AddNumberToObject(sec, "mqtt_port", (double)cfg.mqtt_port);
@@ -1915,12 +1926,12 @@ static void app_cmd_add_txn_fields(cJSON *resp, cfg_effect_t effect)
 }
 
 /* patch 执行(统一层):err_out 置静态错误串或 NULL;changed/effect 输出 */
-static bool app_cmd_run_patch(const cJSON *patch, cJSON **changed_out, cfg_effect_t *effect_out,
-                              const char **err_out)
+static bool app_cmd_run_patch(const cJSON *args, cJSON **changed_out, cfg_effect_t *effect_out,
+                              cfg_write_result_t *write, const char **err_out)
 {
     cJSON *changed = NULL;
     cfg_effect_t effect = CFG_EFFECT_NONE;
-    esp_err_t err = config_apply_patch(patch, &changed, &effect);
+    esp_err_t err = config_apply_request(args, &changed, &effect, write);
 
     if (err == ESP_OK) {
         *changed_out = changed;
@@ -1932,7 +1943,9 @@ static bool app_cmd_run_patch(const cJSON *patch, cJSON **changed_out, cfg_effec
         cJSON_Delete(changed);
     }
     *changed_out = NULL;
-    if (err == ESP_ERR_NOT_SUPPORTED) {
+    if (write->mismatch) {
+        *err_out = write->mismatch;
+    } else if (err == ESP_ERR_NOT_SUPPORTED) {
         *err_out = "domain_not_supported";
     } else if (err == ESP_ERR_INVALID_ARG) {
         *err_out = "invalid_config";
@@ -2124,16 +2137,18 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
 
         handled = true;
         if (strcmp(m, "config.set") == 0) {
-            if (!cJSON_IsObject(params)) {
+            const cJSON *patch = cJSON_GetObjectItemCaseSensitive(params, "patch");
+            cfg_write_result_t write = {0};
+            if (!cJSON_IsObject(patch)) {
                 err = "params_required";
-            } else if (!app_cmd_patch_allowed(source, params)) {
+            } else if (!app_cmd_patch_allowed(source, patch)) {
                 err = "guard_rejected";
             } else if (!app_cmd_cfg_txn_guard_enter()) {
                 err = "busy";
             } else {
-                if (app_cmd_run_patch(params, &changed_list, &effect, &err)) {
+                if (app_cmd_run_patch(params, &changed_list, &effect, &write, &err)) {
                     changed_any = (changed_list != NULL && cJSON_GetArraySize(changed_list) > 0);
-                    app_cmd_save_profile_from_params(params);
+                    app_cmd_save_profile_from_params(patch);
                     /* effect 只在字段确实变化且保存成功后返回，不依赖可选的 changed 数组。 */
                     if (effect == CFG_EFFECT_REBOOT) {
                         reboot_after_response = true;
@@ -2144,7 +2159,16 @@ esp_err_t app_cmd_execute_method(const app_cmd_context_t *ctx, const char *metho
                         err = "out_of_memory";
                     } else {
                         app_cmd_add_txn_fields(resp, effect);
+                        if (write.mqtt) {
+                            cJSON *revision = cJSON_AddObjectToObject(resp, "revision");
+                            if (!revision ||
+                                !cJSON_AddNumberToObject(revision, "mqtt", write.mqtt) ||
+                                !cJSON_AddStringToObject(resp, "config_instance", write.instance))
+                                err = "out_of_memory";
+                        }
                     }
+                } else if (out && write.mismatch) {
+                    out->conflict_revision = write.mqtt;
                 }
                 app_cmd_cfg_txn_guard_exit();
             }

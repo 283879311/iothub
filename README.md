@@ -6,6 +6,8 @@
 
 ## 当前产品边界
 
+[M1-12 MQTT 条件保存](docs/protocol/M1-12.md) 说明如何识别 Token 修改、处理冲突以及兼容旧固件。
+
 [WIFI-02 小程序适配说明](docs/protocol/WIFI-02.md) 包含仅验证 Wi-Fi 的 BLE 能力识别、请求示例、主备网络回读和 ThingsBoard 客户端属性。
 
 | 能力 | 当前状态 |

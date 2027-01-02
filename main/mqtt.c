@@ -1023,7 +1023,15 @@ static cJSON *app_mqtt_execute_v1(const cJSON *root, const cJSON *tb_wrapper,
     }
     if (!app_cmd_v1_execute(&ctx, cmd, args_item, &result, out, &err)) {
         cJSON_Delete(result);
-        return app_mqtt_v1_error(id, app_cmd_v1_error_code(err), err);
+        cJSON *reply = app_mqtt_v1_error(id, app_cmd_v1_error_code(err), err);
+        if (reply && out && out->conflict_revision) {
+            cJSON *error = cJSON_GetObjectItemCaseSensitive(reply, "error");
+            if (error) {
+                cJSON_AddStringToObject(error, "domain", "mqtt");
+                cJSON_AddNumberToObject(error, "current_revision", out->conflict_revision);
+            }
+        }
+        return reply;
     }
     return app_mqtt_v1_ok(id, result);
 }

@@ -9,6 +9,7 @@
 
 #include "common.h"
 #include "config.h"
+#include "config_revision.h"
 #include "config_cloud.h"
 #include "data_pipe.h"
 #include "wifi.h"
@@ -379,6 +380,13 @@ static esp_err_t app_config_store_wifi_profiles_blob(nvs_handle_t nvs_handle, co
     return nvs_commit(nvs_handle);
 }
 
+static inline void app_config_mark_current_version(app_config_t *config)
+{
+    if (config != NULL) {
+        config->version = APP_CONFIG_VERSION;
+    }
+}
+
 void app_config_set_defaults(app_config_t *config)
 {
     if (config == NULL) {
@@ -387,10 +395,8 @@ void app_config_set_defaults(app_config_t *config)
 
     memset(config, 0, sizeof(*config));
     config->magic = APP_CONFIG_MAGIC;
-    /* NOTE: config->version intentionally NOT assigned here — the single
-     * assignment point is app_config_mark_current_version() below. This way a
-     * future APP_CONFIG_VERSION bump requires exactly one edit instead of
-     * having to sync the defaults value and every migrate call-site. */
+    /* Factory reset also saves these defaults directly. */
+    app_config_mark_current_version(config);
     config->relay_active_high = 1;
     config->led_active_high = 1;
     config->input_active_low = 1;
@@ -428,36 +434,17 @@ void app_config_set_defaults(app_config_t *config)
 
 bool app_config_scrub_legacy_ap(app_config_t *config)
 {
-    bool changed = false;
-    size_t i;
-
-    if (config == NULL) {
-        return false;
-    }
-    for (i = 0; i < sizeof(config->reserved_ap_ssid); i++) {
-        if (config->reserved_ap_ssid[i] != '\0') {
-            changed = true;
-            break;
-        }
-    }
-    for (i = 0; i < sizeof(config->reserved_ap_password); i++) {
-        if (config->reserved_ap_password[i] != '\0') {
-            changed = true;
-            break;
-        }
-    }
-    if (changed) {
-        memset(config->reserved_ap_ssid, 0, sizeof(config->reserved_ap_ssid));
-        memset(config->reserved_ap_password, 0, sizeof(config->reserved_ap_password));
-    }
-    return changed;
-}
-
-static inline void app_config_mark_current_version(app_config_t *config)
-{
-    if (config != NULL) {
-        config->version = APP_CONFIG_VERSION;
-    }
+    if (!config) return false;
+    /* A legacy or scrubbed record, including one with both strings empty,
+     * needs one save to mint its first persistent instance. */
+    app_revision_t rev = app_revision_read(config);
+    bool dirty = !rev.mqtt;
+    for (size_t i = 0; i < sizeof(config->reserved_ap_ssid); ++i)
+        dirty |= config->reserved_ap_ssid[i] != 0;
+    for (size_t i = sizeof(rev); i < sizeof(config->reserved_ap_password); ++i)
+        dirty |= config->reserved_ap_password[i] != 0;
+    if (dirty) app_revision_store(config, &rev);
+    return dirty;
 }
 
 /* 产品基线：BLE 永远是 Peripheral。旧配置的 off/central 在启动时收敛为
@@ -488,7 +475,7 @@ void app_config_force_ble_peripheral(void)
     app_config_unlock();
 }
 
-esp_err_t app_config_save(const app_config_t *config)
+esp_err_t app_config_save(app_config_t *config)
 {
     static app_config_t s_existing;
     nvs_handle_t nvs_handle;
@@ -510,11 +497,17 @@ esp_err_t app_config_save(const app_config_t *config)
 
     existing_size = sizeof(s_existing);
     memset(&s_existing, 0, sizeof(s_existing));
-    if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, &s_existing, &existing_size) == ESP_OK &&
-        existing_size == sizeof(s_existing) &&
-        s_existing.magic == APP_CONFIG_MAGIC &&
-        s_existing.version == APP_CONFIG_VERSION &&
-        memcmp(&s_existing, config, sizeof(s_existing)) == 0) {
+    err = nvs_get_blob(nvs_handle, APP_CONFIG_KEY, &s_existing, &existing_size);
+    if (err != ESP_OK && err != ESP_ERR_NVS_NOT_FOUND) {
+        nvs_close(nvs_handle);
+        app_config_unlock();
+        return err;
+    }
+    bool present = err == ESP_OK && existing_size == sizeof(s_existing) &&
+                   s_existing.magic == APP_CONFIG_MAGIC && s_existing.version == APP_CONFIG_VERSION;
+    app_revision_t previous = present ? app_revision_read(&s_existing) : (app_revision_t){0};
+    app_revision_t incoming = app_revision_read(config);
+    if (previous.mqtt && !memcmp(&s_existing, config, sizeof(s_existing))) {
         nvs_close(nvs_handle);
         app_config_unlock();
         return ESP_OK;
@@ -527,13 +520,29 @@ esp_err_t app_config_save(const app_config_t *config)
         strncmp(s_existing.mqtt_host, config->mqtt_host, sizeof(config->mqtt_host)) ||
         strncmp(s_existing.mqtt_backend, config->mqtt_backend, sizeof(config->mqtt_backend)) ||
         strncmp(s_existing.mqtt_token, config->mqtt_token, sizeof(config->mqtt_token));
-    err = nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
+    /* A new factory configuration has no marker. Derive counters from
+     * committed bytes, never from a possibly older restore snapshot. */
+    app_revision_t next = previous;
+    if (!previous.mqtt || !incoming.mqtt || (binding_changed && previous.mqtt == UINT32_MAX)) {
+        memcpy(next.tag, APP_REV_TAG, sizeof(next.tag));
+        esp_fill_random(next.instance, sizeof(next.instance));
+        if (!memcmp(next.instance, previous.instance, sizeof(next.instance)))
+            next.instance[0] ^= 1;
+        next.mqtt = 1;
+    } else if (binding_changed) {
+        ++next.mqtt;
+    }
+    /* Reuse lock-protected staging space, no additional full config on stack. */
+    s_existing = *config;
+    app_revision_store(&s_existing, &next);
+    err = nvs_set_blob(nvs_handle, APP_CONFIG_KEY, &s_existing, sizeof(s_existing));
     if (err == ESP_OK) {
         err = nvs_commit(nvs_handle);
     }
     nvs_close(nvs_handle);
-    if (err == ESP_OK && binding_changed) {
-        app_cloud_changed_locked(config);
+    if (err == ESP_OK) {
+        app_revision_store(config, &next);
+        if (binding_changed) app_cloud_changed_locked(config);
     }
     /* 观测:NVS 写是在**配置锁内**完成的 —— 这是刻意的,
      * 用于防"读-改-写"丢更新(若解锁后再写,另一写者的新值可能被本次旧快照覆盖)。
@@ -605,31 +614,34 @@ static void app_config_migrate_v5(app_config_t *config, const app_config_v5_t *l
     APP_MIGRATE_COMMON_PREFIX();
 }
 
-void app_config_load(app_config_t *config)
+bool app_config_load(app_config_t *config)
 {
     nvs_handle_t nvs_handle;
     size_t size = 0;
 
     if (config == NULL) {
-        return;
+        return false;
     }
 
     app_config_set_defaults(config);
-    app_config_mark_current_version(config);
 
     if (nvs_open(APP_NAMESPACE, NVS_READWRITE, &nvs_handle) != ESP_OK) {
         ESP_LOGW(TAG, "Open NVS failed, using defaults");
-        return;
+        return false;
     }
 
-    if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, NULL, &size) != ESP_OK) {
+    esp_err_t lookup = nvs_get_blob(nvs_handle, APP_CONFIG_KEY, NULL, &size);
+    if (lookup != ESP_OK && lookup != ESP_ERR_NVS_NOT_FOUND) {
+        nvs_close(nvs_handle);
+        ESP_LOGW(TAG, "Config lookup failed, skipping migration");
+        return false;
+    }
+    if (lookup == ESP_ERR_NVS_NOT_FOUND) {
         ESP_LOGI(TAG, "No compatible saved config found, storing defaults");
-        app_config_set_defaults(config);
-        app_config_mark_current_version(config);
         nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
         nvs_commit(nvs_handle);
         nvs_close(nvs_handle);
-        return;
+        return true;
     }
 
     /* 前缀链迁移(v7+):v7/v8(544B)、v9(624B)都是当前结构体的字节前缀 ——
@@ -640,12 +652,12 @@ void app_config_load(app_config_t *config)
     if (size >= offsetof(app_config_t, bt_role) && size <= sizeof(*config)) {
         size_t read_size = size;
 
-        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, config, &read_size) == ESP_OK &&
-            config->magic == APP_CONFIG_MAGIC &&
+        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, config, &read_size) != ESP_OK) goto read_failed;
+        if (config->magic == APP_CONFIG_MAGIC &&
             config->version >= 7 && config->version <= APP_CONFIG_VERSION) {
             if (config->version == APP_CONFIG_VERSION) {
                 nvs_close(nvs_handle);
-                return;
+                return true;
             }
             if (config->version == 7) {
                 /* v7 → 当前:bt_role 由 v7 的 bt_mode 推导:1(ble) → peripheral,其余 → off */
@@ -660,7 +672,7 @@ void app_config_load(app_config_t *config)
             nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
             nvs_commit(nvs_handle);
             nvs_close(nvs_handle);
-            return;
+            return true;
         }
     }
 
@@ -668,66 +680,72 @@ void app_config_load(app_config_t *config)
         /* v6 → v7:web 凭据字段追加在结构体末尾且 1 字节对齐,v6 blob 是 v7 的
          * 字节前缀——读入前缀,保留函数开头 set_defaults 生成的默认凭据 */
         size_t read_size = size;
-        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, config, &read_size) == ESP_OK &&
-            config->magic == APP_CONFIG_MAGIC &&
+        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, config, &read_size) != ESP_OK) goto read_failed;
+        if (config->magic == APP_CONFIG_MAGIC &&
             config->version == 6) {
             ESP_LOGI(TAG, "Migrating saved config from v6 to v7");
             app_config_mark_current_version(config);
             nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
             nvs_commit(nvs_handle);
             nvs_close(nvs_handle);
-            return;
+            return true;
         }
     } else if (size == sizeof(app_config_v5_t)) {
         app_config_v5_t legacy = {0};
         size_t legacy_size = sizeof(legacy);
 
-        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, &legacy, &legacy_size) == ESP_OK &&
-            legacy.magic == APP_CONFIG_MAGIC &&
+        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, &legacy, &legacy_size) != ESP_OK) goto read_failed;
+        if (legacy.magic == APP_CONFIG_MAGIC &&
             legacy.version == 5) {
             ESP_LOGI(TAG, "Migrating saved config from v5 to v6");
             app_config_migrate_v5(config, &legacy);
             nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
             nvs_commit(nvs_handle);
             nvs_close(nvs_handle);
-            return;
+            return true;
         }
     } else if (size == sizeof(app_config_v4_t)) {
         app_config_v4_t legacy = {0};
         size_t legacy_size = sizeof(legacy);
 
-        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, &legacy, &legacy_size) == ESP_OK &&
-            legacy.magic == APP_CONFIG_MAGIC &&
+        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, &legacy, &legacy_size) != ESP_OK) goto read_failed;
+        if (legacy.magic == APP_CONFIG_MAGIC &&
             legacy.version == 4) {
             ESP_LOGI(TAG, "Migrating saved config from v4 to v6");
             app_config_migrate_v4(config, &legacy);
             nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
             nvs_commit(nvs_handle);
             nvs_close(nvs_handle);
-            return;
+            return true;
         }
     } else if (size == sizeof(app_config_v3_t)) {
         app_config_v3_t legacy = {0};
         size_t legacy_size = sizeof(legacy);
 
-        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, &legacy, &legacy_size) == ESP_OK &&
-            legacy.magic == APP_CONFIG_MAGIC &&
+        if (nvs_get_blob(nvs_handle, APP_CONFIG_KEY, &legacy, &legacy_size) != ESP_OK) goto read_failed;
+        if (legacy.magic == APP_CONFIG_MAGIC &&
             legacy.version == 3) {
             ESP_LOGI(TAG, "Migrating saved config from v3 to v6");
             app_config_migrate_v3(config, &legacy);
             nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
             nvs_commit(nvs_handle);
             nvs_close(nvs_handle);
-            return;
+            return true;
         }
     }
 
     ESP_LOGI(TAG, "No compatible saved config found, storing defaults");
     app_config_set_defaults(config);
-    app_config_mark_current_version(config);
     nvs_set_blob(nvs_handle, APP_CONFIG_KEY, config, sizeof(*config));
     nvs_commit(nvs_handle);
     nvs_close(nvs_handle);
+    return true;
+
+read_failed:
+    nvs_close(nvs_handle);
+    app_config_set_defaults(config);
+    ESP_LOGW(TAG, "Config read failed, skipping migration");
+    return false;
 }
 
 static app_wifi_profiles_blob_t s_read_profiles;

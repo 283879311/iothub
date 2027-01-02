@@ -15,7 +15,8 @@
 | `cmd_v1.c` | v1 命令注册表、入口来源白名单和 v1 分发 |
 | `cmd_policy.c` | 网络命令来源策略、operation owner 检查和取消权限 |
 | `cmd_context.c` | 命令上下文、来源与执行环境校验 |
-| `cmd_cfg_txn.c` / `config_apply.c` | 配置事务及配置字段应用 |
+| `cmd_cfg_txn.c` / `config_apply.c` | 配置事务及配置字段应用，完整 args 传入配置锁内判定预期版本 |
+| `config.c` / `config_revision.h` | 同一条配置记录内提交 MQTT 值和版本，见 [M1-12](../protocol/M1-12.md) |
 | `operation.c` / `operation_state.c` | 异步 operation 生命周期与状态管理 |
 | `cmd_error.c` | v1 错误码映射 |
 | `ble_cmd.c` / `mqtt.c` | 各自传输外壳、认证上下文及 v1 调用 |

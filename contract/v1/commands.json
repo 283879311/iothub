@@ -147,6 +147,12 @@
       "args": { "domains": "optional array of network, mqtt, bluetooth, uart, gpio, web, datapipe, cloud (explicit BLE only)" },
       "sources": ["BLE", "MQTT"],
       "data": "配置对象，省略 domains 时维持原有域集合。uart 返回保存值，datapipe 和 cloud 仅在显式请求时返回。",
+      "config_instance": "M1-12, 16 lowercase hex chars at data root when mqtt is returned and revision initialized; pair with mqtt.revision",
+      "mqtt": {
+        "mqtt_backend": "string", "mqtt_host": "string", "mqtt_port": "integer", "mqtt_use_tls": "bool",
+        "mqtt_token_set": "bool, no plaintext or fingerprint", "revision": "optional uint32 1..4294967295",
+        "connected": "bool, runtime only"
+      },
       "cloud": {
         "sources": ["BLE"],
         "access": "authenticated, read-only; omitted unless explicitly requested; MQTT rejects the whole request with invalid_argument / domain_not_supported",
@@ -179,7 +185,17 @@
       "client_timeout_ms": 30000
     },
     "config.set": {
-      "args": { "patch": "required configuration object" },
+      "args": {
+        "patch": "required configuration object",
+        "if_instance": "optional 16 lowercase hex chars from config.get.data.config_instance, required with if_revision",
+        "if_revision": { "mqtt": "optional group, requires if_instance and exactly one integer 1..4294967295" }
+      },
+      "mqtt_cas": {
+        "sources": ["BLE"],
+        "fields": ["mqtt_backend", "mqtt_host", "mqtt_port", "mqtt_use_tls", "mqtt_token", "token_clear"],
+        "semantics": "M1-12. Compare instance and mqtt revision together before mutation, including no-op. Unsupported domains or mixed conditional patches fail as a whole. Without conditions legacy writes remain supported. Empty mqtt_token keeps it, token_clear=true removes it. MQTT RPC remains forbidden for this domain.",
+        "conflict": "config_conflict: reload and confirm changes manually, never retry writes or drop conditions"
+      },
       "sources": ["BLE", "MQTT"],
       "uart_patch": {
         "uart_baudrate": "optional uint 1..4000000",
@@ -195,7 +211,7 @@
         "data_route_mqtt": "optional uint 0..7"
       },
       "route_semantics": "BLE CMD 或 MQTT RPC。按来源设置目的位，UART1=1、BLE=2、MQTT=4。保留未提交字段。保存后即时生效，回环期间延至退出。受影响来源的旧排队数据丢弃，不转投新目标。",
-      "data": { "effect": "none|reboot", "changed": "array", "saved": "bool", "applied": "bool", "restart_required": "bool" }, "client_timeout_ms": 30000, "notes": "静态 IP 有效性（M2-01，2026-12-13）：sta_use_static=true 时必须提供 sta_static_ip/sta_static_gateway/sta_static_netmask；netmask 必须连续且前缀 /1–/30（/31、/32 不支持）；ip 与 gateway 必须同子网、互不相同、均为单播（排除 0.0.0.0/8、127.0.0.0/8、224.0.0.0/4、240.0.0.0/4）且非网络/广播地址；非法组合返回 invalid_config，不写配置、不触发应用。DNS 应用（M2-02，2026-12-13 修正）：静态模式下 sta_static_dns1/sta_static_dns2 为空表示该槽位不写入（保持运行态现状）；非空按配置写入，写入失败使配置应用失败（阶段 static_set_dns）。IDF 的 esp_netif_set_dns_info() 拒绝 0.0.0.0/ANY，无法在 DHCP 启动前清除静态 DNS；static→DHCP 的残留 DNS 为已知限制，由 DHCP option 6 覆盖可用值。config.set 的空串仍按字段 empty_keeps 语义保持原值。" },
+      "data": { "effect": "none|subsys|reboot", "config_instance": "optional, MQTT write", "revision": { "mqtt": "optional, committed uint32" }, "changed": "array", "saved": "bool", "applied": "bool", "restart_required": "bool" }, "client_timeout_ms": 30000, "notes": "静态 IP 有效性（M2-01，2026-12-13）：sta_use_static=true 时必须提供 sta_static_ip/sta_static_gateway/sta_static_netmask；netmask 必须连续且前缀 /1–/30（/31、/32 不支持）；ip 与 gateway 必须同子网、互不相同、均为单播（排除 0.0.0.0/8、127.0.0.0/8、224.0.0.0/4、240.0.0.0/4）且非网络/广播地址；非法组合返回 invalid_config，不写配置、不触发应用。DNS 应用（M2-02，2026-12-13 修正）：静态模式下 sta_static_dns1/sta_static_dns2 为空表示该槽位不写入（保持运行态现状）；非空按配置写入，写入失败使配置应用失败（阶段 static_set_dns）。IDF 的 esp_netif_set_dns_info() 拒绝 0.0.0.0/ANY，无法在 DHCP 启动前清除静态 DNS；static→DHCP 的残留 DNS 为已知限制，由 DHCP option 6 覆盖可用值。config.set 的空串仍按字段 empty_keeps 语义保持原值。" },
     "network.profile.list": {
       "args": {},
       "sources": ["BLE"],

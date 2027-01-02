@@ -15,12 +15,13 @@
  * ========================================================================== */
 
 typedef struct {
+    uint32_t conflict_revision; /* per-request, zero unless CAS mismatch */
     bool reboot_after_response; /* effect=reboot:调用方必须先回包再延迟重启 */
     bool changed_any;           /* 有字段变化(触发 attributes/state 重发) */
     bool handled;               /* 帧内有可识别的方法/键(未知方法也算 handled) */
 } app_cmd_result_t;
 
-/* 执行一条命令(canonical 方法名 + 参数对象)。
+/* 执行一条命令(canonical 方法名 + 参数对象，config.set 传完整 args)。
  * 成功:resp_out 返回结果对象(调用方负责 cJSON_Delete),out 填 flags:
  *   - config.set/relay.set/led.set/io.set:{"success":true,"changed":[...],
  *     "effect":"none|subsys|reboot","relay_on":..,"led_on":..,"input_active":..,"io_seq":..}

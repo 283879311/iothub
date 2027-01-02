@@ -323,7 +323,7 @@ static bool app_ble_cmd_v1_allowed(const char *cmd)
     return allowed;
 }
 
-static void app_ble_cmd_wrap_v1(cJSON **resp, const app_cmd_v1_id_t *id)
+static void app_ble_cmd_wrap_v1(cJSON **resp, const app_cmd_v1_id_t *id, uint32_t conflict_revision)
 {
     cJSON *r = resp != NULL ? *resp : NULL;
     cJSON *outer;
@@ -360,6 +360,10 @@ static void app_ble_cmd_wrap_v1(cJSON **resp, const app_cmd_v1_id_t *id)
         cJSON_AddBoolToObject(err_obj, "ok", false);
         cJSON_AddStringToObject(error, "code", app_cmd_v1_error_code(v0));
         cJSON_AddStringToObject(error, "message", v0);
+        if (conflict_revision) {
+            cJSON_AddStringToObject(error, "domain", "mqtt");
+            cJSON_AddNumberToObject(error, "current_revision", conflict_revision);
+        }
         cJSON_AddItemToObject(err_obj, "error", error);
         cJSON_Delete(r);
         *resp = err_obj;
@@ -583,7 +587,7 @@ static void app_ble_cmd_handle_line(const char *line, size_t len, uint32_t sessi
     reboot_after_response = out.reboot_after_response;
 
 wrap:
-    app_ble_cmd_wrap_v1(&resp, &v1_id);
+    app_ble_cmd_wrap_v1(&resp, &v1_id, out.conflict_revision);
     app_ble_cmd_send(resp, session);
 
     if (reboot_after_response) {

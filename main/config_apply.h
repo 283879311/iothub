@@ -77,6 +77,16 @@ typedef struct {
 /* 启动期调用一次:校验字段表自身(重名/越界),失败仅告警不阻塞启动 */
 void config_apply_init(void);
 
+/* M1-12 result is captured while C still protects the exact request.
+ * A zero revision means MQTT was not part of this request. */
+typedef struct {
+    char instance[17];
+    uint32_t mqtt;
+    const char *mismatch;
+} cfg_write_result_t;
+esp_err_t config_apply_request(const cJSON *args, cJSON **changed, cfg_effect_t *effect,
+                               cfg_write_result_t *result);
+
 /* 内核:patch 为 JSON 对象;changed_out 为变化字段名数组(调用方负责 cJSON_Delete) */
 esp_err_t config_apply_patch(const cJSON *patch, cJSON **changed_out, cfg_effect_t *effect_out);
 /* Trusted network.apply only, after an open saved trial passed verification. */

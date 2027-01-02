@@ -7,6 +7,7 @@
     "shell_error": {
       "where": "任何 v1 命令响应 {\"id\",\"ok\":false,\"error\":{...}}",
       "shape": { "code": "string", "message": "string" },
+      "config_conflict_only": { "domain": "mqtt", "current_revision": "uint32 1..4294967295", "message": "revision_mismatch|instance_mismatch" },
       "status": "v1 冻结，2.0 前不得改形状"
     },
     "operation_error": {
@@ -27,6 +28,7 @@
   },
   "codes": [
     { "code": "unauthorized", "scope": "shell", "class": "auth", "action": "relogin_once" },
+    { "code": "config_conflict", "scope": "shell", "class": "state", "action": "reload_and_confirm", "note": "M1-12 条件写冲突。保留草稿，重新读取后由用户确认，禁止自动重试或改成无条件写。" },
     { "code": "auth_required", "scope": "shell", "class": "auth", "action": "relogin_once", "note": "v0 外壳遗留码；v1 统一为 unauthorized" },
     { "code": "invalid_credentials", "scope": "shell", "class": "auth", "action": "show_input_error" },
     { "code": "forbidden", "scope": "shell", "class": "auth", "action": "none" },
