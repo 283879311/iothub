@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stdlib.h>
 
 #include "driver/gpio.h"
 #include "esp_log.h"
@@ -50,17 +51,17 @@ esp_err_t app_bootstrap_save_config(void)
 void app_bootstrap_load_config(void)
 {
     app_bootstrap_reset_runtime_state();
-    app_config_load(&s_config);
+    bool loaded = app_config_load(&s_config);
     app_config_lock();
     app_cloud_load_locked(&s_config);
     app_config_unlock();
-    if (app_config_scrub_legacy_ap(&s_config)) {
+    if (loaded && app_config_scrub_legacy_ap(&s_config)) {
         esp_err_t scrub_err = app_bootstrap_save_config();
 
         if (scrub_err == ESP_OK) {
-            ESP_LOGI(TAG, "legacy AP config bytes scrubbed from NVS layout");
+            ESP_LOGI(TAG, "v11 config metadata initialized");
         } else {
-            ESP_LOGW(TAG, "legacy AP config scrub save failed: %s",
+            ESP_LOGW(TAG, "v11 metadata save failed: %s",
                      esp_err_to_name(scrub_err));
         }
     }
@@ -76,19 +77,22 @@ static bool app_factory_reset_to_defaults(void)
 {
     ESP_LOGW(TAG, "BOOT/GPIO0 held for %d ms, restoring default configuration",
              APP_FACTORY_RESET_HOLD_MS);
-    app_bootstrap_set_defaults();
+    app_config_t *previous = malloc(sizeof(*previous));
+    if (!previous) return false;
     app_config_clear_output_last();
 
     esp_err_t profile_err = app_config_factory_clear_wifi_profiles();
     if (profile_err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to clear saved Wi-Fi profiles: %s",
                  esp_err_to_name(profile_err));
+        free(previous);
         return false;
     }
     esp_err_t prov_err = app_prov_state_clear();
     if (prov_err != ESP_OK) {
         ESP_LOGE(TAG, "Failed to clear provisioning PIN/state: %s",
                  esp_err_to_name(prov_err));
+        free(previous);
         return false;
     }
 
@@ -100,7 +104,16 @@ static bool app_factory_reset_to_defaults(void)
                  esp_err_to_name(wifi_err));
     }
 
-    if (app_bootstrap_save_config() != ESP_OK) {
+    /* Do not expose a new set of defaults with the old CAS instance.
+     * Factory reset invalidates pre-reset clients even for identical MQTT. */
+    app_config_lock();
+    *previous = s_config;
+    app_bootstrap_set_defaults();
+    esp_err_t saved = app_bootstrap_save_config();
+    if (saved != ESP_OK) s_config = *previous;
+    app_config_unlock();
+    free(previous);
+    if (saved != ESP_OK) {
         ESP_LOGE(TAG, "Failed to save default configuration during factory reset");
         return false;
     }

@@ -13,9 +13,9 @@ SRC = test_uart_config.c $(CJSON_DIR)/cJSON.c $(addprefix $(MAIN)/,config_apply.
 run: $(BUILD)/test_uart_config
 	timeout 30 $<
 
-$(BUILD)/paths.inc: paths.py $(MAIN)/cmd.c $(MAIN)/mqtt.c $(MAIN)/ota.c $(MAIN)/ble_cmd.c
+$(BUILD)/paths.inc: paths.py $(MAIN)/config.c $(MAIN)/cmd.c $(MAIN)/mqtt.c $(MAIN)/ota.c $(MAIN)/ble_cmd.c
 	mkdir -p $(BUILD)
 	python3 paths.py > $@
 
-$(BUILD)/test_uart_config: $(SRC) host_fixture.h $(BUILD)/paths.inc Makefile $(wildcard stub/*.h stub/*/*.h $(MAIN)/*.h)
+$(BUILD)/test_uart_config: $(SRC) host_fixture.h cas_nvs.h test_cas.h $(BUILD)/paths.inc Makefile $(wildcard stub/*.h stub/*/*.h $(MAIN)/*.h)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SRC) -Wl,--gc-sections -lm -o $@

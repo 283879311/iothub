@@ -40,19 +40,29 @@ const char *esp_err_to_name(esp_err_t e) { (void)e; return "mock"; }
 int64_t esp_timer_get_time(void) { static atomic_uint t; return (int64_t)++t * 1000000; }
 void app_config_lock(void) { assert(!pthread_mutex_lock(&lock)); }
 void app_config_unlock(void) { assert(!pthread_mutex_unlock(&lock)); }
-esp_err_t app_config_save(const app_config_t *cfg)
+#ifdef TEST_MQTT_CAS
+#include "cas_nvs.h"
+#else
+esp_err_t app_config_save(app_config_t *cfg)
 {
     if (fail_save) return ESP_FAIL;
     stored = *cfg;
     saves++;
     return ESP_OK;
 }
+#endif
 void app_copy_string(char *out, size_t n, const char *s) { snprintf(out, n, "%s", s); }
 void app_io_get_state(app_io_state_t *io) { memset(io, 0, sizeof(*io)); }
 const char *app_io_source_name(app_io_source_t source) { (void)source; return "mock"; }
 void app_io_apply_policies_at_runtime(void) { abort(); }
+#ifdef TEST_MQTT_CAS
+static atomic_uint mqtt_restarts;
+bool app_mqtt_schedule_restart_forced(void) { ++mqtt_restarts; return true; }
+void app_mqtt_clear_fatal(void) {}
+#else
 bool app_mqtt_schedule_restart_forced(void) { abort(); }
 void app_mqtt_clear_fatal(void) { abort(); }
+#endif
 uint8_t app_network_mode_from_string(const char *s) { (void)s; abort(); }
 static void app_cmd_save_profile_from_params(const cJSON *p) { (void)p; }
 

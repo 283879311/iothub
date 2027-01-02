@@ -99,11 +99,15 @@
 
 | cmd | args | 说明 |
 | --- | --- | --- |
-| `config.set` | `{"patch":{...},"idempotency_key"?}` | 同步 patch；BLE v1 允许 network/static 域；MQTT 仍禁止 net/MQTT 域 |
+| `config.set` | `{"patch":{...},"if_instance"?:string,"if_revision"?:object}` | 同步 patch；BLE v1 允许 network/static 域；MQTT 仍禁止 net/MQTT 域 |
 
 - BLE v1 静态 IP：`patch` 内 `sta_use_static`/`sta_static_ip`/gateway/netmask/dns1/dns2；`effect:"reboot"` 时响应后重启。
-- `network`/`mqtt`/`bluetooth`/`uart`/`web` 域按 `config_apply` 校验；未知字段忽略。
+- `network`/`mqtt`/`bluetooth`/`uart`/`web` 域按 `config_apply` 校验。旧式无条件写忽略未知字段，MQTT 条件写拒绝未知字段。
 - MQTT v1 `config.set` 可改 UART、路由和 GPIO。混入网络、MQTT、蓝牙或管理员认证域时整次返回 `forbidden`。
+
+#### M1-12 · MQTT 条件保存
+
+登录 BLE 后从同一份 `config.get` 读取 `data.config_instance` 和 `data.mqtt.revision`。保存时将 `if_instance`、`if_revision.mqtt` 放在 args 中，与 patch 同级。冲突返回 `config_conflict`，需重读后人工确认。旧客户端仍可无条件写入。示例、回退和权限见 [M1-12](M1-12.md)。
 
 #### M1-04 · 物联随控云端绑定
 

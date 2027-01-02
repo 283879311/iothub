@@ -118,7 +118,6 @@ bool app_cmd_v1_execute(const app_cmd_context_t *ctx, const char *cmd,
                         app_cmd_result_t *out, const char **err)
 {
     const app_cmd_v1_spec_t *spec;
-    const cJSON *params = args;
     app_cmd_policy_result_t policy;
     bool ok = false;
 
@@ -152,8 +151,8 @@ bool app_cmd_v1_execute(const app_cmd_context_t *ctx, const char *cmd,
     }
 
     if (strcmp(cmd, "config.set") == 0) {
-        params = cJSON_GetObjectItemCaseSensitive(args, "patch");
-        if (!cJSON_IsObject(params)) {
+        /* Preserve conditions next to patch until the locked comparison. */
+        if (!cJSON_IsObject(cJSON_GetObjectItemCaseSensitive(args, "patch"))) {
             if (err != NULL) {
                 *err = "params_required";
             }
@@ -182,7 +181,7 @@ bool app_cmd_v1_execute(const app_cmd_context_t *ctx, const char *cmd,
         return app_cmd_net_cancel_adapter(ctx, args, result, err);
     }
 
-    ok = (app_cmd_execute_method(ctx, spec->name, params, result, out, err) == ESP_OK &&
+    ok = (app_cmd_execute_method(ctx, spec->name, args, result, out, err) == ESP_OK &&
           result != NULL && *result != NULL);
     if (!ok && err != NULL && *err == NULL) {
         *err = "internal_error";

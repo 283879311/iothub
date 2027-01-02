@@ -28,6 +28,7 @@ make -C tests/uart2 run
 
 # 三通道数据网关（依赖见下文）
 make -C tests/data_pipe run routes
+# M1-12 同时覆盖 BLE 条件写、100 对并发、模拟 NVS 读写与重启、回退和出厂实例变化。
 make -C tests/uart_config run
 make -C tests/gateway run
 python3 tests/data_pipe/test_routes_contract.py

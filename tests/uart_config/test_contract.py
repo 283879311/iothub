@@ -29,6 +29,15 @@ def main():
         assert commands[name]["sources"] == sources.replace("SRC_", "").split(" | ")
     errors = {e["code"] for e in contract["errors"]["codes"] if e["scope"] in ("shell", "both")}
     assert set(commands["config.set"]["uart_errors"]) <= errors
+    cas = commands["config.set"]["mqtt_cas"]
+    assert cas["sources"] == ["BLE"] and "config_conflict" in errors
+    assert {"if_instance", "if_revision", "patch"} <= commands["config.set"]["args"].keys()
+    assert "config_instance" in commands["config.get"]
+    assert "revision" in commands["config.get"]["mqtt"]
+    assert "mqtt_token" not in commands["config.get"]["mqtt"]
+    assert "mqtt" in commands["config.set"]["data"]["revision"]
+    assert set(cas["fields"]) == {"mqtt_backend", "mqtt_host", "mqtt_port",
+                                  "mqtt_use_tls", "mqtt_token", "token_clear"}
     fields = {"uart_baudrate", "uart_data_bits", "uart_parity_mode", "uart_stop_bits"}
     assert set(commands["config.set"]["uart_patch"]) == fields
     assert set(commands["config.get"]["uart"]) == fields | {"uart_rx_gpio", "uart_tx_gpio"}

@@ -13,6 +13,7 @@
 #include "common.h"
 #include "config.h"
 #include "config_apply.h"
+#include "config_revision.h"
 #include "data_pipe.h"
 #include "mqtt.h"
 #include "state.h"
@@ -437,7 +438,7 @@ static bool cfg_special_token_clear(app_config_t *dst, const cJSON *value)
     if (dst->mqtt_token[0] == '\0') {
         return false;
     }
-    dst->mqtt_token[0] = '\0';
+    memset(dst->mqtt_token, 0, sizeof(dst->mqtt_token));
     return true;
 }
 
@@ -784,8 +785,50 @@ esp_err_t config_apply_domain_apply(cfg_domain_t domain)
 /* ---------------------------------------------------------------------------
  * 唯一写入入口
  * ------------------------------------------------------------------------- */
+/* M1-12: a conditional patch must be wholly covered. Unsupported
+ * domains are refused, never silently downgraded to a blind write. */
+static esp_err_t cfg_check_revision(const cJSON *args, const cJSON *patch,
+                                    cfg_write_result_t *result)
+{
+    const cJSON *expected = cJSON_GetObjectItemCaseSensitive(args, "if_revision");
+    const cJSON *instance = cJSON_GetObjectItemCaseSensitive(args, "if_instance");
+    const cJSON *item;
+    unsigned conditions = 0, patches = 0;
+    cJSON_ArrayForEach(item, args) {
+        if (!strcmp(item->string, "patch")) patches++;
+        if (!strcmp(item->string, "if_revision") || !strcmp(item->string, "if_instance"))
+            conditions++;
+    }
+    if (patches != 1 || cJSON_GetObjectItemCaseSensitive(patch, "if_revision") ||
+        cJSON_GetObjectItemCaseSensitive(patch, "if_instance")) return ESP_ERR_INVALID_ARG;
+    if (!conditions) return ESP_OK;
+    if (conditions != 2 || !cJSON_IsString(instance) || strlen(instance->valuestring) != 16 ||
+        strspn(instance->valuestring, "0123456789abcdef") != 16 ||
+        !cJSON_IsObject(expected) || cJSON_GetArraySize(expected) != 1 ||
+        !patch->child) return ESP_ERR_INVALID_ARG;
+    const cJSON *mqtt = cJSON_GetObjectItemCaseSensitive(expected, "mqtt");
+    if (!cJSON_IsNumber(mqtt) || !(mqtt->valuedouble >= 1 && mqtt->valuedouble <= UINT32_MAX) ||
+        mqtt->valuedouble != (uint32_t)mqtt->valuedouble) return ESP_ERR_INVALID_ARG;
+    cJSON_ArrayForEach(item, patch) {
+        const cfg_field_t *field = cfg_field_lookup(item->string);
+        if (!field || field->domain != CFG_DOMAIN_MQTT) return ESP_ERR_NOT_SUPPORTED;
+        for (const cJSON *prev = patch->child; prev != item; prev = prev->next) {
+            /* Earlier fields were validated above, aliases map to the same offset. */
+            if (cfg_field_lookup(prev->string)->offset == field->offset) return ESP_ERR_INVALID_ARG;
+        }
+    }
+    app_revision_t current = app_revision_read(&s_config);
+    if (!current.mqtt) return ESP_ERR_INVALID_STATE;
+    app_revision_format(&current, result->instance);
+    result->mqtt = current.mqtt;
+    if (strcmp(result->instance, instance->valuestring)) result->mismatch = "instance_mismatch";
+    else if (current.mqtt != (uint32_t)mqtt->valuedouble) result->mismatch = "revision_mismatch";
+    return result->mismatch ? ESP_ERR_INVALID_STATE : ESP_OK;
+}
+
 static esp_err_t cfg_apply_patch_impl(const cJSON *patch, cJSON **changed_out,
-                                      cfg_effect_t *effect_out, bool verified_open)
+                                      cfg_effect_t *effect_out, bool verified_open,
+                                      const cJSON *args, cfg_write_result_t *result)
 {
     /* 配置结构 ~550B:静态副本避免 httpd 任务栈压力(与 app_config_save 同风格) */
     static app_config_t s_next;
@@ -796,6 +839,7 @@ static esp_err_t cfg_apply_patch_impl(const cJSON *patch, cJSON **changed_out,
     const cJSON *item = NULL;
     char err_msg[64];
     bool any_change = false;
+    bool mqtt_touched = false;
     esp_err_t err = ESP_OK;
     int d;
 
@@ -817,6 +861,10 @@ static esp_err_t cfg_apply_patch_impl(const cJSON *patch, cJSON **changed_out,
 
     /* 读-改-写在同一临界区;配置锁是递归锁,app_config_save 内部再取一次是安全的 */
     app_config_lock();
+    if (args) {
+        err = cfg_check_revision(args, patch, result);
+        if (err != ESP_OK) goto done;
+    }
     memcpy(&s_next, &s_config, sizeof(s_next));
 
     cJSON_ArrayForEach(item, patch) {
@@ -832,6 +880,7 @@ static esp_err_t cfg_apply_patch_impl(const cJSON *patch, cJSON **changed_out,
             ESP_LOGD(TAG, "ignore unknown field: %s", item->string);
             continue;
         }
+        if (f->domain == CFG_DOMAIN_MQTT) mqtt_touched = true;
         if (f->domain == CFG_DOMAIN_NET) {
             /* 提交即视为"用户正在配置网络":即使值与现状相同也要做一致性推断
              * (旧 NVS/旧客户端可能残留非 STA 模式,需在 net patch 时收敛) */
@@ -907,6 +956,11 @@ static esp_err_t cfg_apply_patch_impl(const cJSON *patch, cJSON **changed_out,
     memcpy(&s_config, &s_next, sizeof(s_next));
 
 done:
+    if (err == ESP_OK && result && mqtt_touched) {
+        app_revision_t committed = app_revision_read(&s_config);
+        result->mqtt = committed.mqtt;
+        app_revision_format(&committed, result->instance);
+    }
     app_config_unlock();
 
     /* 生效动作在锁外执行:重连/IO 不应持有配置锁 */
@@ -934,9 +988,18 @@ done:
     return err;
 }
 
+esp_err_t config_apply_request(const cJSON *args, cJSON **changed, cfg_effect_t *effect,
+                               cfg_write_result_t *result)
+{
+    if (!result || !cJSON_IsObject(args)) return ESP_ERR_INVALID_ARG;
+    *result = (cfg_write_result_t){0};
+    return cfg_apply_patch_impl(cJSON_GetObjectItemCaseSensitive(args, "patch"),
+                                changed, effect, false, args, result);
+}
+
 esp_err_t config_apply_patch(const cJSON *patch, cJSON **changed_out, cfg_effect_t *effect_out)
 {
-    return cfg_apply_patch_impl(patch, changed_out, effect_out, false);
+    return cfg_apply_patch_impl(patch, changed_out, effect_out, false, NULL, NULL);
 }
 
 esp_err_t config_apply_verified_open_profile(const cJSON *patch, cJSON **changed_out,
@@ -945,7 +1008,7 @@ esp_err_t config_apply_verified_open_profile(const cJSON *patch, cJSON **changed
     if (!cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(patch, "sta_password_clear"))) {
         return ESP_ERR_INVALID_ARG;
     }
-    return cfg_apply_patch_impl(patch, changed_out, effect_out, true);
+    return cfg_apply_patch_impl(patch, changed_out, effect_out, true, NULL, NULL);
 }
 
 esp_err_t config_apply_json(const char *json_body, cJSON **changed_out, cfg_effect_t *effect_out)

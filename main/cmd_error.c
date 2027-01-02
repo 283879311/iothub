@@ -49,6 +49,9 @@ const char *app_cmd_v1_error_code(const char *v0)
     if (strcmp(v0, "busy") == 0) {
         return "busy";
     }
+    if (!strcmp(v0, "revision_mismatch") || !strcmp(v0, "instance_mismatch")) {
+        return "config_conflict";
+    }
     if (strcmp(v0, "conflict") == 0) {
         return "conflict";
     }

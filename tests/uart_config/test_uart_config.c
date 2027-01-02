@@ -2,6 +2,7 @@
  * Real config, v1 dispatch, UART initialization and status with mocked driver,
  * storage, publisher, reboot task and unrelated domains. No I/O or reboot.
  * Exit zero + PASS required. Only writes local build products. */
+#define TEST_MQTT_CAS 1
 #include "host_fixture.h"
 
 static unsigned route_updates;
@@ -232,6 +233,8 @@ static void test_saved_open(void)
     puts("PASS profile open commit, failed save and config.set isolation");
 }
 
+#include "test_cas.h"
+
 int main(void)
 {
     pthread_mutexattr_t attr;
@@ -261,5 +264,6 @@ int main(void)
     test_routes();
     test_concurrent();
     test_saved_open();
+    test_mqtt_cas();
     puts("PASS DP-04 BLE, TB/custom RPC, persistence, runtime, invalid patches and 100 concurrent pairs");
 }

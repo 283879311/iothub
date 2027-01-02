@@ -21,7 +21,7 @@ static bool fail_save;
 static pthread_mutex_t config_lock = PTHREAD_MUTEX_INITIALIZER;
 void app_config_lock(void) { pthread_mutex_lock(&config_lock); }
 void app_config_unlock(void) { pthread_mutex_unlock(&config_lock); }
-esp_err_t app_config_save(const app_config_t *cfg)
+esp_err_t app_config_save(app_config_t *cfg)
 {
     if (fail_save) return ESP_FAIL;
     saved = *cfg;
